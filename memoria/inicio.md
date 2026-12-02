@@ -17,6 +17,7 @@ nota y la del proyecto en cuestión, y termina actualizándolas (ver [[como-func
 | [[tycoon-city-3d]] | Juego (ERAGames) | En desarrollo (3D DEV, 2D estable) |
 | [[eragames-web]] | Web del estudio | Borrador en rama |
 | [[era-studio]] | Constructor de webs (negocio) | Activo, versión online publicada |
+| [[jarvis]] | Asistente personal (chat y voz) | Fase 1 terminada |
 | [[era-factory]] | Fábrica de canales de YouTube | Estable v1.1.0 |
 | [[lecciones-claude-101]] | Videos para aprender | Lección 1 terminada |
 | [[rea]] | Herramienta (copia de morluto/rea) | ❓ por confirmar uso |
@@ -34,6 +35,7 @@ Paraguas: [[eragames]] agrupa los juegos.
 - Panel Centro de mando: <https://claude.ai/artifact/TopPoZ65n6zvPYW8LdCuBN> (código en `centro-de-mando/`)
 - itch.io de ERAGames: <https://eragames.itch.io> (sale del borrador de la web; ❓ confirmar)
 - ERA Factory: <https://claude.ai/artifact/BsRfL98pX2iei5NMYQH5km>
+- Jarvis: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>
 
 ## Pendientes generales
 - [ ] Emilio: confirmar estado, link y siguiente paso de cada juego.

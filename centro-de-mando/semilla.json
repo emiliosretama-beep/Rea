@@ -158,5 +158,21 @@
    "orden": 100,
    "foco": false
   }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "jarvis",
+  "data": {
+   "nombre": "Jarvis",
+   "grupo": "herramienta",
+   "estado": "estable",
+   "resumen": "Tu asistente: chat con 4 modos, tareas, memoria y voz del copiloto de Born to Rally. Fase 1 terminada.",
+   "siguiente": "Decidir cómo se integra con el Centro de mando.",
+   "link": "https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP",
+   "nota": "memoria/proyectos/jarvis.md",
+   "orden": 95,
+   "foco": false
+  }
  }
 ]
