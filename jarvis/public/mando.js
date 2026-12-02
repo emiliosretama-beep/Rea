@@ -233,10 +233,10 @@ export const SKILLS = [
           "Lee memoria/inicio.md y las últimas sesiones. ¿Qué quedó pendiente en cada proyecto?",
       },
       {
-        name: "sincronizar con Jarvis",
-        when: "Pasar lo que cambiaste en Jarvis a las notas",
+        name: "sincronizar con ERA",
+        when: "Pasar lo que cambiaste en ERA a las notas",
         prompt:
-          "Lee los proyectos e ideas de Jarvis con ArtifactData (colecciones data/users/me/jarvis/proyectos y data/users/me/jarvis/ideas) y actualiza memoria/ para que coincidan. Pregúntame si algo choca.",
+          "Lee los proyectos e ideas de ERA (la app, antes Jarvis) con ArtifactData (colecciones data/users/me/jarvis/proyectos y data/users/me/jarvis/ideas) y actualiza memoria/ para que coincidan. Pregúntame si algo choca.",
       },
     ],
   },

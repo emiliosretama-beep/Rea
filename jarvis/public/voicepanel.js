@@ -8,7 +8,7 @@ const VOICE_NOTES = {
     "Son las voces de tu dispositivo: ♂ es voz de hombre y ★ de alta calidad. Para tener más, en el iPhone: Ajustes, Accesibilidad, Contenido leído, Voces.",
   loading:
     "Tu dispositivo todavía no muestra voces en español. Toca «Probar» para despertarlas.",
-  none: "Este navegador no tiene voz: Jarvis contesta solo con texto.",
+  none: "Este navegador no tiene voz: ERA contesta solo con texto.",
 };
 
 // `speech` es la voz de voice.js, o null si el navegador no tiene.

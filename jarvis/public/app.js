@@ -24,7 +24,7 @@ const INPUT_MAX_HEIGHT = 132;
 const ECHO_GRACE_MS = 700;
 // Frases que cierran la conversación por voz sin pasar por la IA.
 const REST_WORDS =
-  /^(?:jarvis[,.]?\s+)?(?:descansa|eso es todo|adi[oó]s|hasta luego|ap[aá]gate)(?:[,.]?\s+jarvis)?[.!]*$/i;
+  /^(?:(?:jarvis|era)[,.]?\s+)?(?:descansa|eso es todo|adi[oó]s|hasta luego|ap[aá]gate)(?:[,.]?\s+(?:jarvis|era))?[.!]*$/i;
 
 const state = {
   mode: "general",

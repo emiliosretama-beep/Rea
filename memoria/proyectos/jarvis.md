@@ -3,7 +3,7 @@ tipo: proyecto
 estado: fase-1
 actualizado: 2026-12-02
 ---
-# Jarvis
+# ERA (tu asistente, antes Jarvis)
 
 Volver a [[inicio]]
 
@@ -14,28 +14,32 @@ con estética de HUD y marca ERA. Vive como artifact y usa la cuenta de Claude
 de quien lo abre, sin API key.
 
 ## Estado
-**Jarvis DEV con el centro de mando y el modo escritorio** (2026-12-02), publicado aparte:
-<https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>. Pendiente de que Emilio lo
-pruebe en iPhone y apruebe pasarlo a la estable.
+**Definitiva publicada el 2026-12-02 con el nombre ERA**: chat y voz, tareas,
+memoria, centro de mando (Mando) y modo escritorio (fase A). Los 11 proyectos
+se copiaron a su base. La versión DEV queda para probar cambios.
 Fase 1 terminada (2026-11-16). Hay además una **versión independiente manos
 libres** ("Jarvis, …") en un Worker de Cloudflare, con su propia API key;
 ❓ por confirmar si está desplegada.
 Fase 2 (resumen matutino y conexión a OpenJarvis): no empezada.
 
 ## Links
-- Estable: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP> (sin Mando todavía)
-- DEV: <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9> (con Mando)
+- Definitiva (ERA): <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>
+- DEV (ERA DEV): <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>
 - Código: carpeta `jarvis/` en la rama `claude/beautiful-ptolemy-whcwyl` (fusionada
   desde `jarvis-v1`). El Worker de Cloudflare sigue desplegando desde `jarvis-v1`.
 
 ## Siguiente paso
-Probar Jarvis DEV en iPhone y en un iPad de pie: panel Mando, modo escritorio
+Probar ERA en iPhone y en un iPad de pie: panel Mando, modo escritorio
 (temporizador, editar botones, botón del sol para la pantalla), «anota la
-idea…» por voz. Si va bien, publicar `online/jarvis.html` en la URL estable.
-Después: fase B (notas a mano y pendientes por proyecto) y fase C (botón
+idea…» por voz. Después: fase B (notas a mano y pendientes por proyecto) y fase C (botón
 Claude y enlaces a Claude Code, probándolos en el iPhone).
 
 ## Decisiones tomadas
+- 2026-12-02: se llama **solo ERA** (pedido de Emilio). Lo visible, la voz y
+  las instrucciones dicen ERA. Se quedan como estaban: la carpeta `jarvis/`,
+  las claves y rutas de datos (para no perder nada) y la palabra de activación
+  «Jarvis» de la versión manos libres de Cloudflare (no publicada), porque
+  «era» es una palabra común y la activaría sola; ❓ alternativa propuesta: «Oye ERA».
 - 2026-12-02: fase A del modo escritorio (idea de OldPhoneDeck sin Mac):
   páginas, editor, reloj, temporizador compartido, pantalla encendida y guía.
   Clima descartado en el artifact: la plataforma bloquea llamar a otros

@@ -83,7 +83,7 @@ export function createSiteBackend() {
         throw new AskError(
           error instanceof SiteError
             ? error.message
-            : "Se cortó la conexión con Jarvis. Vuelve a intentarlo.",
+            : "Se cortó la conexión con ERA. Vuelve a intentarlo.",
           { partial },
         );
       }

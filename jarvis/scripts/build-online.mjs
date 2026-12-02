@@ -127,7 +127,7 @@ const site = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${title}
 ${meta.join("\n")}
-<meta name="apple-mobile-web-app-title" content="Jarvis">
+<meta name="apple-mobile-web-app-title" content="ERA">
 <link rel="icon" href="${favicon}" type="image/svg+xml">
 ${fontLinks}
 ${reset.replace(/\s+/g, " ")}
@@ -144,16 +144,13 @@ ${appScript}
 `;
 
 // Versión DEV: otra página de Claude (otra URL, otra base de datos) para
-// probar cambios sin tocar el Jarvis que Emilio usa a diario. Solo cambian el
+// probar cambios sin tocar la app ERA que Emilio usa a diario. Solo cambian el
 // título y una etiqueta junto al nombre.
 const devTag =
   '<span style="margin-left:8px;padding:2px 7px;border-radius:999px;font-size:11px;letter-spacing:0.08em;background:#f5b850;color:#080b1f;vertical-align:middle">DEV</span>';
 const dev = html
-  .replace(title, "<title>Jarvis DEV</title>")
-  .replace(
-    '<h1 class="wordmark">Jarvis</h1>',
-    `<h1 class="wordmark">Jarvis${devTag}</h1>`,
-  );
+  .replace(title, "<title>ERA DEV</title>")
+  .replace(/(<h1 class="wordmark">[\s\S]*?)(<\/h1>)/, `$1${devTag}$2`);
 if (dev === html || !dev.includes(devTag))
   throw new Error("No pude marcar la versión DEV (¿cambió el título o el h1?)");
 

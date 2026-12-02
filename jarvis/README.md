@@ -1,4 +1,7 @@
-# Jarvis
+# ERA (antes Jarvis)
+
+> Desde el 2026-12-02 la app se llama **ERA**. La carpeta, las claves de
+> almacenamiento y las rutas de datos siguen con `jarvis` para no perder nada.
 
 Asistente personal de Emilio: un chat con cuatro modos, tareas, memoria y voz,
 con estética de HUD y la marca ERA. Vive como página de Claude (artifact) y usa
@@ -6,10 +9,10 @@ la cuenta de Claude de quien la abre, sin API key.
 
 - **Página publicada (estable)**: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>
   (privada; para actualizarla, publica `online/jarvis.html` sobre esa misma URL).
-  Hoy sigue en la versión sin Mando: no se republica sin que Emilio lo apruebe.
+  Publicada el 2026-12-02 como ERA, con Mando y modo escritorio.
 - **Versión DEV**: <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>
   (`online/jarvis-dev.html`). Es otra página de Claude, con su propia base de
-  datos: lo que se pruebe ahí no toca la estable. Hoy trae el panel Mando.
+  datos: lo que se pruebe ahí no toca la estable. Se publica primero aquí.
 - **Alcance**: Fase 1. La Fase 2 (resumen matutino y conexión a OpenJarvis)
   no está empezada.
 

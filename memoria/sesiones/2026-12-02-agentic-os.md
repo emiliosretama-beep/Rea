@@ -32,6 +32,11 @@ Proyectos tocados: todos (notas creadas). Ver [[inicio]].
   compartido, foco del día, pantalla encendida (Wake Lock) y guía. Pruebas: 44
   unitarias, 9 Worker, 3 sitio, 20 navegador.
 
+- **Definitiva publicada y renombrada a ERA** (pedido de Emilio): la app
+  estable (antes Jarvis v1) ahora es ERA con Mando y modo escritorio; se
+  copiaron los 11 proyectos a su base. Se comprobó antes que la versión
+  publicada era idéntica a la rama `jarvis-v1` (nada que se perdiera).
+
 ## Decisiones
 - Nada inventado: lo desconocido va como `❓ por confirmar`.
 - El panel guarda proyectos e ideas en su base de datos (editable desde el iPhone);
@@ -42,7 +47,8 @@ Proyectos tocados: todos (notas creadas). Ver [[inicio]].
   aprobar Jarvis DEV.
 
 ## Quedó pendiente
-- [ ] Emilio: probar Jarvis DEV en iPhone y aprobar (o no) pasarlo a la estable.
+- [ ] Emilio: probar ERA (definitiva) en iPhone y en un iPad de pie.
+- [ ] ¿Palabra de activación «Oye ERA» para la versión manos libres?
 - [ ] Modo escritorio fase B (notas a mano, pendientes por proyecto) y fase C
       (botón Claude y enlaces a Claude Code, verificados en el iPhone).
 - [ ] Probar en Safari real: Wake Lock, sonido del temporizador y deslizar páginas.

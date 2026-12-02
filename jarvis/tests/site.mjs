@@ -98,7 +98,7 @@ await scenario("clave-y-manos-libres", {}, async (page, shot) => {
   await page.waitForFunction(() =>
     document
       .querySelector("#keyError")
-      .textContent.includes("no es la de Jarvis"),
+      .textContent.includes("no es la de ERA"),
   );
   await page.fill("#keyInput", CLAVE);
   await page.press("#keyInput", "Enter");

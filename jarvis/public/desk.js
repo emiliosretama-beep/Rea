@@ -13,7 +13,7 @@ export const DESK_KINDS = {
   project: { label: "Proyecto: copiar su prompt" },
   skill: { label: "Skill: copiar su prompt" },
   link: { label: "Enlace" },
-  ask: { label: "Preguntar a Jarvis" },
+  ask: { label: "Preguntar a ERA" },
 };
 
 // Paleta cerrada para que nada desentone con el HUD.

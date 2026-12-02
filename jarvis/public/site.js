@@ -53,18 +53,18 @@ export async function api(path, { method = "GET", body, signal } = {}) {
     response = await fetch(path, init);
   } catch (error) {
     if (error?.name === "AbortError") throw error;
-    throw new SiteError("No hay conexión con Jarvis. Revisa tu internet.");
+    throw new SiteError("No hay conexión con ERA. Revisa tu internet.");
   }
   if (response.status === 401) {
     saveClave("");
     onLocked();
-    throw new SiteError("Escribe la clave de Jarvis para continuar.", {
+    throw new SiteError("Escribe la clave de ERA para continuar.", {
       locked: true,
     });
   }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    throw new SiteError(data.error || `Jarvis respondió ${response.status}.`);
+    throw new SiteError(data.error || `ERA respondió ${response.status}.`);
   }
   return response;
 }
@@ -103,7 +103,7 @@ export function createGate({ gate, form, input, error, onUnlock }) {
       unlock();
     } catch (failure) {
       error.textContent = failure.locked
-        ? "Esa clave no es la de Jarvis."
+        ? "Esa clave no es la de ERA."
         : failure.message;
     }
   });

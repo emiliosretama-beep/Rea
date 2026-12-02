@@ -29,6 +29,16 @@ propia ERA Studio.
 - Emilio usa sobre todo iPhone y iPad: prueba cada cambio de interfaz en
   pantalla táctil y a 360 px de ancho.
 
+## ERA, el asistente (antes Jarvis)
+
+- La app de chat, voz, tareas, centro de mando y modo escritorio se llama
+  **ERA** (antes Jarvis). Definitiva: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>;
+  pruebas: <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9> (ERA DEV).
+- La carpeta sigue siendo `jarvis/`, las claves `jarvis:…` y los datos
+  `data/users/<id>/jarvis/`: no los cambies sin migrar lo guardado.
+- Los cambios van primero a DEV (`online/jarvis-dev.html`) y a la definitiva
+  (`online/jarvis.html`) solo cuando Emilio lo pide.
+
 ## Memoria (`memoria/`)
 
 - **Al empezar un chat**: lee `memoria/inicio.md` y la nota del proyecto en

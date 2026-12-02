@@ -850,7 +850,7 @@ await scenario(
     // Elegir una voz la deja oír al momento.
     await page.selectOption("#voiceSelect", "Juan");
     await page.waitForFunction(() =>
-      window.__spoken.some((item) => item.text.includes("Soy Jarvis")),
+      window.__spoken.some((item) => item.text.includes("Soy ERA")),
     );
     let said = await spokenTexts(page);
     assert.ok(said.every((item) => item.voice === "Juan"));
@@ -890,7 +890,7 @@ await scenario(
     await settled(page);
     // Si el navegador no arranca la voz, se avisa y queda el botón Escuchar.
     await page.waitForSelector("#toast:not([hidden])");
-    assert.match(await text(page, "#toast"), /no dejó que Jarvis hablara/);
+    assert.match(await text(page, "#toast"), /no dejó que ERA hablara/);
     assert.equal(
       await text(page, '.msg--assistant [data-act="speak"]'),
       "Escuchar",

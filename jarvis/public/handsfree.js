@@ -52,7 +52,7 @@ export function setupHandsFree({ talk, speech, toast, skip }) {
     needsGesture() {
       if (!readOn()) return;
       waitForTouch();
-      toast.show("Toca la pantalla para que Jarvis te escuche.");
+      toast.show("Toca la pantalla para que ERA te escuche.");
     },
     // Emilio tocó el micrófono: guarda si lo quiere encendido.
     remember(on) {

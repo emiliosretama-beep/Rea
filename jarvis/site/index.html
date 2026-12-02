@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jarvis</title>
-<meta name="description" content="Jarvis, el asistente personal de Emilio: chat, tareas y memoria." />
+<title>ERA</title>
+<meta name="description" content="ERA, el asistente personal de Emilio: chat, tareas, memoria, centro de mando y modo escritorio." />
 <meta name="theme-color" content="#080b1f" />
-<meta name="apple-mobile-web-app-title" content="Jarvis">
+<meta name="apple-mobile-web-app-title" content="ERA">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22sun%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFB089%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220.5%22%20stop-color%3D%22%23F04E23%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3Cmask%20id%3D%22cut%22%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23fff%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%2232%22%20y%3D%2222.4%22%20width%3D%2222%22%20height%3D%225.6%22%20fill%3D%22%23000%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%2232%22%20y%3D%2236%22%20width%3D%2222%22%20height%3D%225.6%22%20fill%3D%22%23000%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%2247.5%22%20y%3D%2227.5%22%20width%3D%228%22%20height%3D%229%22%20fill%3D%22%23000%22%2F%3E%0A%20%20%20%20%3C%2Fmask%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3C!--%20ERA%20Studio%3A%20el%20sol%20que%20sale%20es%20una%20E%20(concepto%20%22Nueva%20Era%22)%20--%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2314183A%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222%22%20fill%3D%22url(%23sun)%22%20mask%3D%22url(%23cut)%22%2F%3E%0A%3C%2Fsvg%3E" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2323,7 +2323,11 @@ label.row-main {
           <div class="brand">
             <span class="core-slot core-slot--mini" id="miniCore"></span>
             <div class="brand-text">
-              <h1 class="wordmark">Jarvis</h1>
+              <h1 class="wordmark">
+                <span class="logo-placa"
+                  ><img src="data:image/png;base64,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" alt="ERA" width="50" height="24"
+                /></span>
+              </h1>
               <p class="status" id="status" role="status">conectando…</p>
             </div>
           </div>
@@ -2375,7 +2379,7 @@ label.row-main {
           </div>
         </header>
 
-        <nav class="modes" id="modes" aria-label="Modo de Jarvis"></nav>
+        <nav class="modes" id="modes" aria-label="Modo de ERA"></nav>
 
         <div class="notice" id="notice" hidden>
           <p id="noticeText"></p>
@@ -2401,7 +2405,7 @@ label.row-main {
             <p id="voiceHintText" role="status"></p>
             <button type="button" id="voiceSettings">Cambiar voz</button>
           </div>
-          <label class="sr-only" for="input">Mensaje para Jarvis</label>
+          <label class="sr-only" for="input">Mensaje para ERA</label>
           <textarea
             id="input"
             rows="1"
@@ -2412,7 +2416,7 @@ label.row-main {
             class="round round--mic"
             id="mic"
             type="button"
-            aria-label="Conversar con Jarvis por voz"
+            aria-label="Conversar con ERA por voz"
             aria-pressed="false"
             hidden
           ></button>
@@ -2584,7 +2588,7 @@ label.row-main {
             <span>Contestar hablando cuando le hablo</span>
           </label>
           <div class="field">
-            <label for="voiceSelect">Voz de Jarvis</label>
+            <label for="voiceSelect">Voz de ERA</label>
             <div class="field-row">
               <select id="voiceSelect"></select>
               <button type="button" id="voiceTest">Probar</button>
@@ -2610,7 +2614,7 @@ label.row-main {
           <span class="logo-placa"
             ><img src="data:image/png;base64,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" alt="ERA" width="50" height="24"
           /></span>
-          <h2 class="sr-only" id="deskTitle">Escritorio de Jarvis</h2>
+          <h2 class="sr-only" id="deskTitle">Escritorio de ERA</h2>
           <nav class="desk-tabs" id="deskTabs" aria-label="Páginas"></nav>
           <div class="desk-actions">
             <button
@@ -2665,12 +2669,12 @@ label.row-main {
 
       <div class="gate" id="keyGate" hidden>
         <form class="gate-card" id="keyForm" autocomplete="off">
-          <h2>Clave de Jarvis</h2>
+          <h2>Clave de ERA</h2>
           <p>
             Es la contraseña que pusiste en Cloudflare como JARVIS_CLAVE. Se
             guarda en este dispositivo.
           </p>
-          <label class="sr-only" for="keyInput">Clave de Jarvis</label>
+          <label class="sr-only" for="keyInput">Clave de ERA</label>
           <input
             id="keyInput"
             type="password"
@@ -2921,10 +2925,10 @@ const SKILLS = [
           "Lee memoria/inicio.md y las últimas sesiones. ¿Qué quedó pendiente en cada proyecto?",
       },
       {
-        name: "sincronizar con Jarvis",
-        when: "Pasar lo que cambiaste en Jarvis a las notas",
+        name: "sincronizar con ERA",
+        when: "Pasar lo que cambiaste en ERA a las notas",
         prompt:
-          "Lee los proyectos e ideas de Jarvis con ArtifactData (colecciones data/users/me/jarvis/proyectos y data/users/me/jarvis/ideas) y actualiza memoria/ para que coincidan. Pregúntame si algo choca.",
+          "Lee los proyectos e ideas de ERA (la app, antes Jarvis) con ArtifactData (colecciones data/users/me/jarvis/proyectos y data/users/me/jarvis/ideas) y actualiza memoria/ para que coincidan. Pregúntame si algo choca.",
       },
     ],
   },
@@ -2997,7 +3001,7 @@ const DESK_KINDS = {
   project: { label: "Proyecto: copiar su prompt" },
   skill: { label: "Skill: copiar su prompt" },
   link: { label: "Enlace" },
-  ask: { label: "Preguntar a Jarvis" },
+  ask: { label: "Preguntar a ERA" },
 };
 
 // Paleta cerrada para que nada desentone con el HUD.
@@ -3415,7 +3419,7 @@ function buildInstructions({
 }) {
   const current = MODES[mode] ?? MODES.general;
   const lines = [
-    `Eres Jarvis, el asistente personal de ${USER_NAME}. Estas son tus instrucciones permanentes; ${USER_NAME} no las ve.`,
+    `Eres ERA, el asistente personal de ${USER_NAME}. Antes te llamabas Jarvis; ahora tu nombre es solo ERA. Estas son tus instrucciones permanentes; ${USER_NAME} no las ve.`,
     "",
     "Cómo hablas",
     `- Siempre en español de México, con tono cercano y directo, como un compañero que sabe mucho. Llámalo ${USER_NAME} de vez en cuando, no en cada frase.`,
@@ -5106,18 +5110,18 @@ async function api(path, { method = "GET", body, signal } = {}) {
     response = await fetch(path, init);
   } catch (error) {
     if (error?.name === "AbortError") throw error;
-    throw new SiteError("No hay conexión con Jarvis. Revisa tu internet.");
+    throw new SiteError("No hay conexión con ERA. Revisa tu internet.");
   }
   if (response.status === 401) {
     saveClave("");
     onLocked();
-    throw new SiteError("Escribe la clave de Jarvis para continuar.", {
+    throw new SiteError("Escribe la clave de ERA para continuar.", {
       locked: true,
     });
   }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    throw new SiteError(data.error || `Jarvis respondió ${response.status}.`);
+    throw new SiteError(data.error || `ERA respondió ${response.status}.`);
   }
   return response;
 }
@@ -5156,7 +5160,7 @@ function createGate({ gate, form, input, error, onUnlock }) {
       unlock();
     } catch (failure) {
       error.textContent = failure.locked
-        ? "Esa clave no es la de Jarvis."
+        ? "Esa clave no es la de ERA."
         : failure.message;
     }
   });
@@ -5255,7 +5259,7 @@ function createSiteBackend() {
         throw new AskError(
           error instanceof SiteError
             ? error.message
-            : "Se cortó la conexión con Jarvis. Vuelve a intentarlo.",
+            : "Se cortó la conexión con ERA. Vuelve a intentarlo.",
           { partial },
         );
       }
@@ -5377,7 +5381,7 @@ const SENTENCE_END = ".!?…:";
 const VOICE_KEY = "jarvis:voice:v1";
 const RATE = 1.1; // el copiloto canta notas a 1.28; para conversar, más calmado
 const PITCH = 0.9; // igual que el copiloto
-const SAMPLE = "Hola, Emilio. Soy Jarvis, y así voy a sonar.";
+const SAMPLE = "Hola, Emilio. Soy ERA, y así voy a sonar.";
 
 // Markdown a texto que se pueda decir: sin símbolos, sin código y con los
 // enlaces por su nombre. Un bloque de código sin cerrar (streaming) se calla
@@ -5598,7 +5602,7 @@ function createReader(synth, handlers, pick, settings) {
       if (session !== mine || mine.started) return;
       stop();
       handlers.onNotice?.(
-        "El navegador no dejó que Jarvis hablara solo. Toca «Escuchar» en la respuesta.",
+        "El navegador no dejó que ERA hablara solo. Toca «Escuchar» en la respuesta.",
       );
     }, START_LIMIT_MS);
     let quiet = 0;
@@ -5789,7 +5793,7 @@ const BLOCKED = new Set(["not-allowed", "service-not-allowed"]);
 const RECOGNITION_NOTES = {
   blocked:
     "El navegador no deja usar el micrófono. Permítelo en los ajustes de Safari para este sitio.",
-  gesture: "Toca la pantalla para que Jarvis siga escuchando.",
+  gesture: "Toca la pantalla para que ERA siga escuchando.",
   "audio-capture": "No encuentro el micrófono.",
   network: "El reconocimiento de voz necesita internet.",
 };
@@ -6383,9 +6387,9 @@ const SYNC_NOTES = {
 
 const EMPTY = {
   tasks:
-    "Sin tareas. Escribe una arriba o dile a Jarvis «anota comprar cartulina».",
+    "Sin tareas. Escribe una arriba o dile a ERA «anota comprar cartulina».",
   memories:
-    "Jarvis todavía no recuerda nada. Dile «recuerda que…» o escríbelo arriba.",
+    "ERA todavía no recuerda nada. Dile «recuerda que…» o escríbelo arriba.",
 };
 
 function taskRow(task) {
@@ -6615,8 +6619,8 @@ const MANDO_NOTES = {
   loading: "Cargando…",
   session: "En esta vista no se guardan proyectos ni ideas.",
   noProjects:
-    "Todavía no hay proyectos. Pídele a Claude Code: «carga mis proyectos de memoria/ en Jarvis».",
-  noIdeas: "Sin ideas. Escribe una arriba o dile a Jarvis «anota la idea…».",
+    "Todavía no hay proyectos. Pídele a Claude Code: «carga mis proyectos de memoria/ en ERA».",
+  noIdeas: "Sin ideas. Escribe una arriba o dile a ERA «anota la idea…».",
   noFocus: "Toca la estrella de un proyecto para elegir el foco de hoy.",
 };
 
@@ -6716,7 +6720,7 @@ function ideaRow(idea) {
         type: "button",
         class: "idea-ask",
         "data-act": "ask",
-        text: "Evaluar con Jarvis",
+        text: "Evaluar con ERA",
       }),
     ),
     el("button", {
@@ -7079,8 +7083,8 @@ function deskGuide() {
   const steps = [
     "Conéctalo al cargador: va a estar encendido todo el día.",
     "Ajustes → Pantalla y brillo → Bloqueo automático → Nunca. En iPhone, con el modo de bajo consumo activado el bloqueo se queda en 30 segundos: apágalo.",
-    "Abre Jarvis y toca Escritorio. El botón del sol mantiene la pantalla encendida mientras esté abierto, si tu navegador lo permite.",
-    "Para dejarlo fijo en Jarvis: Ajustes → Accesibilidad → Acceso guiado → actívalo y pon un código. Con Jarvis abierto, presiona 3 veces el botón lateral (o el de inicio) y toca Iniciar. Para salir: otra vez 3 veces y tu código.",
+    "Abre ERA y toca Escritorio. El botón del sol mantiene la pantalla encendida mientras esté abierto, si tu navegador lo permite.",
+    "Para dejarlo fijo en ERA: Ajustes → Accesibilidad → Acceso guiado → actívalo y pon un código. Con ERA abierto, presiona 3 veces el botón lateral (o el de inicio) y toca Iniciar. Para salir: otra vez 3 veces y tu código.",
     "De noche, baja el brillo desde el Centro de control.",
   ];
   // El ancho de lectura va en el texto, no en la página: cada página del
@@ -7099,7 +7103,7 @@ function deskGuide() {
       el("ol", {}, ...steps.map((step) => el("li", { text: step }))),
       el("h3", { text: "Lo que no se puede desde aquí" }),
       el("p", {
-        text: "Jarvis vive dentro de claude.ai, así que no puede abrirse a pantalla completa sin barras al agregarlo a la pantalla de inicio, ni mandar notificaciones del sistema, ni controlar una computadora.",
+        text: "ERA vive dentro de claude.ai, así que no puede abrirse a pantalla completa sin barras al agregarlo a la pantalla de inicio, ni mandar notificaciones del sistema, ni controlar una computadora.",
       }),
     ),
   );
@@ -7747,7 +7751,7 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     } else if (kind === "ask") {
       const area = el("textarea", { id: "deskValue", name: "value", rows: "3", maxlength: "500" });
       area.value = tile.value ?? "";
-      wrap.append(el("label", { for: "deskValue", text: "Qué le preguntas a Jarvis" }), area);
+      wrap.append(el("label", { for: "deskValue", text: "Qué le preguntas a ERA" }), area);
     } else if (kind === "pomodoro") {
       const state = store.pomodoro;
       const minutes = (id, label, value, max) => {
@@ -8416,7 +8420,7 @@ const VOICE_NOTES = {
     "Son las voces de tu dispositivo: ♂ es voz de hombre y ★ de alta calidad. Para tener más, en el iPhone: Ajustes, Accesibilidad, Contenido leído, Voces.",
   loading:
     "Tu dispositivo todavía no muestra voces en español. Toca «Probar» para despertarlas.",
-  none: "Este navegador no tiene voz: Jarvis contesta solo con texto.",
+  none: "Este navegador no tiene voz: ERA contesta solo con texto.",
 };
 
 // `speech` es la voz de voice.js, o null si el navegador no tiene.
@@ -8525,7 +8529,7 @@ function setupHandsFree({ talk, speech, toast, skip }) {
     needsGesture() {
       if (!readOn()) return;
       waitForTouch();
-      toast.show("Toca la pantalla para que Jarvis te escuche.");
+      toast.show("Toca la pantalla para que ERA te escuche.");
     },
     // Emilio tocó el micrófono: guarda si lo quiere encendido.
     remember(on) {
@@ -8564,7 +8568,7 @@ const INPUT_MAX_HEIGHT = 132;
 const ECHO_GRACE_MS = 700;
 // Frases que cierran la conversación por voz sin pasar por la IA.
 const REST_WORDS =
-  /^(?:jarvis[,.]?\s+)?(?:descansa|eso es todo|adi[oó]s|hasta luego|ap[aá]gate)(?:[,.]?\s+jarvis)?[.!]*$/i;
+  /^(?:(?:jarvis|era)[,.]?\s+)?(?:descansa|eso es todo|adi[oó]s|hasta luego|ap[aá]gate)(?:[,.]?\s+(?:jarvis|era))?[.!]*$/i;
 
 const state = {
   mode: "general",

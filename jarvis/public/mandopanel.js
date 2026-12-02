@@ -17,8 +17,8 @@ const MANDO_NOTES = {
   loading: "Cargando…",
   session: "En esta vista no se guardan proyectos ni ideas.",
   noProjects:
-    "Todavía no hay proyectos. Pídele a Claude Code: «carga mis proyectos de memoria/ en Jarvis».",
-  noIdeas: "Sin ideas. Escribe una arriba o dile a Jarvis «anota la idea…».",
+    "Todavía no hay proyectos. Pídele a Claude Code: «carga mis proyectos de memoria/ en ERA».",
+  noIdeas: "Sin ideas. Escribe una arriba o dile a ERA «anota la idea…».",
   noFocus: "Toca la estrella de un proyecto para elegir el foco de hoy.",
 };
 
@@ -118,7 +118,7 @@ function ideaRow(idea) {
         type: "button",
         class: "idea-ask",
         "data-act": "ask",
-        text: "Evaluar con Jarvis",
+        text: "Evaluar con ERA",
       }),
     ),
     el("button", {

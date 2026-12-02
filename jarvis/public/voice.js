@@ -13,7 +13,7 @@ const SENTENCE_END = ".!?…:";
 const VOICE_KEY = "jarvis:voice:v1";
 const RATE = 1.1; // el copiloto canta notas a 1.28; para conversar, más calmado
 const PITCH = 0.9; // igual que el copiloto
-const SAMPLE = "Hola, Emilio. Soy Jarvis, y así voy a sonar.";
+const SAMPLE = "Hola, Emilio. Soy ERA, y así voy a sonar.";
 
 // Markdown a texto que se pueda decir: sin símbolos, sin código y con los
 // enlaces por su nombre. Un bloque de código sin cerrar (streaming) se calla
@@ -234,7 +234,7 @@ function createReader(synth, handlers, pick, settings) {
       if (session !== mine || mine.started) return;
       stop();
       handlers.onNotice?.(
-        "El navegador no dejó que Jarvis hablara solo. Toca «Escuchar» en la respuesta.",
+        "El navegador no dejó que ERA hablara solo. Toca «Escuchar» en la respuesta.",
       );
     }, START_LIMIT_MS);
     let quiet = 0;
@@ -425,7 +425,7 @@ const BLOCKED = new Set(["not-allowed", "service-not-allowed"]);
 const RECOGNITION_NOTES = {
   blocked:
     "El navegador no deja usar el micrófono. Permítelo en los ajustes de Safari para este sitio.",
-  gesture: "Toca la pantalla para que Jarvis siga escuchando.",
+  gesture: "Toca la pantalla para que ERA siga escuchando.",
   "audio-capture": "No encuentro el micrófono.",
   network: "El reconocimiento de voz necesita internet.",
 };

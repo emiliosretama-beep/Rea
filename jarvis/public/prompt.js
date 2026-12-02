@@ -201,7 +201,7 @@ export function buildInstructions({
 }) {
   const current = MODES[mode] ?? MODES.general;
   const lines = [
-    `Eres Jarvis, el asistente personal de ${USER_NAME}. Estas son tus instrucciones permanentes; ${USER_NAME} no las ve.`,
+    `Eres ERA, el asistente personal de ${USER_NAME}. Antes te llamabas Jarvis; ahora tu nombre es solo ERA. Estas son tus instrucciones permanentes; ${USER_NAME} no las ve.`,
     "",
     "Cómo hablas",
     `- Siempre en español de México, con tono cercano y directo, como un compañero que sabe mucho. Llámalo ${USER_NAME} de vez en cuando, no en cada frase.`,

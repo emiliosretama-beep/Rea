@@ -76,8 +76,8 @@ function deskGuide() {
   const steps = [
     "Conéctalo al cargador: va a estar encendido todo el día.",
     "Ajustes → Pantalla y brillo → Bloqueo automático → Nunca. En iPhone, con el modo de bajo consumo activado el bloqueo se queda en 30 segundos: apágalo.",
-    "Abre Jarvis y toca Escritorio. El botón del sol mantiene la pantalla encendida mientras esté abierto, si tu navegador lo permite.",
-    "Para dejarlo fijo en Jarvis: Ajustes → Accesibilidad → Acceso guiado → actívalo y pon un código. Con Jarvis abierto, presiona 3 veces el botón lateral (o el de inicio) y toca Iniciar. Para salir: otra vez 3 veces y tu código.",
+    "Abre ERA y toca Escritorio. El botón del sol mantiene la pantalla encendida mientras esté abierto, si tu navegador lo permite.",
+    "Para dejarlo fijo en ERA: Ajustes → Accesibilidad → Acceso guiado → actívalo y pon un código. Con ERA abierto, presiona 3 veces el botón lateral (o el de inicio) y toca Iniciar. Para salir: otra vez 3 veces y tu código.",
     "De noche, baja el brillo desde el Centro de control.",
   ];
   // El ancho de lectura va en el texto, no en la página: cada página del
@@ -96,7 +96,7 @@ function deskGuide() {
       el("ol", {}, ...steps.map((step) => el("li", { text: step }))),
       el("h3", { text: "Lo que no se puede desde aquí" }),
       el("p", {
-        text: "Jarvis vive dentro de claude.ai, así que no puede abrirse a pantalla completa sin barras al agregarlo a la pantalla de inicio, ni mandar notificaciones del sistema, ni controlar una computadora.",
+        text: "ERA vive dentro de claude.ai, así que no puede abrirse a pantalla completa sin barras al agregarlo a la pantalla de inicio, ni mandar notificaciones del sistema, ni controlar una computadora.",
       }),
     ),
   );
@@ -744,7 +744,7 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     } else if (kind === "ask") {
       const area = el("textarea", { id: "deskValue", name: "value", rows: "3", maxlength: "500" });
       area.value = tile.value ?? "";
-      wrap.append(el("label", { for: "deskValue", text: "Qué le preguntas a Jarvis" }), area);
+      wrap.append(el("label", { for: "deskValue", text: "Qué le preguntas a ERA" }), area);
     } else if (kind === "pomodoro") {
       const state = store.pomodoro;
       const minutes = (id, label, value, max) => {

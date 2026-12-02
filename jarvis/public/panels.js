@@ -13,9 +13,9 @@ const SYNC_NOTES = {
 
 const EMPTY = {
   tasks:
-    "Sin tareas. Escribe una arriba o dile a Jarvis «anota comprar cartulina».",
+    "Sin tareas. Escribe una arriba o dile a ERA «anota comprar cartulina».",
   memories:
-    "Jarvis todavía no recuerda nada. Dile «recuerda que…» o escríbelo arriba.",
+    "ERA todavía no recuerda nada. Dile «recuerda que…» o escríbelo arriba.",
 };
 
 function taskRow(task) {
