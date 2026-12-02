@@ -8,7 +8,15 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { DurableObject } from "cloudflare:workers";
 import { MANDO_LIMITS } from "../public/mando.js";
-import { readIdea, readProject } from "../public/store.js";
+import { DESK_LIMITS } from "../public/desk.js";
+import {
+  deskTileUsable,
+  readDeskPage,
+  readDeskTile,
+  readIdea,
+  readPomodoro,
+  readProject,
+} from "../public/store.js";
 
 const MAX_TOKENS = 16000;
 const EFFORTS = new Set(["low", "medium", "high"]);
@@ -238,13 +246,24 @@ export function cleanState(raw) {
     .slice(0, MANDO_LIMITS.ideas)
     .map((idea) => readIdea(id(idea?.id), idea))
     .filter((idea) => idea.id && idea.text);
-  return { tasks, memories, projects, ideas };
+  const desk = {
+    pages: list(raw?.desk?.pages)
+      .slice(0, DESK_LIMITS.pages)
+      .map((page) => readDeskPage(id(page?.id), page))
+      .filter((page) => page.id && page.name),
+    tiles: list(raw?.desk?.tiles)
+      .slice(0, DESK_LIMITS.tiles)
+      .map((tile) => readDeskTile(id(tile?.id), tile))
+      .filter(deskTileUsable),
+    pomodoro: readPomodoro(raw?.desk?.pomodoro),
+  };
+  return { tasks, memories, projects, ideas, desk };
 }
 
 // Un solo objeto con todo el estado de Emilio.
 export class JarvisData extends DurableObject {
   async read() {
-    const empty = { tasks: [], memories: [], projects: [], ideas: [] };
+    const empty = cleanState({});
     return { ...empty, ...(await this.ctx.storage.get("state")) };
   }
 

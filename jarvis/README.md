@@ -22,6 +22,7 @@ la cuenta de Claude de quien la abre, sin API key.
 | Tareas    | Agregar, marcar y borrar, a mano o pidiéndoselo a Jarvis ("anota…", "ya hice…"). Todo borrado se puede deshacer. |
 | Memoria   | Datos que Jarvis recuerda entre conversaciones ("recuerda que…").                                                |
 | Mando     | El centro de mando de Emilio: proyectos con estado y siguiente paso, foco del día, ideas, skills y accesos.     |
+| Escritorio | Jarvis a pantalla completa para un iPad o iPhone de pie: páginas de botones, reloj, temporizador y editor.     |
 | Conversar | Un toque en el micrófono abre la conversación: cada mensaje se envía solo al hacer una pausa y Jarvis contesta.  |
 | Voz       | La voz del copiloto de Born to Rally: la mejor voz en español del dispositivo, con selector, prueba y volumen.   |
 | El núcleo | El sol de ERA animado: respira en reposo, gira al pensar y pulsa con cada trozo de texto que llega.              |
@@ -112,6 +113,38 @@ datos viven en la misma base que tareas y recuerdos, en
   prompt para Claude Code; el Worker lo importa para validar),
   `public/mandopanel.js` (la interfaz) y lo nuevo de `store.js`, `prompt.js` y
   `backend.js`.
+
+## Modo escritorio
+
+Para dejar un iPad o un iPhone viejo de pie en el escritorio, como un "stream
+deck" (idea tomada de OldPhoneDeck, adaptada a lo que se puede sin una Mac).
+Se abre con el botón de cuatro cuadritos.
+
+- **Páginas que se deslizan** (Enfoque, Proyectos, Skills, Accesos y una
+  Guía fija). La rejilla tiene 2 columnas en iPhone, 4 en iPad vertical y 6
+  en horizontal o escritorio; cada botón es chico, ancho o grande.
+- **Botones**: proyecto (copia su prompt para Claude Code), skill (copia su
+  prompt), enlace, «Preguntar a Jarvis» (le manda un texto fijo) y los widgets
+  reloj, temporizador de enfoque y foco del día.
+- **Temporizador de enfoque**: arco que se vacía; 25/5 minutos (se cambia en
+  el editor). El estado se guarda en la base, así que el iPad y el iPhone ven
+  el mismo. Al terminar: aviso, sonido y la voz de Jarvis (después de un
+  primer toque, porque Safari no deja sonar antes).
+- **Editar**: agregar, quitar y mover botones; cambiar tipo, texto, color,
+  icono y tamaño; crear, renombrar, mover y borrar páginas. Quitar se puede
+  deshacer. Todo va a la base (`data/users/<id>/jarvis/paginas`, `…/botones`,
+  `…/estado/pomodoro`) y llega a los otros dispositivos en segundos.
+- **Pantalla encendida**: botón del sol, con la Wake Lock API (Safari 16.4 o
+  más nuevo; en apps de la pantalla de inicio, desde iOS 18.4). Si la vista
+  no la permite, lo dice y remite a la guía (Bloqueo automático → Nunca y
+  Acceso guiado).
+- **Lo que no se puede** desde un artifact: pantalla completa sin barras al
+  agregarlo a inicio (vive dentro de claude.ai), notificaciones del sistema,
+  ni nada que controle una Mac (volumen, música, ventanas, OBS…).
+- **Código**: `public/desk.js` (tipos, colores, iconos, temporizador y páginas
+  por defecto, todo puro) y `public/deskview.js` (la interfaz). Las páginas
+  por defecto se siembran la primera vez que se abre, con ids fijos para que
+  dos dispositivos no las dupliquen.
 
 ## Versión independiente: manos libres
 

@@ -67,12 +67,13 @@ test("worker: /api pide la clave de Jarvis", async () => {
 
 test("worker: guarda tareas y memoria limpias", async () => {
   const empty = await fetch(`${BASE}/api/data`, { headers: auth });
-  assert.deepEqual(await empty.json(), {
-    tasks: [],
-    memories: [],
-    projects: [],
-    ideas: [],
-  });
+  const nothing = await empty.json();
+  assert.deepEqual(
+    { ...nothing, desk: undefined },
+    { tasks: [], memories: [], projects: [], ideas: [], desk: undefined },
+  );
+  assert.deepEqual(nothing.desk.pages, []);
+  assert.equal(nothing.desk.pomodoro.focusMin, 25);
   const put = await fetch(`${BASE}/api/data`, {
     method: "PUT",
     headers: { ...auth, "content-type": "application/json" },
@@ -116,7 +117,9 @@ test("worker: guarda tareas y memoria limpias", async () => {
     memories: [{ id: "m1", text: "Examen el viernes", createdAt: 7 }],
     projects: [],
     ideas: [],
+    desk: saved.desk,
   });
+  assert.deepEqual(saved.desk.tiles, []);
 });
 
 test("worker: guarda proyectos e ideas con las reglas de la página", async () => {
@@ -163,6 +166,35 @@ test("worker: guarda proyectos e ideas con las reglas de la página", async () =
   assert.deepEqual(saved.ideas, [
     { id: "i1", text: "Juego de karts", createdAt: 9 },
   ]);
+});
+
+test("worker: guarda el escritorio validado (páginas, botones y temporizador)", async () => {
+  const put = await fetch(`${BASE}/api/data`, {
+    method: "PUT",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({
+      tasks: [],
+      memories: [],
+      desk: {
+        pages: [{ id: "p1", name: "Enfoque", order: 10 }, { id: "p2", name: "" }],
+        tiles: [
+          { id: "t1", page: "p1", kind: "clock", size: "m", order: 1 },
+          { id: "t2", page: "p1", kind: "link", value: "javascript:x", order: 2 },
+          { id: "t3", page: "p1", kind: "inventado" },
+        ],
+        pomodoro: { phase: "break", running: true, endsAt: 99, breakMin: 10 },
+      },
+    }),
+  });
+  assert.equal(put.status, 200);
+  const { desk } = await (await fetch(`${BASE}/api/data`, { headers: auth })).json();
+  assert.deepEqual(desk.pages, [{ id: "p1", name: "Enfoque", order: 10 }]);
+  // El enlace con javascript: y el botón sin tipo se descartan.
+  assert.deepEqual(desk.tiles.map((tile) => [tile.id, tile.kind]), [["t1", "clock"]]);
+  assert.deepEqual(
+    [desk.pomodoro.phase, desk.pomodoro.running, desk.pomodoro.breakMin],
+    ["break", true, 10],
+  );
 });
 
 test("worker: el chat llega en streaming desde Claude", async () => {

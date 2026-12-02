@@ -18,6 +18,14 @@ import {
   sortProjects,
   statusKey,
 } from "./mando.js";
+import {
+  DESK_COLORS,
+  DESK_ICONS,
+  DESK_KINDS,
+  DESK_LIMITS,
+  DESK_SIZES,
+  POMODORO_DEFAULT,
+} from "./desk.js";
 
 export const STORE_LIMITS = {
   taskChars: 280,
@@ -126,6 +134,77 @@ export function cleanProjectPatch(patch = {}) {
   return clean;
 }
 
+// ---------- Modo escritorio (desk.js) ----------
+
+export function readDeskPage(id, data = {}) {
+  return {
+    id: String(id ?? ""),
+    name: cleanText(data.name, DESK_LIMITS.pageName),
+    order: Number(data.order) || 0,
+  };
+}
+
+const pickKey = (table, value, fallback) =>
+  Object.hasOwn(table, value) ? value : fallback;
+
+export function readDeskTile(id, data = {}) {
+  const kind = pickKey(DESK_KINDS, data.kind, "");
+  const value = cleanText(data.value, DESK_LIMITS.value);
+  return {
+    id: String(id ?? ""),
+    page: cleanText(data.page, 120),
+    order: Number(data.order) || 0,
+    kind,
+    label: cleanText(data.label, DESK_LIMITS.label),
+    color: pickKey(DESK_COLORS, data.color, "gris"),
+    icon: pickKey(DESK_ICONS, data.icon, "link"),
+    size: pickKey(DESK_SIZES, data.size, "s"),
+    value: kind === "link" ? safeLink(value) : value,
+  };
+}
+
+// Minutos entre 1 y el máximo; lo demás vuelve al valor por defecto.
+function minutesOr(value, fallback, max) {
+  const minutes = Math.round(Number(value));
+  return minutes >= 1 && minutes <= max ? minutes : fallback;
+}
+
+export function readPomodoro(data = {}) {
+  const focusMin = minutesOr(data.focusMin, POMODORO_DEFAULT.focusMin, 180);
+  const breakMin = minutesOr(data.breakMin, POMODORO_DEFAULT.breakMin, 60);
+  const phase = data.phase === "break" ? "break" : "focus";
+  const full = (phase === "break" ? breakMin : focusMin) * 60_000;
+  const running = data.running === true && Number(data.endsAt) > 0;
+  const left = Math.min(Math.max(Number(data.left) || 0, 0), full);
+  return {
+    phase,
+    running,
+    endsAt: running ? Number(data.endsAt) : 0,
+    left: left || full,
+    focusMin,
+    breakMin,
+  };
+}
+
+const DESK_READ = { pages: readDeskPage, tiles: readDeskTile };
+
+// Un botón sirve si tiene tipo y página, y un enlace, si su link es válido.
+export function deskTileUsable(tile) {
+  return Boolean(tile.id && tile.kind && tile.page) && (tile.kind !== "link" || Boolean(tile.value));
+}
+const sortByOrder = (list) =>
+  [...list].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+
+// Un botón sin tipo o sin página, o una página sin nombre, no se guarda.
+function checkDeskItem(kind, item) {
+  if (kind === "pages" && !item.name)
+    throw new StoreError("La página necesita un nombre.");
+  if (kind === "tiles" && (!item.kind || !item.page))
+    throw new StoreError("Ese botón no tiene tipo o página.");
+  if (kind === "tiles" && item.kind === "link" && !item.value)
+    throw new StoreError("El enlace tiene que empezar con https://");
+}
+
 function newIdea(id, text) {
   return { id, text, createdAt: Date.now() };
 }
@@ -141,7 +220,15 @@ export function createSessionStore(onChange = () => {}) {
   let memories = [];
   let projects = [];
   let ideas = [];
+  let desk = { pages: [], tiles: [] };
+  let pomodoro = { ...POMODORO_DEFAULT };
   const changed = () => onChange();
+  function upsertDesk(kind, item) {
+    const list = desk[kind];
+    const index = list.findIndex((entry) => entry.id === item.id);
+    if (index < 0) list.push(item);
+    else list[index] = item;
+  }
   const findProject = (id) => {
     const project = projects.find((item) => item.id === id);
     if (!project) throw new StoreError("Ese proyecto ya no existe.");
@@ -242,6 +329,42 @@ export function createSessionStore(onChange = () => {}) {
       if (!ideas.some((item) => item.id === idea.id)) ideas.push({ ...idea });
       changed();
     },
+    get deskPages() {
+      return sortByOrder(desk.pages);
+    },
+    get deskTiles() {
+      return sortByOrder(desk.tiles);
+    },
+    get pomodoro() {
+      return { ...pomodoro };
+    },
+    // `kind`: "pages" o "tiles". Sin id, crea uno nuevo.
+    async saveDeskItem(kind, item) {
+      const clean = DESK_READ[kind](item.id || localId(), item);
+      checkDeskItem(kind, clean);
+      if (!desk[kind].some((entry) => entry.id === clean.id))
+        checkRoom(desk[kind], DESK_LIMITS[kind], kind === "pages" ? "páginas" : "botones");
+      upsertDesk(kind, clean);
+      changed();
+      return clean;
+    },
+    async removeDeskItems(kind, ids) {
+      const removed = desk[kind].filter((entry) => ids.includes(entry.id));
+      desk[kind] = desk[kind].filter((entry) => !ids.includes(entry.id));
+      changed();
+      return removed;
+    },
+    // Vuelve a poner lo borrado, o siembra las páginas por defecto.
+    async restoreDesk({ pages = [], tiles = [] }) {
+      for (const page of pages) upsertDesk("pages", readDeskPage(page.id, page));
+      for (const tile of tiles) upsertDesk("tiles", readDeskTile(tile.id, tile));
+      changed();
+    },
+    async setPomodoro(state) {
+      pomodoro = readPomodoro(state);
+      changed();
+      return { ...pomodoro };
+    },
     retry() {},
     // Para la versión con servidor (sitestore.js): todo el estado de una vez.
     snapshot: () => ({
@@ -249,6 +372,11 @@ export function createSessionStore(onChange = () => {}) {
       memories: memories.map((memory) => ({ ...memory })),
       projects: projects.map((project) => ({ ...project })),
       ideas: ideas.map((idea) => ({ ...idea })),
+      desk: {
+        pages: desk.pages.map((page) => ({ ...page })),
+        tiles: desk.tiles.map((tile) => ({ ...tile })),
+        pomodoro: { ...pomodoro },
+      },
     }),
     replace(state) {
       tasks = state.tasks.map((task) => ({ ...task }));
@@ -259,6 +387,15 @@ export function createSessionStore(onChange = () => {}) {
       ideas = (state.ideas ?? [])
         .map((idea) => readIdea(idea?.id, idea))
         .filter((idea) => idea.id && idea.text);
+      desk = {
+        pages: (state.desk?.pages ?? [])
+          .map((page) => readDeskPage(page?.id, page))
+          .filter((page) => page.id && page.name),
+        tiles: (state.desk?.tiles ?? [])
+          .map((tile) => readDeskTile(tile?.id, tile))
+          .filter(deskTileUsable),
+      };
+      pomodoro = readPomodoro(state.desk?.pomodoro);
       changed();
     },
   };
@@ -406,8 +543,33 @@ export function createCloudStore(db, userId, onChange = () => {}) {
       ref: root.collection("ideas"),
       read: (doc) => readIdea(doc.id, doc.data() ?? {}),
     },
+    deskPages: {
+      ref: root.collection("paginas"),
+      read: (doc) => readDeskPage(doc.id, doc.data() ?? {}),
+      keep: (page) => page.name,
+    },
+    deskTiles: {
+      ref: root.collection("botones"),
+      read: (doc) => readDeskTile(doc.id, doc.data() ?? {}),
+      keep: deskTileUsable,
+    },
+    // Un solo documento, "pomodoro"; se valida al leerlo (readPomodoro).
+    deskState: {
+      ref: root.collection("estado"),
+      read: (doc) => ({ id: doc.id, data: doc.data() ?? {} }),
+      keep: (entry) => entry.id === "pomodoro",
+    },
   };
-  const state = { tasks: [], memories: [], projects: [], ideas: [] };
+  const state = {
+    tasks: [],
+    memories: [],
+    projects: [],
+    ideas: [],
+    deskPages: [],
+    deskTiles: [],
+    deskState: [],
+  };
+  const DESK_STATE_KEY = { pages: "deskPages", tiles: "deskTiles" };
   const write = createWriter();
   const watch = watchCollections(collections, state, onChange);
   const taskDoc = (id) => collections.tasks.ref.doc(id);
@@ -515,6 +677,54 @@ export function createCloudStore(db, userId, onChange = () => {}) {
     async restoreIdea(idea) {
       const { id, ...data } = idea;
       await write(id, () => ideaDoc(id).set(data));
+    },
+    get deskPages() {
+      return sortByOrder(state.deskPages);
+    },
+    get deskTiles() {
+      return sortByOrder(state.deskTiles);
+    },
+    get pomodoro() {
+      const saved = state.deskState.find((entry) => entry.id === "pomodoro");
+      return saved ? readPomodoro(saved.data) : { ...POMODORO_DEFAULT };
+    },
+    async saveDeskItem(kind, item) {
+      const list = state[DESK_STATE_KEY[kind]];
+      const ref = collections[DESK_STATE_KEY[kind]].ref;
+      const doc = item.id ? ref.doc(item.id) : ref.doc();
+      const clean = DESK_READ[kind](doc.id, item);
+      checkDeskItem(kind, clean);
+      if (!list.some((entry) => entry.id === clean.id))
+        checkRoom(list, DESK_LIMITS[kind], kind === "pages" ? "páginas" : "botones");
+      const { id, ...data } = clean;
+      await write(id, () => doc.set(data));
+      return clean;
+    },
+    async removeDeskItems(kind, ids) {
+      const ref = collections[DESK_STATE_KEY[kind]].ref;
+      const removed = state[DESK_STATE_KEY[kind]].filter((entry) =>
+        ids.includes(entry.id),
+      );
+      for (const item of removed) await write(item.id, () => ref.doc(item.id).delete());
+      return removed;
+    },
+    // De a pocos a la vez: muchas escrituras juntas agotan el límite de la base.
+    async restoreDesk({ pages = [], tiles = [] }) {
+      const jobs = [
+        ...pages.map((page) => ["pages", readDeskPage(page.id, page)]),
+        ...tiles.map((tile) => ["tiles", readDeskTile(tile.id, tile)]),
+      ];
+      for (let i = 0; i < jobs.length; i += 6)
+        await Promise.all(
+          jobs.slice(i, i + 6).map(([kind, { id, ...data }]) =>
+            write(id, () => collections[DESK_STATE_KEY[kind]].ref.doc(id).set(data)),
+          ),
+        );
+    },
+    async setPomodoro(next) {
+      const clean = readPomodoro(next);
+      await write("pomodoro", () => collections.deskState.ref.doc("pomodoro").set(clean));
+      return clean;
     },
     retry: () => watch.retry(),
   };

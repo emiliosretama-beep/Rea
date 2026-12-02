@@ -432,6 +432,178 @@ await scenario(
   },
 );
 
+// ---------- Modo escritorio ----------
+
+const deskCols = (page) =>
+  page.evaluate(
+    () =>
+      getComputedStyle(document.querySelector(".desk-page .desk-grid"))
+        .gridTemplateColumns.split(" ").length,
+  );
+
+await scenario("escritorio-390", { ...PHONE, fake: {} }, async (page, shot) => {
+  await online(page);
+  await seedProjects(page);
+  await page.click("#openDesk");
+  await page.waitForSelector(".tile--pomodoro");
+  // Se siembran las páginas por defecto y abre en Enfoque.
+  await page.waitForFunction(() => document.querySelectorAll(".desk-tab").length === 5);
+  assert.equal(await text(page, '.desk-tab[aria-pressed="true"]'), "Enfoque");
+  assert.equal(await deskCols(page), 2);
+  assert.match(await text(page, ".clock-time"), /^\d{2}:\d{2}$/);
+  assert.match(await text(page, ".clock-date"), /^[A-ZÁÉÍÓÚ][a-záéíóú]+, \d+ de [a-z]+$/);
+  assert.match(await text(page, ".tile--focus"), /ERA Studio/);
+
+  // Temporizador: empieza, corre y se pausa; el estado se guarda en la base.
+  await page.click('[data-pomo="start"]');
+  await page.waitForSelector(".tile--pomodoro.is-running");
+  await page.waitForFunction(
+    () => document.querySelector("[data-pomo-left]").textContent !== "25:00",
+    null,
+    { timeout: 4000 },
+  );
+  await page.click('[data-pomo="pause"]');
+  await page.waitForSelector('[data-pomo="start"]');
+  assert.match(await text(page, '[data-pomo="start"]'), /Seguir/);
+  assert.deepEqual(await smallTargets(page), []);
+  await calm(page);
+  await shot("28-escritorio-390");
+
+  // Página Proyectos: el botón copia el prompt del proyecto.
+  await page.click('.desk-tab[data-goto="p-proyectos"]');
+  await page.waitForFunction(
+    () => document.querySelector('.desk-tab[aria-pressed="true"]').textContent === "Proyectos",
+  );
+  assert.equal(await count(page, '[data-page="p-proyectos"] .tile--project'), 2);
+  await page.click('[data-page="p-proyectos"] .tile--project .tile-hit');
+  await page.waitForFunction(
+    () =>
+      !document.querySelector("#deskCopy").hidden ||
+      /copiado/.test(document.querySelector("#toast").textContent),
+  );
+  if (!(await page.isHidden("#deskCopy"))) {
+    assert.match(await page.inputValue("#deskCopyArea"), /^Lee memoria\/inicio\.md y memoria\/proyectos\/born-to-rally\.md/);
+    await page.click("#deskCopyClose");
+  }
+
+  // Editar: agregar un enlace, moverlo, quitarlo y deshacer.
+  await page.click("#deskEdit");
+  await page.waitForSelector('[data-page="p-proyectos"] .tile-add');
+  await page.click('[data-page="p-proyectos"] .tile-add');
+  await page.selectOption("#deskKind", "link");
+  await page.fill("#deskValue", "http://sin-https.com");
+  await page.fill("#deskLabel", "Mi itch");
+  await page.click('#deskSheet [type="submit"]');
+  await page.waitForSelector("#toast:not([hidden])");
+  assert.match(await text(page, "#toast"), /https/);
+  await page.fill("#deskValue", "https://eragames.itch.io");
+  await page.click('#desk-color-verde', { force: true });
+  await page.click('#deskSheet [type="submit"]');
+  await page.waitForSelector("#deskSheet", { state: "hidden" });
+  const labels = () =>
+    page.$$eval('[data-page="p-proyectos"] .tile-label', (nodes) => nodes.map((node) => node.textContent));
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('[data-page="p-proyectos"] .tile-label')].some((node) => node.textContent === "Mi itch"),
+  );
+  assert.deepEqual(await labels(), ["Born to Rally", "ERA Studio", "Mi itch"]);
+  await page
+    .locator('[data-page="p-proyectos"] .tile', { hasText: "Mi itch" })
+    .locator('[data-edit="back"]')
+    .click();
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('[data-page="p-proyectos"] .tile-label')][1]?.textContent === "Mi itch",
+  );
+  await calm(page);
+  await shot("29-escritorio-editar-390");
+  await page
+    .locator('[data-page="p-proyectos"] .tile', { hasText: "Mi itch" })
+    .locator('[data-edit="remove"]')
+    .click();
+  await page.waitForFunction(
+    () => !document.querySelector('[data-page="p-proyectos"]').textContent.includes("Mi itch"),
+  );
+  await page.click("#toast button");
+  await page.waitForFunction(() =>
+    document.querySelector('[data-page="p-proyectos"]').textContent.includes("Mi itch"),
+  );
+
+  // Páginas: crear, renombrar y borrar.
+  await page.click("#deskPageAdd");
+  await page.waitForFunction(() => document.querySelectorAll(".desk-tab").length === 6);
+  await page.fill("#deskPageName", "Videos");
+  await page.press("#deskPageName", "Enter");
+  await page.locator("#deskPageName").blur();
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll(".desk-tab")].some((tab) => tab.textContent === "Videos"),
+  );
+  await page.click("#deskPageRemove");
+  await page.waitForFunction(() => document.querySelectorAll(".desk-tab").length === 5);
+  assert.deepEqual(await smallTargets(page), []);
+  await page.click("#deskEdit");
+
+  // Escape cierra el escritorio y la app vuelve a responder.
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#desk", { state: "hidden" });
+  assert.equal(await page.evaluate(() => document.querySelector("#shell").inert), false);
+  // Lo editado se quedó guardado: al volver a abrir sigue ahí.
+  await page.click("#openDesk");
+  await page.click('.desk-tab[data-goto="p-proyectos"]');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-page="p-proyectos"]').textContent.includes("Mi itch"),
+  );
+});
+
+await scenario(
+  "escritorio-ipad",
+  { width: 820, height: 1180, mobile: true, scale: 2, fake: {} },
+  async (page, shot) => {
+    await online(page);
+    await seedProjects(page);
+    // Un temporizador que termina en un segundo y medio: debe avisar.
+    await page.evaluate(() => {
+      const docs = JSON.parse(localStorage.getItem("__fake_claude_db__") ?? "{}");
+      docs["data/users/u_fake1/jarvis/estado/pomodoro"] = {
+        phase: "focus",
+        running: true,
+        endsAt: Date.now() + 1500,
+        left: 1500,
+        focusMin: 25,
+        breakMin: 5,
+      };
+      localStorage.setItem("__fake_claude_db__", JSON.stringify(docs));
+    });
+    await page.reload();
+    await online(page);
+    await page.click("#openDesk");
+    await page.waitForSelector(".tile--pomodoro");
+    assert.equal(await deskCols(page), 4);
+    await page.waitForSelector(".tile--pomodoro.is-done", { timeout: 6000 });
+    assert.match(await text(page, ".pomo-phase"), /Terminó/);
+    assert.match(await text(page, "#toast"), /Terminó tu bloque de enfoque/);
+    assert.match(await text(page, '[data-pomo="next"]'), /Empezar descanso/);
+    await page.click('[data-pomo="next"]');
+    await page.waitForSelector(".tile--pomodoro.is-running.is-break");
+    await calm(page);
+    await shot("30-escritorio-ipad");
+  },
+);
+
+await scenario("escritorio-360-cabecera", { ...SMALL, fake: {} }, async (page) => {
+  await online(page);
+  // Con la conversación abierta caben los botones de arriba sin encimarse.
+  await say(page, "hola");
+  await settled(page);
+  const boxes = await page.evaluate(() => {
+    const brand = document.querySelector(".brand").getBoundingClientRect();
+    const tools = [...document.querySelectorAll(".top-actions > button")]
+      .filter((node) => node.offsetParent !== null)
+      .map((node) => node.getBoundingClientRect());
+    return { brandRight: brand.right, firstTool: Math.min(...tools.map((box) => box.left)), lastTool: Math.max(...tools.map((box) => box.right)) };
+  });
+  assert.ok(boxes.brandRight <= boxes.firstTool, `la marca (${boxes.brandRight}) choca con los botones (${boxes.firstTool})`);
+  assert.ok(boxes.lastTool <= 360, `los botones se salen: ${boxes.lastTool}`);
+});
+
 await scenario(
   "marcadores-390",
   { ...PHONE, fake: { tools: false } },

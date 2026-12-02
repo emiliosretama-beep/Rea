@@ -20,6 +20,8 @@ const { AskError, createBackend, createRunner, runMarkers, splitMarkers } =
   await import("../public/backend.js");
 const { projectPrompt, safeLink, skillHints, skillPrompt, SKILLS, statusKey } =
   await import("../public/mando.js");
+const desk = await import("../public/desk.js");
+const { readDeskTile, readPomodoro } = await import("../public/store.js");
 const { rankVoices, scoreVoice, speechChunks, speechText, voiceLabel } =
   await import("../public/voice.js");
 const { afterWakeWord, glue, withoutSent } = await import("../public/talk.js");
@@ -485,6 +487,123 @@ test("marcadores: ideas y proyectos con «número | texto»", async () => {
   assert.equal(rally.focus, true);
   assert.equal(studio.focus, false);
   assert.match(failed.at(-1), /No se pudo: Estado desconocido/);
+});
+
+// ---------- Modo escritorio ----------
+
+test("escritorio: el temporizador de enfoque arranca, pausa, termina y cambia de fase", () => {
+  const { POMODORO_DEFAULT: base } = desk;
+  const started = desk.pomodoroStart(base, 1000);
+  assert.equal(started.running, true);
+  assert.equal(started.endsAt, 1000 + 25 * 60_000);
+  assert.equal(desk.pomodoroLeft(started, 61_000), 25 * 60_000 - 60_000);
+  const paused = desk.pomodoroPause(started, 61_000);
+  assert.equal(paused.running, false);
+  assert.equal(paused.left, 24 * 60_000);
+  // Seguir retoma lo que quedaba, no empieza de cero.
+  const resumed = desk.pomodoroStart(paused, 100_000);
+  assert.equal(resumed.endsAt, 100_000 + 24 * 60_000);
+  assert.equal(desk.pomodoroFinished(resumed, resumed.endsAt - 1), false);
+  assert.equal(desk.pomodoroFinished(resumed, resumed.endsAt), true);
+  assert.equal(desk.pomodoroLeft(resumed, resumed.endsAt + 5000), 0);
+  const rest = desk.pomodoroSwitch(resumed);
+  assert.deepEqual([rest.phase, rest.running, rest.left], ["break", false, 5 * 60_000]);
+  assert.equal(desk.pomodoroReset(paused).left, 25 * 60_000);
+});
+
+test("escritorio: páginas por defecto con ids fijos y botones que funcionan", () => {
+  const projects = [
+    { id: "born-to-rally", name: "Born to Rally", group: "juego" },
+    { id: "era-studio", name: "ERA Studio", group: "negocio" },
+  ];
+  const { pages, tiles } = desk.defaultDesk(projects);
+  assert.deepEqual(pages.map((page) => page.name), ["Enfoque", "Proyectos", "Skills", "Accesos"]);
+  assert.equal(new Set(tiles.map((tile) => tile.id)).size, tiles.length, "ids únicos");
+  assert.deepEqual(desk.defaultDesk(projects), { pages, tiles }, "siempre igual");
+  const enfoque = tiles.filter((tile) => tile.page === "p-enfoque").map((tile) => tile.kind);
+  assert.deepEqual(enfoque, ["clock", "pomodoro", "focus", "ask", "ask"]);
+  const rally = tiles.find((tile) => tile.value === "born-to-rally");
+  assert.deepEqual([rally.kind, rally.color, rally.icon], ["project", "era", "game"]);
+  const skills = new Set(SKILLS.flatMap((group) => group.items).map((skill) => skill.name));
+  for (const tile of tiles.filter((item) => item.kind === "skill"))
+    assert.ok(skills.has(tile.value), `${tile.value} existe`);
+  for (const tile of tiles.filter((item) => item.kind === "link"))
+    assert.match(tile.value, /^https:\/\//);
+  // Todo lo sembrado pasa la validación del almacén tal cual.
+  for (const tile of tiles) assert.deepEqual(readDeskTile(tile.id, tile), tile);
+});
+
+test("escritorio: lo que llega de la base se valida campo por campo", () => {
+  const odd = readDeskTile("x", {
+    page: "p1",
+    kind: "link",
+    value: "javascript:alert(1)",
+    color: "fucsia",
+    icon: "bomba",
+    size: "xl",
+    label: "  Mi   enlace ",
+  });
+  assert.deepEqual(
+    [odd.value, odd.color, odd.icon, odd.size, odd.label],
+    ["", "gris", "link", "s", "Mi enlace"],
+  );
+  assert.equal(readDeskTile("y", { kind: "nada", page: "p1" }).kind, "");
+  const pomo = readPomodoro({ phase: "raro", running: true, endsAt: 0, focusMin: 999, left: -5 });
+  assert.deepEqual(
+    [pomo.phase, pomo.running, pomo.focusMin, pomo.left],
+    ["focus", false, 25, 25 * 60_000],
+  );
+});
+
+test("store de sesión: páginas y botones del escritorio, con deshacer", async () => {
+  const store = createSessionStore();
+  const page = await store.saveDeskItem("pages", { name: "Videos", order: 10 });
+  const tile = await store.saveDeskItem("tiles", {
+    page: page.id,
+    kind: "link",
+    value: "https://eragames.itch.io",
+    label: "itch",
+    order: 10,
+  });
+  assert.equal(store.deskTiles[0].label, "itch");
+  await assert.rejects(
+    () => store.saveDeskItem("tiles", { page: page.id, kind: "link", value: "http://x.com" }),
+    /https/,
+  );
+  await assert.rejects(() => store.saveDeskItem("tiles", { page: page.id }), StoreError);
+  await assert.rejects(() => store.saveDeskItem("pages", { name: " " }), StoreError);
+  await store.saveDeskItem("tiles", { ...tile, color: "verde" });
+  assert.equal(store.deskTiles.length, 1);
+  assert.equal(store.deskTiles[0].color, "verde");
+  const removed = await store.removeDeskItems("tiles", [tile.id]);
+  assert.equal(store.deskTiles.length, 0);
+  await store.restoreDesk({ tiles: removed });
+  assert.equal(store.deskTiles.length, 1);
+  await store.setPomodoro(desk.pomodoroStart(store.pomodoro, 5));
+  assert.equal(store.pomodoro.running, true);
+  const copy = createSessionStore();
+  copy.replace({ tasks: [], memories: [], ...store.snapshot() });
+  assert.equal(copy.deskPages[0].name, "Videos");
+  assert.equal(copy.deskTiles[0].color, "verde");
+  assert.equal(copy.pomodoro.running, true);
+});
+
+test("store con db: el escritorio vive en data/users/<id>/jarvis", async () => {
+  const store = await createStore(() => {});
+  await tick();
+  await store.restoreDesk(desk.defaultDesk([]));
+  await store.setPomodoro(desk.pomodoroStart(store.pomodoro, 1000));
+  await tick();
+  assert.equal(store.deskPages.length, 4);
+  assert.equal(store.pomodoro.running, true);
+  const db = await globalThis.claude.use("db");
+  const root = db.collection("data/users/u_fake1").doc("jarvis");
+  assert.equal((await root.collection("paginas").get()).size, 4);
+  assert.ok((await root.collection("botones").get()).size >= 5);
+  assert.equal((await root.collection("estado").doc("pomodoro").get()).data().running, true);
+  for (const page of store.deskPages) await root.collection("paginas").doc(page.id).delete();
+  for (const tile of store.deskTiles) await root.collection("botones").doc(tile.id).delete();
+  await root.collection("estado").doc("pomodoro").delete();
 });
 
 // ---------- Conexión con Claude (visor simulado) ----------

@@ -25,6 +25,13 @@ Proyectos tocados: todos (notas creadas). Ver [[inicio]].
   copiados del panel. Pruebas: 39 unitarias, 8 del Worker, 3 del sitio y 17 de
   navegador, todas en verde. Ver [[jarvis]].
 
+- **Logo oficial de ERA** (el que mandó Emilio) en el Centro de mando y en
+  Jarvis DEV, sobre placa blanca porque su R azul no se ve sobre la noche. Ver [[marca]].
+- **Modo escritorio, fase A** en Jarvis DEV (pedido desde el chat de videos y
+  confirmado aquí): páginas deslizables, editor, reloj, temporizador de enfoque
+  compartido, foco del día, pantalla encendida (Wake Lock) y guía. Pruebas: 44
+  unitarias, 9 Worker, 3 sitio, 20 navegador.
+
 ## Decisiones
 - Nada inventado: lo desconocido va como `❓ por confirmar`.
 - El panel guarda proyectos e ideas en su base de datos (editable desde el iPhone);
@@ -36,6 +43,9 @@ Proyectos tocados: todos (notas creadas). Ver [[inicio]].
 
 ## Quedó pendiente
 - [ ] Emilio: probar Jarvis DEV en iPhone y aprobar (o no) pasarlo a la estable.
+- [ ] Modo escritorio fase B (notas a mano, pendientes por proyecto) y fase C
+      (botón Claude y enlaces a Claude Code, verificados en el iPhone).
+- [ ] Probar en Safari real: Wake Lock, sonido del temporizador y deslizar páginas.
 - [ ] Fusionar la rama a `master` (si no, los chats nuevos no ven `memoria/`).
 - [ ] Emilio: estado real y siguiente paso de cada juego; ¿44meterfrontage = FRENTE 44?;
       ¿<https://eragames.itch.io> es su perfil?

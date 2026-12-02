@@ -1588,6 +1588,595 @@ label.row-main {
   overflow-wrap: anywhere;
 }
 
+/* ---------- Modo escritorio (deskview.js) ---------- */
+
+/* Tapa toda la app: es para dejar el iPad de pie y verlo de lejos. */
+.desk {
+  position: fixed;
+  inset: 0;
+  z-index: 25; /* bajo el aviso flotante (30) */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter-r)
+    calc(12px + env(safe-area-inset-bottom, 0px)) var(--gutter-l);
+  background: var(--noche);
+}
+.desk[hidden] {
+  display: none;
+}
+.desk-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.desk-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+#deskAwake.is-on {
+  color: var(--amanecer);
+  border-color: color-mix(in srgb, var(--amanecer) 55%, var(--linea));
+}
+#deskEdit[aria-pressed="true"] {
+  background: var(--era);
+  border-color: var(--era);
+  color: var(--sobre-era);
+}
+/* Pestañas de página: en teléfono, una fila propia que se desliza. */
+.desk-tabs {
+  order: 3;
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.desk-tabs::-webkit-scrollbar {
+  display: none;
+}
+.desk-tab {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  align-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tenue);
+  font: 600 14px/1 var(--f-display);
+  letter-spacing: 0.03em;
+  touch-action: manipulation;
+}
+.desk-tab[aria-pressed="true"] {
+  background: var(--panel-alto);
+  border-color: color-mix(in srgb, var(--era) 55%, var(--linea));
+  color: var(--texto);
+}
+.desk-pagetools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.desk-pagetools[hidden] {
+  display: none;
+}
+.desk-pagetools input {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 16px;
+}
+.desk-pagetools button:disabled {
+  opacity: 0.4;
+}
+.desk-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tenue);
+}
+.desk-copy {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.desk-copy[hidden] {
+  display: none;
+}
+.desk-copy p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tenue);
+}
+.desk-copy textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--noche);
+  font: 14px/1.45 var(--f-mono);
+  color: var(--texto);
+}
+.desk-copy button {
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 14px;
+  align-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  font: 600 13px/1 var(--f-display);
+}
+/* Carrusel de páginas: una por pantalla, con imán. */
+.desk-pages {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.desk-pages::-webkit-scrollbar {
+  display: none;
+}
+.desk-page {
+  flex: 0 0 100%;
+  min-width: 0;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding-bottom: 8px;
+}
+/* 2 columnas en iPhone, 4 en iPad vertical, 6 en horizontal y escritorio. */
+.desk-grid {
+  --cols: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(112px, auto);
+  grid-auto-flow: row dense;
+  gap: 10px;
+}
+@media (min-width: 600px) {
+  .desk-grid {
+    --cols: 4;
+    gap: 14px;
+    grid-auto-rows: minmax(140px, auto);
+  }
+  .desk-tabs {
+    order: 0;
+    flex: 1 1 auto;
+  }
+}
+@media (min-width: 1024px) {
+  .desk-grid {
+    --cols: 6;
+  }
+}
+.tile {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--tile) 35%, var(--linea));
+  border-radius: 20px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--tile) 16%, var(--panel)),
+    var(--panel) 70%
+  );
+  overflow: hidden;
+}
+.tile--m {
+  grid-column: span 2;
+}
+.tile--l {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.tile-hit {
+  flex: 1;
+  margin: -14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  text-align: left;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform 0.14s var(--ease-out);
+}
+.tile:has(.tile-hit:active) {
+  transform: scale(0.97);
+  transition: transform 0.12s var(--ease-out);
+}
+.tile-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tile) 20%, transparent);
+  color: var(--tile);
+}
+.tile-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+.tile-label {
+  font: 600 16px/1.2 var(--f-display);
+  overflow-wrap: anywhere;
+}
+.tile-sub,
+.tile-kicker {
+  font-size: 12.5px;
+  color: var(--tenue);
+}
+.tile-kicker {
+  font: 600 11px/1 var(--f-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amanecer);
+}
+/* Reloj: cifras grandes de ancho fijo, legibles a 2 metros. */
+.tile--clock {
+  justify-content: center;
+}
+.clock-time {
+  font: 600 clamp(44px, 14vw, 88px) / 1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.clock-date {
+  font-size: 15px;
+  color: var(--tenue);
+}
+.focus-tile-name {
+  font: 600 20px/1.2 var(--f-display);
+}
+.focus-tile-next {
+  font-size: 14.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.tile--focus .pomo-btn {
+  margin-top: auto;
+}
+/* Temporizador: un arco tipo tacómetro que se vacía. */
+.tile--pomodoro {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.pomo-dial {
+  position: relative;
+  width: min(100%, 220px);
+  aspect-ratio: 1;
+}
+.pomo-svg,
+.pomo-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pomo-ring {
+  transform: rotate(-90deg);
+}
+.pomo-track,
+.pomo-arc {
+  fill: none;
+  stroke-width: 7;
+}
+.pomo-track {
+  stroke: var(--linea);
+}
+.pomo-arc {
+  stroke: var(--tenue);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s linear;
+}
+.is-running .pomo-arc {
+  stroke: var(--era);
+}
+.is-running.is-break .pomo-arc {
+  stroke: var(--bien);
+}
+.is-done .pomo-arc {
+  stroke: var(--amanecer);
+}
+.pomo-read {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 2px;
+}
+.pomo-phase {
+  font: 600 12px/1 var(--f-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+.is-done .pomo-phase {
+  color: var(--amanecer);
+}
+.pomo-left {
+  font: 600 clamp(36px, 11vw, 56px) / 1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+}
+.pomo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.pomo-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  align-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto);
+  font: 600 14px/1 var(--f-display);
+  letter-spacing: 0.03em;
+  touch-action: manipulation;
+  transition: transform 0.12s var(--ease-out);
+}
+.pomo-btn:active {
+  transform: scale(0.96);
+}
+.pomo-btn--main {
+  border-color: var(--era);
+  background: var(--era);
+  color: var(--sobre-era);
+}
+.pomo-btn .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-done .pomo-dial {
+    animation: pomo-done 1.2s var(--ease-soft) 3;
+  }
+}
+@keyframes pomo-done {
+  50% {
+    transform: scale(1.04);
+  }
+}
+.desk-empty {
+  grid-column: 1 / -1;
+  margin: 24px 0;
+  color: var(--tenue);
+  text-align: center;
+}
+/* Modo Editar: el nombre del botón queda arriba, a la vista, y sus cuatro
+   controles abajo; por eso los botones crecen un poco mientras se edita. */
+.is-editing .desk-grid {
+  grid-auto-rows: minmax(176px, auto);
+}
+.is-editing .tile-hit {
+  flex: none;
+  justify-content: flex-start;
+}
+.is-editing .tile > :not(.tile-edit) {
+  opacity: 0.55;
+}
+.is-editing .tile .tile-label,
+.is-editing .tile .tile-hit {
+  opacity: 1;
+}
+.tile-edit {
+  margin-top: auto;
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, 44px);
+  grid-template-rows: repeat(2, 44px);
+  gap: 8px;
+}
+/* En los anchos caben los cuatro en una fila. */
+.tile--m .tile-edit,
+.tile--l .tile-edit {
+  grid-template-columns: repeat(4, 44px);
+  grid-template-rows: 44px;
+}
+.tile-edit button {
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--panel-alto);
+  color: var(--texto);
+  touch-action: manipulation;
+}
+.tile-edit button:active {
+  transform: scale(0.94);
+}
+.tile-add {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-style: dashed;
+  background: transparent;
+  color: var(--tenue);
+  font: 600 14px/1.2 var(--f-display);
+  --tile: var(--tenue);
+}
+/* Hoja del editor de un botón. */
+.desk-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 26;
+  max-height: 86dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 14px;
+  padding: 18px var(--gutter-r) calc(18px + env(safe-area-inset-bottom, 0px))
+    var(--gutter-l);
+  border-top: 1px solid var(--linea);
+  border-radius: 22px 22px 0 0;
+  background: var(--panel);
+  box-shadow: 0 -24px 60px -24px rgba(0, 0, 0, 0.7);
+}
+.desk-sheet[hidden] {
+  display: none;
+}
+@media (min-width: 600px) {
+  .desk-sheet {
+    left: 50%;
+    right: auto;
+    width: min(560px, 100%);
+    transform: translateX(-50%);
+  }
+}
+.desk-sheet h3 {
+  margin: 0;
+  font: 600 18px/1.2 var(--f-display);
+}
+.sheet-row,
+.sheet-value {
+  display: grid;
+  gap: 6px;
+}
+.sheet-row label,
+.sheet-value label,
+.picks legend,
+.sheet-kind {
+  font-size: 13px;
+  color: var(--tenue);
+}
+.sheet-kind {
+  margin: 0;
+}
+.sheet-row select,
+.sheet-row input,
+.sheet-value select,
+.sheet-value input,
+.sheet-value textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--noche);
+  font-size: 16px;
+  color: var(--texto);
+}
+.sheet-minutes {
+  display: grid;
+  gap: 4px;
+}
+.picks {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.picks legend {
+  margin-bottom: 6px;
+}
+.pick {
+  position: relative;
+  min-width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+}
+.pick:has(input:checked) {
+  border-color: var(--texto);
+  box-shadow: 0 0 0 2px var(--era);
+}
+.pick:has(input:focus-visible) {
+  outline: 2px solid var(--amanecer);
+  outline-offset: 2px;
+}
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.pick-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+.pick--size {
+  padding: 0 14px;
+  font-size: 14px;
+}
+.sheet-actions {
+  display: flex;
+  gap: 8px;
+}
+.sheet-actions .btn-era {
+  margin: 0;
+}
+.sheet-cancel {
+  min-height: 44px;
+  padding: 0 16px;
+  align-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  font: 600 14px/1 var(--f-display);
+}
+/* Página de guía: texto para leer con calma. */
+.desk-guide-body {
+  max-width: 62ch;
+  line-height: 1.55;
+}
+.desk-guide h3 {
+  margin: 8px 0 10px;
+  font: 600 18px/1.25 var(--f-display);
+}
+.desk-guide ol {
+  margin: 0 0 18px;
+  padding-left: 22px;
+  display: grid;
+  gap: 10px;
+}
+.desk-guide p {
+  margin: 0;
+  color: var(--tenue);
+}
+
 /* ---------- Clave de Jarvis (versión independiente) ---------- */
 
 .gate {
@@ -1727,6 +2316,15 @@ label.row-main {
             </div>
           </div>
           <div class="top-actions">
+            <button
+              class="tool"
+              id="openDesk"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Modo escritorio: botones y widgets"
+            >
+              <span class="tool-label tool-label--wide">Escritorio</span>
+            </button>
             <button
               class="tool"
               id="openMando"
@@ -1987,6 +2585,71 @@ label.row-main {
           <p class="pane-hint" id="voiceNote"></p>
         </section>
       </aside>
+
+      <section
+        class="desk"
+        id="desk"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deskTitle"
+        hidden
+      >
+        <header class="desk-top">
+          <span class="logo-placa"
+            ><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMkAAABgCAMAAACAC6YRAAAAwFBMVEUbJmplCGUoLpB5bGyeMDCkLVrbOCKhXS7/AH//f38/Pz/rTB///wDvSyQAAAAlMXvuSiMnNIH+UCb+VQDvSiTvSiP/fwD/AADuSiMwOHr+Pj0kMXrtSiPtSiMkMXrwRyQjMXsAAP8AVaoAAH/1UiUkMXr/PwMAVVUlMXrtSx0kMXq/Pz8oK3WqVQB/AAC/PwASPH4kLnhVVaqRSEgAf3/YRyd/Pz96KFF/VVWqVVXMMzPUVSr/ZjNVVVVmM2b/VVUnAcjcAAAAQHRSTlMXAwkDBQUHBQICBCgB/gD+1f7+AypOAgGxDQSzbY7TEk8BAwISjgQDMBFuBBEDAgQIKQMHAgsEBgYDBQYFAwUDnjkcBgAACDBJREFUeNrFXGtjojgUTec9u2sMggS0goq1UlHbTtuZPmbm//+rDb4IlnuTkHTmft3tyiHnnNwXS6gUKzpiFpHSeJhAMRxejBfvxI9cXlLTmNefq9MUjMh/wSnrddrHksZdrwuEJ6KbDMdFCcYMiE/76h+vIeF0YIGjE1G66CpCoBmOKc0yAyAhDTR+fUSM/wSK3ojSsdftqsEkAstUGwj3U6bx8+fE9BRhJOeUXmggKbEMF3Qy0ReJDuX7MpIBPbeRSZ/SoRYSgaV7RSnRBNLXeqigjmRkgySgPNFEIrAMYy2GrXQZn5PaX0U2SO5p0dUPL1loeBj350zrxxmvuzCzAMIe1NZVZ9iN+lR0adKLZLJyOrM04bFnBmVB73AgG13lCuMkLk34ygiJIFhBM/xKDPSNk/x5E5ZlP7nFRBLmTN84yd8w4QrKFab6uYEDBXUklib8JTFF0hVSAfm1NHmzfl0nUcfKhGNjHEIqd3dW6dbBOKnkwpz6ViY8MTPhA5QxjQGRDPQfR5iwXyFZ09RG8MYmfDiUeGItktI4n8jfM+HjoUwbr0QT++n16YBIAvvTJrx34ibNrwxfayCzy9KEgxYmvIub11B4mJppNqVr+UwiOyS/klZAxJ1yqnk+N3wW9lL3Lgvr6m1N2APDjF5zU3pEQuWkAvIJKCv7OiHIFY+huBp2MSwxnbRMtyq7kW5G0Lpm1EHEVwiWk0KF85wZ282gQgK9CDbYbHyNEP+JKRBxLJ40Bv3gVCgDWCS9UfM/6stnAliXuPFWDs5kEsMm7V3UkGAiYS8MsJtQRtKYPwoKDlzQi2Yx5NJC8peaIglSyIS5zK7Gg9tS0A0UqMyvmdcaEYl4FkABIaWyd7EOREE3EQPpjJdoiiSivA+a8BEJh/LHkoKuDuWmq0KCJRosRRVAjib8b/PfDwRIZ9FYiklIcJHQe0wBRFHEM4dA4mb7qpCs+Qy/MzAFEKUJ+2+O5Kh4LN0SD4IrgPwhE8aRXKqz8ZSHYBpSmrCkk6j5TPmAn4RzJPubEe1S9elvhQKIopMauJO7ePONd+M+WwkxkYwE88Az2ymAqEw4zWcn0d4DigTJIDeISNhMiEShAGJexI9amsAl1HzZZvWoSIJt8rdC0xDSopMatEsqb0ETnuAPIB51vvtPQAqQ2GVUxDPfb0GwLLuGU+GQ51gDar5TQI6lIeRQxI+MuktLZ861bRNxH+l/sjzkqALmsncZdlJbpJUxHQOV1rViKhrsf0yRhpDDJN6o4GSzcG0G5BqSuyDXVE8kcBqyqZCYdlKNr/6Y3kCN/AX9yFNEJHzDUQUcKijSquVnyK9puT0BFIxJ9n7+H0Lt9JhUQArYPwpp20ndyXCiiiy7vd22VuC28AMmkuqNgbOEQEZi3kkV7NT2r2IMj4iSa+wtyiwG05CUriskfotOavm2pnER41EsxhcJ3IMUR/IekSj7VN1ckAmzed27WnRS0y+PhUZTG2ulekn8NWRYNhFKE22kiD8gERRsNfv50GqMVTsSjoik3teBTPhwTROLIVCf/mg3/ZFqLEwk0eEmwWYJR7jEZhI/W/9qOzQ5ZMHYK5yFvL4QiLobsRgCiZf22YZfQu5PTPfKUraxiM0kXpzst/b8EnkKJpJRjVvicQEk+b7yI21N+HADt+aXN/yKkZqFS64zVGGHf4tgJYzOMOkzL9oBSXCRnPY+4fwxrJDw9pN4wa+P7ebwQu0vqEjm9Y7OgCvaWMR2Eh/Q7y345XWJQiSvQzFLILbrUNH9Y1a0AoKJJM/ztB55rpglEMSEo0Annsty0DPWSGazkdGkJ4J0Us/16ygjfnlDQn+kzA2SY/uNYCVM+ByqY9s2KQzvkW92u2RyEU9lFw6Z5RBoqs8vrzumkyerHZnmWQJRlzA2LaCGRfSCTh+pI5HIpRhBSpgX/Q7w5C5OtKRefhygvc6suVNwRAKXMGuTpu9YA8cVoZcT3Z1/w84uUZcwug0tnF+ewFFsP6KZ261fnSogrJAo+kjapxKjq6nD8eXuq5OVM5Ecx1mVTqDbc2k2VLhBgBTbZn2Z5K1y5g4IqxRABKZnWxNW+5d3RQsnW8nNndQDklR1cLqnUiD8utl9DbBxKZKaAghcwjz5c18zQnxotfWtdz/bLKEpmyLLCsmm+fOhcgHY1WbKPke5LYc5zCkSSQEEJG7U149gT0TUvxb0LJxFPadI8koBxKKIf03XDOXX9T+TmVMcHbaSkVjtpJ6WO1OcX99dZY4nndQtEnAO2Y6u0wzl13fqkl61gRQJXbhJRVeMX90kfnhMO29jwpT4Dg6ccW3/eu+UX3Kbkgzsr6r6/ipWCntjd9XiaRpCHGQP9flphn4bVPx8mLG3MOGSXZFTuir59aNBmH1VA6evKOJ3Lsyc0rUFvzSaOH31VjZxa8I7fk0wfsVny5MOUUQHPtq+mYUaC4HEhQmfZs1Yq8UbikslAEbu4LemGlvZxIUJv0r/b1X8kv1SZ0lBYyubODHhzasNKJxfH6o1mdOJT9MHgVpb2cS1CR9bLRi/JP9in36rCjp8J7VCEjmwrqVpKVzxS6PG1tvKJg6aaEED0bPsHcIvwj/s3qAQrVok8DhLfoMkd2Fd68ZWHsavsy1jxMNodKL0trKJAxO+b2xdqPlVfr6gs/EGr0PVkLyFCe9bxUWCfY75UVwSgd6WGDhLkHdkychBubMERhEL+FAS+kCDcy0g4P/fos5q4q6Ib24VA19qilTyJ9VroQMm3Os8170rYrZRLu8Ds4jrIRwxPdNbQBRIoqYY1Vn9P0locs4W+iNgAAAAAElFTkSuQmCC" alt="ERA" width="50" height="24"
+          /></span>
+          <h2 class="sr-only" id="deskTitle">Escritorio de Jarvis</h2>
+          <nav class="desk-tabs" id="deskTabs" aria-label="Páginas"></nav>
+          <div class="desk-actions">
+            <button
+              class="tool tool--icon"
+              id="deskAwake"
+              type="button"
+              aria-pressed="true"
+              aria-label="Mantener la pantalla encendida"
+            ></button>
+            <button
+              class="tool tool--icon"
+              id="deskFull"
+              type="button"
+              aria-label="Pantalla completa"
+              hidden
+            ></button>
+            <button class="tool" id="deskEdit" type="button" aria-pressed="false">
+              Editar
+            </button>
+            <button
+              class="tool tool--icon"
+              id="deskClose"
+              type="button"
+              aria-label="Salir del escritorio"
+            ></button>
+          </div>
+        </header>
+        <div class="desk-pagetools" id="deskPageTools" hidden>
+          <label class="sr-only" for="deskPageName">Nombre de la página</label>
+          <input id="deskPageName" type="text" maxlength="24" enterkeyhint="done" />
+          <button type="button" class="tool tool--icon" id="deskPageBack" aria-label="Mover la página antes"></button>
+          <button type="button" class="tool tool--icon" id="deskPageForward" aria-label="Mover la página después"></button>
+          <button type="button" class="tool" id="deskPageRemove">Borrar</button>
+          <button type="button" class="tool" id="deskPageAdd">+ Página</button>
+        </div>
+        <p class="desk-note" id="deskNote" role="status" hidden></p>
+        <div class="desk-copy" id="deskCopy" hidden>
+          <p>No pude copiar solo. Mantén presionado el texto y elige Copiar.</p>
+          <label class="sr-only" for="deskCopyArea">Texto para copiar</label>
+          <textarea id="deskCopyArea" rows="4" readonly></textarea>
+          <button type="button" id="deskCopyClose">Listo</button>
+        </div>
+        <div class="desk-pages" id="deskPages"></div>
+        <form
+          class="desk-sheet"
+          id="deskSheet"
+          autocomplete="off"
+          aria-labelledby="deskSheetTitle"
+          hidden
+        ></form>
+      </section>
 
       <div class="gate" id="keyGate" hidden>
         <form class="gate-card" id="keyForm" autocomplete="off">
@@ -2306,6 +2969,236 @@ const SHORTCUTS = [
     href: "https://github.com/emiliosretama-beep/rea/tree/claude/beautiful-ptolemy-whcwyl/memoria",
   },
 ];
+
+// ---- public/desk.js ----
+// Modo escritorio de Jarvis: páginas de botones y widgets para dejar un iPad
+// o un iPhone viejo de pie en el escritorio (inspirado en los "stream deck").
+// Aquí solo hay datos fijos y funciones puras: tipos de botón, colores,
+// iconos, el temporizador de enfoque y las páginas por defecto. El almacén
+// está en store.js y la interfaz en deskview.js.
+
+// Qué puede ser cada mosaico. `widget`: se dibuja solo (reloj, temporizador).
+const DESK_KINDS = {
+  clock: { label: "Reloj", widget: true },
+  pomodoro: { label: "Temporizador de enfoque", widget: true },
+  focus: { label: "Foco de hoy", widget: true },
+  project: { label: "Proyecto: copiar su prompt" },
+  skill: { label: "Skill: copiar su prompt" },
+  link: { label: "Enlace" },
+  ask: { label: "Preguntar a Jarvis" },
+};
+
+// Paleta cerrada para que nada desentone con el HUD.
+const DESK_COLORS = {
+  era: { label: "Naranja ERA", hex: "#f04e23" },
+  amanecer: { label: "Amanecer", hex: "#ffb089" },
+  azul: { label: "Azul", hex: "#5b84ff" },
+  violeta: { label: "Violeta", hex: "#a184ff" },
+  verde: { label: "Verde", hex: "#4cc98a" },
+  ambar: { label: "Ámbar", hex: "#f5b850" },
+  gris: { label: "Gris", hex: "#8a93bd" },
+};
+
+// Nombres de iconos de ui.js que se pueden elegir.
+const DESK_ICONS = {
+  game: "Juego",
+  web: "Web",
+  video: "Video",
+  idea: "Idea",
+  code: "Código",
+  chat: "Chat",
+  link: "Enlace",
+  book: "Estudio",
+  star: "Estrella",
+  timer: "Tiempo",
+  sun: "Sol",
+  mando: "Brújula",
+};
+
+// s: una columna. m: dos columnas. l: dos columnas por dos filas.
+const DESK_SIZES = { s: "Chico", m: "Ancho", l: "Grande" };
+
+const DESK_LIMITS = {
+  pages: 12,
+  tiles: 120,
+  pageName: 24,
+  label: 40,
+  value: 500,
+};
+
+// ---------- Temporizador de enfoque (pomodoro) ----------
+// Estado: { phase: "focus" | "break", running, endsAt (ms, si corre),
+// left (ms que quedaban al pausar), focusMin, breakMin }. Se guarda en la
+// base para que el iPad y el iPhone vean el mismo; solo se escribe cuando
+// Emilio toca un botón, nunca en cada segundo.
+
+const POMODORO_DEFAULT = {
+  phase: "focus",
+  running: false,
+  endsAt: 0,
+  left: 25 * 60_000,
+  focusMin: 25,
+  breakMin: 5,
+};
+
+const phaseMs = (state, phase = state.phase) =>
+  (phase === "break" ? state.breakMin : state.focusMin) * 60_000;
+
+// Milisegundos que faltan (0 si ya terminó).
+function pomodoroLeft(state, now) {
+  if (!state.running) return Math.max(0, state.left);
+  return Math.max(0, state.endsAt - now);
+}
+
+function pomodoroFinished(state, now) {
+  return state.running && state.endsAt <= now;
+}
+
+function pomodoroStart(state, now) {
+  const left = state.left > 0 ? state.left : phaseMs(state);
+  return { ...state, running: true, endsAt: now + left, left };
+}
+
+function pomodoroPause(state, now) {
+  return {
+    ...state,
+    running: false,
+    endsAt: 0,
+    left: pomodoroLeft(state, now),
+  };
+}
+
+function pomodoroReset(state) {
+  return { ...state, running: false, endsAt: 0, left: phaseMs(state) };
+}
+
+// Pasa de enfoque a descanso o al revés, detenido y lleno.
+function pomodoroSwitch(state) {
+  const phase = state.phase === "focus" ? "break" : "focus";
+  return { ...state, phase, running: false, endsAt: 0, left: phaseMs(state, phase) };
+}
+
+// ---------- Páginas por defecto ----------
+// Ids fijos: si dos dispositivos siembran a la vez, escriben lo mismo.
+
+const GROUP_LOOK = {
+  juego: { color: "era", icon: "game" },
+  negocio: { color: "azul", icon: "web" },
+  herramienta: { color: "violeta", icon: "code" },
+  aprendizaje: { color: "verde", icon: "book" },
+};
+
+const DEFAULT_SKILLS = [
+  ["eragames-dev", "game", "era"],
+  ["debug-sistematico", "code", "ambar"],
+  ["web-pro-empresas", "web", "azul"],
+  ["logo-pro", "star", "amanecer"],
+  ["videos-verticales-ia", "video", "violeta"],
+  ["radar-oportunidades-ia", "idea", "verde"],
+  ["relevo", "chat", "gris"],
+  ["qué quedó pendiente", "chat", "gris"],
+];
+
+function defaultDesk(projects = []) {
+  const pages = [
+    { id: "p-enfoque", name: "Enfoque", order: 10 },
+    { id: "p-proyectos", name: "Proyectos", order: 20 },
+    { id: "p-skills", name: "Skills", order: 30 },
+    { id: "p-accesos", name: "Accesos", order: 40 },
+  ];
+  const tile = (id, page, order, fields) => ({
+    id,
+    page,
+    order,
+    kind: "link",
+    label: "",
+    color: "gris",
+    icon: "link",
+    size: "s",
+    value: "",
+    ...fields,
+  });
+  const tiles = [
+    tile("t-reloj", "p-enfoque", 10, { kind: "clock", size: "m", icon: "timer" }),
+    tile("t-pomodoro", "p-enfoque", 20, {
+      kind: "pomodoro",
+      size: "l",
+      color: "era",
+      icon: "timer",
+    }),
+    tile("t-foco", "p-enfoque", 30, {
+      kind: "focus",
+      size: "m",
+      color: "amanecer",
+      icon: "star",
+    }),
+    tile("t-que-sigue", "p-enfoque", 40, {
+      kind: "ask",
+      label: "¿Qué sigue hoy?",
+      value: "Repasa mis proyectos: ¿qué sigue en cada uno y por cuál empiezo hoy?",
+      color: "azul",
+      icon: "chat",
+    }),
+    tile("t-planea", "p-enfoque", 50, {
+      kind: "ask",
+      label: "Planea mi día",
+      value: "Ayúdame a planear mi día con lo que tengo pendiente.",
+      color: "verde",
+      icon: "chat",
+    }),
+  ];
+  projects.forEach((project, i) => {
+    const look = GROUP_LOOK[project.group] ?? { color: "gris", icon: "mando" };
+    tiles.push(
+      tile(`t-proy-${project.id}`.slice(0, 120), "p-proyectos", (i + 1) * 10, {
+        kind: "project",
+        label: project.name,
+        value: project.id,
+        ...look,
+      }),
+    );
+  });
+  const skillNames = new Set(
+    SKILLS.flatMap((group) => group.items).map((skill) => skill.name),
+  );
+  DEFAULT_SKILLS.filter(([name]) => skillNames.has(name)).forEach(
+    ([name, icon, color], i) =>
+      tiles.push(
+        tile(`t-skill-${i + 1}`, "p-skills", (i + 1) * 10, {
+          kind: "skill",
+          label: name,
+          value: name,
+          icon,
+          color,
+        }),
+      ),
+  );
+  SHORTCUTS.forEach((shortcut, i) =>
+    tiles.push(
+      tile(`t-acceso-${i + 1}`, "p-accesos", (i + 1) * 10, {
+        kind: "link",
+        label: shortcut.title,
+        value: shortcut.href,
+        icon: "link",
+        color: i === 0 ? "era" : "gris",
+      }),
+    ),
+  );
+  return { pages, tiles };
+}
+
+// Texto de un mosaico cuando no tiene etiqueta propia.
+function deskTileLabel(tile, projects = []) {
+  if (tile.label) return tile.label;
+  if (tile.kind === "project")
+    return projects.find((project) => project.id === tile.value)?.name ?? "Proyecto";
+  return DESK_KINDS[tile.kind]?.label ?? "Botón";
+}
+
+// Grupos de proyecto con su aspecto, para el editor.
+const DESK_GROUP_LOOK = Object.fromEntries(
+  Object.keys(PROJECT_GROUPS).map((group) => [group, GROUP_LOOK[group]]),
+);
 
 // ---- public/prompt.js ----
 // Instrucciones de Jarvis y armado de lo que lee Claude.
@@ -2846,6 +3739,7 @@ function renderMarkdown(source) {
 // carpeta memoria/ del repo); desde Jarvis solo se cambia su estado, su
 // siguiente paso, su link y cuál es el foco del día.
 
+
 const STORE_LIMITS = {
   taskChars: 280,
   memoryChars: 500,
@@ -2953,6 +3847,77 @@ function cleanProjectPatch(patch = {}) {
   return clean;
 }
 
+// ---------- Modo escritorio (desk.js) ----------
+
+function readDeskPage(id, data = {}) {
+  return {
+    id: String(id ?? ""),
+    name: cleanText(data.name, DESK_LIMITS.pageName),
+    order: Number(data.order) || 0,
+  };
+}
+
+const pickKey = (table, value, fallback) =>
+  Object.hasOwn(table, value) ? value : fallback;
+
+function readDeskTile(id, data = {}) {
+  const kind = pickKey(DESK_KINDS, data.kind, "");
+  const value = cleanText(data.value, DESK_LIMITS.value);
+  return {
+    id: String(id ?? ""),
+    page: cleanText(data.page, 120),
+    order: Number(data.order) || 0,
+    kind,
+    label: cleanText(data.label, DESK_LIMITS.label),
+    color: pickKey(DESK_COLORS, data.color, "gris"),
+    icon: pickKey(DESK_ICONS, data.icon, "link"),
+    size: pickKey(DESK_SIZES, data.size, "s"),
+    value: kind === "link" ? safeLink(value) : value,
+  };
+}
+
+// Minutos entre 1 y el máximo; lo demás vuelve al valor por defecto.
+function minutesOr(value, fallback, max) {
+  const minutes = Math.round(Number(value));
+  return minutes >= 1 && minutes <= max ? minutes : fallback;
+}
+
+function readPomodoro(data = {}) {
+  const focusMin = minutesOr(data.focusMin, POMODORO_DEFAULT.focusMin, 180);
+  const breakMin = minutesOr(data.breakMin, POMODORO_DEFAULT.breakMin, 60);
+  const phase = data.phase === "break" ? "break" : "focus";
+  const full = (phase === "break" ? breakMin : focusMin) * 60_000;
+  const running = data.running === true && Number(data.endsAt) > 0;
+  const left = Math.min(Math.max(Number(data.left) || 0, 0), full);
+  return {
+    phase,
+    running,
+    endsAt: running ? Number(data.endsAt) : 0,
+    left: left || full,
+    focusMin,
+    breakMin,
+  };
+}
+
+const DESK_READ = { pages: readDeskPage, tiles: readDeskTile };
+
+// Un botón sirve si tiene tipo y página, y un enlace, si su link es válido.
+function deskTileUsable(tile) {
+  return Boolean(tile.id && tile.kind && tile.page) && (tile.kind !== "link" || Boolean(tile.value));
+}
+const sortByOrder = (list) =>
+  [...list].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+
+// Un botón sin tipo o sin página, o una página sin nombre, no se guarda.
+function checkDeskItem(kind, item) {
+  if (kind === "pages" && !item.name)
+    throw new StoreError("La página necesita un nombre.");
+  if (kind === "tiles" && (!item.kind || !item.page))
+    throw new StoreError("Ese botón no tiene tipo o página.");
+  if (kind === "tiles" && item.kind === "link" && !item.value)
+    throw new StoreError("El enlace tiene que empezar con https://");
+}
+
 function newIdea(id, text) {
   return { id, text, createdAt: Date.now() };
 }
@@ -2968,7 +3933,15 @@ function createSessionStore(onChange = () => {}) {
   let memories = [];
   let projects = [];
   let ideas = [];
+  let desk = { pages: [], tiles: [] };
+  let pomodoro = { ...POMODORO_DEFAULT };
   const changed = () => onChange();
+  function upsertDesk(kind, item) {
+    const list = desk[kind];
+    const index = list.findIndex((entry) => entry.id === item.id);
+    if (index < 0) list.push(item);
+    else list[index] = item;
+  }
   const findProject = (id) => {
     const project = projects.find((item) => item.id === id);
     if (!project) throw new StoreError("Ese proyecto ya no existe.");
@@ -3069,6 +4042,42 @@ function createSessionStore(onChange = () => {}) {
       if (!ideas.some((item) => item.id === idea.id)) ideas.push({ ...idea });
       changed();
     },
+    get deskPages() {
+      return sortByOrder(desk.pages);
+    },
+    get deskTiles() {
+      return sortByOrder(desk.tiles);
+    },
+    get pomodoro() {
+      return { ...pomodoro };
+    },
+    // `kind`: "pages" o "tiles". Sin id, crea uno nuevo.
+    async saveDeskItem(kind, item) {
+      const clean = DESK_READ[kind](item.id || localId(), item);
+      checkDeskItem(kind, clean);
+      if (!desk[kind].some((entry) => entry.id === clean.id))
+        checkRoom(desk[kind], DESK_LIMITS[kind], kind === "pages" ? "páginas" : "botones");
+      upsertDesk(kind, clean);
+      changed();
+      return clean;
+    },
+    async removeDeskItems(kind, ids) {
+      const removed = desk[kind].filter((entry) => ids.includes(entry.id));
+      desk[kind] = desk[kind].filter((entry) => !ids.includes(entry.id));
+      changed();
+      return removed;
+    },
+    // Vuelve a poner lo borrado, o siembra las páginas por defecto.
+    async restoreDesk({ pages = [], tiles = [] }) {
+      for (const page of pages) upsertDesk("pages", readDeskPage(page.id, page));
+      for (const tile of tiles) upsertDesk("tiles", readDeskTile(tile.id, tile));
+      changed();
+    },
+    async setPomodoro(state) {
+      pomodoro = readPomodoro(state);
+      changed();
+      return { ...pomodoro };
+    },
     retry() {},
     // Para la versión con servidor (sitestore.js): todo el estado de una vez.
     snapshot: () => ({
@@ -3076,6 +4085,11 @@ function createSessionStore(onChange = () => {}) {
       memories: memories.map((memory) => ({ ...memory })),
       projects: projects.map((project) => ({ ...project })),
       ideas: ideas.map((idea) => ({ ...idea })),
+      desk: {
+        pages: desk.pages.map((page) => ({ ...page })),
+        tiles: desk.tiles.map((tile) => ({ ...tile })),
+        pomodoro: { ...pomodoro },
+      },
     }),
     replace(state) {
       tasks = state.tasks.map((task) => ({ ...task }));
@@ -3086,6 +4100,15 @@ function createSessionStore(onChange = () => {}) {
       ideas = (state.ideas ?? [])
         .map((idea) => readIdea(idea?.id, idea))
         .filter((idea) => idea.id && idea.text);
+      desk = {
+        pages: (state.desk?.pages ?? [])
+          .map((page) => readDeskPage(page?.id, page))
+          .filter((page) => page.id && page.name),
+        tiles: (state.desk?.tiles ?? [])
+          .map((tile) => readDeskTile(tile?.id, tile))
+          .filter(deskTileUsable),
+      };
+      pomodoro = readPomodoro(state.desk?.pomodoro);
       changed();
     },
   };
@@ -3233,8 +4256,33 @@ function createCloudStore(db, userId, onChange = () => {}) {
       ref: root.collection("ideas"),
       read: (doc) => readIdea(doc.id, doc.data() ?? {}),
     },
+    deskPages: {
+      ref: root.collection("paginas"),
+      read: (doc) => readDeskPage(doc.id, doc.data() ?? {}),
+      keep: (page) => page.name,
+    },
+    deskTiles: {
+      ref: root.collection("botones"),
+      read: (doc) => readDeskTile(doc.id, doc.data() ?? {}),
+      keep: deskTileUsable,
+    },
+    // Un solo documento, "pomodoro"; se valida al leerlo (readPomodoro).
+    deskState: {
+      ref: root.collection("estado"),
+      read: (doc) => ({ id: doc.id, data: doc.data() ?? {} }),
+      keep: (entry) => entry.id === "pomodoro",
+    },
   };
-  const state = { tasks: [], memories: [], projects: [], ideas: [] };
+  const state = {
+    tasks: [],
+    memories: [],
+    projects: [],
+    ideas: [],
+    deskPages: [],
+    deskTiles: [],
+    deskState: [],
+  };
+  const DESK_STATE_KEY = { pages: "deskPages", tiles: "deskTiles" };
   const write = createWriter();
   const watch = watchCollections(collections, state, onChange);
   const taskDoc = (id) => collections.tasks.ref.doc(id);
@@ -3342,6 +4390,54 @@ function createCloudStore(db, userId, onChange = () => {}) {
     async restoreIdea(idea) {
       const { id, ...data } = idea;
       await write(id, () => ideaDoc(id).set(data));
+    },
+    get deskPages() {
+      return sortByOrder(state.deskPages);
+    },
+    get deskTiles() {
+      return sortByOrder(state.deskTiles);
+    },
+    get pomodoro() {
+      const saved = state.deskState.find((entry) => entry.id === "pomodoro");
+      return saved ? readPomodoro(saved.data) : { ...POMODORO_DEFAULT };
+    },
+    async saveDeskItem(kind, item) {
+      const list = state[DESK_STATE_KEY[kind]];
+      const ref = collections[DESK_STATE_KEY[kind]].ref;
+      const doc = item.id ? ref.doc(item.id) : ref.doc();
+      const clean = DESK_READ[kind](doc.id, item);
+      checkDeskItem(kind, clean);
+      if (!list.some((entry) => entry.id === clean.id))
+        checkRoom(list, DESK_LIMITS[kind], kind === "pages" ? "páginas" : "botones");
+      const { id, ...data } = clean;
+      await write(id, () => doc.set(data));
+      return clean;
+    },
+    async removeDeskItems(kind, ids) {
+      const ref = collections[DESK_STATE_KEY[kind]].ref;
+      const removed = state[DESK_STATE_KEY[kind]].filter((entry) =>
+        ids.includes(entry.id),
+      );
+      for (const item of removed) await write(item.id, () => ref.doc(item.id).delete());
+      return removed;
+    },
+    // De a pocos a la vez: muchas escrituras juntas agotan el límite de la base.
+    async restoreDesk({ pages = [], tiles = [] }) {
+      const jobs = [
+        ...pages.map((page) => ["pages", readDeskPage(page.id, page)]),
+        ...tiles.map((tile) => ["tiles", readDeskTile(tile.id, tile)]),
+      ];
+      for (let i = 0; i < jobs.length; i += 6)
+        await Promise.all(
+          jobs.slice(i, i + 6).map(([kind, { id, ...data }]) =>
+            write(id, () => collections[DESK_STATE_KEY[kind]].ref.doc(id).set(data)),
+          ),
+        );
+    },
+    async setPomodoro(next) {
+      const clean = readPomodoro(next);
+      await write("pomodoro", () => collections.deskState.ref.doc("pomodoro").set(clean));
+      return clean;
     },
     retry: () => watch.retry(),
   };
@@ -4207,6 +5303,7 @@ function createSiteStore(onChange = () => {}) {
         memories: list(state.memories),
         projects: list(state.projects),
         ideas: list(state.ideas),
+        desk: state.desk,
       });
       loaded = true;
       sync = "ok";
@@ -4238,6 +5335,15 @@ function createSiteStore(onChange = () => {}) {
     },
     get ideas() {
       return store.ideas;
+    },
+    get deskPages() {
+      return store.deskPages;
+    },
+    get deskTiles() {
+      return store.deskTiles;
+    },
+    get pomodoro() {
+      return store.pomodoro;
     },
     retry: load,
   };
@@ -5011,6 +6117,25 @@ const ICONS = {
   mando:
     '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5"/><path d="M14.6 9.4l-1.5 3.7-3.7 1.5 1.5-3.7z"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  // Modo escritorio
+  desk: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  game: '<path d="M7 8h10a4 4 0 0 1 3.9 4.8l-.8 3.6a2 2 0 0 1-3.4.9L14.5 15h-5l-2.2 2.3a2 2 0 0 1-3.4-.9l-.8-3.6A4 4 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17" cy="13.5" r=".6"/>',
+  web: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/><path d="M6 6.8h.01M8.5 6.8h.01"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/>',
+  idea: '<path d="M9 17h6M10 20.5h4"/><path d="M12 3.5a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.7v1h5.6v-1c0-.7.3-1.3.8-1.7A6 6 0 0 0 12 3.5z"/>',
+  code: '<path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.5 5l-3 14"/>',
+  chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17h0A1.5 1.5 0 0 1 4 15.5z"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+  timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 13V9.5M10 2.5h4M18.5 6.5l1.2-1.2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  left: '<path d="M14.5 6l-6 6 6 6"/>',
+  right: '<path d="M9.5 6l6 6-6 6"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+  pause: '<path d="M8 5.5v13M16 5.5v13"/>',
+  reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/>',
+  swap: '<path d="M7 7.5h12l-3-3M17 16.5H5l3 3"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   star: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
   starFull:
     '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor"/>',
@@ -5878,6 +7003,1004 @@ function createMandoPanel({ save, toast, ask, close }) {
   return { render };
 }
 
+// ---- public/deskview.js ----
+// Modo escritorio: Jarvis a pantalla completa como tablero de botones y
+// widgets, pensado para un iPad o iPhone viejo de pie en el escritorio.
+// - Páginas que se deslizan; la rejilla tiene 2 columnas en iPhone, 4 en iPad
+//   vertical y 6 en horizontal o escritorio.
+// - Modo Editar: agregar, quitar, mover y cambiar color, icono y tamaño de
+//   cada botón, y crear, renombrar, mover y borrar páginas. Todo se guarda en
+//   la base, así que llega al otro dispositivo en segundos.
+// - Widgets: reloj, temporizador de enfoque (compartido entre dispositivos) y
+//   foco del día.
+// - Pantalla encendida con la Wake Lock API cuando el navegador la permite.
+
+
+
+const DESK_PREFS = { page: "jarvis:desk:page", awake: "jarvis:desk:awake" };
+const DESK_GUIDE_ID = "guia";
+
+// Preferencias de este dispositivo (no se sincronizan). El almacenamiento
+// puede no estar disponible: entonces se usa el valor por defecto.
+function readPref(key, fallback) {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function writePref(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Sin almacenamiento solo se pierde la preferencia.
+  }
+}
+
+const CLOCK_TIME = new Intl.DateTimeFormat("es-MX", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+const CLOCK_DATE = new Intl.DateTimeFormat("es-MX", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+// "martes, 2 de diciembre" → "Martes, 2 de diciembre" (en español solo la
+// primera letra va en mayúscula).
+function clockDate(now) {
+  const text = CLOCK_DATE.format(now);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function mmss(ms) {
+  const total = Math.ceil(ms / 1000);
+  const minutes = Math.floor(total / 60);
+  return `${String(minutes).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+const RING = 2 * Math.PI * 52;
+
+function deskGuide() {
+  const steps = [
+    "Conéctalo al cargador: va a estar encendido todo el día.",
+    "Ajustes → Pantalla y brillo → Bloqueo automático → Nunca. En iPhone, con el modo de bajo consumo activado el bloqueo se queda en 30 segundos: apágalo.",
+    "Abre Jarvis y toca Escritorio. El botón del sol mantiene la pantalla encendida mientras esté abierto, si tu navegador lo permite.",
+    "Para dejarlo fijo en Jarvis: Ajustes → Accesibilidad → Acceso guiado → actívalo y pon un código. Con Jarvis abierto, presiona 3 veces el botón lateral (o el de inicio) y toca Iniciar. Para salir: otra vez 3 veces y tu código.",
+    "De noche, baja el brillo desde el Centro de control.",
+  ];
+  // El ancho de lectura va en el texto, no en la página: cada página del
+  // carrusel tiene que medir lo mismo para que el imán alinee bien.
+  return el(
+    "section",
+    {
+      class: "desk-page desk-guide",
+      "data-page": DESK_GUIDE_ID,
+      "aria-label": "Guía: dejarlo fijo",
+    },
+    el(
+      "div",
+      { class: "desk-guide-body" },
+      el("h3", { text: "Dejar un iPad o iPhone viejo fijo como panel" }),
+      el("ol", {}, ...steps.map((step) => el("li", { text: step }))),
+      el("h3", { text: "Lo que no se puede desde aquí" }),
+      el("p", {
+        text: "Jarvis vive dentro de claude.ai, así que no puede abrirse a pantalla completa sin barras al agregarlo a la pantalla de inicio, ni mandar notificaciones del sistema, ni controlar una computadora.",
+      }),
+    ),
+  );
+}
+
+// `save(change)`: cambio sobre el almacén; null si falló (ya avisó).
+// `ask(text)`: manda un mensaje a Jarvis. `speech()`: la voz, o null.
+function createDeskView({ save, toast, ask, speech, onOpenChange }) {
+  const desk = $("#desk");
+  const pagesBox = $("#deskPages");
+  const tabs = $("#deskTabs");
+  let store = null;
+  let open = false;
+  let editing = false;
+  let currentPage = readPref(DESK_PREFS.page, "");
+  let seeding = false;
+  let ticker = null;
+  let wakeLock = null;
+  let audio = null;
+  let alertedFor = 0;
+  let sheet = null; // { tile } mientras el editor de un botón está abierto
+  let pageOrder = "";
+  let observer = null;
+  let opener = null;
+
+  const pages = () => store?.deskPages ?? [];
+  const tilesOf = (pageId) =>
+    (store?.deskTiles ?? []).filter((tile) => tile.page === pageId);
+  const projects = () => store?.projects ?? [];
+
+  // ---------- Copiar y avisar ----------
+
+  async function copyOut(text, what) {
+    if (await copyText(text)) {
+      toast.show(`${what} copiado. Pégalo en Claude Code.`);
+      return;
+    }
+    const area = $("#deskCopyArea");
+    area.value = text;
+    $("#deskCopy").hidden = false;
+    area.focus();
+    area.select();
+  }
+
+  function note(text) {
+    $("#deskNote").textContent = text;
+    $("#deskNote").hidden = !text;
+  }
+
+  // ---------- Sonido y voz al terminar el temporizador ----------
+
+  // Safari solo deja sonar después de un toque: el primero en el escritorio
+  // prepara el audio.
+  function unlockAudio() {
+    if (audio) return;
+    const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+    if (!Context) return;
+    try {
+      audio = new Context();
+      audio.resume?.().catch(() => {});
+    } catch {
+      audio = null;
+    }
+  }
+
+  function chime() {
+    if (!audio) return;
+    const start = audio.currentTime + 0.05;
+    [0, 0.32, 0.64].forEach((offset, i) => {
+      const tone = audio.createOscillator();
+      const gain = audio.createGain();
+      tone.frequency.value = i === 2 ? 1046 : 784;
+      gain.gain.setValueAtTime(0.0001, start + offset);
+      gain.gain.exponentialRampToValueAtTime(0.25, start + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.28);
+      tone.connect(gain).connect(audio.destination);
+      tone.start(start + offset);
+      tone.stop(start + offset + 0.3);
+    });
+  }
+
+  function announceEnd(state) {
+    const text =
+      state.phase === "focus"
+        ? "Terminó tu bloque de enfoque. Toma un descanso."
+        : "Terminó el descanso. ¿Otro bloque?";
+    chime();
+    toast.show(text);
+    const voice = speech();
+    if (voice && !voice.settings?.muted) voice.say(text);
+  }
+
+  // ---------- Pantalla encendida ----------
+
+  const awakeWanted = () => readPref(DESK_PREFS.awake, "1") === "1";
+
+  function renderAwake() {
+    const button = $("#deskAwake");
+    button.setAttribute("aria-pressed", String(awakeWanted()));
+    button.setAttribute(
+      "aria-label",
+      awakeWanted()
+        ? "Pantalla encendida: toca para dejar que se apague"
+        : "Mantener la pantalla encendida",
+    );
+    button.classList.toggle("is-on", Boolean(wakeLock));
+  }
+
+  async function keepAwake() {
+    if (!open || !awakeWanted() || wakeLock) return renderAwake();
+    if (!navigator.wakeLock?.request) {
+      note("Este navegador no deja mantener la pantalla encendida. Usa la guía: Bloqueo automático → Nunca.");
+      return renderAwake();
+    }
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => {
+        wakeLock = null;
+        renderAwake();
+      });
+      note("");
+    } catch {
+      note("Aquí no se pudo mantener la pantalla encendida. Usa la guía: Bloqueo automático → Nunca.");
+    }
+    renderAwake();
+  }
+
+  function letSleep() {
+    wakeLock?.release?.().catch(() => {});
+    wakeLock = null;
+    renderAwake();
+  }
+
+  // ---------- Widgets que cambian solos ----------
+
+  function tick() {
+    const now = Date.now();
+    for (const node of desk.querySelectorAll("[data-clock-time]"))
+      node.textContent = CLOCK_TIME.format(now);
+    for (const node of desk.querySelectorAll("[data-clock-date]"))
+      node.textContent = clockDate(now);
+    const state = store?.pomodoro;
+    if (!state) return;
+    const full = (state.phase === "break" ? state.breakMin : state.focusMin) * 60_000;
+    const left = pomodoroLeft(state, now);
+    const done = pomodoroFinished(state, now);
+    for (const node of desk.querySelectorAll("[data-pomo-left]"))
+      node.textContent = done ? "00:00" : mmss(left);
+    for (const node of desk.querySelectorAll("[data-pomo-arc]"))
+      node.style.strokeDashoffset = String(RING * (1 - left / full));
+    if (done && alertedFor !== state.endsAt) {
+      alertedFor = state.endsAt;
+      announceEnd(state);
+      renderPages();
+    }
+  }
+
+  function startTicking() {
+    clearInterval(ticker);
+    tick();
+    ticker = setInterval(tick, 1000);
+  }
+
+  // ---------- Mosaicos ----------
+
+  function tileFrame(tile, ...content) {
+    const color = DESK_COLORS[tile.color]?.hex ?? DESK_COLORS.gris.hex;
+    return el(
+      "div",
+      {
+        class: `tile tile--${tile.size} tile--${tile.kind}`,
+        "data-tile": tile.id,
+        style: `--tile: ${color}`,
+      },
+      ...content,
+    );
+  }
+
+  function tileFace(tile, extra) {
+    return [
+      el("span", { class: "tile-icon", html: icon(tile.icon) }),
+      el("span", { class: "tile-label", text: deskTileLabel(tile, projects()) }),
+      extra ?? null,
+    ];
+  }
+
+  function clockTile(tile) {
+    const now = Date.now();
+    return tileFrame(
+      tile,
+      el("span", {
+        class: "clock-time",
+        "data-clock-time": true,
+        text: CLOCK_TIME.format(now),
+      }),
+      el("span", {
+        class: "clock-date",
+        "data-clock-date": true,
+        text: clockDate(now),
+      }),
+    );
+  }
+
+  function pomodoroTile(tile) {
+    const state = store.pomodoro;
+    const now = Date.now();
+    const done = pomodoroFinished(state, now);
+    const full = (state.phase === "break" ? state.breakMin : state.focusMin) * 60_000;
+    const left = pomodoroLeft(state, now);
+    const ring = `<svg class="pomo-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="pomo-track" cx="60" cy="60" r="52"/><circle class="pomo-arc" data-pomo-arc cx="60" cy="60" r="52" stroke-dasharray="${RING.toFixed(2)}" style="stroke-dashoffset:${(RING * (1 - left / full)).toFixed(2)}"/></svg>`;
+    const phase = state.phase === "break" ? "Descanso" : "Enfoque";
+    const button = (act, label, name, main = false) =>
+      el("button", {
+        type: "button",
+        class: main ? "pomo-btn pomo-btn--main" : "pomo-btn",
+        "data-pomo": act,
+        "aria-label": label,
+        html: `${icon(name)}<span>${label}</span>`,
+      });
+    let controls;
+    if (done)
+      controls = [
+        button("next", state.phase === "focus" ? "Empezar descanso" : "Otro bloque", "play", true),
+        button("reset", "Reiniciar", "reset"),
+      ];
+    else if (state.running)
+      controls = [button("pause", "Pausar", "pause", true), button("reset", "Reiniciar", "reset")];
+    else
+      controls = [
+        button("start", state.left < full ? "Seguir" : "Empezar", "play", true),
+        button("switch", state.phase === "focus" ? "Descanso" : "Enfoque", "swap"),
+      ];
+    const frame = tileFrame(
+      tile,
+      el(
+        "div",
+        { class: "pomo-dial" },
+        el("span", { class: "pomo-svg", html: ring }),
+        el(
+          "div",
+          { class: "pomo-read" },
+          el("span", { class: "pomo-phase", text: done ? "¡Terminó!" : phase }),
+          el("span", {
+            class: "pomo-left",
+            "data-pomo-left": true,
+            text: done ? "00:00" : mmss(left),
+          }),
+        ),
+      ),
+      el("div", { class: "pomo-actions" }, ...controls),
+    );
+    frame.classList.toggle("is-running", state.running && !done);
+    frame.classList.toggle("is-done", done);
+    frame.classList.toggle("is-break", state.phase === "break");
+    return frame;
+  }
+
+  function focusTile(tile) {
+    const focus = projects().find((project) => project.focus);
+    return tileFrame(
+      tile,
+      el("span", { class: "tile-kicker", text: "Foco de hoy" }),
+      el("strong", { class: "focus-tile-name", text: focus?.name ?? "Sin foco" }),
+      el("span", {
+        class: "focus-tile-next",
+        text: focus
+          ? focus.next || "Sin siguiente paso anotado."
+          : "Elige uno con la estrella en el panel Mando.",
+      }),
+      focus
+        ? el("button", {
+            type: "button",
+            class: "pomo-btn pomo-btn--main",
+            "data-copy-focus": focus.id,
+            text: "Copiar prompt",
+          })
+        : null,
+    );
+  }
+
+  function actionTile(tile) {
+    const face = tileFace(
+      tile,
+      tile.kind === "project"
+        ? el("span", {
+            class: "tile-sub",
+            text:
+              PROJECT_STATUS[projects().find((project) => project.id === tile.value)?.status] ??
+              "Proyecto no encontrado",
+          })
+        : null,
+    );
+    if (tile.kind === "link" && !editing)
+      return tileFrame(
+        tile,
+        el(
+          "a",
+          { class: "tile-hit", href: tile.value, target: "_blank", rel: "noopener" },
+          ...face,
+        ),
+      );
+    return tileFrame(
+      tile,
+      el("button", { type: "button", class: "tile-hit", "data-act": tile.kind }, ...face),
+    );
+  }
+
+  function tileNode(tile) {
+    let node;
+    if (tile.kind === "clock") node = clockTile(tile);
+    else if (tile.kind === "pomodoro") node = pomodoroTile(tile);
+    else if (tile.kind === "focus") node = focusTile(tile);
+    else node = actionTile(tile);
+    if (editing) {
+      const label = deskTileLabel(tile, projects());
+      const control = (act, name, text) =>
+        el("button", {
+          type: "button",
+          "data-edit": act,
+          "aria-label": `${text}: ${label}`,
+          html: icon(name),
+        });
+      node.append(
+        el(
+          "div",
+          { class: "tile-edit" },
+          control("edit", "edit", "Editar"),
+          control("remove", "close", "Quitar"),
+          control("back", "left", "Mover antes"),
+          control("forward", "right", "Mover después"),
+        ),
+      );
+    }
+    return node;
+  }
+
+  // ---------- Páginas y pestañas ----------
+
+  function pageSection(page) {
+    const grid = el("div", { class: "desk-grid" });
+    const section = el(
+      "section",
+      { class: "desk-page", "data-page": page.id, "aria-label": page.name },
+      grid,
+    );
+    fillPage(section, page);
+    return section;
+  }
+
+  function fillPage(section, page) {
+    const grid = section.querySelector(".desk-grid");
+    const tiles = tilesOf(page.id).map(tileNode);
+    if (editing)
+      tiles.push(
+        el("button", {
+          type: "button",
+          class: "tile tile--s tile-add",
+          "data-add": page.id,
+          html: `${icon("plus")}<span>Agregar botón</span>`,
+        }),
+      );
+    if (!tiles.length)
+      tiles.push(
+        el("p", {
+          class: "desk-empty",
+          text: "Página vacía. Toca Editar para agregar botones.",
+        }),
+      );
+    grid.replaceChildren(...tiles);
+    section.setAttribute("aria-label", page.name);
+  }
+
+  function renderTabs() {
+    const list = [...pages(), { id: DESK_GUIDE_ID, name: "Guía" }];
+    tabs.replaceChildren(
+      ...list.map((page) =>
+        el("button", {
+          type: "button",
+          class: "desk-tab",
+          "data-goto": page.id,
+          "aria-pressed": String(page.id === currentPage),
+          text: page.name,
+        }),
+      ),
+    );
+    const tools = $("#deskPageTools");
+    tools.hidden = !editing;
+    if (!editing) return;
+    const page = pages().find((item) => item.id === currentPage);
+    const name = $("#deskPageName");
+    if (document.activeElement !== name) name.value = page?.name ?? "";
+    for (const id of ["deskPageName", "deskPageBack", "deskPageForward", "deskPageRemove"])
+      $(`#${id}`).disabled = !page;
+  }
+
+  function renderPages() {
+    if (!open) return;
+    const list = pages();
+    const order = list.map((page) => page.id).join("|") + `|${editing}`;
+    if (order !== pageOrder) {
+      pageOrder = order;
+      const sections = [...list.map(pageSection), deskGuide()];
+      pagesBox.replaceChildren(...sections);
+      watchPages();
+      // La página recordada si sigue existiendo; si no, la primera. La guía
+      // solo se queda si Emilio la eligió y hay páginas propias.
+      const ids = list.map((page) => page.id);
+      const keep =
+        ids.includes(currentPage) || (currentPage === DESK_GUIDE_ID && ids.length);
+      goTo(keep ? currentPage : (ids[0] ?? DESK_GUIDE_ID), false);
+    } else
+      for (const page of list) {
+        const section = pagesBox.querySelector(`[data-page="${CSS.escape(page.id)}"]`);
+        if (section) fillPage(section, page);
+      }
+    renderTabs();
+  }
+
+  // La pestaña activa sigue a la página que se ve al deslizar.
+  function watchPages() {
+    observer?.disconnect();
+    if (!globalThis.IntersectionObserver) return;
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) setCurrent(entry.target.dataset.page);
+      },
+      { root: pagesBox, threshold: 0.6 },
+    );
+    for (const section of pagesBox.children) observer.observe(section);
+  }
+
+  // Mientras no hay páginas propias (se están creando) no se recuerda nada.
+  function remember(id) {
+    if (!pages().length) return;
+    currentPage = id;
+    if (id !== DESK_GUIDE_ID) writePref(DESK_PREFS.page, id);
+  }
+
+  function setCurrent(id) {
+    if (!id || id === currentPage) return;
+    remember(id);
+    renderTabs();
+  }
+
+  function goTo(id, smooth = true) {
+    const ids = [...pagesBox.children].map((section) => section.dataset.page);
+    const target = ids.includes(id) ? id : ids[0];
+    if (!target) return;
+    remember(target);
+    const section = pagesBox.querySelector(`[data-page="${CSS.escape(target)}"]`);
+    // .desk-pages es position: relative, así que offsetLeft es su posición
+    // dentro del carrusel.
+    pagesBox.scrollTo({
+      left: section.offsetLeft,
+      behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto",
+    });
+    renderTabs();
+  }
+
+  function step(direction) {
+    const ids = [...pagesBox.children].map((section) => section.dataset.page);
+    const index = ids.indexOf(currentPage);
+    const next = ids[index + direction];
+    if (next) goTo(next);
+  }
+
+  // ---------- Acciones de los mosaicos ----------
+
+  async function changePomodoro(act) {
+    unlockAudio();
+    const now = Date.now();
+    const state = store.pomodoro;
+    let next;
+    if (act === "start") next = pomodoroStart(state, now);
+    else if (act === "pause") next = pomodoroPause(state, now);
+    else if (act === "reset") next = pomodoroReset(state);
+    else if (act === "switch") next = pomodoroSwitch(state);
+    else if (act === "next") next = pomodoroStart(pomodoroSwitch(state), now);
+    if (next) await save((current) => current.setPomodoro(next));
+  }
+
+  function runTile(tile) {
+    if (tile.kind === "project") {
+      const project = projects().find((item) => item.id === tile.value);
+      if (!project) return toast.show("Ese proyecto ya no está en Mando. Edita el botón.");
+      return copyOut(projectPrompt(project), `Prompt de ${project.name}`);
+    }
+    if (tile.kind === "skill") {
+      const skill = SKILLS.flatMap((group) => group.items).find((item) => item.name === tile.value);
+      if (!skill) return toast.show("Esa skill ya no está en la lista. Edita el botón.");
+      return copyOut(skillPrompt(skill), `Prompt de ${skill.name}`);
+    }
+    if (tile.kind === "ask" && tile.value) {
+      close();
+      ask(tile.value);
+    }
+  }
+
+  async function moveTile(tile, direction) {
+    const siblings = tilesOf(tile.page);
+    const index = siblings.findIndex((item) => item.id === tile.id);
+    const other = siblings[index + direction];
+    if (!other) return;
+    // Se intercambia el orden; si dos tenían el mismo, se separan.
+    const a = other.order === tile.order ? tile.order + direction : other.order;
+    await save((current) => current.saveDeskItem("tiles", { ...tile, order: a }));
+    await save((current) => current.saveDeskItem("tiles", { ...other, order: tile.order }));
+  }
+
+  async function removeTile(tile) {
+    const removed = await save((current) => current.removeDeskItems("tiles", [tile.id]));
+    if (removed?.length)
+      toast.show("Botón quitado", {
+        action: "Deshacer",
+        onAction: () => save((current) => current.restoreDesk({ tiles: removed })),
+      });
+  }
+
+  function onPagesClick(event) {
+    unlockAudio();
+    const target = event.target;
+    const add = target.closest("[data-add]");
+    if (add) return openSheet({ page: add.dataset.add });
+    const tileId = target.closest("[data-tile]")?.dataset.tile;
+    const tile = (store?.deskTiles ?? []).find((item) => item.id === tileId);
+    if (!tile) return;
+    const edit = target.closest("[data-edit]")?.dataset.edit;
+    if (edit === "edit") return openSheet(tile);
+    if (edit === "remove") return removeTile(tile);
+    if (edit === "back") return moveTile(tile, -1);
+    if (edit === "forward") return moveTile(tile, 1);
+    if (editing) return;
+    const pomo = target.closest("[data-pomo]")?.dataset.pomo;
+    if (pomo) return changePomodoro(pomo);
+    const focusId = target.closest("[data-copy-focus]")?.dataset.copyFocus;
+    if (focusId) {
+      const project = projects().find((item) => item.id === focusId);
+      if (project) copyOut(projectPrompt(project), `Prompt de ${project.name}`);
+      return;
+    }
+    if (target.closest("button.tile-hit")) runTile(tile);
+  }
+
+  // ---------- Páginas en modo Editar ----------
+
+  async function addPage() {
+    const order = (pages().at(-1)?.order ?? 0) + 10;
+    const page = await save((current) =>
+      current.saveDeskItem("pages", { name: `Página ${pages().length + 1}`, order }),
+    );
+    if (page) {
+      currentPage = page.id;
+      pageOrder = "";
+      renderPages();
+      $("#deskPageName").focus();
+      $("#deskPageName").select();
+    }
+  }
+
+  async function renamePage() {
+    const page = pages().find((item) => item.id === currentPage);
+    const name = $("#deskPageName").value.trim();
+    if (!page || !name || name === page.name) return;
+    await save((current) => current.saveDeskItem("pages", { ...page, name }));
+  }
+
+  async function movePage(direction) {
+    const list = pages();
+    const index = list.findIndex((item) => item.id === currentPage);
+    const other = list[index + direction];
+    if (!other) return;
+    const page = list[index];
+    const a = other.order === page.order ? page.order + direction : other.order;
+    await save((current) => current.saveDeskItem("pages", { ...page, order: a }));
+    await save((current) => current.saveDeskItem("pages", { ...other, order: page.order }));
+  }
+
+  async function removePage() {
+    const page = pages().find((item) => item.id === currentPage);
+    if (!page) return;
+    const tiles = tilesOf(page.id);
+    const removedTiles = tiles.length
+      ? await save((current) => current.removeDeskItems("tiles", tiles.map((tile) => tile.id)))
+      : [];
+    const removedPages = await save((current) => current.removeDeskItems("pages", [page.id]));
+    if (!removedPages?.length) return;
+    toast.show(`Página «${page.name}» borrada`, {
+      action: "Deshacer",
+      onAction: () =>
+        save((current) =>
+          current.restoreDesk({ pages: removedPages, tiles: removedTiles ?? [] }),
+        ),
+    });
+  }
+
+  // ---------- Editor de un botón (hoja abajo) ----------
+
+  function choice(name, value, current, face, label) {
+    const input = el("input", {
+      type: "radio",
+      name,
+      value,
+      id: `desk-${name}-${value}`,
+      checked: value === current,
+    });
+    return el(
+      "label",
+      { class: `pick pick--${name}`, for: input.id, title: label },
+      input,
+      face,
+      el("span", { class: "sr-only", text: label }),
+    );
+  }
+
+  function valueField(kind, tile) {
+    const wrap = el("div", { class: "sheet-value" });
+    if (kind === "project") {
+      const select = el("select", { id: "deskValue", name: "value" });
+      for (const project of projects())
+        select.append(
+          el("option", { value: project.id, text: project.name, selected: project.id === tile.value }),
+        );
+      if (!projects().length)
+        select.append(el("option", { value: "", text: "No hay proyectos en Mando" }));
+      wrap.append(el("label", { for: "deskValue", text: "Proyecto" }), select);
+    } else if (kind === "skill") {
+      const select = el("select", { id: "deskValue", name: "value" });
+      for (const skill of SKILLS.flatMap((group) => group.items))
+        select.append(
+          el("option", { value: skill.name, text: skill.name, selected: skill.name === tile.value }),
+        );
+      wrap.append(el("label", { for: "deskValue", text: "Skill" }), select);
+    } else if (kind === "link") {
+      const input = el("input", {
+        id: "deskValue",
+        name: "value",
+        type: "url",
+        inputmode: "url",
+        placeholder: "https://…",
+        maxlength: "300",
+      });
+      input.value = tile.value ?? "";
+      wrap.append(el("label", { for: "deskValue", text: "Enlace (https://…)" }), input);
+    } else if (kind === "ask") {
+      const area = el("textarea", { id: "deskValue", name: "value", rows: "3", maxlength: "500" });
+      area.value = tile.value ?? "";
+      wrap.append(el("label", { for: "deskValue", text: "Qué le preguntas a Jarvis" }), area);
+    } else if (kind === "pomodoro") {
+      const state = store.pomodoro;
+      const minutes = (id, label, value, max) => {
+        const input = el("input", { id, type: "number", inputmode: "numeric", min: "1", max: String(max) });
+        input.value = String(value);
+        return el("label", { for: id, class: "sheet-minutes" }, label, input);
+      };
+      wrap.append(
+        minutes("deskFocusMin", "Minutos de enfoque", state.focusMin, 180),
+        minutes("deskBreakMin", "Minutos de descanso", state.breakMin, 60),
+      );
+    }
+    return wrap;
+  }
+
+  function openSheet(tile) {
+    const isNew = !tile.id;
+    let kind = tile.kind ?? "project";
+    sheet = { tile };
+    const form = $("#deskSheet");
+    const kindRow = el("div", { class: "sheet-row" });
+    const valueBox = el("div");
+    if (isNew) {
+      const select = el("select", { id: "deskKind", name: "kind" });
+      for (const [key, info] of Object.entries(DESK_KINDS))
+        select.append(el("option", { value: key, text: info.label, selected: key === kind }));
+      select.addEventListener("change", () => {
+        kind = select.value;
+        const look = kind === "project" ? DESK_GROUP_LOOK[projects()[0]?.group] : null;
+        if (look) {
+          form.querySelector(`[name="color"][value="${look.color}"]`).checked = true;
+          form.querySelector(`[name="icon"][value="${look.icon}"]`).checked = true;
+        }
+        valueBox.replaceChildren(valueField(kind, {}));
+      });
+      kindRow.append(el("label", { for: "deskKind", text: "Tipo de botón" }), select);
+    } else kindRow.append(el("p", { class: "sheet-kind", text: DESK_KINDS[kind].label }));
+    valueBox.append(valueField(kind, tile));
+    const label = el("input", {
+      id: "deskLabel",
+      name: "label",
+      type: "text",
+      maxlength: "40",
+      placeholder: "Si lo dejas vacío, se pone solo",
+    });
+    label.value = tile.label ?? "";
+    const colors = el(
+      "fieldset",
+      { class: "picks" },
+      el("legend", { text: "Color" }),
+      ...Object.entries(DESK_COLORS).map(([key, info]) =>
+        choice("color", key, tile.color ?? "era", el("span", { class: "swatch", style: `--c: ${info.hex}` }), info.label),
+      ),
+    );
+    const icons = el(
+      "fieldset",
+      { class: "picks" },
+      el("legend", { text: "Icono" }),
+      ...Object.entries(DESK_ICONS).map(([key, text]) =>
+        choice("icon", key, tile.icon ?? "game", el("span", { class: "pick-icon", html: icon(key) }), text),
+      ),
+    );
+    const sizes = el(
+      "fieldset",
+      { class: "picks picks--sizes" },
+      el("legend", { text: "Tamaño" }),
+      ...Object.entries(DESK_SIZES).map(([key, text]) =>
+        choice("size", key, tile.size ?? "s", el("span", { class: "pick-text", text }), text),
+      ),
+    );
+    form.replaceChildren(
+      el("h3", { id: "deskSheetTitle", text: isNew ? "Nuevo botón" : "Editar botón" }),
+      kindRow,
+      valueBox,
+      el("div", { class: "sheet-row" }, el("label", { for: "deskLabel", text: "Texto del botón" }), label),
+      colors,
+      icons,
+      sizes,
+      el(
+        "div",
+        { class: "sheet-actions" },
+        el("button", { type: "submit", class: "btn-era", text: "Guardar" }),
+        el("button", { type: "button", "data-sheet": "cancel", class: "sheet-cancel", text: "Cancelar" }),
+      ),
+    );
+    form.hidden = false;
+    form.scrollTop = 0;
+    (form.querySelector("#deskKind") ?? form.querySelector("#deskValue") ?? label).focus();
+  }
+
+  function closeSheet() {
+    sheet = null;
+    $("#deskSheet").hidden = true;
+  }
+
+  async function submitSheet(event) {
+    event.preventDefault();
+    if (!sheet) return;
+    const form = $("#deskSheet");
+    const data = new FormData(form);
+    const base = sheet.tile;
+    const kind = base.kind ?? data.get("kind");
+    const siblings = tilesOf(base.page);
+    const tile = {
+      ...base,
+      kind,
+      label: String(data.get("label") ?? ""),
+      color: String(data.get("color") ?? "era"),
+      icon: String(data.get("icon") ?? "game"),
+      size: String(data.get("size") ?? "s"),
+      value: String(data.get("value") ?? ""),
+      order: base.order ?? (siblings.at(-1)?.order ?? 0) + 10,
+    };
+    if (kind === "link" && tile.value && !/^https:\/\//i.test(tile.value.trim()))
+      return toast.show("El enlace tiene que empezar con https://");
+    if (kind === "project" && !tile.value)
+      return toast.show("Primero carga proyectos en Mando.");
+    if (kind === "pomodoro") {
+      const focusMin = Number($("#deskFocusMin")?.value);
+      const breakMin = Number($("#deskBreakMin")?.value);
+      const state = store.pomodoro;
+      if (focusMin !== state.focusMin || breakMin !== state.breakMin)
+        await save((current) =>
+          current.setPomodoro(pomodoroReset({ ...state, focusMin, breakMin })),
+        );
+    }
+    const saved = await save((current) => current.saveDeskItem("tiles", tile));
+    if (saved) {
+      closeSheet();
+      toast.show(base.id ? "Botón guardado" : "Botón agregado");
+    }
+  }
+
+  // ---------- Abrir y cerrar ----------
+
+  function openDesk(trigger) {
+    open = true;
+    opener = trigger ?? document.activeElement;
+    desk.hidden = false;
+    onOpenChange(true);
+    unlockAudio();
+    pageOrder = "";
+    render(store);
+    startTicking();
+    keepAwake();
+    $("#deskClose").focus();
+  }
+
+  function close() {
+    if (!open) return;
+    open = false;
+    editing = false;
+    closeSheet();
+    $("#deskCopy").hidden = true;
+    clearInterval(ticker);
+    letSleep();
+    observer?.disconnect();
+    desk.hidden = true;
+    onOpenChange(false);
+    opener?.focus?.();
+  }
+
+  function toggleEdit() {
+    editing = !editing;
+    closeSheet();
+    $("#deskEdit").setAttribute("aria-pressed", String(editing));
+    $("#deskEdit").textContent = editing ? "Listo" : "Editar";
+    desk.classList.toggle("is-editing", editing);
+    renderPages();
+  }
+
+  // Siembra las páginas por defecto la primera vez, cuando ya se sabe que la
+  // base está vacía (no mientras carga).
+  function maybeSeed() {
+    if (!store || seeding || pages().length) return;
+    if (store.persistent && store.sync !== "ok") return;
+    seeding = true;
+    save((current) => current.restoreDesk(defaultDesk(current.projects ?? []))).finally(() => {
+      seeding = false;
+    });
+  }
+
+  function render(next) {
+    store = next;
+    if (!open) return;
+    if (!store) {
+      pagesBox.replaceChildren(el("p", { class: "desk-empty", text: "Conectando con tu memoria…" }));
+      pageOrder = "";
+      return;
+    }
+    maybeSeed();
+    renderPages();
+    tick();
+  }
+
+  // ---------- Eventos ----------
+
+  pagesBox.addEventListener("click", onPagesClick);
+  tabs.addEventListener("click", (event) => {
+    const id = event.target.closest("[data-goto]")?.dataset.goto;
+    if (id) goTo(id);
+  });
+  $("#deskClose").addEventListener("click", close);
+  $("#deskEdit").addEventListener("click", toggleEdit);
+  $("#deskAwake").addEventListener("click", () => {
+    writePref(DESK_PREFS.awake, awakeWanted() ? "0" : "1");
+    if (awakeWanted()) keepAwake();
+    else {
+      letSleep();
+      note("");
+    }
+  });
+  if (document.fullscreenEnabled) {
+    $("#deskFull").hidden = false;
+    $("#deskFull").addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      else
+        desk.requestFullscreen?.().catch(() =>
+          toast.show("Aquí no se puede abrir a pantalla completa."),
+        );
+    });
+  }
+  $("#deskPageAdd").addEventListener("click", addPage);
+  $("#deskPageBack").addEventListener("click", () => movePage(-1));
+  $("#deskPageForward").addEventListener("click", () => movePage(1));
+  $("#deskPageRemove").addEventListener("click", removePage);
+  $("#deskPageName").addEventListener("change", renamePage);
+  $("#deskSheet").addEventListener("submit", submitSheet);
+  $("#deskSheet").addEventListener("click", (event) => {
+    if (event.target.closest("[data-sheet='cancel']")) closeSheet();
+  });
+  $("#deskCopyClose").addEventListener("click", () => {
+    $("#deskCopy").hidden = true;
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!open) return;
+    if (document.visibilityState === "visible") {
+      keepAwake();
+      startTicking();
+    } else clearInterval(ticker);
+  });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (!open) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (sheet) closeSheet();
+        else if (editing) toggleEdit();
+        else close();
+        return;
+      }
+      const typing = event.target.closest?.("input, textarea, select");
+      if (typing || sheet) return;
+      if (event.key === "ArrowRight") step(1);
+      else if (event.key === "ArrowLeft") step(-1);
+    },
+    true,
+  );
+  renderAwake();
+
+  return { open: openDesk, close, render, get isOpen() { return open; } };
+}
+
 // ---- public/session.js ----
 // La conversación en curso se guarda solo en este dispositivo. Es una
 // comodidad: el almacenamiento puede faltar (ventana privada, datos
@@ -6422,6 +8545,7 @@ function setupHandsFree({ talk, speech, toast, skip }) {
 
 
 
+
 const INPUT_MAX_HEIGHT = 132;
 // Tras callar, Jarvis espera un instante antes de volver a escuchar: así no
 // toma como mensaje el final de su propia voz.
@@ -6580,6 +8704,7 @@ function renderNotice() {
 function renderStore() {
   panels.render(state.store);
   mando.render(state.store);
+  desk.render(state.store);
   renderFocusLine();
   $("#greeting").textContent = greeting();
   $("#telemetry").textContent = telemetry(state.store);
@@ -6834,6 +8959,19 @@ const mando = createMandoPanel({
   close: () => panels.close(),
 });
 
+// Modo escritorio (deskview.js): tapa la app entera mientras está abierto.
+const desk = createDeskView({
+  save: saving,
+  toast,
+  ask: (text) => send(text),
+  speech: () => state.voice.speech,
+  onOpenChange(isOpen) {
+    panels.close();
+    $("#shell").inert = isOpen;
+    $("#side").inert = isOpen;
+  },
+});
+
 // ---------- Caja de texto ----------
 
 function fitInput() {
@@ -6951,6 +9089,9 @@ function bindEvents() {
   $("#openMando").addEventListener("click", (event) =>
     panels.open("mando", event.currentTarget),
   );
+  $("#openDesk").addEventListener("click", (event) =>
+    desk.open(event.currentTarget),
+  );
   $("#focusLine").addEventListener("click", (event) =>
     panels.open("mando", event.currentTarget),
   );
@@ -6975,6 +9116,12 @@ function boot() {
   $("#openTasks").insertAdjacentHTML("afterbegin", icon("tasks"));
   $("#openMemory").insertAdjacentHTML("afterbegin", icon("memory"));
   $("#openMando").insertAdjacentHTML("afterbegin", icon("mando"));
+  $("#openDesk").insertAdjacentHTML("afterbegin", icon("desk"));
+  $("#deskAwake").innerHTML = icon("sun");
+  $("#deskFull").innerHTML = icon("expand");
+  $("#deskClose").innerHTML = icon("close");
+  $("#deskPageBack").innerHTML = icon("left");
+  $("#deskPageForward").innerHTML = icon("right");
   $("#newChat").innerHTML = icon("plus");
   $("#closeSide").innerHTML = icon("close");
   micButton.innerHTML = icon("mic");

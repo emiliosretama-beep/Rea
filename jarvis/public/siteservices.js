@@ -143,6 +143,7 @@ export function createSiteStore(onChange = () => {}) {
         memories: list(state.memories),
         projects: list(state.projects),
         ideas: list(state.ideas),
+        desk: state.desk,
       });
       loaded = true;
       sync = "ok";
@@ -174,6 +175,15 @@ export function createSiteStore(onChange = () => {}) {
     },
     get ideas() {
       return store.ideas;
+    },
+    get deskPages() {
+      return store.deskPages;
+    },
+    get deskTiles() {
+      return store.deskTiles;
+    },
+    get pomodoro() {
+      return store.pomodoro;
     },
     retry: load,
   };

@@ -8,6 +8,7 @@ import { MODES, MODE_IDS } from "./prompt.js";
 import { readChat, writeChat } from "./session.js";
 import { greeting, noticeFor, statusText, telemetry } from "./status.js";
 import { createMandoPanel } from "./mandopanel.js";
+import { createDeskView } from "./deskview.js";
 import { StoreError, createStore } from "./store.js";
 import { setupHandsFree } from "./handsfree.js";
 import { createGate, isSite } from "./site.js";
@@ -175,6 +176,7 @@ function renderNotice() {
 function renderStore() {
   panels.render(state.store);
   mando.render(state.store);
+  desk.render(state.store);
   renderFocusLine();
   $("#greeting").textContent = greeting();
   $("#telemetry").textContent = telemetry(state.store);
@@ -429,6 +431,19 @@ const mando = createMandoPanel({
   close: () => panels.close(),
 });
 
+// Modo escritorio (deskview.js): tapa la app entera mientras está abierto.
+const desk = createDeskView({
+  save: saving,
+  toast,
+  ask: (text) => send(text),
+  speech: () => state.voice.speech,
+  onOpenChange(isOpen) {
+    panels.close();
+    $("#shell").inert = isOpen;
+    $("#side").inert = isOpen;
+  },
+});
+
 // ---------- Caja de texto ----------
 
 function fitInput() {
@@ -546,6 +561,9 @@ function bindEvents() {
   $("#openMando").addEventListener("click", (event) =>
     panels.open("mando", event.currentTarget),
   );
+  $("#openDesk").addEventListener("click", (event) =>
+    desk.open(event.currentTarget),
+  );
   $("#focusLine").addEventListener("click", (event) =>
     panels.open("mando", event.currentTarget),
   );
@@ -570,6 +588,12 @@ function boot() {
   $("#openTasks").insertAdjacentHTML("afterbegin", icon("tasks"));
   $("#openMemory").insertAdjacentHTML("afterbegin", icon("memory"));
   $("#openMando").insertAdjacentHTML("afterbegin", icon("mando"));
+  $("#openDesk").insertAdjacentHTML("afterbegin", icon("desk"));
+  $("#deskAwake").innerHTML = icon("sun");
+  $("#deskFull").innerHTML = icon("expand");
+  $("#deskClose").innerHTML = icon("close");
+  $("#deskPageBack").innerHTML = icon("left");
+  $("#deskPageForward").innerHTML = icon("right");
   $("#newChat").innerHTML = icon("plus");
   $("#closeSide").innerHTML = icon("close");
   micButton.innerHTML = icon("mic");
