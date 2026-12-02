@@ -4,6 +4,20 @@
 //   sincroniza en vivo entre dispositivos con onSnapshot.
 // - Sin `db`: todo vive en la memoria de la pestaña y se pierde al cerrar.
 // Las dos variantes exponen la misma interfaz.
+//
+// Además guarda el centro de mando (mando.js): proyectos e ideas. Los
+// proyectos se cargan desde fuera (Claude Code los siembra a partir de la
+// carpeta memoria/ del repo); desde Jarvis solo se cambia su estado, su
+// siguiente paso, su link y cuál es el foco del día.
+import {
+  MANDO_LIMITS,
+  PROJECT_GROUPS,
+  PROJECT_STATUS,
+  safeLink,
+  sortIdeas,
+  sortProjects,
+  statusKey,
+} from "./mando.js";
 
 export const STORE_LIMITS = {
   taskChars: 280,
@@ -58,6 +72,64 @@ function requireText(value, max, what) {
   return text;
 }
 
+// Un proyecto tal como lo usa Jarvis, venga de la base, del Worker o de una
+// prueba: cada campo con su tipo y su largo máximo.
+export function readProject(id, data = {}) {
+  const status = statusKey(data.status);
+  return {
+    id: String(id ?? ""),
+    name: cleanText(data.name, MANDO_LIMITS.nameChars),
+    group: Object.hasOwn(PROJECT_GROUPS, data.group) ? data.group : "",
+    status: status || "por-confirmar",
+    summary: cleanText(data.summary, MANDO_LIMITS.summaryChars),
+    next: cleanText(data.next, MANDO_LIMITS.nextChars),
+    link: safeLink(data.link),
+    note: cleanText(data.note, MANDO_LIMITS.noteChars),
+    order: Number(data.order) || 0,
+    focus: data.focus === true,
+    updatedAt: Number(data.updatedAt) || 0,
+  };
+}
+
+export function readIdea(id, data = {}) {
+  return {
+    id: String(id ?? ""),
+    text: cleanText(data.text, MANDO_LIMITS.ideaChars),
+    createdAt: Number(data.createdAt) || 0,
+  };
+}
+
+// Lo que se puede cambiar de un proyecto desde Jarvis. Lanza StoreError si
+// algo no vale, para no guardar a medias.
+export function cleanProjectPatch(patch = {}) {
+  const clean = {};
+  if (patch.status !== undefined) {
+    const status = statusKey(patch.status);
+    if (!status)
+      throw new StoreError(
+        `Ese estado no existe. Usa: ${Object.values(PROJECT_STATUS).join(", ")}.`,
+      );
+    clean.status = status;
+  }
+  if (patch.next !== undefined)
+    clean.next = cleanText(patch.next, MANDO_LIMITS.nextChars);
+  if (patch.link !== undefined) {
+    const raw = String(patch.link ?? "").trim();
+    const link = safeLink(raw);
+    if (raw && !link)
+      throw new StoreError("El link tiene que empezar con https://");
+    clean.link = link;
+  }
+  if (Object.keys(clean).length === 0)
+    throw new StoreError("No hay nada que cambiar en el proyecto.");
+  clean.updatedAt = Date.now();
+  return clean;
+}
+
+function newIdea(id, text) {
+  return { id, text, createdAt: Date.now() };
+}
+
 let localCounter = 0;
 function localId() {
   localCounter += 1;
@@ -67,7 +139,14 @@ function localId() {
 export function createSessionStore(onChange = () => {}) {
   let tasks = [];
   let memories = [];
+  let projects = [];
+  let ideas = [];
   const changed = () => onChange();
+  const findProject = (id) => {
+    const project = projects.find((item) => item.id === id);
+    if (!project) throw new StoreError("Ese proyecto ya no existe.");
+    return project;
+  };
   return {
     persistent: false,
     get sync() {
@@ -126,15 +205,60 @@ export function createSessionStore(onChange = () => {}) {
         memories.push({ ...memory });
       changed();
     },
+    get projects() {
+      return sortProjects(projects);
+    },
+    get ideas() {
+      return sortIdeas(ideas);
+    },
+    async updateProject(id, patch) {
+      const project = findProject(id);
+      Object.assign(project, cleanProjectPatch(patch));
+      changed();
+      return { ...project };
+    },
+    // Un solo foco a la vez; `id` null lo quita.
+    async setFocus(id) {
+      if (id !== null) findProject(id);
+      for (const project of projects) project.focus = project.id === id;
+      changed();
+    },
+    async addIdea(value) {
+      const text = requireText(value, MANDO_LIMITS.ideaChars, "de la idea");
+      checkRoom(ideas, MANDO_LIMITS.ideas, "ideas");
+      const idea = newIdea(localId(), text);
+      ideas.push(idea);
+      changed();
+      return idea;
+    },
+    async removeIdea(id) {
+      const idea = ideas.find((item) => item.id === id);
+      if (!idea) throw new StoreError("Esa idea ya no existe.");
+      ideas = ideas.filter((item) => item.id !== id);
+      changed();
+      return idea;
+    },
+    async restoreIdea(idea) {
+      if (!ideas.some((item) => item.id === idea.id)) ideas.push({ ...idea });
+      changed();
+    },
     retry() {},
     // Para la versión con servidor (sitestore.js): todo el estado de una vez.
     snapshot: () => ({
       tasks: tasks.map((task) => ({ ...task })),
       memories: memories.map((memory) => ({ ...memory })),
+      projects: projects.map((project) => ({ ...project })),
+      ideas: ideas.map((idea) => ({ ...idea })),
     }),
     replace(state) {
       tasks = state.tasks.map((task) => ({ ...task }));
       memories = state.memories.map((memory) => ({ ...memory }));
+      projects = (state.projects ?? [])
+        .map((project) => readProject(project?.id, project))
+        .filter((project) => project.id && project.name);
+      ideas = (state.ideas ?? [])
+        .map((idea) => readIdea(idea?.id, idea))
+        .filter((idea) => idea.id && idea.text);
       changed();
     },
   };
@@ -235,10 +359,11 @@ function watchCollections(collections, state, onChange) {
     unsubscribe = keys.map((key) =>
       collections[key].ref.onSnapshot(
         (snapshot) => {
+          const { read, keep = (item) => item.text } = collections[key];
           state[key] = snapshot.docs
             .filter((doc) => doc.exists)
-            .map(collections[key].read)
-            .filter((item) => item.text);
+            .map(read)
+            .filter(keep);
           if (!snapshot.metadata?.fromCache) confirmed[key] = true;
           if (allConfirmed()) clearTimeout(timer);
           onChange();
@@ -272,12 +397,23 @@ export function createCloudStore(db, userId, onChange = () => {}) {
   const collections = {
     tasks: { ref: root.collection("tareas"), read: readTask },
     memories: { ref: root.collection("recuerdos"), read: readMemory },
+    projects: {
+      ref: root.collection("proyectos"),
+      read: (doc) => readProject(doc.id, doc.data() ?? {}),
+      keep: (project) => project.name,
+    },
+    ideas: {
+      ref: root.collection("ideas"),
+      read: (doc) => readIdea(doc.id, doc.data() ?? {}),
+    },
   };
-  const state = { tasks: [], memories: [] };
+  const state = { tasks: [], memories: [], projects: [], ideas: [] };
   const write = createWriter();
   const watch = watchCollections(collections, state, onChange);
   const taskDoc = (id) => collections.tasks.ref.doc(id);
   const memoryDoc = (id) => collections.memories.ref.doc(id);
+  const projectDoc = (id) => collections.projects.ref.doc(id);
+  const ideaDoc = (id) => collections.ideas.ref.doc(id);
 
   function find(key, id, missing) {
     const item = state[key].find((entry) => entry.id === id);
@@ -337,6 +473,48 @@ export function createCloudStore(db, userId, onChange = () => {}) {
     async restoreMemory(memory) {
       const { id, ...data } = memory;
       await write(id, () => memoryDoc(id).set(data));
+    },
+    get projects() {
+      return sortProjects(state.projects);
+    },
+    get ideas() {
+      return sortIdeas(state.ideas);
+    },
+    async updateProject(id, patch) {
+      const project = find("projects", id, "Ese proyecto ya no existe.");
+      const clean = cleanProjectPatch(patch);
+      await write(id, () => projectDoc(id).update(clean));
+      return { ...project, ...clean };
+    },
+    // Un solo foco a la vez: se escriben solo los proyectos que cambian, y
+    // primero se quita el foco viejo para que nunca se vean dos a la vez.
+    async setFocus(id) {
+      if (id !== null) find("projects", id, "Ese proyecto ya no existe.");
+      const changes = state.projects
+        .filter((project) => project.focus !== (project.id === id))
+        .sort((a, b) => Number(a.focus === false) - Number(b.focus === false));
+      for (const project of changes)
+        await write(project.id, () =>
+          projectDoc(project.id).update({ focus: project.id === id }),
+        );
+    },
+    async addIdea(value) {
+      const text = requireText(value, MANDO_LIMITS.ideaChars, "de la idea");
+      checkRoom(state.ideas, MANDO_LIMITS.ideas, "ideas");
+      const ref = collections.ideas.ref.doc();
+      const idea = newIdea(ref.id, text);
+      const { id, ...data } = idea;
+      await write(id, () => ref.set(data));
+      return idea;
+    },
+    async removeIdea(id) {
+      const idea = find("ideas", id, "Esa idea ya no existe.");
+      await write(id, () => ideaDoc(id).delete());
+      return idea;
+    },
+    async restoreIdea(idea) {
+      const { id, ...data } = idea;
+      await write(id, () => ideaDoc(id).set(data));
     },
     retry: () => watch.retry(),
   };

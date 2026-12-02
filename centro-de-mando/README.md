@@ -1,5 +1,9 @@
 # Centro de mando
 
+> Desde 2026-12-02 el centro de mando vive dentro de **Jarvis** (panel Mando,
+> ver `jarvis/README.md`). Este panel suelto queda como respaldo hasta que
+> Emilio apruebe Jarvis DEV.
+
 Panel personal de Emilio, publicado como Artifact:
 <https://claude.ai/artifact/TopPoZ65n6zvPYW8LdCuBN>
 

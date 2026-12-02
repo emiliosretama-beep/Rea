@@ -54,6 +54,21 @@
   // Guion del modelo simulado: qué acción toma según el último mensaje.
   // `marker` es la orden de texto que usa cuando no hay herramientas.
   const SCRIPTED_ACTIONS = [
+    // Las del centro de mando van antes que «anota …», que es más general.
+    {
+      match: /^anota la idea\s+(.+)$/i,
+      tool: "anotar_idea",
+      args: (found) => ({ texto: found[1] }),
+      marker: (found) => `[[idea: ${found[1]}]]`,
+      done: (found) => `Anotada la idea: ${found[1]}.`,
+    },
+    {
+      match: /^el siguiente paso del proyecto (\d+) es\s+(.+)$/i,
+      tool: "actualizar_proyecto",
+      args: (found) => ({ numero: Number(found[1]), siguiente: found[2] }),
+      marker: (found) => `[[siguiente: ${found[1]} | ${found[2]}]]`,
+      done: () => "Listo, actualicé el siguiente paso.",
+    },
     {
       match: /^(?:anota|agrega)\s*:?\s+(.+)$/i,
       tool: "crear_tarea",

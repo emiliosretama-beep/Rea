@@ -3,6 +3,7 @@
 // la página manda estas instrucciones como primer turno de usuario, seguidas
 // del historial que ella misma guarda. El estado (tareas, recuerdos, fecha) va
 // dentro de las instrucciones para no gastar rondas de herramientas en leerlo.
+import { PROJECT_GROUPS, PROJECT_STATUS, skillHints } from "./mando.js";
 
 export const USER_NAME = "Emilio";
 
@@ -101,6 +102,10 @@ export const MODES = {
         text: "Ayúdame a planear mi día con lo que tengo pendiente.",
       },
       { label: "¿Qué hago primero?", text: "¿Qué hago primero?" },
+      {
+        label: "¿Qué sigue en mis proyectos?",
+        text: "Repasa mis proyectos: ¿qué sigue en cada uno y por cuál empiezo hoy?",
+      },
       { label: "Anota una tarea…", text: "Anota: ", fill: true },
     ],
   },
@@ -110,22 +115,60 @@ export const MODE_IDS = Object.keys(MODES);
 
 // Con herramientas (`sample` tools) o, si la vista no las admite, con
 // marcadores de texto que la página interpreta al terminar la respuesta.
+const STATUS_KEYS = Object.keys(PROJECT_STATUS).join(", ");
+
 const HOW_TO_ACT = {
   tools: [
-    "Tienes herramientas para crear, completar y borrar tareas, y para guardar u olvidar recuerdos.",
+    "Tienes herramientas para crear, completar y borrar tareas; para guardar u olvidar recuerdos; para anotar o borrar ideas, y para cambiar el estado, el siguiente paso o el foco de un proyecto.",
     "Úsalas solo cuando Emilio lo pida o cuando esté claro que quiere que algo quede anotado. No anotes cosas por tu cuenta.",
     "Después de usarlas, confirma en una frase lo que hiciste.",
   ],
   markers: [
-    "Puedes actuar sobre las tareas y los recuerdos escribiendo una orden en una línea aparte, con este formato exacto. La página la ejecuta y Emilio no la ve:",
+    "Puedes actuar sobre tareas, recuerdos, ideas y proyectos escribiendo una orden en una línea aparte, con este formato exacto. La página la ejecuta y Emilio no la ve:",
     "[[tarea: texto de la tarea]]",
     "[[hecha: número de la tarea]]",
     "[[borrar: número de la tarea]]",
     "[[recuerda: dato a recordar]]",
     "[[olvida: número del recuerdo]]",
+    "[[idea: texto de la idea]]",
+    "[[descartar: número de la idea]]",
+    "[[siguiente: número del proyecto | nuevo siguiente paso]]",
+    `[[estado: número del proyecto | uno de: ${STATUS_KEYS}]]`,
+    "[[foco: número del proyecto]]",
     "Escribe una orden solo cuando Emilio lo pida o cuando esté claro que quiere que algo quede anotado, y confirma en una frase lo que hiciste. No expliques el formato ni lo uses como ejemplo.",
   ],
 };
+
+// El centro de mando: proyectos numerados (Claude los nombra por número),
+// cuál es el foco y las ideas sueltas.
+function mandoLines(projects, ideas) {
+  const focus = projects.findIndex((project) => project.focus);
+  const describe = (project) =>
+    [
+      project.name,
+      PROJECT_GROUPS[project.group],
+      PROJECT_STATUS[project.status],
+      `siguiente: ${project.next || "sin anotar"}`,
+      project.note && `nota: ${project.note}`,
+    ]
+      .filter(Boolean)
+      .join(" · ") + (project.summary ? `\n   ${project.summary}` : "");
+  return [
+    `Proyectos de ${USER_NAME} (su centro de mando; cada nota está en la carpeta memoria/ de su repo de GitHub):`,
+    numbered(projects, describe, "Sin proyectos cargados."),
+    "",
+    `Foco de hoy: ${focus >= 0 ? `${focus + 1}. ${projects[focus].name}` : "sin elegir"}.`,
+    "",
+    `Ideas de ${USER_NAME}:`,
+    numbered(ideas, (idea) => idea.text, "Ninguna todavía."),
+    "",
+    "Cómo usar el centro de mando",
+    "- Si pregunta qué sigue, en qué va un proyecto o qué hacer hoy, contesta con estos datos. Lo que dice «Por confirmar» o «sin anotar» no lo sabes: pregúntaselo, no lo inventes.",
+    "- Cambia el estado, el siguiente paso o el foco de un proyecto solo cuando él te lo diga.",
+    `- Si pide un prompt para Claude Code (su programador en la nube), escríbelo en un bloque de código para que lo copie: empieza con «Lee memoria/inicio.md y <la nota del proyecto>.», di el objetivo concreto y, si encaja, nombra la skill que conviene usar.`,
+    `- Skills de ${USER_NAME} para recomendar: ${skillHints()}.`,
+  ];
+}
 
 // Cuando Emilio habló en vez de escribir, la respuesta se lee en voz alta.
 const SPOKEN_STYLE = `- Esta respuesta se va a leer en voz alta: contesta como en una conversación hablada, con frases cortas y naturales, sin listas, tablas ni código. Si hace falta algo largo o con código, di el resumen y ofrece escribirlo.`;
@@ -149,6 +192,8 @@ export function buildInstructions({
   mode,
   tasks,
   memories,
+  projects = [],
+  ideas = [],
   now,
   actMode,
   persistent,
@@ -180,6 +225,8 @@ export function buildInstructions({
     "",
     `Lo que ${USER_NAME} te pidió recordar:`,
     numbered(memories, (memory) => memory.text, "Nada todavía."),
+    "",
+    ...mandoLines(projects, ideas),
     "",
     "Cómo actuar",
     ...HOW_TO_ACT[actMode].map((line) =>

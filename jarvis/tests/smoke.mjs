@@ -270,6 +270,168 @@ await scenario(
   },
 );
 
+// La hoja entra con una animación corta: se espera a que termine antes de la foto.
+const calm = (page) => page.waitForTimeout(400);
+
+// Proyectos sembrados en la base simulada, como los carga Claude Code.
+async function seedProjects(page) {
+  await page.evaluate(() => {
+    const base = "data/users/u_fake1/jarvis/proyectos";
+    const docs = JSON.parse(localStorage.getItem("__fake_claude_db__") ?? "{}");
+    docs[`${base}/born-to-rally`] = {
+      name: "Born to Rally",
+      group: "juego",
+      status: "por-confirmar",
+      summary: "Rally contra el crono en 3D, motor WebGL 2 propio.",
+      next: "",
+      link: "https://eragames.itch.io",
+      note: "memoria/proyectos/born-to-rally.md",
+      order: 10,
+      focus: false,
+    };
+    docs[`${base}/era-studio`] = {
+      name: "ERA Studio",
+      group: "negocio",
+      status: "activo",
+      next: "Probar el Inspector en iPad",
+      note: "memoria/proyectos/era-studio.md",
+      order: 70,
+      focus: true,
+    };
+    localStorage.setItem("__fake_claude_db__", JSON.stringify(docs));
+  });
+  await page.reload();
+  await online(page);
+}
+
+await scenario("mando-390", { ...PHONE, fake: {} }, async (page, shot) => {
+  await online(page);
+  await seedProjects(page);
+  // El foco del día aparece bajo el saludo y abre el panel.
+  await page.waitForSelector("#focusLine:not([hidden])");
+  assert.match(await text(page, "#focusLine"), /ERA Studio · Probar el Inspector/);
+  await page.click("#focusLine");
+  await page.waitForSelector("#paneMando .proj");
+  assert.equal(await count(page, "#projectList .proj"), 2);
+  assert.equal(await text(page, "#mandoTotal"), "2 proyectos");
+  assert.match(await text(page, "#focusCard"), /ERA Studio/);
+  assert.deepEqual(await smallTargets(page), []);
+  await calm(page);
+  await shot("24-mando-390");
+
+  // Estrella: Born to Rally pasa a ser el único foco.
+  const rally = page.locator("#projectList .proj", { hasText: "Born to Rally" });
+  await rally.locator(".proj-star").click();
+  await page.waitForFunction(() =>
+    document.querySelector("#focusCard").textContent.includes("Born to Rally"),
+  );
+  assert.equal(await count(page, '#projectList .proj-star[aria-pressed="true"]'), 1);
+
+  // Editar estado y siguiente paso; el formulario sobrevive al repintado.
+  await rally.locator('[data-act="edit"]').click();
+  await page.selectOption("#edStatus", "en-desarrollo");
+  await page.fill("#edNext", "Afinar el derrape en grava");
+  await page.fill("#edLink", "http://sin-https.com");
+  await page.click(".proj-edit .btn-era");
+  await page.waitForSelector("#toast:not([hidden])");
+  assert.match(await text(page, "#toast"), /https/);
+  assert.equal(await count(page, ".proj-edit"), 1, "el formulario sigue abierto");
+  await page.fill("#edLink", "https://eragames.itch.io");
+  await page.click(".proj-edit .btn-era");
+  await page.waitForFunction(() => !document.querySelector(".proj-edit"));
+  assert.match(await rally.textContent(), /En desarrollo/);
+  assert.match(await rally.textContent(), /Afinar el derrape en grava/);
+  await calm(page);
+  await shot("25-mando-editado-390");
+
+  // Copiar el prompt para Claude Code: portapapeles o, si se niega, a la vista.
+  await page.click("#focusPrompt");
+  await page.waitForFunction(
+    () =>
+      !document.querySelector("#copyBox").hidden ||
+      /copiado/.test(document.querySelector("#toast").textContent),
+  );
+  if (!(await page.isHidden("#copyBox")))
+    assert.match(
+      await page.inputValue("#copyArea"),
+      /^Lee memoria\/inicio\.md y memoria\/proyectos\/born-to-rally\.md\. Hoy trabajamos en Born to Rally\. Siguiente paso anotado: Afinar el derrape en grava/,
+    );
+
+  // Ideas: anotar, borrar y deshacer.
+  await page.fill("#ideaInput", "Juego de karts por pueblos");
+  await page.click("#ideaForm button");
+  await page.waitForFunction(
+    () => document.querySelectorAll("#ideaList .row").length === 1,
+  );
+  await page.click("#ideaList .row-del");
+  await page.waitForFunction(
+    () => !document.querySelector("#ideaList .row"),
+  );
+  await page.click("#toast button");
+  await page.waitForFunction(
+    () => document.querySelectorAll("#ideaList .row").length === 1,
+  );
+
+  // Las skills copian su prompt.
+  await page.click("#paneMando details:has(#skillList) summary");
+  assert.ok((await count(page, "#skillList .skill")) >= 15);
+  assert.deepEqual(await smallTargets(page), []);
+  await calm(page);
+  await shot("26-mando-skills-390");
+
+  // «Preguntar» cierra la hoja y se lo manda a Jarvis.
+  await page.click("#paneMando summary");
+  await rally.locator('[data-act="ask"]').click();
+  await settled(page);
+  assert.match(
+    await page.locator(".msg--user").last().textContent(),
+    /¿Qué sigue en Born to Rally\?/,
+  );
+  const sent = (await lastCall(page)).turns[0].content;
+  assert.match(sent, /1\. Born to Rally · Juegos de ERAGames · En desarrollo · siguiente: Afinar el derrape en grava/);
+  assert.match(sent, /Foco de hoy: 1\. Born to Rally\./);
+  assert.match(sent, /Ideas de Emilio:\n1\. Juego de karts por pueblos/);
+
+  // Por chat: Jarvis cambia el siguiente paso y anota una idea.
+  await say(page, "el siguiente paso del proyecto 2 es Grabar el tutorial");
+  await settled(page);
+  assert.match(
+    await text(page, ".msg--assistant:last-child .act"),
+    /ERA Studio: siguiente paso: Grabar el tutorial/,
+  );
+  await say(page, "anota la idea Plantilla para taquerías");
+  await settled(page);
+  assert.match(
+    await text(page, ".msg--assistant:last-child .act"),
+    /Idea anotada: Plantilla para taquerías/,
+  );
+  await page.click("#openMando");
+  await page.waitForFunction(
+    () => document.querySelectorAll("#ideaList .row").length === 2,
+  );
+  assert.match(await text(page, "#projectList"), /Grabar el tutorial/);
+});
+
+await scenario(
+  "mando-marcadores-360",
+  { ...SMALL, fake: { tools: false } },
+  async (page, shot) => {
+    await online(page);
+    await seedProjects(page);
+    await say(page, "el siguiente paso del proyecto 1 es Subir la build 1.2");
+    await settled(page);
+    assert.equal((await lastCall(page)).tools, null);
+    assert.ok(!(await text(page, ".msg--assistant .md")).includes("[["));
+    await page.click("#openMando");
+    await page.waitForFunction(() =>
+      document.querySelector("#projectList").textContent.includes("Subir la build 1.2"),
+    );
+    assert.deepEqual(await smallTargets(page), []);
+    await calm(page);
+  await shot("27-mando-360");
+  },
+);
+
 await scenario(
   "marcadores-390",
   { ...PHONE, fake: { tools: false } },

@@ -18,13 +18,24 @@ Proyectos tocados: todos (notas creadas). Ver [[inicio]].
 - Datos sacados de otras ramas del repo: [[tycoon-city-3d]], [[era-factory]],
   [[eragames-web]], [[lecciones-claude-101]] y 8 skills que viven en ramas.
 
+- **Jarvis integrado** (segunda parte del chat): se fusionó `jarvis-v1` y Jarvis
+  absorbió el centro de mando (panel Mando, 3 herramientas y 5 marcadores
+  nuevos, Worker incluido). Publicado como Jarvis DEV:
+  <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>, con los 11 proyectos
+  copiados del panel. Pruebas: 39 unitarias, 8 del Worker, 3 del sitio y 17 de
+  navegador, todas en verde. Ver [[jarvis]].
+
 ## Decisiones
 - Nada inventado: lo desconocido va como `❓ por confirmar`.
 - El panel guarda proyectos e ideas en su base de datos (editable desde el iPhone);
   las skills y accesos están fijos en el HTML. Solo el dueño y los editores escriben.
 - La memoria es la fuente de verdad; el panel se sincroniza a mano con `relevo`.
 
+- Jarvis absorbe el panel; el Centro de mando suelto queda como respaldo hasta
+  aprobar Jarvis DEV.
+
 ## Quedó pendiente
+- [ ] Emilio: probar Jarvis DEV en iPhone y aprobar (o no) pasarlo a la estable.
 - [ ] Fusionar la rama a `master` (si no, los chats nuevos no ven `memoria/`).
 - [ ] Emilio: estado real y siguiente paso de cada juego; ¿44meterfrontage = FRENTE 44?;
       ¿<https://eragames.itch.io> es su perfil?

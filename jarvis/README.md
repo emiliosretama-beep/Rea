@@ -4,8 +4,12 @@ Asistente personal de Emilio: un chat con cuatro modos, tareas, memoria y voz,
 con estética de HUD y la marca ERA. Vive como página de Claude (artifact) y usa
 la cuenta de Claude de quien la abre, sin API key.
 
-- **Página publicada**: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>
+- **Página publicada (estable)**: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>
   (privada; para actualizarla, publica `online/jarvis.html` sobre esa misma URL).
+  Hoy sigue en la versión sin Mando: no se republica sin que Emilio lo apruebe.
+- **Versión DEV**: <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>
+  (`online/jarvis-dev.html`). Es otra página de Claude, con su propia base de
+  datos: lo que se pruebe ahí no toca la estable. Hoy trae el panel Mando.
 - **Alcance**: Fase 1. La Fase 2 (resumen matutino y conexión a OpenJarvis)
   no está empezada.
 
@@ -17,6 +21,7 @@ la cuenta de Claude de quien la abre, sin API key.
 | Modos     | General, Juegos (ERAGames, itch.io), Escuela (paso a paso) y Organizar. Cada uno cambia instrucciones y modelo.  |
 | Tareas    | Agregar, marcar y borrar, a mano o pidiéndoselo a Jarvis ("anota…", "ya hice…"). Todo borrado se puede deshacer. |
 | Memoria   | Datos que Jarvis recuerda entre conversaciones ("recuerda que…").                                                |
+| Mando     | El centro de mando de Emilio: proyectos con estado y siguiente paso, foco del día, ideas, skills y accesos.     |
 | Conversar | Un toque en el micrófono abre la conversación: cada mensaje se envía solo al hacer una pausa y Jarvis contesta.  |
 | Voz       | La voz del copiloto de Born to Rally: la mejor voz en español del dispositivo, con selector, prueba y volumen.   |
 | El núcleo | El sol de ERA animado: respira en reposo, gira al pensar y pulsa con cada trozo de texto que llega.              |
@@ -80,6 +85,33 @@ que el copiloto de Born to Rally (`voice.js`):
 - Safari solo deja hablar a una página después de un toque: el del micrófono
   sirve para eso. Si aun así la voz no arranca, la página lo avisa y deja el
   botón «Escuchar» en la respuesta.
+
+## Mando: el centro de mando dentro de Jarvis
+
+Jarvis conoce los proyectos de Emilio y le ayuda a decidir qué sigue. Los
+datos viven en la misma base que tareas y recuerdos, en
+`data/users/<id>/jarvis/proyectos` y `…/ideas`.
+
+- **Panel Mando** (botón con la brújula, o la línea «Foco de hoy» bajo el
+  saludo): el foco del día con «Copiar prompt para empezar», los proyectos por
+  grupo con su estado y siguiente paso, ideas y, plegados, las skills (cada una
+  copia un prompt para Claude Code) y los accesos rápidos.
+- **En cada proyecto**: lápiz para editar estado, siguiente paso y link;
+  estrella para el foco (solo uno a la vez); «Copiar prompt» para Claude Code y
+  «Preguntar», que se lo manda a Jarvis.
+- **Por chat o voz**: «el siguiente paso de Born to Rally es…», «hoy me enfoco
+  en ERA Studio», «anota la idea…», «¿qué sigue en mis proyectos?», «dame el
+  prompt para Claude Code de Topple-Town». Jarvis usa las herramientas
+  `actualizar_proyecto`, `anotar_idea` y `borrar_idea`, o los marcadores
+  `[[siguiente: n | …]]`, `[[estado: n | …]]`, `[[foco: n]]`, `[[idea: …]]` y
+  `[[descartar: n]]` cuando la vista no admite las 8 herramientas.
+- **De dónde salen los proyectos**: no se crean desde Jarvis. Claude Code los
+  siembra a partir de la carpeta `memoria/` del repo (con la herramienta
+  ArtifactData). La skill `relevo` sincroniza en los dos sentidos.
+- **Código**: `public/mando.js` (datos fijos: estados, skills, accesos y el
+  prompt para Claude Code; el Worker lo importa para validar),
+  `public/mandopanel.js` (la interfaz) y lo nuevo de `store.js`, `prompt.js` y
+  `backend.js`.
 
 ## Versión independiente: manos libres
 
@@ -173,9 +205,11 @@ jarvis/
 ## Cambiar y publicar
 
 1. Edita los archivos de `public/`.
-2. `npm run build:online` genera `online/jarvis.html`.
-3. Publica ese archivo en la URL de arriba con estas capabilities:
-   `sample`, `db`, `user`, `dictation`.
+2. `npm run build:online` genera `online/jarvis.html`, `online/jarvis-dev.html`
+   y `site/index.html`.
+3. Publica primero `online/jarvis-dev.html` en la URL DEV y pruébalo. Solo
+   cuando Emilio lo apruebe, publica `online/jarvis.html` en la URL estable.
+   Las dos con estas capabilities: `sample`, `db`, `user`, `dictation`.
 
 ## Pruebas
 
@@ -189,6 +223,13 @@ npm run test:site      # versión independiente de punta a punta, manos libres
 `test:worker` y `test:site` levantan el Worker con `wrangler dev` y un Claude
 simulado (`tests/localworker.mjs`): no usan internet ni gastan saldo. El
 micrófono del navegador se simula con `tests/fake-recognition.js`.
+
+`test:browser` y `test:site` necesitan las fuentes en una carpeta local
+(`JARVIS_FONTS`, ver `tests/harness.mjs`): sin ella el arnés bloquea Google
+Fonts y **todas** las pruebas fallan con `net::ERR_FAILED` en consola, aunque
+el código esté bien. Para prepararla, descarga el CSS del enlace de fuentes de
+`public/index.html` con un User-Agent de Chrome como `fonts.css`, y cada
+`.woff2` que nombra con las `/` de su ruta cambiadas por `_`.
 
 `test:browser` necesita Playwright instalado en el entorno (las sesiones de
 Claude Code en la nube ya lo traen). Usa dos simuladores: `tests/fake-claude.js`

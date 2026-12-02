@@ -50,6 +50,15 @@
           <div class="top-actions">
             <button
               class="tool"
+              id="openMando"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Mando: proyectos e ideas"
+            >
+              <span class="tool-label tool-label--wide">Mando</span>
+            </button>
+            <button
+              class="tool"
               id="openTasks"
               type="button"
               aria-haspopup="dialog"
@@ -89,6 +98,10 @@
             <span class="core-slot core-slot--hero" id="heroCore"></span>
             <h2 class="greeting" id="greeting"></h2>
             <p class="telemetry" id="telemetry"></p>
+            <button type="button" class="focus-line" id="focusLine" hidden>
+              <span class="focus-line-label">Foco de hoy</span>
+              <span id="focusLineText"></span>
+            </button>
             <div class="chips" id="chips"></div>
           </section>
           <ol class="log" id="log" aria-label="Conversación"></ol>
@@ -123,9 +136,17 @@
         </form>
       </div>
 
-      <aside class="side" id="side" aria-label="Tareas y memoria">
+      <aside class="side" id="side" aria-label="Mando, tareas y memoria">
         <div class="side-head">
           <div class="side-tabs">
+            <button
+              type="button"
+              class="mode"
+              data-pane="mando"
+              aria-pressed="false"
+            >
+              Mando
+            </button>
             <button
               type="button"
               class="mode"
@@ -211,6 +232,48 @@
           </form>
           <ul class="rows" id="memoryList"></ul>
           <p class="pane-hint">No guardes contraseñas ni datos delicados.</p>
+        </section>
+
+        <section
+          class="pane"
+          id="paneMando"
+          data-pane-name="mando"
+          aria-labelledby="mandoTitle"
+        >
+          <div class="pane-head">
+            <h2 id="mandoTitle">Mando</h2>
+            <span class="pane-total" id="mandoTotal"></span>
+          </div>
+          <div class="copy-box" id="copyBox" hidden>
+            <p>No pude copiar solo. Mantén presionado el texto y elige Copiar.</p>
+            <label class="sr-only" for="copyArea">Texto para copiar</label>
+            <textarea id="copyArea" rows="6" readonly></textarea>
+            <button type="button" id="copyClose">Listo</button>
+          </div>
+          <div class="focus-card" id="focusCard"></div>
+          <h3 class="pane-sub">Proyectos</h3>
+          <ul class="projects" id="projectList"></ul>
+          <h3 class="pane-sub">Ideas</h3>
+          <form class="add" id="ideaForm" autocomplete="off">
+            <label class="sr-only" for="ideaInput">Nueva idea</label>
+            <input
+              id="ideaInput"
+              type="text"
+              maxlength="280"
+              placeholder="Nueva idea"
+              enterkeyhint="done"
+            />
+            <button type="submit">Anotar</button>
+          </form>
+          <ul class="rows" id="ideaList"></ul>
+          <details class="fold">
+            <summary>Skills: copiar prompt para Claude Code</summary>
+            <div class="skill-groups" id="skillList"></div>
+          </details>
+          <details class="fold">
+            <summary>Accesos rápidos</summary>
+            <ul class="links" id="shortcutList"></ul>
+          </details>
         </section>
 
         <section

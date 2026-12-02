@@ -148,7 +148,13 @@ export function createPanels(handlers) {
   }
 
   function open(name, trigger) {
-    if (wide.matches) return;
+    // En ancho todos los paneles están a la vista: solo se lleva hasta él.
+    if (wide.matches) {
+      side
+        .querySelector(`[data-pane-name="${name}"]`)
+        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+      return;
+    }
     opener = trigger ?? document.activeElement;
     showPane(name);
     shell.inert = true;

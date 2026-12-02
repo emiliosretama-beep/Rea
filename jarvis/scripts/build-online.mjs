@@ -16,7 +16,10 @@ const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 
 // Orden de dependencias: cada módulo va después de los que importa.
+// El orden importa: todo va en un solo script y un módulo solo puede usar al
+// cargar lo que ya se declaró arriba (prompt.js lee mando.js al cargar).
 const MODULES = [
+  "public/mando.js",
   "public/prompt.js",
   "public/markdown.js",
   "public/store.js",
@@ -29,6 +32,7 @@ const MODULES = [
   "public/ui.js",
   "public/chat.js",
   "public/panels.js",
+  "public/mandopanel.js",
   "public/session.js",
   "public/status.js",
   "public/talk.js",
@@ -137,8 +141,23 @@ ${appScript}
 </html>
 `;
 
+// Versión DEV: otra página de Claude (otra URL, otra base de datos) para
+// probar cambios sin tocar el Jarvis que Emilio usa a diario. Solo cambian el
+// título y una etiqueta junto al nombre.
+const devTag =
+  '<span style="margin-left:8px;padding:2px 7px;border-radius:999px;font-size:11px;letter-spacing:0.08em;background:#f5b850;color:#080b1f;vertical-align:middle">DEV</span>';
+const dev = html
+  .replace(title, "<title>Jarvis DEV</title>")
+  .replace(
+    '<h1 class="wordmark">Jarvis</h1>',
+    `<h1 class="wordmark">Jarvis${devTag}</h1>`,
+  );
+if (dev === html || !dev.includes(devTag))
+  throw new Error("No pude marcar la versión DEV (¿cambió el título o el h1?)");
+
 const outputs = [
   ["online/jarvis.html", html],
+  ["online/jarvis-dev.html", dev],
   ["site/index.html", site],
 ];
 for (const [path, content] of outputs) {

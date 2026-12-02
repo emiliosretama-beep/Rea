@@ -14,30 +14,43 @@ con estética de HUD y marca ERA. Vive como artifact y usa la cuenta de Claude
 de quien lo abre, sin API key.
 
 ## Estado
+**Jarvis DEV con el centro de mando integrado** (2026-12-02), publicado aparte:
+<https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>. Pendiente de que Emilio lo
+pruebe en iPhone y apruebe pasarlo a la estable.
 Fase 1 terminada (2026-11-16). Hay además una **versión independiente manos
 libres** ("Jarvis, …") en un Worker de Cloudflare, con su propia API key;
 ❓ por confirmar si está desplegada.
 Fase 2 (resumen matutino y conexión a OpenJarvis): no empezada.
 
 ## Links
-- Artifact: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>
-- Código: rama `jarvis-v1`, carpeta `jarvis/` (README completo allí).
+- Estable: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP> (sin Mando todavía)
+- DEV: <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9> (con Mando)
+- Código: carpeta `jarvis/` en la rama `claude/beautiful-ptolemy-whcwyl` (fusionada
+  desde `jarvis-v1`). El Worker de Cloudflare sigue desplegando desde `jarvis-v1`.
 
 ## Siguiente paso
-Decidir con Emilio cómo se integra con el Centro de mando (ver
-[[sesiones/2026-12-02-agentic-os]]).
+Probar Jarvis DEV en iPhone: panel Mando, estrella del foco, editar un
+proyecto, «anota la idea…» por voz y «dame el prompt para Claude Code de…».
+Si va bien, publicar `online/jarvis.html` en la URL estable.
 
 ## Decisiones tomadas
+- 2026-12-02: Jarvis absorbe el Centro de mando (eligió Emilio). Primero en DEV;
+  la estable no se toca hasta que él lo apruebe.
+- Herramientas: 8 (tareas, recuerdos, ideas, proyectos). Si la vista admite
+  menos, Jarvis usa marcadores de texto para todo.
 - Tareas y recuerdos se guardan en `data/users/<id>/jarvis/` (privados por persona).
 - Sin `sample` funciona en modo demo; sin `db` avisa que nada se guarda.
 - En iPhone la página de Claude no puede abrir el micrófono: usa el dictado
   del teclado. La versión del Worker sí escucha sola.
 
 ## Límite técnico importante
-Cada artifact tiene su propia base de datos y no puede leer GitHub: Jarvis no
-ve los proyectos del [[inicio|Centro de mando]] ni esta memoria salvo que se
-le integren dentro.
+Cada artifact tiene su propia base de datos y no puede leer GitHub. Por eso el
+centro de mando vive **dentro** de Jarvis (proyectos e ideas en
+`data/users/<id>/jarvis/`), y Claude Code los siembra o sincroniza con esta
+memoria usando ArtifactData. Jarvis no crea proyectos nuevos: eso pasa por la
+memoria y `relevo`.
 
 ## Historial
 - 2026-11-15/16: Fase 1, modo voz, voz del copiloto y versión manos libres.
-- 2026-12-02: nota creada en [[sesiones/2026-12-02-agentic-os]].
+- 2026-12-02: nota creada; panel Mando integrado y publicado en DEV (ver
+  [[sesiones/2026-12-02-agentic-os]]).

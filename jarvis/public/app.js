@@ -7,6 +7,7 @@ import { createPanels, storeHandlers } from "./panels.js";
 import { MODES, MODE_IDS } from "./prompt.js";
 import { readChat, writeChat } from "./session.js";
 import { greeting, noticeFor, statusText, telemetry } from "./status.js";
+import { createMandoPanel } from "./mandopanel.js";
 import { StoreError, createStore } from "./store.js";
 import { setupHandsFree } from "./handsfree.js";
 import { createGate, isSite } from "./site.js";
@@ -173,6 +174,8 @@ function renderNotice() {
 
 function renderStore() {
   panels.render(state.store);
+  mando.render(state.store);
+  renderFocusLine();
   $("#greeting").textContent = greeting();
   $("#telemetry").textContent = telemetry(state.store);
   const pending = state.store?.tasks.filter((task) => !task.done).length ?? 0;
@@ -316,6 +319,8 @@ async function runTurn() {
       turns: historyTurns(reply),
       tasks: store.tasks,
       memories: store.memories,
+      projects: store.projects ?? [],
+      ideas: store.ideas ?? [],
       persistent: store.persistent,
       spoken: Boolean(speech),
       actions: store,
@@ -373,8 +378,12 @@ async function undoAction(message, index) {
   if (!action?.undo || action.undone) return;
   try {
     const store = await ready.store;
-    if (action.undo.kind === "task") await store.restoreTask(action.undo.item);
-    else await store.restoreMemory(action.undo.item);
+    const restore = {
+      task: () => store.restoreTask(action.undo.item),
+      memory: () => store.restoreMemory(action.undo.item),
+      idea: () => store.restoreIdea(action.undo.item),
+    }[action.undo.kind];
+    await restore?.();
     action.undone = true;
     repaint(message);
     saveChat();
@@ -383,6 +392,14 @@ async function undoAction(message, index) {
       error instanceof StoreError ? error.message : "No se pudo deshacer.",
     );
   }
+}
+
+// El foco del día bajo el saludo: un toque abre el panel Mando.
+function renderFocusLine() {
+  const focus = state.store?.projects?.find((project) => project.focus);
+  $("#focusLine").hidden = !focus;
+  if (!focus) return;
+  $("#focusLineText").textContent = `${focus.name} · ${focus.next || "sin siguiente paso"}`;
 }
 
 // ---------- Tareas y memoria desde los paneles ----------
@@ -402,6 +419,14 @@ async function saving(change) {
 const panels = createPanels({
   ...storeHandlers(saving, toast),
   onRetry: () => state.store?.retry(),
+});
+
+// Mando: proyectos, foco, ideas, skills y accesos (mandopanel.js).
+const mando = createMandoPanel({
+  save: saving,
+  toast,
+  ask: (text) => send(text),
+  close: () => panels.close(),
 });
 
 // ---------- Caja de texto ----------
@@ -518,6 +543,12 @@ function bindEvents() {
   $("#openMemory").addEventListener("click", (event) =>
     panels.open("memory", event.currentTarget),
   );
+  $("#openMando").addEventListener("click", (event) =>
+    panels.open("mando", event.currentTarget),
+  );
+  $("#focusLine").addEventListener("click", (event) =>
+    panels.open("mando", event.currentTarget),
+  );
   $("#voiceSettings").addEventListener("click", (event) =>
     panels.open("voice", event.currentTarget),
   );
@@ -538,6 +569,7 @@ function boot() {
   $("#miniCore").innerHTML = coreMarkup("mini");
   $("#openTasks").insertAdjacentHTML("afterbegin", icon("tasks"));
   $("#openMemory").insertAdjacentHTML("afterbegin", icon("memory"));
+  $("#openMando").insertAdjacentHTML("afterbegin", icon("mando"));
   $("#newChat").innerHTML = icon("plus");
   $("#closeSide").innerHTML = icon("close");
   micButton.innerHTML = icon("mic");

@@ -2,11 +2,13 @@
 // - Sirve la página (carpeta site/, ver wrangler.toml).
 // - POST /api/chat: habla con Claude en streaming con la clave de la API de
 //   Emilio, que vive aquí como secreto y nunca llega al navegador.
-// - GET/PUT /api/data: tareas y memoria, en un Durable Object.
+// - GET/PUT /api/data: tareas, memoria, proyectos e ideas, en un Durable Object.
 // Todo /api pide la clave de Jarvis (secreto JARVIS_CLAVE) en la cabecera
 // Authorization, para que nadie más gaste su saldo.
 import Anthropic from "@anthropic-ai/sdk";
 import { DurableObject } from "cloudflare:workers";
+import { MANDO_LIMITS } from "../public/mando.js";
+import { readIdea, readProject } from "../public/store.js";
 
 const MAX_TOKENS = 16000;
 const EFFORTS = new Set(["low", "medium", "high"]);
@@ -227,13 +229,23 @@ export function cleanState(raw) {
       createdAt: Number(memory?.createdAt) || 0,
     }))
     .filter((memory) => memory.id && memory.text);
-  return { tasks, memories };
+  // Proyectos e ideas: las mismas reglas que en la página (store.js).
+  const projects = list(raw?.projects)
+    .slice(0, MANDO_LIMITS.projects)
+    .map((project) => readProject(id(project?.id), project))
+    .filter((project) => project.id && project.name);
+  const ideas = list(raw?.ideas)
+    .slice(0, MANDO_LIMITS.ideas)
+    .map((idea) => readIdea(id(idea?.id), idea))
+    .filter((idea) => idea.id && idea.text);
+  return { tasks, memories, projects, ideas };
 }
 
 // Un solo objeto con todo el estado de Emilio.
 export class JarvisData extends DurableObject {
   async read() {
-    return (await this.ctx.storage.get("state")) ?? { tasks: [], memories: [] };
+    const empty = { tasks: [], memories: [], projects: [], ideas: [] };
+    return { ...empty, ...(await this.ctx.storage.get("state")) };
   }
 
   async write(state) {

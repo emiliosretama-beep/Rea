@@ -28,6 +28,8 @@
   --amanecer: #ffb089; /* luz del núcleo, del degradado del logo */
   --sobre-era: #080b1f; /* texto sobre naranja: blanco no da contraste */
   --mal: #ff8a8a;
+  --bien: #6fdc9b; /* estado de proyecto: publicado, activo, estable */
+  --aviso: #f5b850; /* estado de proyecto: en desarrollo */
   --brillo: rgba(240, 78, 35, 0.46);
   --sombra: rgba(0, 0, 0, 0.45);
   --f-display: "Chakra Petch", "Trebuchet MS", "Segoe UI", sans-serif;
@@ -215,7 +217,8 @@ button {
   .tool-label--wide {
     display: none;
   }
-  #openMemory {
+  #openMemory,
+  #openMando {
     padding: 0;
   }
 }
@@ -539,7 +542,8 @@ button {
   }
   [data-panel="tasks"] .side,
   [data-panel="memory"] .side,
-  [data-panel="voice"] .side {
+  [data-panel="voice"] .side,
+  [data-panel="mando"] .side {
     animation: sheet-in 0.26s var(--ease-out);
   }
   .toast {
@@ -1013,7 +1017,8 @@ button {
 }
 [data-panel="tasks"] .side,
 [data-panel="memory"] .side,
-[data-panel="voice"] .side {
+[data-panel="voice"] .side,
+[data-panel="mando"] .side {
   display: flex;
 }
 .side-head {
@@ -1023,7 +1028,7 @@ button {
 }
 .side-tabs {
   flex: 1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .pane {
   min-height: 0;
@@ -1033,7 +1038,8 @@ button {
 }
 [data-panel="tasks"] #paneTasks,
 [data-panel="memory"] #paneMemory,
-[data-panel="voice"] #paneVoice {
+[data-panel="voice"] #paneVoice,
+[data-panel="mando"] #paneMando {
   display: flex;
 }
 .pane-head {
@@ -1206,6 +1212,373 @@ label.row-main {
   padding: 12px 0;
 }
 
+/* ---------- Mando: proyectos, foco, ideas, skills y accesos ---------- */
+
+.pane-sub {
+  margin: 6px 0 -4px;
+  font: 600 12px/1 var(--f-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+/* El foco del día: la única pieza con borde naranja del panel. */
+.focus-card {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px 16px;
+  border: 1px solid color-mix(in srgb, var(--era) 55%, var(--linea));
+  border-radius: 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--era) 12%, var(--panel)), var(--panel) 60%);
+}
+.focus-label {
+  font: 600 11px/1 var(--f-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amanecer);
+}
+.focus-name {
+  font: 600 20px/1.2 var(--f-display);
+}
+.focus-next,
+.focus-empty {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.focus-empty {
+  font-size: 14px;
+  color: var(--tenue);
+}
+.btn-era {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 16px;
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--era);
+  color: var(--sobre-era);
+  font: 600 14px/1 var(--f-display);
+  letter-spacing: 0.03em;
+  transition: transform 0.15s var(--ease-out);
+}
+.btn-era:active {
+  transform: scale(0.97);
+}
+.btn-era:disabled {
+  opacity: 0.5;
+}
+.projects {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.proj-group {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--tenue);
+}
+.proj {
+  display: grid;
+  gap: 8px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  background: var(--panel);
+}
+.proj--focus {
+  border-color: color-mix(in srgb, var(--era) 55%, var(--linea));
+}
+.proj-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.proj-title {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.proj-title strong {
+  font: 600 16px/1.25 var(--f-display);
+  overflow-wrap: anywhere;
+}
+.pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tenue) 16%, transparent);
+  color: var(--tenue);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.pill--ok {
+  background: color-mix(in srgb, var(--bien) 16%, transparent);
+  color: var(--bien);
+}
+.pill--warn {
+  background: color-mix(in srgb, var(--aviso) 16%, transparent);
+  color: var(--aviso);
+}
+.proj-tools {
+  flex: none;
+  display: flex;
+  margin: -8px -6px 0 0;
+}
+.proj-icon {
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tenue);
+}
+.proj-star[aria-pressed="true"] {
+  color: var(--era);
+}
+.proj-icon[aria-expanded="true"] {
+  color: var(--texto);
+}
+.proj-star:disabled {
+  opacity: 0.4;
+}
+.proj-summary {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--tenue);
+}
+.proj-next {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.proj-next span {
+  display: block;
+  font-size: 12px;
+  color: var(--tenue);
+}
+.proj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.proj-actions > *,
+.proj-edit-actions button:not(.btn-era),
+.copy-box button {
+  min-height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  font: 600 13px/1 var(--f-display);
+  letter-spacing: 0.03em;
+  color: var(--texto);
+  text-decoration: none;
+}
+.proj-actions > :active {
+  background: var(--panel-alto);
+}
+.proj-edit {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linea);
+}
+.proj-edit label {
+  font-size: 13px;
+  color: var(--tenue);
+}
+.proj-edit select,
+.proj-edit textarea,
+.proj-edit input,
+.copy-box textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--noche);
+  font-size: 16px;
+  color: var(--texto);
+}
+.proj-edit textarea,
+.copy-box textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+.proj-edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.proj-edit-actions .btn-era {
+  margin: 0;
+}
+.idea-main {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.idea-main span {
+  flex-basis: 100%;
+}
+.idea-main small {
+  color: var(--tenue);
+  font-size: 12px;
+  line-height: 40px;
+}
+.idea-ask {
+  min-height: 40px;
+  padding: 0 12px;
+  align-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: transparent;
+  font: 600 13px/1 var(--f-display);
+  letter-spacing: 0.03em;
+}
+.copy-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.copy-box p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tenue);
+}
+.copy-box textarea {
+  font-family: var(--f-mono);
+  font-size: 14px;
+}
+.copy-box button {
+  justify-self: start;
+}
+.fold {
+  border-top: 1px solid var(--linea);
+  padding-top: 4px;
+}
+.fold summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font: 600 13px/1.2 var(--f-display);
+  letter-spacing: 0.06em;
+  color: var(--tenue);
+  list-style-position: inside;
+}
+.fold[open] summary {
+  color: var(--texto);
+}
+.skill-groups {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+.skill-group {
+  display: grid;
+  gap: 6px;
+}
+.skill-group-name {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--tenue);
+}
+.skill {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  align-items: baseline;
+  min-height: 56px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.skill:active {
+  background: var(--panel-alto);
+}
+.skill b {
+  font: 600 14px/1.3 var(--f-mono);
+}
+.skill span {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tenue);
+}
+.skill-branch {
+  justify-self: start;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--aviso) 16%, transparent);
+  color: var(--aviso);
+  font-size: 11px;
+  font-style: normal;
+}
+.links {
+  margin: 0;
+  padding: 0 0 8px;
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+.links a {
+  min-height: 56px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--texto);
+}
+.links a span {
+  font-size: 13px;
+  color: var(--tenue);
+  overflow-wrap: anywhere;
+}
+/* Bajo el saludo: el foco del día, que abre el panel Mando. */
+.focus-line {
+  max-width: min(100%, 420px);
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 14px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--era) 50%, var(--linea));
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+}
+.focus-line-label {
+  font: 600 11px/1 var(--f-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amanecer);
+}
+#focusLineText {
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Clave de Jarvis (versión independiente) ---------- */
 
 .gate {
@@ -1320,11 +1693,15 @@ label.row-main {
   .side-head {
     display: none;
   }
+  /* Los paneles van uno debajo de otro sin encogerse: si no caben, la
+     columna hace scroll (si se encogieran, se montarían unos sobre otros). */
   .pane {
     display: flex;
+    flex: none;
   }
   #openTasks,
   #openMemory,
+  #openMando,
   #voiceSettings {
     display: none;
   }
@@ -1344,6 +1721,15 @@ label.row-main {
             </div>
           </div>
           <div class="top-actions">
+            <button
+              class="tool"
+              id="openMando"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Mando: proyectos e ideas"
+            >
+              <span class="tool-label tool-label--wide">Mando</span>
+            </button>
             <button
               class="tool"
               id="openTasks"
@@ -1385,6 +1771,10 @@ label.row-main {
             <span class="core-slot core-slot--hero" id="heroCore"></span>
             <h2 class="greeting" id="greeting"></h2>
             <p class="telemetry" id="telemetry"></p>
+            <button type="button" class="focus-line" id="focusLine" hidden>
+              <span class="focus-line-label">Foco de hoy</span>
+              <span id="focusLineText"></span>
+            </button>
             <div class="chips" id="chips"></div>
           </section>
           <ol class="log" id="log" aria-label="Conversación"></ol>
@@ -1419,9 +1809,17 @@ label.row-main {
         </form>
       </div>
 
-      <aside class="side" id="side" aria-label="Tareas y memoria">
+      <aside class="side" id="side" aria-label="Mando, tareas y memoria">
         <div class="side-head">
           <div class="side-tabs">
+            <button
+              type="button"
+              class="mode"
+              data-pane="mando"
+              aria-pressed="false"
+            >
+              Mando
+            </button>
             <button
               type="button"
               class="mode"
@@ -1511,6 +1909,48 @@ label.row-main {
 
         <section
           class="pane"
+          id="paneMando"
+          data-pane-name="mando"
+          aria-labelledby="mandoTitle"
+        >
+          <div class="pane-head">
+            <h2 id="mandoTitle">Mando</h2>
+            <span class="pane-total" id="mandoTotal"></span>
+          </div>
+          <div class="copy-box" id="copyBox" hidden>
+            <p>No pude copiar solo. Mantén presionado el texto y elige Copiar.</p>
+            <label class="sr-only" for="copyArea">Texto para copiar</label>
+            <textarea id="copyArea" rows="6" readonly></textarea>
+            <button type="button" id="copyClose">Listo</button>
+          </div>
+          <div class="focus-card" id="focusCard"></div>
+          <h3 class="pane-sub">Proyectos</h3>
+          <ul class="projects" id="projectList"></ul>
+          <h3 class="pane-sub">Ideas</h3>
+          <form class="add" id="ideaForm" autocomplete="off">
+            <label class="sr-only" for="ideaInput">Nueva idea</label>
+            <input
+              id="ideaInput"
+              type="text"
+              maxlength="280"
+              placeholder="Nueva idea"
+              enterkeyhint="done"
+            />
+            <button type="submit">Anotar</button>
+          </form>
+          <ul class="rows" id="ideaList"></ul>
+          <details class="fold">
+            <summary>Skills: copiar prompt para Claude Code</summary>
+            <div class="skill-groups" id="skillList"></div>
+          </details>
+          <details class="fold">
+            <summary>Accesos rápidos</summary>
+            <ul class="links" id="shortcutList"></ul>
+          </details>
+        </section>
+
+        <section
+          class="pane"
           id="paneVoice"
           data-pane-name="voice"
           aria-labelledby="voiceTitle"
@@ -1559,6 +1999,303 @@ label.row-main {
       <div class="toast" id="toast" role="status" hidden></div>
     </div>
 <script type="module">
+// ---- public/mando.js ----
+// El centro de mando dentro de Jarvis: proyectos, ideas, skills y accesos.
+// Aquí solo hay datos fijos y funciones puras. Los proyectos y las ideas se
+// guardan en store.js; la interfaz está en mandopanel.js. El Worker también
+// importa este archivo para validar lo que guarda.
+
+// Estados de un proyecto: la clave se guarda, la etiqueta se muestra.
+const PROJECT_STATUS = {
+  "por-confirmar": "Por confirmar",
+  idea: "Idea",
+  "en-desarrollo": "En desarrollo",
+  publicado: "Publicado",
+  activo: "Activo",
+  estable: "Estable",
+  pausado: "Pausado",
+};
+
+// Color de la pastilla: "ok" (verde), "warn" (ámbar) o neutro.
+const STATUS_TONE = {
+  "en-desarrollo": "warn",
+  publicado: "ok",
+  activo: "ok",
+  estable: "ok",
+};
+
+const PROJECT_GROUPS = {
+  juego: "Juegos de ERAGames",
+  negocio: "Negocio",
+  herramienta: "Herramientas",
+  aprendizaje: "Aprender",
+};
+
+const MANDO_LIMITS = {
+  projects: 40,
+  ideas: 200,
+  nameChars: 80,
+  summaryChars: 300,
+  nextChars: 500,
+  ideaChars: 280,
+  linkChars: 300,
+  noteChars: 120,
+};
+
+// Solo enlaces https; cualquier otra cosa se descarta.
+function safeLink(value) {
+  const link = String(value ?? "").trim();
+  if (!/^https:\/\/[^\s"'<>]+$/i.test(link)) return "";
+  return link.length <= MANDO_LIMITS.linkChars ? link : "";
+}
+
+// Acepta la clave ("en-desarrollo") o la etiqueta ("En desarrollo").
+// Devuelve la clave, o "" si no es un estado conocido.
+function statusKey(value) {
+  const plain = String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, "-");
+  return Object.hasOwn(PROJECT_STATUS, plain) ? plain : "";
+}
+
+// Orden del panel: el campo `order` y, a igualdad, el nombre.
+function sortProjects(projects) {
+  return [...projects].sort(
+    (a, b) => a.order - b.order || a.name.localeCompare(b.name, "es"),
+  );
+}
+
+// La idea más nueva arriba.
+function sortIdeas(ideas) {
+  return [...ideas].sort((a, b) => b.createdAt - a.createdAt);
+}
+
+// Prompt para empezar un chat de Claude Code sobre un proyecto.
+function projectPrompt(project) {
+  const note = project.note || `memoria/proyectos/${project.id}.md`;
+  const next = project.next?.trim();
+  return [
+    `Lee memoria/inicio.md y ${note}.`,
+    `Hoy trabajamos en ${project.name}.`,
+    next
+      ? `Siguiente paso anotado: ${next}`
+      : "No hay siguiente paso anotado: pregúntame el estado real antes de empezar.",
+    "Antes de tocar nada, dime tu plan en pocas líneas.",
+  ].join(" ");
+}
+
+// Skills de Emilio con un prompt listo para pegar en Claude Code.
+// `branch`: la skill vive en esa rama del repo y no en master.
+const SKILLS = [
+  {
+    group: "Juegos",
+    items: [
+      {
+        name: "eragames-dev",
+        when: "Mecánicas, físicas, controles táctiles, publicar en itch.io",
+        prompt:
+          "Usa la skill eragames-dev. Lee memoria/inicio.md y memoria/proyectos/[juego].md. Quiero: [describe la mecánica, nivel o cambio]. Pruébalo en táctil y a 360 px, y dime qué probar en mi iPad.",
+      },
+      {
+        name: "debug-sistematico",
+        when: "Algo falla, va lento o «antes funcionaba»",
+        prompt:
+          "Usa la skill debug-sistematico. En [proyecto] pasa esto: [describe el fallo, cuándo ocurre y en qué dispositivo]. Busca la causa raíz antes de proponer el arreglo.",
+      },
+      {
+        name: "auditoria-videojuego",
+        when: "Revisión exigente antes de publicar",
+        prompt:
+          "Usa la skill auditoria-videojuego con [juego]. Quiero la calificación, los bugs y un plan priorizado antes de publicar en itch.io.",
+      },
+    ],
+  },
+  {
+    group: "Webs y negocio",
+    items: [
+      {
+        name: "web-pro-empresas",
+        when: "Web para un negocio o cambios de diseño",
+        prompt:
+          "Usa la skill web-pro-empresas. Necesito una web para [negocio] en [ciudad]. Vende [qué] a [quién]. Acción principal: [WhatsApp, llamar, reservar]. Hazme las preguntas indispensables primero.",
+      },
+      {
+        name: "logo-pro",
+        when: "Logo y manual de marca",
+        prompt:
+          "Usa la skill logo-pro. Logo para [negocio], giro [giro]. Estilo que le gusta: [describe o pega 2 referencias].",
+      },
+      {
+        name: "mockups-pro",
+        when: "Tu web o juego dentro de un iPhone",
+        prompt:
+          "Usa la skill mockups-pro. Haz un mockup de [web o juego] dentro de un iPhone y un iPad, y un antes y después para presentárselo a [cliente].",
+      },
+      {
+        name: "seo-web",
+        branch: "claude/relaxed-albattani-zybtxk",
+        when: "Que salga en Google y se vea bien al compartir",
+        prompt: "Revisa el SEO de [página o link] y arréglalo.",
+      },
+      {
+        name: "radar-oportunidades-ia",
+        when: "Qué productos con IA pide la gente ahora",
+        prompt:
+          "Usa la skill radar-oportunidades-ia. Dame el radar de esta semana, pensando en lo que ya sé hacer: juegos de navegador y webs para negocios.",
+      },
+      {
+        name: "marketing-psychology",
+        branch: "claude/bold-heisenberg-vdm4qe",
+        when: "Persuasión honesta para vender",
+        prompt:
+          "Quiero vender [producto] a [quién]. ¿Qué principios aplico y cuáles serían deshonestos?",
+      },
+    ],
+  },
+  {
+    group: "Contenido",
+    items: [
+      {
+        name: "videos-verticales-ia",
+        when: "Reels, TikToks y Shorts",
+        prompt:
+          "Usa la skill videos-verticales-ia. Quiero un reel de [tema] para [ERAGames o ERA Studio], de [duración] segundos.",
+      },
+      {
+        name: "reels-explicativos-3d",
+        when: "Reel 3D explicativo o cinematográfico",
+        prompt:
+          "Usa la skill reels-explicativos-3d. Hazme un reel de por qué [pregunta curiosa], estilo [explicativo o escritorio cinematográfico].",
+      },
+      {
+        name: "animacion",
+        branch: "claude/tender-allen-ybmj33",
+        when: "Monitos, 3D, kurzgesagt, lecciones en video",
+        prompt: "Estilo [monitos, 3D, mapa…]. Tema o guion: [pégalo aquí].",
+      },
+    ],
+  },
+  {
+    group: "Calidad de interfaz",
+    items: [
+      {
+        name: "auditoria-botones",
+        branch: "claude/relaxed-albattani-zybtxk",
+        when: "Botones que no hacen nada o fallan en iPhone",
+        prompt:
+          "Recorre todos los botones de [app o juego] y dime cuáles fallan.",
+      },
+      {
+        name: "pulido-interfaz",
+        branch: "claude/relaxed-albattani-zybtxk",
+        when: "Que se sienta profesional, no genérico",
+        prompt: "Haz un pase de pulido a [pantalla, HUD o página].",
+      },
+    ],
+  },
+  {
+    group: "Investigar y aprender",
+    items: [
+      {
+        name: "agent-reach-pro",
+        when: "Leer Reddit, YouTube, GitHub, itch.io",
+        prompt:
+          "Usa la skill agent-reach-pro. Investiga qué opina la gente de [juego, idea o competencia] en Reddit y YouTube, con fuentes.",
+      },
+      {
+        name: "skills-scout",
+        when: "Buscar skills nuevas y revisar si son seguras",
+        prompt:
+          "Usa la skill skills-scout. Busca una skill para [qué necesito] y dime si es segura antes de instalarla.",
+      },
+      {
+        name: "teach",
+        branch: "claude/bold-heisenberg-vdm4qe",
+        when: "Aprender un tema en varias sesiones",
+        prompt: "/teach [tema que quiero aprender]",
+      },
+    ],
+  },
+  {
+    group: "Memoria",
+    items: [
+      {
+        name: "relevo",
+        when: "Guardar la sesión y dejar el siguiente paso",
+        prompt:
+          "Relevo: guarda la sesión en la memoria y déjame el prompt para el próximo chat.",
+      },
+      {
+        name: "qué quedó pendiente",
+        when: "Leer la memoria sin escribir nada",
+        prompt:
+          "Lee memoria/inicio.md y las últimas sesiones. ¿Qué quedó pendiente en cada proyecto?",
+      },
+      {
+        name: "sincronizar con Jarvis",
+        when: "Pasar lo que cambiaste en Jarvis a las notas",
+        prompt:
+          "Lee los proyectos e ideas de Jarvis con ArtifactData (colecciones data/users/me/jarvis/proyectos y data/users/me/jarvis/ideas) y actualiza memoria/ para que coincidan. Pregúntame si algo choca.",
+      },
+    ],
+  },
+];
+
+// Las skills que viven en una rama llevan una nota para traerlas.
+function skillPrompt(skill) {
+  if (!skill.branch) return skill.prompt;
+  return `Usa la skill ${skill.name} (está en la rama ${skill.branch}; si no aparece, trae su carpeta .claude/skills/${skill.name} de esa rama). ${skill.prompt}`;
+}
+
+// Una línea por skill para que Jarvis sepa cuál recomendar.
+function skillHints() {
+  return SKILLS.flatMap((group) => group.items)
+    .filter((skill) => !skill.name.includes(" "))
+    .map((skill) => `${skill.name} (${skill.when.toLowerCase()})`)
+    .join("; ");
+}
+
+const SHORTCUTS = [
+  {
+    title: "Centro de mando (panel anterior)",
+    detail: "La versión sin chat",
+    href: "https://claude.ai/artifact/TopPoZ65n6zvPYW8LdCuBN",
+  },
+  {
+    title: "ERA Studio online",
+    detail: "Tu constructor de webs",
+    href: "https://claude.ai/artifact/Rmc1e7R2W8YoAvtNt3BGR7",
+  },
+  {
+    title: "ERA Factory",
+    detail: "Fábrica de canales (versión estable)",
+    href: "https://claude.ai/artifact/BsRfL98pX2iei5NMYQH5km",
+  },
+  {
+    title: "itch.io de ERAGames",
+    detail: "eragames.itch.io (confírmalo)",
+    href: "https://eragames.itch.io",
+  },
+  {
+    title: "Panel de itch.io",
+    detail: "Subir versiones y ver estadísticas",
+    href: "https://itch.io/dashboard",
+  },
+  {
+    title: "Claude Code",
+    detail: "Abrir un chat nuevo en la nube",
+    href: "https://claude.ai/code",
+  },
+  {
+    title: "Memoria en GitHub",
+    detail: "memoria/ en el repo rea (público)",
+    href: "https://github.com/emiliosretama-beep/rea/tree/claude/beautiful-ptolemy-whcwyl/memoria",
+  },
+];
+
 // ---- public/prompt.js ----
 // Instrucciones de Jarvis y armado de lo que lee Claude.
 // `sample` no tiene system prompt ni memoria entre llamadas: en cada petición
@@ -1663,6 +2400,10 @@ const MODES = {
         text: "Ayúdame a planear mi día con lo que tengo pendiente.",
       },
       { label: "¿Qué hago primero?", text: "¿Qué hago primero?" },
+      {
+        label: "¿Qué sigue en mis proyectos?",
+        text: "Repasa mis proyectos: ¿qué sigue en cada uno y por cuál empiezo hoy?",
+      },
       { label: "Anota una tarea…", text: "Anota: ", fill: true },
     ],
   },
@@ -1672,22 +2413,60 @@ const MODE_IDS = Object.keys(MODES);
 
 // Con herramientas (`sample` tools) o, si la vista no las admite, con
 // marcadores de texto que la página interpreta al terminar la respuesta.
+const STATUS_KEYS = Object.keys(PROJECT_STATUS).join(", ");
+
 const HOW_TO_ACT = {
   tools: [
-    "Tienes herramientas para crear, completar y borrar tareas, y para guardar u olvidar recuerdos.",
+    "Tienes herramientas para crear, completar y borrar tareas; para guardar u olvidar recuerdos; para anotar o borrar ideas, y para cambiar el estado, el siguiente paso o el foco de un proyecto.",
     "Úsalas solo cuando Emilio lo pida o cuando esté claro que quiere que algo quede anotado. No anotes cosas por tu cuenta.",
     "Después de usarlas, confirma en una frase lo que hiciste.",
   ],
   markers: [
-    "Puedes actuar sobre las tareas y los recuerdos escribiendo una orden en una línea aparte, con este formato exacto. La página la ejecuta y Emilio no la ve:",
+    "Puedes actuar sobre tareas, recuerdos, ideas y proyectos escribiendo una orden en una línea aparte, con este formato exacto. La página la ejecuta y Emilio no la ve:",
     "[[tarea: texto de la tarea]]",
     "[[hecha: número de la tarea]]",
     "[[borrar: número de la tarea]]",
     "[[recuerda: dato a recordar]]",
     "[[olvida: número del recuerdo]]",
+    "[[idea: texto de la idea]]",
+    "[[descartar: número de la idea]]",
+    "[[siguiente: número del proyecto | nuevo siguiente paso]]",
+    `[[estado: número del proyecto | uno de: ${STATUS_KEYS}]]`,
+    "[[foco: número del proyecto]]",
     "Escribe una orden solo cuando Emilio lo pida o cuando esté claro que quiere que algo quede anotado, y confirma en una frase lo que hiciste. No expliques el formato ni lo uses como ejemplo.",
   ],
 };
+
+// El centro de mando: proyectos numerados (Claude los nombra por número),
+// cuál es el foco y las ideas sueltas.
+function mandoLines(projects, ideas) {
+  const focus = projects.findIndex((project) => project.focus);
+  const describe = (project) =>
+    [
+      project.name,
+      PROJECT_GROUPS[project.group],
+      PROJECT_STATUS[project.status],
+      `siguiente: ${project.next || "sin anotar"}`,
+      project.note && `nota: ${project.note}`,
+    ]
+      .filter(Boolean)
+      .join(" · ") + (project.summary ? `\n   ${project.summary}` : "");
+  return [
+    `Proyectos de ${USER_NAME} (su centro de mando; cada nota está en la carpeta memoria/ de su repo de GitHub):`,
+    numbered(projects, describe, "Sin proyectos cargados."),
+    "",
+    `Foco de hoy: ${focus >= 0 ? `${focus + 1}. ${projects[focus].name}` : "sin elegir"}.`,
+    "",
+    `Ideas de ${USER_NAME}:`,
+    numbered(ideas, (idea) => idea.text, "Ninguna todavía."),
+    "",
+    "Cómo usar el centro de mando",
+    "- Si pregunta qué sigue, en qué va un proyecto o qué hacer hoy, contesta con estos datos. Lo que dice «Por confirmar» o «sin anotar» no lo sabes: pregúntaselo, no lo inventes.",
+    "- Cambia el estado, el siguiente paso o el foco de un proyecto solo cuando él te lo diga.",
+    `- Si pide un prompt para Claude Code (su programador en la nube), escríbelo en un bloque de código para que lo copie: empieza con «Lee memoria/inicio.md y <la nota del proyecto>.», di el objetivo concreto y, si encaja, nombra la skill que conviene usar.`,
+    `- Skills de ${USER_NAME} para recomendar: ${skillHints()}.`,
+  ];
+}
 
 // Cuando Emilio habló en vez de escribir, la respuesta se lee en voz alta.
 const SPOKEN_STYLE = `- Esta respuesta se va a leer en voz alta: contesta como en una conversación hablada, con frases cortas y naturales, sin listas, tablas ni código. Si hace falta algo largo o con código, di el resumen y ofrece escribirlo.`;
@@ -1711,6 +2490,8 @@ function buildInstructions({
   mode,
   tasks,
   memories,
+  projects = [],
+  ideas = [],
   now,
   actMode,
   persistent,
@@ -1742,6 +2523,8 @@ function buildInstructions({
     "",
     `Lo que ${USER_NAME} te pidió recordar:`,
     numbered(memories, (memory) => memory.text, "Nada todavía."),
+    "",
+    ...mandoLines(projects, ideas),
     "",
     "Cómo actuar",
     ...HOW_TO_ACT[actMode].map((line) =>
@@ -2046,6 +2829,11 @@ function renderMarkdown(source) {
 //   sincroniza en vivo entre dispositivos con onSnapshot.
 // - Sin `db`: todo vive en la memoria de la pestaña y se pierde al cerrar.
 // Las dos variantes exponen la misma interfaz.
+//
+// Además guarda el centro de mando (mando.js): proyectos e ideas. Los
+// proyectos se cargan desde fuera (Claude Code los siembra a partir de la
+// carpeta memoria/ del repo); desde Jarvis solo se cambia su estado, su
+// siguiente paso, su link y cuál es el foco del día.
 
 const STORE_LIMITS = {
   taskChars: 280,
@@ -2100,6 +2888,64 @@ function requireText(value, max, what) {
   return text;
 }
 
+// Un proyecto tal como lo usa Jarvis, venga de la base, del Worker o de una
+// prueba: cada campo con su tipo y su largo máximo.
+function readProject(id, data = {}) {
+  const status = statusKey(data.status);
+  return {
+    id: String(id ?? ""),
+    name: cleanText(data.name, MANDO_LIMITS.nameChars),
+    group: Object.hasOwn(PROJECT_GROUPS, data.group) ? data.group : "",
+    status: status || "por-confirmar",
+    summary: cleanText(data.summary, MANDO_LIMITS.summaryChars),
+    next: cleanText(data.next, MANDO_LIMITS.nextChars),
+    link: safeLink(data.link),
+    note: cleanText(data.note, MANDO_LIMITS.noteChars),
+    order: Number(data.order) || 0,
+    focus: data.focus === true,
+    updatedAt: Number(data.updatedAt) || 0,
+  };
+}
+
+function readIdea(id, data = {}) {
+  return {
+    id: String(id ?? ""),
+    text: cleanText(data.text, MANDO_LIMITS.ideaChars),
+    createdAt: Number(data.createdAt) || 0,
+  };
+}
+
+// Lo que se puede cambiar de un proyecto desde Jarvis. Lanza StoreError si
+// algo no vale, para no guardar a medias.
+function cleanProjectPatch(patch = {}) {
+  const clean = {};
+  if (patch.status !== undefined) {
+    const status = statusKey(patch.status);
+    if (!status)
+      throw new StoreError(
+        `Ese estado no existe. Usa: ${Object.values(PROJECT_STATUS).join(", ")}.`,
+      );
+    clean.status = status;
+  }
+  if (patch.next !== undefined)
+    clean.next = cleanText(patch.next, MANDO_LIMITS.nextChars);
+  if (patch.link !== undefined) {
+    const raw = String(patch.link ?? "").trim();
+    const link = safeLink(raw);
+    if (raw && !link)
+      throw new StoreError("El link tiene que empezar con https://");
+    clean.link = link;
+  }
+  if (Object.keys(clean).length === 0)
+    throw new StoreError("No hay nada que cambiar en el proyecto.");
+  clean.updatedAt = Date.now();
+  return clean;
+}
+
+function newIdea(id, text) {
+  return { id, text, createdAt: Date.now() };
+}
+
 let localCounter = 0;
 function localId() {
   localCounter += 1;
@@ -2109,7 +2955,14 @@ function localId() {
 function createSessionStore(onChange = () => {}) {
   let tasks = [];
   let memories = [];
+  let projects = [];
+  let ideas = [];
   const changed = () => onChange();
+  const findProject = (id) => {
+    const project = projects.find((item) => item.id === id);
+    if (!project) throw new StoreError("Ese proyecto ya no existe.");
+    return project;
+  };
   return {
     persistent: false,
     get sync() {
@@ -2168,15 +3021,60 @@ function createSessionStore(onChange = () => {}) {
         memories.push({ ...memory });
       changed();
     },
+    get projects() {
+      return sortProjects(projects);
+    },
+    get ideas() {
+      return sortIdeas(ideas);
+    },
+    async updateProject(id, patch) {
+      const project = findProject(id);
+      Object.assign(project, cleanProjectPatch(patch));
+      changed();
+      return { ...project };
+    },
+    // Un solo foco a la vez; `id` null lo quita.
+    async setFocus(id) {
+      if (id !== null) findProject(id);
+      for (const project of projects) project.focus = project.id === id;
+      changed();
+    },
+    async addIdea(value) {
+      const text = requireText(value, MANDO_LIMITS.ideaChars, "de la idea");
+      checkRoom(ideas, MANDO_LIMITS.ideas, "ideas");
+      const idea = newIdea(localId(), text);
+      ideas.push(idea);
+      changed();
+      return idea;
+    },
+    async removeIdea(id) {
+      const idea = ideas.find((item) => item.id === id);
+      if (!idea) throw new StoreError("Esa idea ya no existe.");
+      ideas = ideas.filter((item) => item.id !== id);
+      changed();
+      return idea;
+    },
+    async restoreIdea(idea) {
+      if (!ideas.some((item) => item.id === idea.id)) ideas.push({ ...idea });
+      changed();
+    },
     retry() {},
     // Para la versión con servidor (sitestore.js): todo el estado de una vez.
     snapshot: () => ({
       tasks: tasks.map((task) => ({ ...task })),
       memories: memories.map((memory) => ({ ...memory })),
+      projects: projects.map((project) => ({ ...project })),
+      ideas: ideas.map((idea) => ({ ...idea })),
     }),
     replace(state) {
       tasks = state.tasks.map((task) => ({ ...task }));
       memories = state.memories.map((memory) => ({ ...memory }));
+      projects = (state.projects ?? [])
+        .map((project) => readProject(project?.id, project))
+        .filter((project) => project.id && project.name);
+      ideas = (state.ideas ?? [])
+        .map((idea) => readIdea(idea?.id, idea))
+        .filter((idea) => idea.id && idea.text);
       changed();
     },
   };
@@ -2277,10 +3175,11 @@ function watchCollections(collections, state, onChange) {
     unsubscribe = keys.map((key) =>
       collections[key].ref.onSnapshot(
         (snapshot) => {
+          const { read, keep = (item) => item.text } = collections[key];
           state[key] = snapshot.docs
             .filter((doc) => doc.exists)
-            .map(collections[key].read)
-            .filter((item) => item.text);
+            .map(read)
+            .filter(keep);
           if (!snapshot.metadata?.fromCache) confirmed[key] = true;
           if (allConfirmed()) clearTimeout(timer);
           onChange();
@@ -2314,12 +3213,23 @@ function createCloudStore(db, userId, onChange = () => {}) {
   const collections = {
     tasks: { ref: root.collection("tareas"), read: readTask },
     memories: { ref: root.collection("recuerdos"), read: readMemory },
+    projects: {
+      ref: root.collection("proyectos"),
+      read: (doc) => readProject(doc.id, doc.data() ?? {}),
+      keep: (project) => project.name,
+    },
+    ideas: {
+      ref: root.collection("ideas"),
+      read: (doc) => readIdea(doc.id, doc.data() ?? {}),
+    },
   };
-  const state = { tasks: [], memories: [] };
+  const state = { tasks: [], memories: [], projects: [], ideas: [] };
   const write = createWriter();
   const watch = watchCollections(collections, state, onChange);
   const taskDoc = (id) => collections.tasks.ref.doc(id);
   const memoryDoc = (id) => collections.memories.ref.doc(id);
+  const projectDoc = (id) => collections.projects.ref.doc(id);
+  const ideaDoc = (id) => collections.ideas.ref.doc(id);
 
   function find(key, id, missing) {
     const item = state[key].find((entry) => entry.id === id);
@@ -2379,6 +3289,48 @@ function createCloudStore(db, userId, onChange = () => {}) {
     async restoreMemory(memory) {
       const { id, ...data } = memory;
       await write(id, () => memoryDoc(id).set(data));
+    },
+    get projects() {
+      return sortProjects(state.projects);
+    },
+    get ideas() {
+      return sortIdeas(state.ideas);
+    },
+    async updateProject(id, patch) {
+      const project = find("projects", id, "Ese proyecto ya no existe.");
+      const clean = cleanProjectPatch(patch);
+      await write(id, () => projectDoc(id).update(clean));
+      return { ...project, ...clean };
+    },
+    // Un solo foco a la vez: se escriben solo los proyectos que cambian, y
+    // primero se quita el foco viejo para que nunca se vean dos a la vez.
+    async setFocus(id) {
+      if (id !== null) find("projects", id, "Ese proyecto ya no existe.");
+      const changes = state.projects
+        .filter((project) => project.focus !== (project.id === id))
+        .sort((a, b) => Number(a.focus === false) - Number(b.focus === false));
+      for (const project of changes)
+        await write(project.id, () =>
+          projectDoc(project.id).update({ focus: project.id === id }),
+        );
+    },
+    async addIdea(value) {
+      const text = requireText(value, MANDO_LIMITS.ideaChars, "de la idea");
+      checkRoom(state.ideas, MANDO_LIMITS.ideas, "ideas");
+      const ref = collections.ideas.ref.doc();
+      const idea = newIdea(ref.id, text);
+      const { id, ...data } = idea;
+      await write(id, () => ref.set(data));
+      return idea;
+    },
+    async removeIdea(id) {
+      const idea = find("ideas", id, "Esa idea ya no existe.");
+      await write(id, () => ideaDoc(id).delete());
+      return idea;
+    },
+    async restoreIdea(idea) {
+      const { id, ...data } = idea;
+      await write(id, () => ideaDoc(id).set(data));
     },
     retry: () => watch.retry(),
   };
@@ -2466,6 +3418,7 @@ async function demoReply({ mode, text, runner }) {
 // - "markers": órdenes de texto tipo [[tarea: ...]] que la página interpreta.
 
 
+
 const ASK_ERRORS = {
   not_granted:
     "No diste permiso para usar Claude. Recarga la página y acéptalo para hablar conmigo.",
@@ -2504,10 +3457,19 @@ class AskError extends Error {
 // Ejecuta las acciones de Jarvis, vengan de una herramienta, de un marcador o
 // del modo demo. Claude nombra tareas y recuerdos por el número con el que
 // aparecen en sus instrucciones; `listed` conserva esa numeración.
-function createRunner({ actions, tasks, memories, onAction }) {
+function createRunner({
+  actions,
+  tasks,
+  memories,
+  projects = [],
+  ideas = [],
+  onAction,
+}) {
   const listed = {
     tasks: tasks.map((task) => ({ ...task })),
     memories: memories.map((memory) => ({ ...memory })),
+    projects: projects.map((project) => ({ ...project })),
+    ideas: ideas.map((idea) => ({ ...idea })),
   };
   let count = 0;
   const report = (action) => {
@@ -2567,6 +3529,52 @@ function createRunner({ actions, tasks, memories, onAction }) {
         undo: { kind: "memory", item: removed },
       });
       return `Recuerdo ${number} borrado.`;
+    },
+    async noteIdea(text) {
+      const idea = await actions.addIdea(text);
+      listed.ideas.push({ ...idea });
+      report({ label: `Idea anotada: ${idea.text}` });
+      return `Idea ${listed.ideas.length} anotada: ${idea.text}`;
+    },
+    async dropIdea(number) {
+      const idea = pick(listed.ideas, number, "la idea");
+      const removed = await actions.removeIdea(idea.id);
+      idea.removed = true;
+      report({
+        label: `Idea borrada: ${idea.text}`,
+        undo: { kind: "idea", item: removed },
+      });
+      return `Idea ${number} borrada.`;
+    },
+    // `changes`: { status?, next?, focus? }. Valida todo antes de guardar.
+    async updateProject(number, { status, next, focus } = {}) {
+      const project = pick(listed.projects, number, "el proyecto");
+      const patch = {};
+      if (status !== undefined && status !== null && status !== "") {
+        patch.status = statusKey(status);
+        if (!patch.status)
+          throw new Error(
+            `Estado desconocido «${status}». Usa: ${Object.keys(PROJECT_STATUS).join(", ")}.`,
+          );
+      }
+      if (typeof next === "string" && next.trim()) patch.next = next;
+      if (!Object.keys(patch).length && focus !== true)
+        throw new Error("No dijiste qué cambiar del proyecto.");
+      const done = [];
+      if (Object.keys(patch).length) {
+        const saved = await actions.updateProject(project.id, patch);
+        Object.assign(project, saved);
+        if (patch.status)
+          done.push(`estado: ${PROJECT_STATUS[saved.status].toLowerCase()}`);
+        if (patch.next) done.push(`siguiente paso: ${saved.next}`);
+      }
+      if (focus === true) {
+        await actions.setFocus(project.id);
+        for (const item of listed.projects) item.focus = item === project;
+        done.push("ahora es el foco de hoy");
+      }
+      report({ label: `${project.name}: ${done.join(" · ")}` });
+      return `Proyecto ${number} (${project.name}) actualizado: ${done.join("; ")}.`;
     },
   };
 }
@@ -2658,11 +3666,75 @@ function makeTools(runner) {
       inputSchema: NUMBER_ARG("del recuerdo"),
       execute: guarded(({ numero }) => runner.forget(numero)),
     },
+    {
+      name: "anotar_idea",
+      description:
+        "Guarda una idea suelta de Emilio (un juego, un negocio, algo que probar) en su centro de mando y devuelve su número.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          texto: {
+            type: "string",
+            description: "La idea en una o dos frases que se entiendan solas.",
+          },
+        },
+        required: ["texto"],
+      },
+      execute: guarded(({ texto }) => runner.noteIdea(String(texto ?? ""))),
+    },
+    {
+      name: "borrar_idea",
+      description:
+        "Borra una idea del centro de mando. Úsala solo si Emilio pidió borrarla o descartarla.",
+      inputSchema: NUMBER_ARG("de la idea"),
+      execute: guarded(({ numero }) => runner.dropIdea(numero)),
+    },
+    {
+      name: "actualizar_proyecto",
+      description:
+        "Cambia el estado, el siguiente paso o el foco de uno de los proyectos de Emilio. Manda solo lo que él pidió cambiar.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          numero: {
+            type: "integer",
+            description: "Número del proyecto en la lista.",
+          },
+          estado: {
+            type: "string",
+            enum: Object.keys(PROJECT_STATUS),
+            description: "Nuevo estado del proyecto.",
+          },
+          siguiente: {
+            type: "string",
+            description: "Nuevo siguiente paso, concreto y en una frase.",
+          },
+          foco: {
+            type: "boolean",
+            description: "true para que sea el foco de hoy.",
+          },
+        },
+        required: ["numero"],
+      },
+      execute: guarded(({ numero, estado, siguiente, foco }) =>
+        runner.updateProject(numero, {
+          status: estado,
+          next: siguiente,
+          focus: foco === true,
+        }),
+      ),
+    },
   ];
 }
 
 const MARKER =
-  /\[\[\s*(tarea|hecha|borrar|recuerda|olvida)\s*:\s*([^\]\n]+?)\s*\]\]/gi;
+  /\[\[\s*(tarea|hecha|borrar|recuerda|olvida|idea|descartar|siguiente|estado|foco)\s*:\s*([^\]\n]+?)\s*\]\]/gi;
+
+// "3 | texto" → número y texto. Sin barra, el texto queda vacío.
+function numberAndText(value) {
+  const [number, ...rest] = value.split("|");
+  return { number: number.trim(), text: rest.join("|").trim() };
+}
 
 // Separa las órdenes [[...]] del texto que ve Emilio. También esconde una
 // orden a medio escribir, porque se llama en cada trozo del streaming.
@@ -2686,6 +3758,17 @@ const MARKER_RUN = {
   borrar: (runner, value) => runner.deleteTask(value),
   recuerda: (runner, value) => runner.remember(value),
   olvida: (runner, value) => runner.forget(value),
+  idea: (runner, value) => runner.noteIdea(value),
+  descartar: (runner, value) => runner.dropIdea(value),
+  siguiente(runner, value) {
+    const { number, text } = numberAndText(value);
+    return runner.updateProject(number, { next: text });
+  },
+  estado(runner, value) {
+    const { number, text } = numberAndText(value);
+    return runner.updateProject(number, { status: text });
+  },
+  foco: (runner, value) => runner.updateProject(value, { focus: true }),
 };
 
 async function runMarkers(commands, runner, onAction) {
@@ -2720,12 +3803,21 @@ function demoBackend() {
       turns,
       tasks,
       memories,
+      projects,
+      ideas,
       actions,
       signal,
       onText,
       onAction,
     }) {
-      const runner = createRunner({ actions, tasks, memories, onAction });
+      const runner = createRunner({
+        actions,
+        tasks,
+        memories,
+        projects,
+        ideas,
+        onAction,
+      });
       await new Promise((done) => setTimeout(done, 450));
       if (signal?.aborted) throw new AskError("Detenido.", { cancelled: true });
       let text;
@@ -2744,7 +3836,8 @@ function demoBackend() {
   };
 }
 
-const TOOL_COUNT = 5;
+// Todas las herramientas o ninguna: si la vista admite menos, se usan marcadores.
+const TOOL_COUNT = 8;
 
 function cloudBackend(sample, limits, onGone) {
   let acts = (limits?.tools?.maxCount ?? 0) >= TOOL_COUNT ? "tools" : "markers";
@@ -2762,6 +3855,8 @@ function cloudBackend(sample, limits, onGone) {
       turns,
       tasks,
       memories,
+      projects,
+      ideas,
       persistent,
       spoken,
       actions,
@@ -2769,11 +3864,20 @@ function cloudBackend(sample, limits, onGone) {
       onText,
       onAction,
     }) {
-      const runner = createRunner({ actions, tasks, memories, onAction });
+      const runner = createRunner({
+        actions,
+        tasks,
+        memories,
+        projects,
+        ideas,
+        onAction,
+      });
       const instructions = buildInstructions({
         mode,
         tasks,
         memories,
+        projects,
+        ideas,
         persistent,
         spoken,
         now: new Date(),
@@ -2985,16 +4089,21 @@ function createSiteBackend() {
     acts: "markers",
     async ask(request) {
       const { mode, turns, tasks, memories, spoken, actions, signal } = request;
+      const { projects = [], ideas = [] } = request;
       const runner = createRunner({
         actions,
         tasks,
         memories,
+        projects,
+        ideas,
         onAction: request.onAction,
       });
       const system = buildInstructions({
         mode,
         tasks,
         memories,
+        projects,
+        ideas,
         spoken,
         persistent: true,
         now: new Date(),
@@ -3081,9 +4190,12 @@ function createSiteStore(onChange = () => {}) {
       // No pisar un cambio propio que todavía va de camino.
       if (pendingSaves > 0) return;
       loaded = false;
+      const list = (value) => (Array.isArray(value) ? value : []);
       store.replace({
-        tasks: Array.isArray(state.tasks) ? state.tasks : [],
-        memories: Array.isArray(state.memories) ? state.memories : [],
+        tasks: list(state.tasks),
+        memories: list(state.memories),
+        projects: list(state.projects),
+        ideas: list(state.ideas),
       });
       loaded = true;
       sync = "ok";
@@ -3109,6 +4221,12 @@ function createSiteStore(onChange = () => {}) {
     },
     get memories() {
       return store.memories;
+    },
+    get projects() {
+      return store.projects;
+    },
+    get ideas() {
+      return store.ideas;
     },
     retry: load,
   };
@@ -3879,6 +4997,12 @@ const ICONS = {
   stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  mando:
+    '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5"/><path d="M14.6 9.4l-1.5 3.7-3.7 1.5 1.5-3.7z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  star: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+  starFull:
+    '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor"/>',
 };
 
 function icon(name) {
@@ -4246,7 +5370,13 @@ function createPanels(handlers) {
   }
 
   function open(name, trigger) {
-    if (wide.matches) return;
+    // En ancho todos los paneles están a la vista: solo se lleva hasta él.
+    if (wide.matches) {
+      side
+        .querySelector(`[data-pane-name="${name}"]`)
+        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+      return;
+    }
     opener = trigger ?? document.activeElement;
     showPane(name);
     shell.inert = true;
@@ -4324,6 +5454,417 @@ function createPanels(handlers) {
       $("#syncRetry").hidden = key !== "error";
     },
   };
+}
+
+// ---- public/mandopanel.js ----
+// Panel Mando: el centro de mando de Emilio dentro de Jarvis. Proyectos con
+// su estado y siguiente paso, el foco del día, ideas, skills que copian un
+// prompt para Claude Code y accesos rápidos. Los datos salen del almacén
+// (store.js); este archivo solo pinta y llama a `save`.
+
+
+const MANDO_NOTES = {
+  loading: "Cargando…",
+  session: "En esta vista no se guardan proyectos ni ideas.",
+  noProjects:
+    "Todavía no hay proyectos. Pídele a Claude Code: «carga mis proyectos de memoria/ en Jarvis».",
+  noIdeas: "Sin ideas. Escribe una arriba o dile a Jarvis «anota la idea…».",
+  noFocus: "Toca la estrella de un proyecto para elegir el foco de hoy.",
+};
+
+const IDEA_DATE = new Intl.DateTimeFormat("es-MX", {
+  day: "numeric",
+  month: "short",
+});
+
+function statusPill(status) {
+  const tone = STATUS_TONE[status];
+  return el("span", {
+    class: tone ? `pill pill--${tone}` : "pill",
+    text: PROJECT_STATUS[status] ?? PROJECT_STATUS["por-confirmar"],
+  });
+}
+
+function projectRow(project, { writable, editing }) {
+  const star = el("button", {
+    type: "button",
+    class: "proj-icon proj-star",
+    "data-act": "focus",
+    "aria-pressed": String(project.focus),
+    "aria-label": project.focus
+      ? `Quitar el foco de ${project.name}`
+      : `Elegir ${project.name} como foco de hoy`,
+    disabled: !writable,
+    html: icon(project.focus ? "starFull" : "star"),
+  });
+  const actions = el(
+    "div",
+    { class: "proj-actions" },
+    el("button", { type: "button", "data-act": "prompt", text: "Copiar prompt" }),
+    el("button", { type: "button", "data-act": "ask", text: "Preguntar" }),
+    project.link
+      ? el("a", {
+          href: project.link,
+          target: "_blank",
+          rel: "noopener",
+          text: "Abrir",
+        })
+      : null,
+  );
+  const edit = writable
+    ? el("button", {
+        type: "button",
+        class: "proj-icon",
+        "data-act": "edit",
+        "aria-expanded": String(editing),
+        "aria-label": editing
+          ? `Cerrar la edición de ${project.name}`
+          : `Editar ${project.name}`,
+        html: icon(editing ? "close" : "edit"),
+      })
+    : null;
+  return el(
+    "li",
+    {
+      class: project.focus ? "proj proj--focus" : "proj",
+      "data-id": project.id,
+    },
+    el(
+      "div",
+      { class: "proj-head" },
+      el(
+        "div",
+        { class: "proj-title" },
+        el("strong", { text: project.name }),
+        statusPill(project.status),
+      ),
+      el("div", { class: "proj-tools" }, edit, star),
+    ),
+    project.summary
+      ? el("p", { class: "proj-summary", text: project.summary })
+      : null,
+    el(
+      "p",
+      { class: "proj-next" },
+      el("span", { text: "Siguiente paso" }),
+      document.createTextNode(project.next || "Sin anotar todavía."),
+    ),
+    actions,
+  );
+}
+
+function ideaRow(idea) {
+  return el(
+    "li",
+    { class: "row", "data-id": idea.id },
+    el(
+      "div",
+      { class: "row-main idea-main" },
+      el("span", { text: idea.text }),
+      el("small", {
+        text: idea.createdAt ? IDEA_DATE.format(idea.createdAt) : "",
+      }),
+      el("button", {
+        type: "button",
+        class: "idea-ask",
+        "data-act": "ask",
+        text: "Evaluar con Jarvis",
+      }),
+    ),
+    el("button", {
+      type: "button",
+      class: "row-del",
+      "data-del": true,
+      "aria-label": `Borrar idea: ${idea.text}`,
+      html: icon("close"),
+    }),
+  );
+}
+
+// `save(change)`: ejecuta un cambio sobre el almacén; null si falló (ya avisó).
+// `ask(text)`: manda un mensaje a Jarvis. `close()`: cierra la hoja en teléfono.
+function createMandoPanel({ save, toast, ask, close }) {
+  let store = null;
+  let editingId = null;
+  let editor = null; // el formulario abierto: se conserva entre repintados
+
+  const projectById = (id) => store?.projects.find((item) => item.id === id);
+  const ideaById = (id) => store?.ideas.find((item) => item.id === id);
+
+  // El portapapeles solo responde dentro del toque; si se niega, el texto
+  // queda a la vista y seleccionado para copiarlo a mano.
+  async function copyOut(text) {
+    if (await copyText(text)) {
+      toast.show("Prompt copiado. Pégalo en Claude Code.");
+      return;
+    }
+    const area = $("#copyArea");
+    area.value = text;
+    $("#copyBox").hidden = false;
+    $("#copyBox").scrollIntoView({ block: "nearest" });
+    area.focus();
+    area.select();
+  }
+
+  function askAbout(text) {
+    close();
+    ask(text);
+  }
+
+  function buildEditor(project) {
+    const status = el("select", { id: "edStatus" });
+    for (const [key, label] of Object.entries(PROJECT_STATUS))
+      status.append(
+        el("option", { value: key, text: label, selected: key === project.status }),
+      );
+    const next = el("textarea", { id: "edNext", rows: "3", maxlength: "500" });
+    next.value = project.next;
+    const link = el("input", {
+      id: "edLink",
+      type: "url",
+      inputmode: "url",
+      placeholder: "https://…",
+      maxlength: "300",
+    });
+    link.value = project.link;
+    const submit = el("button", { type: "submit", class: "btn-era", text: "Guardar" });
+    const cancel = el("button", { type: "button", "data-act": "cancel", text: "Cancelar" });
+    const form = el(
+      "form",
+      { class: "proj-edit", autocomplete: "off" },
+      el("label", { for: "edStatus", text: "Estado" }),
+      status,
+      el("label", { for: "edNext", text: "Siguiente paso" }),
+      next,
+      el("label", { for: "edLink", text: "Link (itch.io, artifact…)" }),
+      link,
+      el("div", { class: "proj-edit-actions" }, submit, cancel),
+    );
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      const saved = await save((current) =>
+        current.updateProject(project.id, {
+          status: status.value,
+          next: next.value,
+          link: link.value,
+        }),
+      );
+      submit.disabled = false;
+      if (!saved) return;
+      stopEditing();
+      toast.show(`${project.name}: guardado`);
+    });
+    cancel.addEventListener("click", stopEditing);
+    return form;
+  }
+
+  function stopEditing() {
+    const id = editingId;
+    editingId = null;
+    editor = null;
+    render(store);
+    $(`#projectList [data-id="${CSS.escape(id ?? "")}"] [data-act="edit"]`)?.focus();
+  }
+
+  function onProjectClick(event) {
+    const button = event.target.closest("[data-act]");
+    const row = button?.closest("[data-id]");
+    const project = row && projectById(row.dataset.id);
+    if (!project || button.closest(".proj-edit")) return;
+    const act = button.dataset.act;
+    if (act === "prompt") copyOut(projectPrompt(project));
+    else if (act === "ask")
+      askAbout(
+        `¿Qué sigue en ${project.name}? Dame el siguiente paso concreto y, si conviene, el prompt para Claude Code.`,
+      );
+    else if (act === "focus")
+      save((current) => current.setFocus(project.focus ? null : project.id));
+    else if (act === "edit") {
+      if (editingId === project.id) return stopEditing();
+      editingId = project.id;
+      editor = buildEditor(project);
+      render(store);
+      $("#edStatus")?.focus();
+    }
+  }
+
+  function onIdeaClick(event) {
+    const row = event.target.closest(".row");
+    const idea = row && ideaById(row.dataset.id);
+    if (!idea) return;
+    if (event.target.closest("[data-act='ask']"))
+      askAbout(
+        `Evalúa esta idea con honestidad (demanda, competencia, esfuerzo y un primer experimento de menos de un día): ${idea.text}`,
+      );
+    else if (event.target.closest("[data-del]")) removeIdea(idea);
+  }
+
+  async function removeIdea(idea) {
+    const removed = await save((current) => current.removeIdea(idea.id));
+    if (removed)
+      toast.show("Idea borrada", {
+        action: "Deshacer",
+        onAction: () => save((current) => current.restoreIdea(removed)),
+      });
+  }
+
+  function renderFocus(projects) {
+    const focus = projects.find((project) => project.focus);
+    const card = $("#focusCard");
+    // Sin proyectos no hay estrellas que tocar: la tarjeta sobra.
+    card.hidden = projects.length === 0;
+    if (!focus) {
+      card.replaceChildren(
+        el("p", { class: "focus-empty", text: MANDO_NOTES.noFocus }),
+      );
+      return;
+    }
+    card.replaceChildren(
+      el("span", { class: "focus-label", text: "Foco de hoy" }),
+      el("strong", { class: "focus-name", text: focus.name }),
+      el("p", {
+        class: "focus-next",
+        text: focus.next || "Sin siguiente paso anotado.",
+      }),
+      el("button", {
+        type: "button",
+        class: "btn-era",
+        "data-id": focus.id,
+        id: "focusPrompt",
+        text: "Copiar prompt para empezar",
+      }),
+    );
+  }
+
+  function renderProjects(projects, writable) {
+    const list = $("#projectList");
+    if (editingId && !projectById(editingId)) {
+      editingId = null;
+      editor = null;
+    }
+    const waiting = !store || (store.sync === "loading" && !projects.length);
+    if (!projects.length) {
+      let note = MANDO_NOTES.noProjects;
+      if (waiting) note = MANDO_NOTES.loading;
+      else if (!store.persistent) note = MANDO_NOTES.session;
+      list.replaceChildren(el("li", { class: "empty", text: note }));
+      return;
+    }
+    const groups = Object.keys(PROJECT_GROUPS);
+    const groupOf = (project) =>
+      groups.includes(project.group) ? project.group : "";
+    const rows = [];
+    for (const group of [...groups, ""]) {
+      const members = projects.filter((project) => groupOf(project) === group);
+      if (!members.length) continue;
+      rows.push(
+        el("li", { class: "proj-group", text: PROJECT_GROUPS[group] ?? "Otros" }),
+      );
+      for (const project of members) {
+        const editing = project.id === editingId;
+        const row = projectRow(project, { writable, editing });
+        if (editing && editor) row.append(editor);
+        rows.push(row);
+      }
+    }
+    list.replaceChildren(...rows);
+  }
+
+  function renderIdeas(ideas) {
+    const list = $("#ideaList");
+    const waiting = !store || (store.sync === "loading" && !ideas.length);
+    if (!ideas.length) {
+      let note = MANDO_NOTES.noIdeas;
+      if (waiting) note = MANDO_NOTES.loading;
+      else if (!store.persistent) note = MANDO_NOTES.session;
+      list.replaceChildren(el("li", { class: "empty", text: note }));
+      return;
+    }
+    list.replaceChildren(...ideas.map(ideaRow));
+  }
+
+  function render(next) {
+    store = next;
+    const projects = store?.projects ?? [];
+    const ideas = store?.ideas ?? [];
+    const writable = Boolean(store?.persistent);
+    $("#mandoTotal").textContent = [
+      projects.length &&
+        `${projects.length} ${projects.length === 1 ? "proyecto" : "proyectos"}`,
+      ideas.length && `${ideas.length} ${ideas.length === 1 ? "idea" : "ideas"}`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    renderFocus(projects);
+    renderProjects(projects, writable);
+    renderIdeas(ideas);
+    $("#ideaInput").disabled = !store;
+  }
+
+  // Skills y accesos no cambian: se pintan una vez.
+  function renderStatic() {
+    $("#skillList").replaceChildren(
+      ...SKILLS.map((group) =>
+        el(
+          "div",
+          { class: "skill-group" },
+          el("p", { class: "skill-group-name", text: group.group }),
+          ...group.items.map((skill) => {
+            const button = el(
+              "button",
+              { type: "button", class: "skill" },
+              el("b", { text: skill.name }),
+              skill.branch
+                ? el("em", { class: "skill-branch", text: "en rama" })
+                : null,
+              el("span", { text: skill.when }),
+            );
+            button.addEventListener("click", () => copyOut(skillPrompt(skill)));
+            return button;
+          }),
+        ),
+      ),
+    );
+    $("#shortcutList").replaceChildren(
+      ...SHORTCUTS.map((item) =>
+        el(
+          "li",
+          {},
+          el(
+            "a",
+            { href: item.href, target: "_blank", rel: "noopener" },
+            el("b", { text: item.title }),
+            el("span", { text: item.detail }),
+          ),
+        ),
+      ),
+    );
+  }
+
+  $("#projectList").addEventListener("click", onProjectClick);
+  $("#ideaList").addEventListener("click", onIdeaClick);
+  $("#focusCard").addEventListener("click", (event) => {
+    const button = event.target.closest("#focusPrompt");
+    const project = button && projectById(button.dataset.id);
+    if (project) copyOut(projectPrompt(project));
+  });
+  $("#copyClose").addEventListener("click", () => {
+    $("#copyBox").hidden = true;
+  });
+  $("#ideaForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const input = $("#ideaInput");
+    const value = input.value;
+    if (!value.trim()) return;
+    input.value = "";
+    input.focus();
+    const idea = await save((current) => current.addIdea(value));
+    if (!idea && !input.value) input.value = value;
+  });
+  renderStatic();
+
+  return { render };
 }
 
 // ---- public/session.js ----
@@ -4869,6 +6410,7 @@ function setupHandsFree({ talk, speech, toast, skip }) {
 
 
 
+
 const INPUT_MAX_HEIGHT = 132;
 // Tras callar, Jarvis espera un instante antes de volver a escuchar: así no
 // toma como mensaje el final de su propia voz.
@@ -5026,6 +6568,8 @@ function renderNotice() {
 
 function renderStore() {
   panels.render(state.store);
+  mando.render(state.store);
+  renderFocusLine();
   $("#greeting").textContent = greeting();
   $("#telemetry").textContent = telemetry(state.store);
   const pending = state.store?.tasks.filter((task) => !task.done).length ?? 0;
@@ -5169,6 +6713,8 @@ async function runTurn() {
       turns: historyTurns(reply),
       tasks: store.tasks,
       memories: store.memories,
+      projects: store.projects ?? [],
+      ideas: store.ideas ?? [],
       persistent: store.persistent,
       spoken: Boolean(speech),
       actions: store,
@@ -5226,8 +6772,12 @@ async function undoAction(message, index) {
   if (!action?.undo || action.undone) return;
   try {
     const store = await ready.store;
-    if (action.undo.kind === "task") await store.restoreTask(action.undo.item);
-    else await store.restoreMemory(action.undo.item);
+    const restore = {
+      task: () => store.restoreTask(action.undo.item),
+      memory: () => store.restoreMemory(action.undo.item),
+      idea: () => store.restoreIdea(action.undo.item),
+    }[action.undo.kind];
+    await restore?.();
     action.undone = true;
     repaint(message);
     saveChat();
@@ -5236,6 +6786,14 @@ async function undoAction(message, index) {
       error instanceof StoreError ? error.message : "No se pudo deshacer.",
     );
   }
+}
+
+// El foco del día bajo el saludo: un toque abre el panel Mando.
+function renderFocusLine() {
+  const focus = state.store?.projects?.find((project) => project.focus);
+  $("#focusLine").hidden = !focus;
+  if (!focus) return;
+  $("#focusLineText").textContent = `${focus.name} · ${focus.next || "sin siguiente paso"}`;
 }
 
 // ---------- Tareas y memoria desde los paneles ----------
@@ -5255,6 +6813,14 @@ async function saving(change) {
 const panels = createPanels({
   ...storeHandlers(saving, toast),
   onRetry: () => state.store?.retry(),
+});
+
+// Mando: proyectos, foco, ideas, skills y accesos (mandopanel.js).
+const mando = createMandoPanel({
+  save: saving,
+  toast,
+  ask: (text) => send(text),
+  close: () => panels.close(),
 });
 
 // ---------- Caja de texto ----------
@@ -5371,6 +6937,12 @@ function bindEvents() {
   $("#openMemory").addEventListener("click", (event) =>
     panels.open("memory", event.currentTarget),
   );
+  $("#openMando").addEventListener("click", (event) =>
+    panels.open("mando", event.currentTarget),
+  );
+  $("#focusLine").addEventListener("click", (event) =>
+    panels.open("mando", event.currentTarget),
+  );
   $("#voiceSettings").addEventListener("click", (event) =>
     panels.open("voice", event.currentTarget),
   );
@@ -5391,6 +6963,7 @@ function boot() {
   $("#miniCore").innerHTML = coreMarkup("mini");
   $("#openTasks").insertAdjacentHTML("afterbegin", icon("tasks"));
   $("#openMemory").insertAdjacentHTML("afterbegin", icon("memory"));
+  $("#openMando").insertAdjacentHTML("afterbegin", icon("mando"));
   $("#newChat").innerHTML = icon("plus");
   $("#closeSide").innerHTML = icon("close");
   micButton.innerHTML = icon("mic");

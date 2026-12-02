@@ -16,8 +16,10 @@ const { MODES, MODE_IDS, buildInput, buildInstructions } =
   await import("../public/prompt.js");
 const { StoreError, createSessionStore, createStore, sortTasks } =
   await import("../public/store.js");
-const { AskError, createBackend, createRunner, splitMarkers } =
+const { AskError, createBackend, createRunner, runMarkers, splitMarkers } =
   await import("../public/backend.js");
+const { projectPrompt, safeLink, skillHints, skillPrompt, SKILLS, statusKey } =
+  await import("../public/mando.js");
 const { rankVoices, scoreVoice, speechChunks, speechText, voiceLabel } =
   await import("../public/voice.js");
 const { afterWakeWord, glue, withoutSent } = await import("../public/talk.js");
@@ -256,6 +258,235 @@ test("runner: numera como las instrucciones y avisa si el número no existe", as
   assert.equal(runner.count, 3);
 });
 
+// ---------- Mando: proyectos e ideas ----------
+
+// Proyectos de prueba, como los siembra Claude Code desde memoria/.
+const SAMPLE_PROJECTS = [
+  {
+    id: "born-to-rally",
+    name: "Born to Rally",
+    group: "juego",
+    status: "por-confirmar",
+    summary: "Rally contra el crono.",
+    next: "",
+    link: "https://eragames.itch.io",
+    note: "memoria/proyectos/born-to-rally.md",
+    order: 10,
+    focus: false,
+  },
+  {
+    id: "era-studio",
+    name: "ERA Studio",
+    group: "negocio",
+    status: "activo",
+    next: "Probar el Inspector en iPad",
+    note: "memoria/proyectos/era-studio.md",
+    order: 70,
+    focus: true,
+  },
+];
+
+function mandoStore() {
+  const store = createSessionStore();
+  store.replace({ tasks: [], memories: [], projects: SAMPLE_PROJECTS });
+  return store;
+}
+
+test("mando: estados, links seguros y prompt para Claude Code", () => {
+  assert.equal(statusKey("En desarrollo"), "en-desarrollo");
+  assert.equal(statusKey("publicado"), "publicado");
+  assert.equal(statusKey("terminado"), "");
+  assert.equal(safeLink("https://eragames.itch.io"), "https://eragames.itch.io");
+  assert.equal(safeLink("javascript:alert(1)"), "");
+  assert.equal(safeLink("http://sin-https.com"), "");
+  const [rally, studio] = SAMPLE_PROJECTS;
+  assert.match(
+    projectPrompt(studio),
+    /^Lee memoria\/inicio\.md y memoria\/proyectos\/era-studio\.md\. Hoy trabajamos en ERA Studio\. Siguiente paso anotado: Probar el Inspector en iPad/,
+  );
+  assert.match(projectPrompt(rally), /pregúntame el estado real/);
+  // Las skills de otra rama dicen de dónde traerlas.
+  const branch = SKILLS.flatMap((group) => group.items).find(
+    (skill) => skill.branch,
+  );
+  assert.match(skillPrompt(branch), new RegExp(`rama ${branch.branch}`));
+  assert.match(skillHints(), /eragames-dev \(/);
+});
+
+test("store de sesión: proyectos con un solo foco e ideas con deshacer", async () => {
+  const store = mandoStore();
+  assert.deepEqual(
+    store.projects.map((project) => project.id),
+    ["born-to-rally", "era-studio"],
+  );
+  const saved = await store.updateProject("born-to-rally", {
+    status: "En desarrollo",
+    next: "  Afinar   el derrape ",
+  });
+  assert.equal(saved.status, "en-desarrollo");
+  assert.equal(saved.next, "Afinar el derrape");
+  await assert.rejects(
+    () => store.updateProject("born-to-rally", { status: "terminado" }),
+    StoreError,
+  );
+  await assert.rejects(
+    () => store.updateProject("born-to-rally", { link: "http://x.com" }),
+    /https/,
+  );
+  await assert.rejects(() => store.updateProject("nada", { next: "x" }), StoreError);
+
+  await store.setFocus("born-to-rally");
+  assert.deepEqual(
+    store.projects.filter((project) => project.focus).map((p) => p.id),
+    ["born-to-rally"],
+  );
+  await store.setFocus(null);
+  assert.equal(store.projects.some((project) => project.focus), false);
+
+  const first = await store.addIdea("Juego de karts");
+  await tick(2);
+  await store.addIdea("Plantilla para taquerías");
+  assert.equal(store.ideas[0].text, "Plantilla para taquerías");
+  const removed = await store.removeIdea(first.id);
+  assert.equal(store.ideas.length, 1);
+  await store.restoreIdea(removed);
+  assert.equal(store.ideas.length, 2);
+  await assert.rejects(() => store.addIdea("   "), StoreError);
+
+  // El Worker recibe todo el estado de una vez.
+  const snapshot = store.snapshot();
+  assert.equal(snapshot.projects.length, 2);
+  assert.equal(snapshot.ideas.length, 2);
+});
+
+test("store con db: proyectos e ideas bajo data/users/<id>/jarvis", async () => {
+  const db = await globalThis.claude.use("db");
+  const projects = db
+    .collection("data/users/u_fake1")
+    .doc("jarvis")
+    .collection("proyectos");
+  for (const { id, ...data } of SAMPLE_PROJECTS)
+    await projects.doc(id).set(data);
+  const store = await createStore(() => {});
+  await tick();
+  assert.equal(store.sync, "ok");
+  assert.equal(store.projects.length, 2);
+  assert.equal(store.projects.find((project) => project.focus).id, "era-studio");
+
+  await store.updateProject("born-to-rally", { next: "Subir build 1.2" });
+  await store.setFocus("born-to-rally");
+  await tick();
+  const rally = (await projects.doc("born-to-rally").get()).data();
+  assert.equal(rally.next, "Subir build 1.2");
+  assert.equal(rally.focus, true);
+  assert.equal((await projects.doc("era-studio").get()).data().focus, false);
+
+  const idea = await store.addIdea("Juego de karts");
+  await tick();
+  assert.equal(store.ideas[0].text, "Juego de karts");
+  const ideas = db
+    .collection("data/users/u_fake1")
+    .doc("jarvis")
+    .collection("ideas");
+  assert.equal((await ideas.get()).size, 1);
+  await store.removeIdea(idea.id);
+  for (const { id } of SAMPLE_PROJECTS) await projects.doc(id).delete();
+});
+
+test("instrucciones: llevan proyectos numerados, foco, ideas y skills", () => {
+  const store = mandoStore();
+  const text = buildInstructions({
+    mode: "general",
+    tasks: [],
+    memories: [],
+    projects: store.projects,
+    ideas: [{ id: "i1", text: "Juego de karts", createdAt: 1 }],
+    now: new Date(2026, 11, 2, 10, 0),
+    actMode: "markers",
+    persistent: true,
+  });
+  assert.match(
+    text,
+    /1\. Born to Rally · Juegos de ERAGames · Por confirmar · siguiente: sin anotar · nota: memoria\/proyectos\/born-to-rally\.md/,
+  );
+  assert.match(text, /2\. ERA Studio · Negocio · Activo · siguiente: Probar el Inspector en iPad/);
+  assert.match(text, /Foco de hoy: 2\. ERA Studio\./);
+  assert.match(text, /Ideas de Emilio:\n1\. Juego de karts/);
+  assert.match(text, /\[\[siguiente: número del proyecto \| nuevo siguiente paso\]\]/);
+  assert.match(text, /no lo sabes: pregúntaselo/);
+  // Sin proyectos lo dice en vez de dejar la lista vacía.
+  const empty = buildInstructions({
+    mode: "general",
+    tasks: [],
+    memories: [],
+    now: new Date(),
+    actMode: "tools",
+    persistent: true,
+  });
+  assert.match(empty, /Sin proyectos cargados\./);
+  assert.match(empty, /Foco de hoy: sin elegir\./);
+});
+
+test("runner: actualiza proyectos e ideas por número y valida el estado", async () => {
+  const store = mandoStore();
+  const actions = [];
+  const runner = createRunner({
+    actions: store,
+    tasks: [],
+    memories: [],
+    projects: store.projects,
+    ideas: store.ideas,
+    onAction: (action) => actions.push(action),
+  });
+  await runner.updateProject(1, { next: "Afinar el derrape", focus: true });
+  const rally = store.projects.find((project) => project.id === "born-to-rally");
+  assert.equal(rally.next, "Afinar el derrape");
+  assert.equal(rally.focus, true);
+  assert.equal(
+    actions.at(-1).label,
+    "Born to Rally: siguiente paso: Afinar el derrape · ahora es el foco de hoy",
+  );
+  await assert.rejects(
+    () => runner.updateProject(1, { status: "terminado" }),
+    /Estado desconocido/,
+  );
+  await assert.rejects(() => runner.updateProject(1, {}), /qué cambiar/);
+  await assert.rejects(() => runner.updateProject(7, { next: "x" }), /No existe el proyecto número 7/);
+  assert.equal(await runner.noteIdea("Juego de karts"), "Idea 1 anotada: Juego de karts");
+  await runner.dropIdea(1);
+  assert.equal(store.ideas.length, 0);
+  assert.equal(actions.at(-1).undo.kind, "idea");
+});
+
+test("marcadores: ideas y proyectos con «número | texto»", async () => {
+  const { visible, commands } = splitMarkers(
+    "Hecho.\n[[idea: Juego de karts]]\n[[siguiente: 2 | Grabar demo | con voz]]\n[[estado: 1 | publicado]]\n[[foco: 1]]",
+  );
+  assert.equal(visible, "Hecho.");
+  assert.equal(commands.length, 4);
+  const store = mandoStore();
+  const failed = [];
+  const runner = createRunner({
+    actions: store,
+    tasks: [],
+    memories: [],
+    projects: store.projects,
+    ideas: [],
+    onAction: (action) => action.failed && failed.push(action.label),
+  });
+  await runMarkers(commands, runner);
+  await runMarkers([{ kind: "estado", value: "1 | terminado" }], runner, (a) =>
+    failed.push(a.label),
+  );
+  assert.equal(store.ideas[0].text, "Juego de karts");
+  const [rally, studio] = store.projects;
+  assert.equal(studio.next, "Grabar demo | con voz");
+  assert.equal(rally.status, "publicado");
+  assert.equal(rally.focus, true);
+  assert.equal(studio.focus, false);
+  assert.match(failed.at(-1), /No se pudo: Estado desconocido/);
+});
+
 // ---------- Conexión con Claude (visor simulado) ----------
 
 function ask(backend, store, text, extra = {}) {
@@ -293,7 +524,8 @@ test("backend: con herramientas crea la tarea y el texto llega en streaming", as
   const call = globalThis.__fakeCalls.sample.at(-1);
   assert.equal(call.modelTier, "quick");
   assert.equal(call.cache, false);
-  assert.equal(call.tools.length, 5);
+  // Tareas (3), recuerdos (2), ideas (2) y proyectos (1).
+  assert.equal(call.tools.length, 8);
 });
 
 test("backend: Escuela y Juegos piden el modelo que piensa", async () => {

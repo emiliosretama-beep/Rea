@@ -7,6 +7,7 @@
 // - "tools": herramientas de `sample` (si `limits().tools` lo permite).
 // - "markers": órdenes de texto tipo [[tarea: ...]] que la página interpreta.
 import { demoReply } from "./demo.js";
+import { PROJECT_STATUS, statusKey } from "./mando.js";
 import { MODES, buildInput, buildInstructions } from "./prompt.js";
 
 const ASK_ERRORS = {
@@ -47,10 +48,19 @@ export class AskError extends Error {
 // Ejecuta las acciones de Jarvis, vengan de una herramienta, de un marcador o
 // del modo demo. Claude nombra tareas y recuerdos por el número con el que
 // aparecen en sus instrucciones; `listed` conserva esa numeración.
-export function createRunner({ actions, tasks, memories, onAction }) {
+export function createRunner({
+  actions,
+  tasks,
+  memories,
+  projects = [],
+  ideas = [],
+  onAction,
+}) {
   const listed = {
     tasks: tasks.map((task) => ({ ...task })),
     memories: memories.map((memory) => ({ ...memory })),
+    projects: projects.map((project) => ({ ...project })),
+    ideas: ideas.map((idea) => ({ ...idea })),
   };
   let count = 0;
   const report = (action) => {
@@ -110,6 +120,52 @@ export function createRunner({ actions, tasks, memories, onAction }) {
         undo: { kind: "memory", item: removed },
       });
       return `Recuerdo ${number} borrado.`;
+    },
+    async noteIdea(text) {
+      const idea = await actions.addIdea(text);
+      listed.ideas.push({ ...idea });
+      report({ label: `Idea anotada: ${idea.text}` });
+      return `Idea ${listed.ideas.length} anotada: ${idea.text}`;
+    },
+    async dropIdea(number) {
+      const idea = pick(listed.ideas, number, "la idea");
+      const removed = await actions.removeIdea(idea.id);
+      idea.removed = true;
+      report({
+        label: `Idea borrada: ${idea.text}`,
+        undo: { kind: "idea", item: removed },
+      });
+      return `Idea ${number} borrada.`;
+    },
+    // `changes`: { status?, next?, focus? }. Valida todo antes de guardar.
+    async updateProject(number, { status, next, focus } = {}) {
+      const project = pick(listed.projects, number, "el proyecto");
+      const patch = {};
+      if (status !== undefined && status !== null && status !== "") {
+        patch.status = statusKey(status);
+        if (!patch.status)
+          throw new Error(
+            `Estado desconocido «${status}». Usa: ${Object.keys(PROJECT_STATUS).join(", ")}.`,
+          );
+      }
+      if (typeof next === "string" && next.trim()) patch.next = next;
+      if (!Object.keys(patch).length && focus !== true)
+        throw new Error("No dijiste qué cambiar del proyecto.");
+      const done = [];
+      if (Object.keys(patch).length) {
+        const saved = await actions.updateProject(project.id, patch);
+        Object.assign(project, saved);
+        if (patch.status)
+          done.push(`estado: ${PROJECT_STATUS[saved.status].toLowerCase()}`);
+        if (patch.next) done.push(`siguiente paso: ${saved.next}`);
+      }
+      if (focus === true) {
+        await actions.setFocus(project.id);
+        for (const item of listed.projects) item.focus = item === project;
+        done.push("ahora es el foco de hoy");
+      }
+      report({ label: `${project.name}: ${done.join(" · ")}` });
+      return `Proyecto ${number} (${project.name}) actualizado: ${done.join("; ")}.`;
     },
   };
 }
@@ -201,11 +257,75 @@ function makeTools(runner) {
       inputSchema: NUMBER_ARG("del recuerdo"),
       execute: guarded(({ numero }) => runner.forget(numero)),
     },
+    {
+      name: "anotar_idea",
+      description:
+        "Guarda una idea suelta de Emilio (un juego, un negocio, algo que probar) en su centro de mando y devuelve su número.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          texto: {
+            type: "string",
+            description: "La idea en una o dos frases que se entiendan solas.",
+          },
+        },
+        required: ["texto"],
+      },
+      execute: guarded(({ texto }) => runner.noteIdea(String(texto ?? ""))),
+    },
+    {
+      name: "borrar_idea",
+      description:
+        "Borra una idea del centro de mando. Úsala solo si Emilio pidió borrarla o descartarla.",
+      inputSchema: NUMBER_ARG("de la idea"),
+      execute: guarded(({ numero }) => runner.dropIdea(numero)),
+    },
+    {
+      name: "actualizar_proyecto",
+      description:
+        "Cambia el estado, el siguiente paso o el foco de uno de los proyectos de Emilio. Manda solo lo que él pidió cambiar.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          numero: {
+            type: "integer",
+            description: "Número del proyecto en la lista.",
+          },
+          estado: {
+            type: "string",
+            enum: Object.keys(PROJECT_STATUS),
+            description: "Nuevo estado del proyecto.",
+          },
+          siguiente: {
+            type: "string",
+            description: "Nuevo siguiente paso, concreto y en una frase.",
+          },
+          foco: {
+            type: "boolean",
+            description: "true para que sea el foco de hoy.",
+          },
+        },
+        required: ["numero"],
+      },
+      execute: guarded(({ numero, estado, siguiente, foco }) =>
+        runner.updateProject(numero, {
+          status: estado,
+          next: siguiente,
+          focus: foco === true,
+        }),
+      ),
+    },
   ];
 }
 
 const MARKER =
-  /\[\[\s*(tarea|hecha|borrar|recuerda|olvida)\s*:\s*([^\]\n]+?)\s*\]\]/gi;
+  /\[\[\s*(tarea|hecha|borrar|recuerda|olvida|idea|descartar|siguiente|estado|foco)\s*:\s*([^\]\n]+?)\s*\]\]/gi;
+
+// "3 | texto" → número y texto. Sin barra, el texto queda vacío.
+function numberAndText(value) {
+  const [number, ...rest] = value.split("|");
+  return { number: number.trim(), text: rest.join("|").trim() };
+}
 
 // Separa las órdenes [[...]] del texto que ve Emilio. También esconde una
 // orden a medio escribir, porque se llama en cada trozo del streaming.
@@ -229,6 +349,17 @@ const MARKER_RUN = {
   borrar: (runner, value) => runner.deleteTask(value),
   recuerda: (runner, value) => runner.remember(value),
   olvida: (runner, value) => runner.forget(value),
+  idea: (runner, value) => runner.noteIdea(value),
+  descartar: (runner, value) => runner.dropIdea(value),
+  siguiente(runner, value) {
+    const { number, text } = numberAndText(value);
+    return runner.updateProject(number, { next: text });
+  },
+  estado(runner, value) {
+    const { number, text } = numberAndText(value);
+    return runner.updateProject(number, { status: text });
+  },
+  foco: (runner, value) => runner.updateProject(value, { focus: true }),
 };
 
 export async function runMarkers(commands, runner, onAction) {
@@ -263,12 +394,21 @@ function demoBackend() {
       turns,
       tasks,
       memories,
+      projects,
+      ideas,
       actions,
       signal,
       onText,
       onAction,
     }) {
-      const runner = createRunner({ actions, tasks, memories, onAction });
+      const runner = createRunner({
+        actions,
+        tasks,
+        memories,
+        projects,
+        ideas,
+        onAction,
+      });
       await new Promise((done) => setTimeout(done, 450));
       if (signal?.aborted) throw new AskError("Detenido.", { cancelled: true });
       let text;
@@ -287,7 +427,8 @@ function demoBackend() {
   };
 }
 
-const TOOL_COUNT = 5;
+// Todas las herramientas o ninguna: si la vista admite menos, se usan marcadores.
+const TOOL_COUNT = 8;
 
 function cloudBackend(sample, limits, onGone) {
   let acts = (limits?.tools?.maxCount ?? 0) >= TOOL_COUNT ? "tools" : "markers";
@@ -305,6 +446,8 @@ function cloudBackend(sample, limits, onGone) {
       turns,
       tasks,
       memories,
+      projects,
+      ideas,
       persistent,
       spoken,
       actions,
@@ -312,11 +455,20 @@ function cloudBackend(sample, limits, onGone) {
       onText,
       onAction,
     }) {
-      const runner = createRunner({ actions, tasks, memories, onAction });
+      const runner = createRunner({
+        actions,
+        tasks,
+        memories,
+        projects,
+        ideas,
+        onAction,
+      });
       const instructions = buildInstructions({
         mode,
         tasks,
         memories,
+        projects,
+        ideas,
         persistent,
         spoken,
         now: new Date(),

@@ -36,16 +36,21 @@ export function createSiteBackend() {
     acts: "markers",
     async ask(request) {
       const { mode, turns, tasks, memories, spoken, actions, signal } = request;
+      const { projects = [], ideas = [] } = request;
       const runner = createRunner({
         actions,
         tasks,
         memories,
+        projects,
+        ideas,
         onAction: request.onAction,
       });
       const system = buildInstructions({
         mode,
         tasks,
         memories,
+        projects,
+        ideas,
         spoken,
         persistent: true,
         now: new Date(),
@@ -132,9 +137,12 @@ export function createSiteStore(onChange = () => {}) {
       // No pisar un cambio propio que todavía va de camino.
       if (pendingSaves > 0) return;
       loaded = false;
+      const list = (value) => (Array.isArray(value) ? value : []);
       store.replace({
-        tasks: Array.isArray(state.tasks) ? state.tasks : [],
-        memories: Array.isArray(state.memories) ? state.memories : [],
+        tasks: list(state.tasks),
+        memories: list(state.memories),
+        projects: list(state.projects),
+        ideas: list(state.ideas),
       });
       loaded = true;
       sync = "ok";
@@ -160,6 +168,12 @@ export function createSiteStore(onChange = () => {}) {
     },
     get memories() {
       return store.memories;
+    },
+    get projects() {
+      return store.projects;
+    },
+    get ideas() {
+      return store.ideas;
     },
     retry: load,
   };

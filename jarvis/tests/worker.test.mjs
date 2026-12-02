@@ -67,7 +67,12 @@ test("worker: /api pide la clave de Jarvis", async () => {
 
 test("worker: guarda tareas y memoria limpias", async () => {
   const empty = await fetch(`${BASE}/api/data`, { headers: auth });
-  assert.deepEqual(await empty.json(), { tasks: [], memories: [] });
+  assert.deepEqual(await empty.json(), {
+    tasks: [],
+    memories: [],
+    projects: [],
+    ideas: [],
+  });
   const put = await fetch(`${BASE}/api/data`, {
     method: "PUT",
     headers: { ...auth, "content-type": "application/json" },
@@ -109,7 +114,55 @@ test("worker: guarda tareas y memoria limpias", async () => {
       },
     ],
     memories: [{ id: "m1", text: "Examen el viernes", createdAt: 7 }],
+    projects: [],
+    ideas: [],
   });
+});
+
+test("worker: guarda proyectos e ideas con las reglas de la página", async () => {
+  const put = await fetch(`${BASE}/api/data`, {
+    method: "PUT",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({
+      tasks: [],
+      memories: [],
+      projects: [
+        {
+          id: "born-to-rally",
+          name: "Born to Rally",
+          group: "juego",
+          status: "En desarrollo",
+          next: "  Afinar   el derrape ",
+          link: "javascript:alert(1)",
+          order: 10,
+          focus: true,
+          extra: "x",
+        },
+        { id: "sin-nombre", name: "" },
+        { id: "raro", name: "Otro", status: "inventado", group: "nada" },
+      ],
+      ideas: [
+        { id: "i1", text: "Juego de karts", createdAt: 9 },
+        { id: "i2", text: "" },
+      ],
+    }),
+  });
+  assert.equal(put.status, 200);
+  const saved = await (
+    await fetch(`${BASE}/api/data`, { headers: auth })
+  ).json();
+  assert.equal(saved.projects.length, 2);
+  const [rally, other] = saved.projects;
+  assert.equal(rally.status, "en-desarrollo");
+  assert.equal(rally.next, "Afinar el derrape");
+  assert.equal(rally.link, "", "solo se guardan links https");
+  assert.equal(rally.focus, true);
+  assert.equal(rally.extra, undefined);
+  assert.equal(other.status, "por-confirmar");
+  assert.equal(other.group, "");
+  assert.deepEqual(saved.ideas, [
+    { id: "i1", text: "Juego de karts", createdAt: 9 },
+  ]);
 });
 
 test("worker: el chat llega en streaming desde Claude", async () => {
