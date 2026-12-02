@@ -9,13 +9,13 @@ actualizado: 2026-12-02
 Parte de [[eragames]] · Volver a [[inicio]]
 
 ## Qué es
-Juego de skate para navegador de ERAGames. ❓ Falta descripción de Emilio.
+Skate en el navegador, de los creadores de Born to Rally. Fuente: borrador de la web de ERAGames (rama `claude/web-3d-scroll-eragames-uyzn4l`, `eragames-web/index.html`).
 
 ## Estado
-❓ por confirmar (¿en desarrollo, publicado, pausado?).
+❓ por confirmar. En el borrador de la web aparece con botón "Jugar" que lleva a <https://eragames.itch.io>, así que probablemente está publicado.
 
 ## Links
-- itch.io: ❓ por confirmar
+- itch.io: <https://eragames.itch.io> (perfil, según el borrador de la web; ❓ falta el link directo del juego)
 
 ## Siguiente paso
 ❓ por confirmar

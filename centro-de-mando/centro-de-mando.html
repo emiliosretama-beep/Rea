@@ -1,0 +1,541 @@
+<title>Centro de mando ERA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: una columna móvil (360 px primero); foco arriba, luego proyectos, skills, ideas y accesos.
+   Desde 820 px, proyectos y skills pasan a dos columnas. Marca ERA: azul noche + naranja. */
+:root {
+  --noche: #0c0f24;      /* fondo */
+  --panel: #161b40;      /* superficies */
+  --linea: #262d5c;      /* bordes */
+  --texto: #f2f3f9;
+  --tenue: #9ba1c2;
+  --era: #f04e23;        /* naranja ERA: solo acción principal y marca */
+  --era-texto: #ff8a63;  /* naranja legible como texto sobre noche */
+  --sobre-era: #ffffff;
+  --amanecer: #ffb089;
+  --ok: #3fcf7a; --ok-fondo: rgba(63,207,122,.14);
+  --aviso: #f5b03d; --aviso-fondo: rgba(245,176,61,.14);
+  --neutro-fondo: rgba(155,161,194,.14);
+  --sombra: 0 18px 40px -24px rgba(0,0,0,.7);
+  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-texto: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --curva: cubic-bezier(.2,.8,.2,1);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --noche: #f4f5fb; --panel: #ffffff; --linea: #dcdfee; --texto: #14183a; --tenue: #575d7d;
+  --era: #e0441a; --era-texto: #b8340f; --amanecer: #f7a27b;
+  --ok: #17803f; --ok-fondo: rgba(23,128,63,.1); --aviso: #9a5b00; --aviso-fondo: rgba(214,140,20,.14);
+  --neutro-fondo: rgba(87,93,125,.1); --sombra: 0 18px 40px -26px rgba(20,24,58,.35);
+  color-scheme: light;
+} }
+:root[data-theme="light"] {
+  --noche: #f4f5fb; --panel: #ffffff; --linea: #dcdfee; --texto: #14183a; --tenue: #575d7d;
+  --era: #e0441a; --era-texto: #b8340f; --amanecer: #f7a27b;
+  --ok: #17803f; --ok-fondo: rgba(23,128,63,.1); --aviso: #9a5b00; --aviso-fondo: rgba(214,140,20,.14);
+  --neutro-fondo: rgba(87,93,125,.1); --sombra: 0 18px 40px -26px rgba(20,24,58,.35);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--noche); color: var(--texto); font: 400 15px/1.55 var(--f-texto); -webkit-tap-highlight-color: transparent; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--noche); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.1; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--era-texto); outline-offset: 2px; border-radius: 10px; }
+
+.envoltura { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; display: grid; gap: 36px; }
+
+/* Barra superior */
+.barra { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--noche) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--linea); }
+.barra-int { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; display: flex; align-items: center; gap: 12px; }
+.marca { display: flex; align-items: center; gap: 10px; flex: none; text-decoration: none; }
+.marca svg { width: 32px; height: 32px; border-radius: 9px; }
+.marca b { font-family: var(--f-display); font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
+.secciones { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; margin-left: auto; }
+.secciones::-webkit-scrollbar { display: none; }
+.secciones a { flex: none; text-decoration: none; font-size: 13px; font-weight: 600; color: var(--tenue); padding: 8px 12px; border-radius: 999px; min-height: 36px; display: inline-flex; align-items: center; }
+.secciones a:hover { color: var(--texto); background: var(--neutro-fondo); }
+
+/* Foco de hoy: el único momento memorable (el sol-E sale sobre el horizonte) */
+.foco { position: relative; overflow: hidden; margin-top: 20px; border-radius: 26px; padding: 22px 20px 20px; background: var(--panel); border: 1px solid var(--linea); box-shadow: var(--sombra); display: grid; gap: 14px; }
+.horizonte { position: absolute; right: -44px; top: -22px; width: 150px; height: 118px; pointer-events: none; }
+.horizonte .sol { transform-origin: 50% 100%; animation: salir 1.4s var(--curva) both .15s; }
+.horizonte::after { content: ""; position: absolute; left: 0; right: 0; top: 82px; height: 1px; background: linear-gradient(90deg, transparent, var(--amanecer), transparent); opacity: .7; }
+@keyframes salir { from { transform: translateY(46px); opacity: .2; } to { transform: none; opacity: 1; } }
+.saludo { color: var(--tenue); font-size: 13px; font-weight: 600; position: relative; margin: 0; padding-right: 92px; }
+.foco h1 { font-size: clamp(28px, 8vw, 44px); font-weight: 800; letter-spacing: -.02em; max-width: 14ch; position: relative; }
+.foco-paso { position: relative; background: var(--noche); border: 1px solid var(--linea); border-radius: 18px; padding: 14px 16px; display: grid; gap: 4px; }
+.foco-paso small { color: var(--tenue); font-size: 12px; font-weight: 600; }
+.foco-paso p { margin: 0; font-size: 16px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Botones */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--linea); background: transparent; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; transition: transform .15s var(--curva), background .2s var(--curva); }
+.btn:active { transform: scale(.97); }
+.btn:hover { background: var(--neutro-fondo); }
+.btn-era { background: var(--era); border-color: var(--era); color: var(--sobre-era); }
+.btn-era:hover { background: var(--era); filter: brightness(1.08); }
+.btn-mini { min-height: 40px; padding: 8px 14px; font-size: 13px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* Encabezados de sección */
+.sec { display: grid; gap: 14px; scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 72px); }
+.sec-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sec-cab h2 { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+.sec-cab p { margin: 0; color: var(--tenue); font-size: 13px; }
+.aviso { border: 1px dashed var(--linea); border-radius: 16px; padding: 14px 16px; color: var(--tenue); font-size: 14px; }
+.grupo-titulo { font-size: 13px; font-weight: 600; color: var(--tenue); margin: 18px 0 8px; }
+.grupo-titulo:first-child { margin-top: 0; }
+
+/* Proyectos */
+.rejilla { display: grid; gap: 10px; grid-template-columns: 1fr; }
+.proyecto { background: var(--panel); border: 1px solid var(--linea); border-radius: 20px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.proyecto.es-foco { border-color: color-mix(in srgb, var(--era) 60%, var(--linea)); }
+.p-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.p-cab h3 { font-size: 18px; font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
+.p-resumen { margin: 0; color: var(--tenue); font-size: 13.5px; }
+.p-paso { margin: 0; font-size: 14.5px; overflow-wrap: anywhere; }
+.p-paso b { color: var(--tenue); font-weight: 600; font-size: 12px; display: block; }
+.pastilla { flex: none; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--neutro-fondo); color: var(--tenue); white-space: nowrap; }
+.pastilla.ok { background: var(--ok-fondo); color: var(--ok); }
+.pastilla.aviso-e { background: var(--aviso-fondo); color: var(--aviso); }
+.estrella { width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: var(--tenue); border-radius: 12px; flex: none; }
+.estrella[aria-pressed="true"] { color: var(--era-texto); }
+.estrella svg { width: 20px; height: 20px; }
+
+/* Formulario de edición */
+.editor { display: grid; gap: 10px; border-top: 1px solid var(--linea); padding-top: 12px; }
+.editor label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--tenue); }
+.campo { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linea); background: var(--noche); font-size: 16px; }
+textarea.campo { min-height: 84px; resize: vertical; line-height: 1.45; }
+
+/* Skills: botones que copian un prompt */
+.skills { display: grid; gap: 8px; grid-template-columns: 1fr; }
+.skill { text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; min-height: 64px; padding: 12px 14px 12px 16px; border-radius: 16px; border: 1px solid var(--linea); background: var(--panel); cursor: pointer; transition: transform .15s var(--curva), border-color .2s var(--curva); }
+.skill:hover { border-color: color-mix(in srgb, var(--era) 45%, var(--linea)); }
+.skill:active { transform: scale(.985); }
+.skill b { font-family: var(--f-mono); font-size: 14px; font-weight: 600; }
+.skill span { grid-column: 1; color: var(--tenue); font-size: 13px; }
+.skill i { grid-column: 2; grid-row: 1 / span 2; font-style: normal; font-size: 12px; font-weight: 600; color: var(--era-texto); }
+.etq-rama { font-family: var(--f-texto); font-size: 11px; font-weight: 600; color: var(--aviso); background: var(--aviso-fondo); padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+
+/* Ideas */
+.nueva-idea { display: flex; gap: 8px; }
+.nueva-idea .campo { flex: 1; min-width: 0; }
+.ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.idea { background: var(--panel); border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; display: grid; gap: 8px; }
+.idea p { margin: 0; overflow-wrap: anywhere; }
+.idea small { color: var(--tenue); font-size: 12px; }
+
+/* Accesos */
+.accesos { display: grid; gap: 8px; grid-template-columns: 1fr; }
+.acceso { display: grid; gap: 2px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--linea); text-decoration: none; min-height: 64px; transition: border-color .2s var(--curva); }
+.acceso:hover { border-color: color-mix(in srgb, var(--era) 45%, var(--linea)); }
+.acceso b { font-weight: 600; }
+.acceso span { color: var(--tenue); font-size: 13px; overflow-wrap: anywhere; }
+
+/* Aviso flotante y hoja de copia manual */
+.toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; background: var(--texto); color: var(--noche); padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; transition: opacity .25s var(--curva), transform .25s var(--curva); pointer-events: none; z-index: 20; max-width: calc(100% - 32px); text-align: center; }
+.toast.ver { opacity: 1; transform: translate(-50%, 0); }
+.hoja { position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--panel); border-top: 1px solid var(--linea); border-radius: 22px 22px 0 0; padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 10px; box-shadow: 0 -20px 50px -20px rgba(0,0,0,.6); }
+.hoja textarea { font-family: var(--f-mono); font-size: 14px; min-height: 150px; }
+
+.pie { color: var(--tenue); font-size: 13px; border-top: 1px solid var(--linea); padding-top: 18px; }
+.pie code { font-family: var(--f-mono); font-size: 12.5px; }
+
+@media (min-width: 640px) {
+  .skills, .accesos { grid-template-columns: 1fr 1fr; }
+  .foco { padding: 30px 28px 26px; }
+  .horizonte { right: 10px; top: -8px; width: 240px; height: 190px; }
+  .horizonte::after { top: 140px; }
+  .saludo { padding-right: 240px; }
+}
+@media (min-width: 820px) { .rejilla { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .horizonte .sol { animation: none; }
+  .btn, .skill, .toast { transition: none; }
+}
+</style>
+
+<header class="barra">
+  <div class="barra-int">
+    <a class="marca" href="#foco" aria-label="Centro de mando ERA, ir al inicio">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="sol-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB089"/><stop offset=".5" stop-color="#F04E23"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+          <mask id="corte-m"><rect width="64" height="64" fill="#fff"/><rect x="32" y="22.4" width="22" height="5.6" fill="#000"/><rect x="32" y="36" width="22" height="5.6" fill="#000"/><rect x="47.5" y="27.5" width="8" height="9" fill="#000"/></mask>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="#14183A"/>
+        <circle cx="32" cy="32" r="22" fill="url(#sol-m)" mask="url(#corte-m)"/>
+      </svg>
+      <b>Centro de mando</b>
+    </a>
+    <nav class="secciones" aria-label="Secciones">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#skills">Skills</a>
+      <a href="#ideas">Ideas</a>
+      <a href="#accesos">Accesos</a>
+    </nav>
+  </div>
+</header>
+
+<main class="envoltura">
+  <section class="foco" id="foco" aria-labelledby="foco-titulo">
+    <svg class="horizonte" viewBox="0 0 190 150" aria-hidden="true">
+      <defs>
+        <linearGradient id="sol-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB089"/><stop offset=".55" stop-color="#F04E23"/><stop offset="1" stop-color="#F04E23" stop-opacity=".1"/></linearGradient>
+        <mask id="corte-g"><rect width="190" height="150" fill="#fff"/><rect x="95" y="52" width="60" height="13" fill="#000"/><rect x="95" y="83" width="60" height="13" fill="#000"/><rect x="132" y="64" width="20" height="20" fill="#000"/><rect x="0" y="104" width="190" height="46" fill="#000"/></mask>
+      </defs>
+      <g class="sol"><circle cx="95" cy="74" r="52" fill="url(#sol-g)" mask="url(#corte-g)" opacity=".85"/></g>
+    </svg>
+    <p class="saludo" id="saludo">Hola, Emilio</p>
+    <h1 id="foco-titulo">Cargando tu foco…</h1>
+    <div class="foco-paso" id="foco-paso">
+      <small>Siguiente paso</small>
+      <p id="foco-siguiente">Leyendo tus proyectos.</p>
+    </div>
+    <div class="acciones" id="foco-acciones"></div>
+  </section>
+
+  <section class="sec" id="proyectos" aria-labelledby="t-proyectos">
+    <div class="sec-cab">
+      <h2 id="t-proyectos">Proyectos</h2>
+      <p>Toca la estrella para elegir el foco de hoy.</p>
+    </div>
+    <div class="aviso" id="estado-datos" role="status">Conectando con tus datos…</div>
+    <div id="lista-proyectos"></div>
+  </section>
+
+  <section class="sec" id="skills" aria-labelledby="t-skills">
+    <div class="sec-cab">
+      <h2 id="t-skills">Skills</h2>
+      <p>Toca una para copiar un prompt listo. Cambia lo que va entre [corchetes].</p>
+    </div>
+    <div id="lista-skills"></div>
+  </section>
+
+  <section class="sec" id="ideas" aria-labelledby="t-ideas">
+    <div class="sec-cab">
+      <h2 id="t-ideas">Ideas</h2>
+      <p>Lo que todavía no es proyecto.</p>
+    </div>
+    <form class="nueva-idea" id="form-idea" autocomplete="off">
+      <input class="campo" id="idea-texto" maxlength="280" placeholder="Anota una idea…" aria-label="Nueva idea">
+      <button class="btn btn-era" type="submit" id="idea-guardar">Guardar</button>
+    </form>
+    <ul class="ideas" id="lista-ideas"></ul>
+  </section>
+
+  <section class="sec" id="accesos" aria-labelledby="t-accesos">
+    <div class="sec-cab"><h2 id="t-accesos">Accesos rápidos</h2></div>
+    <div class="accesos" id="lista-accesos"></div>
+  </section>
+
+  <footer class="pie">
+    La memoria completa vive en el repo, en <code>memoria/inicio.md</code>. Lo que edites aquí se guarda en este panel; para pasarlo a las notas, dile a Claude Code: “sincroniza el panel con la memoria”.
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="hoja" id="hoja" hidden role="dialog" aria-labelledby="hoja-titulo">
+  <strong id="hoja-titulo">Copia el prompt</strong>
+  <small style="color:var(--tenue)">Tu navegador no dejó copiar solo. Mantén presionado el texto y elige Copiar.</small>
+  <textarea class="campo" id="hoja-texto" readonly></textarea>
+  <button class="btn" type="button" id="hoja-cerrar">Cerrar</button>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...hijos) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (v !== undefined && v !== null && v !== false) n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const h of hijos) if (h) n.append(h);
+    return n;
+  };
+  const linkSeguro = (u) => (typeof u === "string" && /^https:\/\//i.test(u.trim())) ? u.trim() : null;
+
+  // ---------- Datos fijos: skills y accesos (cambian poco; se editan en este archivo) ----------
+  const SKILLS = [
+    { grupo: "Juegos", lista: [
+      { n: "eragames-dev", c: "Mecánicas, físicas, controles táctiles, publicar en itch.io",
+        p: "Usa la skill eragames-dev. Lee memoria/inicio.md y memoria/proyectos/[juego].md. Quiero: [describe la mecánica, nivel o cambio]. Pruébalo en táctil y a 360 px, y dime qué probar en mi iPad." },
+      { n: "debug-sistematico", c: "Algo falla, va lento o “antes funcionaba”",
+        p: "Usa la skill debug-sistematico. En [proyecto] pasa esto: [describe el fallo, cuándo ocurre y en qué dispositivo]. Busca la causa raíz antes de proponer el arreglo." },
+      { n: "auditoria-videojuego", c: "Revisión exigente antes de publicar",
+        p: "Usa la skill auditoria-videojuego con [juego]. Quiero la calificación, los bugs y un plan priorizado antes de publicar en itch.io." },
+    ]},
+    { grupo: "Webs y negocio", lista: [
+      { n: "web-pro-empresas", c: "Web para un negocio o cambios de diseño",
+        p: "Usa la skill web-pro-empresas. Necesito una web para [negocio] en [ciudad]. Vende [qué] a [quién]. Acción principal: [WhatsApp, llamar, reservar]. Hazme las preguntas indispensables primero." },
+      { n: "logo-pro", c: "Logo y manual de marca",
+        p: "Usa la skill logo-pro. Logo para [negocio], giro [giro]. Estilo que le gusta: [describe o pega 2 referencias]." },
+      { n: "mockups-pro", c: "Tu web o juego dentro de un iPhone, antes y después",
+        p: "Usa la skill mockups-pro. Haz un mockup de [web o juego] dentro de un iPhone y un iPad, y un antes y después para presentárselo a [cliente]." },
+      { n: "seo-web", rama: "claude/relaxed-albattani-zybtxk", c: "Que salga en Google y se vea bien al compartir",
+        p: "Usa la skill seo-web (está en la rama claude/relaxed-albattani-zybtxk; si no aparece, trae su carpeta .claude/skills/seo-web). Revisa el SEO de [página o link] y arréglalo." },
+      { n: "radar-oportunidades-ia", c: "Qué productos con IA pide la gente ahora",
+        p: "Usa la skill radar-oportunidades-ia. Dame el radar de esta semana, pensando en lo que ya sé hacer: juegos de navegador y webs para negocios." },
+      { n: "marketing-psychology", rama: "claude/bold-heisenberg-vdm4qe", c: "Persuasión honesta para vender",
+        p: "Usa la skill marketing-psychology (está en la rama claude/bold-heisenberg-vdm4qe; si no aparece, trae su carpeta .claude/skills/marketing-psychology). Quiero vender [producto] a [quién]. ¿Qué principios aplico y cuáles serían deshonestos?" },
+    ]},
+    { grupo: "Contenido", lista: [
+      { n: "videos-verticales-ia", c: "Reels, TikToks y Shorts",
+        p: "Usa la skill videos-verticales-ia. Quiero un reel de [tema] para [ERAGames o ERA Studio], de [duración] segundos." },
+      { n: "reels-explicativos-3d", c: "Reel 3D explicativo o cinematográfico",
+        p: "Usa la skill reels-explicativos-3d. Hazme un reel de por qué [pregunta curiosa], estilo [explicativo o escritorio cinematográfico]." },
+      { n: "animacion", rama: "claude/tender-allen-ybmj33", c: "Monitos, 3D, kurzgesagt, lecciones en video",
+        p: "Usa la skill animacion (está en la rama claude/tender-allen-ybmj33; si no aparece, trae su carpeta .claude/skills/animacion). Estilo [monitos, 3D, mapa…]. Tema o guion: [pégalo aquí]." },
+    ]},
+    { grupo: "Calidad de interfaz", lista: [
+      { n: "auditoria-botones", rama: "claude/relaxed-albattani-zybtxk", c: "Botones que no hacen nada o fallan en iPhone",
+        p: "Usa la skill auditoria-botones (está en la rama claude/relaxed-albattani-zybtxk; si no aparece, trae su carpeta .claude/skills/auditoria-botones). Recorre todos los botones de [app o juego] y dime cuáles fallan." },
+      { n: "pulido-interfaz", rama: "claude/relaxed-albattani-zybtxk", c: "Que se sienta profesional, no genérico",
+        p: "Usa la skill pulido-interfaz (está en la rama claude/relaxed-albattani-zybtxk; si no aparece, trae su carpeta .claude/skills/pulido-interfaz). Haz un pase de pulido a [pantalla, HUD o página]." },
+    ]},
+    { grupo: "Investigar y aprender", lista: [
+      { n: "agent-reach-pro", c: "Leer Reddit, YouTube, GitHub, itch.io",
+        p: "Usa la skill agent-reach-pro. Investiga qué opina la gente de [juego, idea o competencia] en Reddit y YouTube, con fuentes." },
+      { n: "skills-scout", c: "Buscar skills nuevas y revisar si son seguras",
+        p: "Usa la skill skills-scout. Busca una skill para [qué necesito] y dime si es segura antes de instalarla." },
+      { n: "teach", rama: "claude/bold-heisenberg-vdm4qe", c: "Aprender un tema en varias sesiones",
+        p: "/teach [tema que quiero aprender] (la skill teach está en la rama claude/bold-heisenberg-vdm4qe; si no aparece, trae su carpeta .claude/skills/teach)." },
+    ]},
+    { grupo: "Memoria", lista: [
+      { n: "relevo", c: "Guardar la sesión y dejar el siguiente paso",
+        p: "Relevo: guarda la sesión en la memoria y déjame el prompt para el próximo chat." },
+      { n: "qué quedó pendiente", c: "Leer la memoria sin escribir nada",
+        p: "Lee memoria/inicio.md y las últimas sesiones. ¿Qué quedó pendiente en cada proyecto?" },
+      { n: "sincronizar panel", c: "Pasar lo que editaste aquí a las notas",
+        p: "Lee los datos del panel Centro de mando (colecciones proyectos e ideas) con ArtifactData y actualiza memoria/ para que coincidan. Pregúntame si algo choca." },
+    ]},
+  ];
+  const ACCESOS = [
+    { t: "ERA Studio online", d: "Tu constructor de webs", u: "https://claude.ai/artifact/Rmc1e7R2W8YoAvtNt3BGR7" },
+    { t: "ERA Factory", d: "Fábrica de canales (versión estable)", u: "https://claude.ai/artifact/BsRfL98pX2iei5NMYQH5km" },
+    { t: "itch.io de ERAGames", d: "eragames.itch.io (confírmalo)", u: "https://eragames.itch.io" },
+    { t: "Panel de itch.io", d: "Subir versiones y ver estadísticas", u: "https://itch.io/dashboard" },
+    { t: "Claude Code", d: "Abrir un chat nuevo en la nube", u: "https://claude.ai/code" },
+    { t: "Memoria en GitHub", d: "memoria/ en el repo rea (público)", u: "https://github.com/emiliosretama-beep/rea/tree/claude/beautiful-ptolemy-whcwyl/memoria" },
+  ];
+
+  const ESTADOS = {
+    "por-confirmar": ["Por confirmar", ""],
+    "idea": ["Idea", ""],
+    "en-desarrollo": ["En desarrollo", "aviso-e"],
+    "publicado": ["Publicado", "ok"],
+    "activo": ["Activo", "ok"],
+    "estable": ["Estable", "ok"],
+    "pausado": ["Pausado", ""],
+  };
+  const GRUPOS = { juego: "Juegos de ERAGames", negocio: "Negocio", herramienta: "Herramientas", aprendizaje: "Aprender" };
+
+  // ---------- Copiar ----------
+  let toastT;
+  function avisar(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("ver");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("ver"), 2400);
+  }
+  function copiar(texto, msg = "Prompt copiado. Pégalo en Claude Code.") {
+    const manual = () => { $("hoja-texto").value = texto; $("hoja").hidden = false; $("hoja-texto").focus(); $("hoja-texto").select(); };
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) return manual();
+      navigator.clipboard.writeText(texto).then(() => avisar(msg), manual);
+    } catch { manual(); }
+  }
+  $("hoja-cerrar").addEventListener("click", () => { $("hoja").hidden = true; });
+
+  // ---------- Saludo según la hora ----------
+  const h = new Date().getHours();
+  $("saludo").textContent = (h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + ", Emilio · Foco de hoy";
+
+  // ---------- Skills y accesos (no dependen de la base de datos) ----------
+  const cajaSkills = $("lista-skills");
+  for (const g of SKILLS) {
+    cajaSkills.append(el("p", { class: "grupo-titulo", text: g.grupo }));
+    const rej = el("div", { class: "skills" });
+    for (const s of g.lista) {
+      const b = el("b", { text: s.n });
+      if (s.rama) b.append(el("span", { class: "etq-rama", text: "en rama", title: s.rama }));
+      rej.append(el("button", { class: "skill", type: "button", "aria-label": "Copiar prompt de " + s.n, onclick: () => copiar(s.p) },
+        b, el("span", { text: s.c }), el("i", { text: "Copiar" })));
+    }
+    cajaSkills.append(rej);
+  }
+  const cajaAcc = $("lista-accesos");
+  for (const a of ACCESOS) cajaAcc.append(el("a", { class: "acceso", href: a.u, target: "_blank", rel: "noopener" }, el("b", { text: a.t }), el("span", { text: a.d })));
+
+  // ---------- Estado de proyectos e ideas (base de datos del artifact) ----------
+  let db = null, puedeEscribir = true, proyectos = [], ideas = [], editando = null, confirmandoIdea = null;
+  const estado = $("estado-datos");
+  const ponEstado = (msg) => { estado.textContent = msg; estado.hidden = !msg; };
+
+  function promptProyecto(p) {
+    const nota = p.nota ? p.nota : "memoria/proyectos/" + p.id + ".md";
+    const paso = (p.siguiente || "").trim();
+    return "Lee memoria/inicio.md y " + nota + ". Hoy trabajamos en " + (p.nombre || p.id) + ". " +
+      (paso ? "Siguiente paso anotado: " + paso + ". " : "No hay siguiente paso anotado: pregúntame el estado real antes de empezar. ") +
+      "Antes de tocar nada, dime tu plan en pocas líneas.";
+  }
+
+  function pintarFoco() {
+    const f = proyectos.find((p) => p.foco) || null;
+    const acc = $("foco-acciones"); acc.replaceChildren();
+    if (!f) {
+      $("foco-titulo").textContent = proyectos.length ? "Elige el foco de hoy" : (db ? "Aún no hay proyectos" : "Tus proyectos no están disponibles aquí");
+      $("foco-siguiente").textContent = proyectos.length ? "Toca la estrella de un proyecto y aparecerá aquí con su siguiente paso." : "Las skills y los accesos de abajo sí funcionan.";
+      return;
+    }
+    $("foco-titulo").textContent = f.nombre || f.id;
+    $("foco-siguiente").textContent = (f.siguiente || "").trim() || "Sin siguiente paso anotado. Edítalo en la tarjeta del proyecto.";
+    acc.append(el("button", { class: "btn btn-era", type: "button", onclick: () => copiar(promptProyecto(f)) }, "Copiar prompt para empezar"));
+    const l = linkSeguro(f.link);
+    if (l) acc.append(el("a", { class: "btn", href: l, target: "_blank", rel: "noopener" }, "Abrir"));
+  }
+
+  const ICONO_ESTRELLA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
+
+  function tarjeta(p) {
+    const [etq, clase] = ESTADOS[p.estado] || ESTADOS["por-confirmar"];
+    const estrella = el("button", { class: "estrella", type: "button", "aria-pressed": p.foco ? "true" : "false",
+      "aria-label": (p.foco ? "Quitar foco de " : "Elegir como foco: ") + (p.nombre || p.id), disabled: !puedeEscribir || !db, onclick: () => cambiarFoco(p) });
+    estrella.innerHTML = ICONO_ESTRELLA; // SVG fijo, no viene de datos
+    if (p.foco) estrella.querySelector("path").setAttribute("fill", "currentColor");
+    const card = el("article", { class: "proyecto" + (p.foco ? " es-foco" : "") },
+      el("div", { class: "p-cab" },
+        el("div", { style: "display:grid;gap:6px;min-width:0" }, el("h3", { text: p.nombre || p.id }), el("span", { class: "pastilla " + clase, text: etq, style: "justify-self:start" })),
+        estrella),
+      p.resumen ? el("p", { class: "p-resumen", text: p.resumen }) : null,
+      el("p", { class: "p-paso" }, el("b", { text: "Siguiente paso" }), document.createTextNode((p.siguiente || "").trim() || "Sin anotar todavía."))
+    );
+    const acc = el("div", { class: "acciones" },
+      el("button", { class: "btn btn-mini", type: "button", onclick: () => copiar(promptProyecto(p)) }, "Copiar prompt"));
+    const l = linkSeguro(p.link);
+    if (l) acc.append(el("a", { class: "btn btn-mini", href: l, target: "_blank", rel: "noopener" }, "Abrir"));
+    if (db && puedeEscribir) acc.append(el("button", { class: "btn btn-mini", type: "button", "aria-expanded": editando === p.id ? "true" : "false", onclick: () => { editando = editando === p.id ? null : p.id; pintarProyectos(); } }, editando === p.id ? "Cerrar" : "Editar"));
+    card.append(acc);
+    if (editando === p.id) card.append(editor(p));
+    return card;
+  }
+
+  function editor(p) {
+    const sel = el("select", { class: "campo", id: "ed-estado-" + p.id });
+    for (const [k, [etq]] of Object.entries(ESTADOS)) { const o = el("option", { value: k, text: etq }); if (k === p.estado) o.selected = true; sel.append(o); }
+    const paso = el("textarea", { class: "campo", id: "ed-paso-" + p.id, maxlength: "500" }); paso.value = p.siguiente || "";
+    const link = el("input", { class: "campo", id: "ed-link-" + p.id, type: "url", inputmode: "url", placeholder: "https://…" }); link.value = p.link || "";
+    const guardar = el("button", { class: "btn btn-era btn-mini", type: "submit" }, "Guardar cambios");
+    const form = el("form", { class: "editor", onsubmit: async (e) => {
+      e.preventDefault();
+      const l = link.value.trim();
+      if (l && !linkSeguro(l)) { avisar("El link debe empezar con https://"); link.focus(); return; }
+      const cambios = { estado: sel.value, siguiente: paso.value.trim(), link: l, actualizado: new Date().toISOString() };
+      guardar.disabled = true; guardar.textContent = "Guardando…";
+      try { await db.collection("proyectos").doc(p.id).update(cambios); editando = null; avisar("Guardado"); }
+      catch (err) { manejarErrorEscritura(err); guardar.disabled = false; guardar.textContent = "Guardar cambios"; }
+    }},
+      el("label", { for: sel.id }, "Estado", sel),
+      el("label", { for: paso.id }, "Siguiente paso", paso),
+      el("label", { for: link.id }, "Link (itch.io, artifact…)", link),
+      el("div", { class: "acciones" }, guardar, el("button", { class: "btn btn-mini", type: "button", onclick: () => { editando = null; pintarProyectos(); } }, "Cancelar")));
+    return form;
+  }
+
+  async function cambiarFoco(p) {
+    if (!db || !puedeEscribir) return;
+    try {
+      const actual = proyectos.find((x) => x.foco && x.id !== p.id);
+      if (actual) await db.collection("proyectos").doc(actual.id).update({ foco: false });
+      await db.collection("proyectos").doc(p.id).update({ foco: !p.foco });
+    } catch (err) { manejarErrorEscritura(err); }
+  }
+
+  function manejarErrorEscritura(err) {
+    const c = err && err.code;
+    if (c === "invalid_argument" || c === "not_granted") { puedeEscribir = false; pintarTodo(); avisar("Este panel es de solo lectura para ti."); }
+    else if (c === "quota_exceeded") avisar("Se llenó el espacio del panel. Borra ideas viejas.");
+    else avisar("No se pudo guardar. Revisa tu conexión e inténtalo otra vez.");
+  }
+
+  function pintarProyectos() {
+    const caja = $("lista-proyectos"); caja.replaceChildren();
+    const porGrupo = {};
+    for (const p of proyectos) (porGrupo[p.grupo] = porGrupo[p.grupo] || []).push(p);
+    for (const g of [...Object.keys(GRUPOS), ...Object.keys(porGrupo).filter((k) => !GRUPOS[k])]) {
+      if (!porGrupo[g]) continue;
+      caja.append(el("p", { class: "grupo-titulo", text: GRUPOS[g] || g }));
+      const rej = el("div", { class: "rejilla" });
+      for (const p of porGrupo[g]) rej.append(tarjeta(p));
+      caja.append(rej);
+    }
+    pintarFoco();
+  }
+
+  function fecha(iso) {
+    try { return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short" }); } catch { return ""; }
+  }
+  function pintarIdeas() {
+    const ul = $("lista-ideas"); ul.replaceChildren();
+    if (!ideas.length) { ul.append(el("li", { class: "aviso", text: db ? "Todavía no hay ideas. Escribe la primera arriba; se guarda en este panel." : "Las ideas se guardan en la base de datos del panel y no están disponibles en esta vista." })); return; }
+    for (const i of ideas) {
+      const acc = el("div", { class: "acciones" },
+        el("button", { class: "btn btn-mini", type: "button", onclick: () => copiar("Usa la skill radar-oportunidades-ia para evaluar esta idea con honestidad (demanda, competencia, esfuerzo, primer experimento de menos de un día): " + i.texto) }, "Evaluar con Claude"));
+      if (db && puedeEscribir) {
+        if (confirmandoIdea === i.id) {
+          acc.append(el("button", { class: "btn btn-mini btn-era", type: "button", onclick: async () => { try { await db.collection("ideas").doc(i.id).delete(); confirmandoIdea = null; avisar("Idea borrada"); } catch (e) { manejarErrorEscritura(e); } } }, "Sí, borrar"),
+                     el("button", { class: "btn btn-mini", type: "button", onclick: () => { confirmandoIdea = null; pintarIdeas(); } }, "No"));
+        } else acc.append(el("button", { class: "btn btn-mini", type: "button", onclick: () => { confirmandoIdea = i.id; pintarIdeas(); } }, "Borrar"));
+      }
+      ul.append(el("li", { class: "idea" }, el("p", { text: i.texto }), el("small", { text: fecha(i.creada) }), acc));
+    }
+  }
+  function pintarTodo() { pintarProyectos(); pintarIdeas(); $("idea-guardar").disabled = !db || !puedeEscribir; $("idea-texto").disabled = !db || !puedeEscribir; }
+
+  $("form-idea").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const inp = $("idea-texto"); const texto = inp.value.trim();
+    if (!texto || !db) return;
+    $("idea-guardar").disabled = true;
+    try { await db.collection("ideas").add({ texto, creada: new Date().toISOString() }); inp.value = ""; avisar("Idea guardada"); }
+    catch (err) { manejarErrorEscritura(err); }
+    finally { $("idea-guardar").disabled = !db || !puedeEscribir; }
+  });
+
+  pintarTodo();
+
+  // ---------- Conectar ----------
+  (async () => {
+    if (!window.claude || typeof window.claude.use !== "function") { ponEstado("Abre este panel en claude.ai con tu cuenta para ver y editar tus proyectos."); pintarTodo(); return; }
+    db = await window.claude.use("db");
+    if (!db) { ponEstado("Tus proyectos no están disponibles en esta vista. Ábrelo en claude.ai con tu cuenta."); pintarTodo(); return; }
+    const user = await window.claude.use("user");
+    if (user) { try { const ok = await user.can("data.write"); if (ok === false) puedeEscribir = false; } catch {} }
+    pintarTodo();
+
+    let llego = false;
+    const timer = setTimeout(() => { if (!llego) ponEstado("No se pudo conectar todavía con tus datos. Lo que ves puede estar desactualizado."); }, 10000);
+    db.collection("proyectos").orderBy("orden").onSnapshot((snap) => {
+      proyectos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (!snap.metadata.fromCache) { llego = true; clearTimeout(timer); }
+      ponEstado(proyectos.length ? "" : (llego ? "Aún no hay proyectos guardados en el panel." : "Conectando con tus datos…"));
+      pintarProyectos();
+    }, (err) => { clearTimeout(timer); ponEstado(err && err.code === "revoked" ? "Ya no tienes acceso a estos datos." : "No se pudieron cargar los proyectos."); });
+    db.collection("ideas").orderBy("creada", "desc").limit(200).onSnapshot((snap) => {
+      ideas = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((i) => typeof i.texto === "string");
+      pintarIdeas();
+    }, () => {});
+  })();
+})();
+</script>

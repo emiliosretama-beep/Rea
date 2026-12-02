@@ -1,0 +1,162 @@
+[
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "born-to-rally",
+  "data": {
+   "nombre": "Born to Rally",
+   "grupo": "juego",
+   "estado": "por-confirmar",
+   "resumen": "Rally contra el crono en 3D, motor WebGL 2 propio. 11 tramos, clima y copiloto.",
+   "siguiente": "",
+   "link": "https://eragames.itch.io",
+   "nota": "memoria/proyectos/born-to-rally.md",
+   "orden": 10,
+   "foco": false
+  }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "born-to-skate",
+  "data": {
+   "nombre": "Born to Skate",
+   "grupo": "juego",
+   "estado": "por-confirmar",
+   "resumen": "Skate en el navegador.",
+   "siguiente": "",
+   "link": "https://eragames.itch.io",
+   "nota": "memoria/proyectos/born-to-skate.md",
+   "orden": 20,
+   "foco": false
+  }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "topple-town",
+  "data": {
+   "nombre": "Topple-Town",
+   "grupo": "juego",
+   "estado": "por-confirmar",
+   "resumen": "Demolición física bloque por bloque, en 2D y 3D de vóxeles.",
+   "siguiente": "",
+   "link": "https://eragames.itch.io",
+   "nota": "memoria/proyectos/topple-town.md",
+   "orden": 30,
+   "foco": false
+  }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "44meterfrontage",
+  "data": {
+   "nombre": "44meterfrontage",
+   "grupo": "juego",
+   "estado": "por-confirmar",
+   "resumen": "¿Es FRENTE 44 (shooter de la Segunda Guerra Mundial para iPad)? Por confirmar.",
+   "siguiente": "",
+   "link": "",
+   "nota": "memoria/proyectos/44meterfrontage.md",
+   "orden": 40,
+   "foco": false
+  }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "tycoon-city-3d",
+  "data": {
+   "nombre": "Tycoon City 3D",
+   "grupo": "juego",
+   "estado": "en-desarrollo",
+   "resumen": "Antes Emprende City. Tycoon de mundo abierto: de puesto de limonada a startups. 3D en DEV, 2D estable.",
+   "siguiente": "",
+   "link": "",
+   "nota": "memoria/proyectos/tycoon-city-3d.md",
+   "orden": 50,
+   "foco": false
+  }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "eragames-web",
+  "data": {
+   "nombre": "Web de ERAGames",
+   "grupo": "negocio",
+   "estado": "por-confirmar",
+   "resumen": "Página del estudio con scroll 3D. Borrador en rama.",
+   "siguiente": "",
+   "link": "",
+   "nota": "memoria/proyectos/eragames-web.md",
+   "orden": 60,
+   "foco": false
+  }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "era-studio",
+  "data": {
+   "nombre": "ERA Studio",
+   "grupo": "negocio",
+   "estado": "activo",
+   "resumen": "Tu constructor de webs con chat y vista previa. Con él vendes webs a negocios.",
+   "siguiente": "",
+   "link": "https://claude.ai/artifact/Rmc1e7R2W8YoAvtNt3BGR7",
+   "nota": "memoria/proyectos/era-studio.md",
+   "orden": 70,
+   "foco": false
+  }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "era-factory",
+  "data": {
+   "nombre": "ERA Factory",
+   "grupo": "negocio",
+   "estado": "estable",
+   "resumen": "Fábrica de canales de YouTube con 7 agentes. Estable v1.1.0.",
+   "siguiente": "",
+   "link": "https://claude.ai/artifact/BsRfL98pX2iei5NMYQH5km",
+   "nota": "memoria/proyectos/era-factory.md",
+   "orden": 80,
+   "foco": false
+  }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "lecciones-claude-101",
+  "data": {
+   "nombre": "Lecciones Claude 101",
+   "grupo": "aprendizaje",
+   "estado": "en-desarrollo",
+   "resumen": "Cada lección convertida en video horizontal. Lección 1 terminada.",
+   "siguiente": "",
+   "link": "",
+   "nota": "memoria/proyectos/lecciones-claude-101.md",
+   "orden": 90,
+   "foco": false
+  }
+ },
+ {
+  "op": "set",
+  "collection": "proyectos",
+  "doc_id": "rea",
+  "data": {
+   "nombre": "REA",
+   "grupo": "herramienta",
+   "estado": "por-confirmar",
+   "resumen": "Copia de morluto/rea: ingeniería inversa por CLI y MCP.",
+   "siguiente": "",
+   "link": "https://github.com/morluto/rea",
+   "nota": "memoria/proyectos/rea.md",
+   "orden": 100,
+   "foco": false
+  }
+ }
+]

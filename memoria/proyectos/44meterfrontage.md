@@ -9,10 +9,10 @@ actualizado: 2026-12-02
 Parte de [[eragames]] · Volver a [[inicio]]
 
 ## Qué es
-Juego de navegador de ERAGames. ❓ Falta descripción de Emilio.
+Juego de navegador de ERAGames. ❓ ¿Es el mismo que **FRENTE 44**? El borrador de la web de ERAGames no menciona "44meterfrontage" pero sí "FRENTE 44: Segunda Guerra Mundial en primera persona, una campaña de Normandía a Las Ardenas con tu escuadra, pensada sobre todo para iPad" (shooter en primera persona en desarrollo, "Próximamente en itch.io").
 
 ## Estado
-❓ por confirmar (¿en desarrollo, publicado, pausado?).
+❓ por confirmar. Si es FRENTE 44: en desarrollo, aún no publicado.
 
 ## Links
 - itch.io: ❓ por confirmar

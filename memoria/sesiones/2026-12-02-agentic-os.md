@@ -1,0 +1,40 @@
+---
+tipo: sesion
+fecha: 2026-12-02
+proyecto: agentic-os
+rama: claude/beautiful-ptolemy-whcwyl
+---
+# 2026-12-02 · Agentic OS (memoria, relevo y panel)
+
+Proyectos tocados: todos (notas creadas). Ver [[inicio]].
+
+## Qué se hizo
+- Carpeta `memoria/` compatible con Obsidian: [[inicio]], [[como-funciona]], [[skills]],
+  una nota por proyecto, plantillas de idea, cliente y sesión.
+- Regla en `CLAUDE.md`: leer la memoria al empezar y usar `relevo` al terminar.
+- Skill `relevo` en `.claude/skills/relevo/SKILL.md`.
+- Panel Centro de mando publicado: <https://claude.ai/artifact/TopPoZ65n6zvPYW8LdCuBN>
+  (código en `centro-de-mando/`). Proyectos cargados en su base de datos; ideas vacías.
+- Datos sacados de otras ramas del repo: [[tycoon-city-3d]], [[era-factory]],
+  [[eragames-web]], [[lecciones-claude-101]] y 8 skills que viven en ramas.
+
+## Decisiones
+- Nada inventado: lo desconocido va como `❓ por confirmar`.
+- El panel guarda proyectos e ideas en su base de datos (editable desde el iPhone);
+  las skills y accesos están fijos en el HTML. Solo el dueño y los editores escriben.
+- La memoria es la fuente de verdad; el panel se sincroniza a mano con `relevo`.
+
+## Quedó pendiente
+- [ ] Fusionar la rama a `master` (si no, los chats nuevos no ven `memoria/`).
+- [ ] Emilio: estado real y siguiente paso de cada juego; ¿44meterfrontage = FRENTE 44?;
+      ¿<https://eragames.itch.io> es su perfil?
+- [ ] Tras fusionar, cambiar el acceso "Memoria en GitHub" del panel a `master`.
+- [ ] Probar el panel en iPhone e iPad reales (solo se probó en Chromium a 360 px y 1200 px).
+- [ ] Probar Obsidian + Working Copy con este repo (pesa bastante: tiene todo REA).
+
+## Siguiente paso (para el próximo chat)
+> "Lee memoria/inicio.md. Te paso el estado real de mis juegos: [Born to Rally: …,
+> Born to Skate: …, Topple-Town: …, 44meterfrontage: …]. Actualiza las notas y el
+> panel Centro de mando, y abre el PR para fusionar la memoria a master."
+
+Volver a [[sesiones/index|Sesiones]].

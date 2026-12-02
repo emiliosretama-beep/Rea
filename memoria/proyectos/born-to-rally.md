@@ -9,13 +9,13 @@ actualizado: 2026-12-02
 Parte de [[eragames]] · Volver a [[inicio]]
 
 ## Qué es
-Juego de rally para navegador de ERAGames. ❓ Falta descripción de Emilio (género exacto, controles, motor).
+Rally contra el crono en 3D: 11 tramos, cuatro estaciones, día y noche, lluvia y nieve, y un copiloto que te canta las curvas. Motor gráfico propio en WebGL 2, sin librerías. Fuente: borrador de la web de ERAGames (rama `claude/web-3d-scroll-eragames-uyzn4l`, `eragames-web/index.html`).
 
 ## Estado
-❓ por confirmar (¿en desarrollo, publicado, pausado?).
+❓ por confirmar. En el borrador de la web aparece con botón "Jugar" que lleva a <https://eragames.itch.io>, así que probablemente está publicado.
 
 ## Links
-- itch.io: ❓ por confirmar
+- itch.io: <https://eragames.itch.io> (perfil, según el borrador de la web; ❓ falta el link directo del juego)
 - Aparece el auto de rally en el reel de ejemplo de [[skills#reels-explicativos-3d]] (`.claude/skills/reels-explicativos-3d/ejemplos/eragames-cine/`).
 
 ## Siguiente paso

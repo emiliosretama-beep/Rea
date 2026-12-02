@@ -10,11 +10,15 @@ nota y la del proyecto en cuestión, y termina actualizándolas (ver [[como-func
 ## Proyectos
 | Proyecto | Tipo | Estado |
 |---|---|---|
-| [[born-to-rally]] | Juego (ERAGames) | ❓ por confirmar |
-| [[born-to-skate]] | Juego (ERAGames) | ❓ por confirmar |
-| [[topple-town]] | Juego (ERAGames) | ❓ por confirmar |
-| [[44meterfrontage]] | Juego (ERAGames) | ❓ por confirmar |
+| [[born-to-rally]] | Juego (ERAGames) | ❓ confirmar (¿publicado?) |
+| [[born-to-skate]] | Juego (ERAGames) | ❓ confirmar (¿publicado?) |
+| [[topple-town]] | Juego (ERAGames) | ❓ confirmar (¿publicado?) |
+| [[44meterfrontage]] | Juego (ERAGames) | ❓ ¿es FRENTE 44? |
+| [[tycoon-city-3d]] | Juego (ERAGames) | En desarrollo (3D DEV, 2D estable) |
+| [[eragames-web]] | Web del estudio | Borrador en rama |
 | [[era-studio]] | Constructor de webs (negocio) | Activo, versión online publicada |
+| [[era-factory]] | Fábrica de canales de YouTube | Estable v1.1.0 |
+| [[lecciones-claude-101]] | Videos para aprender | Lección 1 terminada |
 | [[rea]] | Herramienta (copia de morluto/rea) | ❓ por confirmar uso |
 
 Paraguas: [[eragames]] agrupa los juegos.
@@ -27,10 +31,16 @@ Paraguas: [[eragames]] agrupa los juegos.
 
 ## Accesos rápidos
 - ERA Studio online: <https://claude.ai/artifact/Rmc1e7R2W8YoAvtNt3BGR7>
-- Panel Centro de mando: ❓ (se añade al publicarlo)
-- itch.io de ERAGames: ❓ por confirmar el link
+- Panel Centro de mando: <https://claude.ai/artifact/TopPoZ65n6zvPYW8LdCuBN> (código en `centro-de-mando/`)
+- itch.io de ERAGames: <https://eragames.itch.io> (sale del borrador de la web; ❓ confirmar)
+- ERA Factory: <https://claude.ai/artifact/BsRfL98pX2iei5NMYQH5km>
 
 ## Pendientes generales
 - [ ] Emilio: confirmar estado, link y siguiente paso de cada juego.
-- [ ] Emilio: link de su perfil de itch.io.
+- [ ] Emilio: confirmar que <https://eragames.itch.io> es su perfil.
+- [ ] Emilio: ¿44meterfrontage y FRENTE 44 son el mismo juego?
+- [ ] **Fusionar esta rama a `master`**: los chats nuevos salen de `master` y sin eso no ven `memoria/` ni la regla de CLAUDE.md.
+- [ ] Muchos proyectos viven en ramas `claude/...` sin fusionar a `master`: decidir cuáles se fusionan.
+
+> ⚠️ El repo `emiliosretama-beep/rea` es **público**: esta memoria se puede leer en GitHub. Nada de datos de clientes, claves ni teléfonos aquí.
 - [ ] Emilio: completar las skills que faltan en [[skills]] (dijo que tiene unas 15).
