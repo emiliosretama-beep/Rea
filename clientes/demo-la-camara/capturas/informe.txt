@@ -1,0 +1,14 @@
+Revisión de file:///home/user/Rea/clientes/demo-la-camara/index.html
+Fecha: 2026-12-02T03:18:41.503Z
+
+## movil-360 (360x780)
+  [AVISO] toque-44px: 6 controles miden menos de 44 px: "" 22x22; "" 22x22; "" 22x22; "" 22x22
+
+## tablet-768 (768x1024)
+  [AVISO] toque-44px: 6 controles miden menos de 44 px: "" 22x22; "" 22x22; "" 22x22; "" 22x22
+
+## escritorio-1440 (1440x900)
+  sin hallazgos automáticos
+
+Total: 0 errores, 0 señales de sabor a IA.
+Lo automático no basta: abre las capturas y revisa a ojo el checklist de la skill.

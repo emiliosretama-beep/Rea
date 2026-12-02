@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Cámara · Taller de bicicletas en la Americana, Guadalajara</title>
+<meta name="description" content="Taller de bicicletas en la colonia Americana, Guadalajara. Ponchaduras, frenos, cambios y servicio completo. Cotiza por WhatsApp con la lista de precios.">
+<meta name="theme-color" content="#ECEBE6">
+<meta property="og:title" content="La Cámara · Taller de bicicletas">
+<meta property="og:description" content="Toca lo que tiene tu bici y cotiza por WhatsApp. Colonia Americana, Guadalajara.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%2317181A' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23C43E0C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<!-- DEMO: negocio ficticio. Al usarla con un cliente real, cambia estos datos por los suyos. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BikeStore","name":"La Cámara · Taller de bicicletas",
+ "address":{"@type":"PostalAddress","streetAddress":"[confirmar con el cliente]","addressLocality":"Guadalajara","addressRegion":"Jalisco","addressCountry":"MX"},
+ "openingHours":["Mo-Fr 09:00-19:00","Sa 09:00-15:00"]}
+</script>
+<style>
+:root{
+  --concreto:#ECEBE6; --blanco:#FFFFFF; --grasa:#17181A; --parche:#C43E0C; --parche-hondo:#A3330A;
+  --etiqueta:#EBD49C; --rin:#55585E; --linea:rgb(23 24 26 / .12);
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px; --s-9:96px; --s-10:128px;
+  --ease-out:cubic-bezier(0.23,1,0.32,1); --ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --sombra:0 1px 2px rgb(40 36 28 / .06), 0 10px 28px -10px rgb(40 36 28 / .22);
+  --titular:"Barlow Condensed", "Arial Narrow", sans-serif; --texto:"Barlow", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{caret-color:var(--parche);accent-color:var(--parche);scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--concreto);color:var(--grasa);font:400 17px/1.6 var(--texto)}
+::selection{background:var(--etiqueta);color:var(--grasa)}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--parche);outline-offset:3px;border-radius:4px}
+img,svg{display:block;max-width:100%}
+input,button,select,textarea{font:inherit}
+.envoltura{width:min(1200px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:var(--titular);font-weight:700;line-height:1.02;letter-spacing:-.01em;text-wrap:balance;margin:0}
+p{margin:0;text-wrap:pretty}
+.demo{background:var(--grasa);color:#D9D8D2;font-size:14px;padding:var(--s-2) 0;text-align:center}
+
+/* Botones: uno principal (parche) y uno secundario (contorno) en toda la página */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:48px;padding:0 var(--s-5);
+  border-radius:6px;font:600 17px/1 var(--texto);text-decoration:none;border:2px solid transparent;cursor:pointer;
+  touch-action:manipulation;transition:transform 140ms var(--ease-out),background-color 200ms ease,border-color 200ms ease}
+.btn:active{transform:scale(.97)}
+.btn-principal{background:var(--parche);color:#fff}
+.btn-secundario{background:transparent;color:var(--grasa);border-color:rgb(23 24 26 / .28)}
+@media (hover:hover) and (pointer:fine){
+  .btn-principal:hover{background:var(--parche-hondo)}
+  .btn-secundario:hover{border-color:var(--grasa)}
+}
+
+/* Barra superior */
+.barra{position:sticky;top:0;z-index:20;background:rgb(236 235 230 / .88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--linea)}
+.barra .envoltura{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:var(--s-4)}
+.marca{display:flex;align-items:center;gap:var(--s-2);font:700 24px/1 var(--titular);text-decoration:none;min-height:44px}
+.marca svg{width:28px;height:28px}
+.barra nav{display:none;gap:var(--s-5)}
+.barra nav a{text-decoration:none;font-weight:600;padding:var(--s-3) 0}
+.barra .btn{min-height:44px;padding:0 var(--s-4);font-size:16px}
+@media (min-width:900px){.barra nav{display:flex}}
+
+/* Hero */
+.hero{padding:var(--s-6) 0 var(--s-8)}
+.hero .envoltura{display:grid;gap:var(--s-6)}
+.ubicacion{font-weight:600;color:var(--rin);margin-bottom:var(--s-3)}
+.hero h1{font-size:clamp(42px,11.5vw,74px);text-transform:uppercase;margin-bottom:var(--s-4)}
+.hero .bajada{font-size:19px;max-width:34ch;margin-bottom:var(--s-5)}
+.estado{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);margin-bottom:var(--s-5);font-weight:600}
+.punto{width:10px;height:10px;border-radius:50%;background:var(--rin);flex:none}
+.estado[data-abierto="si"] .punto{background:#2F7D32;box-shadow:0 0 0 4px rgb(47 125 50 / .18)}
+.estado .horas{font-weight:400;color:var(--rin)}
+.acciones{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+.acciones .btn{flex:1 1 200px}
+.tablero{position:relative;border-radius:10px;background-color:#D9CBAE;
+  background-image:radial-gradient(circle at center,rgb(23 24 26 / .32) 0 2.5px,transparent 3px);background-size:22px 22px;
+  box-shadow:inset 0 0 0 1px rgb(23 24 26 / .1);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.tablero svg{width:92%;height:auto}
+.rueda{transform-box:fill-box;transform-origin:center}
+@media (min-width:900px){
+  .hero{padding:var(--s-8) 0 var(--s-9)}
+  .hero .envoltura{grid-template-columns:1.3fr 1fr;align-items:center;gap:var(--s-8)}
+  .acciones .btn{flex:0 0 auto}
+}
+
+/* Precios = cotizador */
+.precios{padding:var(--s-8) 0;background:var(--blanco);border-block:1px solid var(--linea)}
+.precios .envoltura{display:grid;gap:var(--s-6)}
+.precios h2,.pasos h2,.galeria h2,.visita h2{font-size:clamp(36px,8vw,56px);text-transform:uppercase;margin-bottom:var(--s-3)}
+.intro{max-width:52ch;color:var(--rin);margin-bottom:var(--s-5)}
+.lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
+.lista li{border-bottom:1px solid var(--linea)}
+.lista label{display:grid;grid-template-columns:28px 1fr auto;gap:var(--s-3);align-items:start;padding:var(--s-4) var(--s-2);cursor:pointer;border-radius:6px;transition:background-color 200ms ease}
+.lista input{width:22px;height:22px;margin:3px 0 0}
+.lista .nombre{font-weight:600;display:block}
+.lista .incluye{color:var(--rin);font-size:15px;display:block;line-height:1.45}
+.lista .precio{font:700 22px/1.2 var(--titular);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lista label:has(input:checked){background:rgb(235 212 156 / .35)}
+@media (hover:hover) and (pointer:fine){.lista label:hover{background:var(--concreto)}}
+.nota{font-size:14px;color:var(--rin);margin-top:var(--s-3)}
+
+/* Etiqueta de servicio */
+.etiqueta{position:relative;background:var(--etiqueta);border-radius:6px 6px 6px 6px;padding:var(--s-7) var(--s-5) var(--s-5);
+  box-shadow:var(--sombra);clip-path:polygon(18% 0,82% 0,100% 9%,100% 100%,0 100%,0 9%)}
+.etiqueta::before{content:"";position:absolute;top:18px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;
+  background:var(--blanco);box-shadow:inset 0 0 0 3px #CDB57A}
+.etiqueta h3{font-size:26px;text-transform:uppercase;margin-bottom:var(--s-3);border-bottom:2px dashed rgb(23 24 26 / .35);padding-bottom:var(--s-3)}
+.etiqueta ul{list-style:none;margin:0 0 var(--s-4);padding:0;min-height:72px;font-size:16px}
+.etiqueta li{display:flex;justify-content:space-between;gap:var(--s-3);padding:var(--s-1) 0;font-variant-numeric:tabular-nums}
+.etiqueta .vacia{color:#5B5134}
+.etiqueta .total{display:flex;justify-content:space-between;align-items:baseline;font:700 30px/1 var(--titular);margin-bottom:var(--s-4);font-variant-numeric:tabular-nums}
+.etiqueta .total span:first-child{font-size:20px}
+.etiqueta .btn{width:100%}
+@media (min-width:900px){
+  .precios{padding:var(--s-9) 0}
+  .precios .envoltura{grid-template-columns:1.4fr 1fr;align-items:start;gap:var(--s-8)}
+  .etiqueta{position:sticky;top:96px}
+}
+@media (max-width:899px){ .etiqueta-movil-oculta{display:none} }
+
+/* Pasos */
+.pasos{padding:var(--s-8) 0}
+.pasos ol{list-style:none;margin:var(--s-5) 0 0;padding:0;display:grid;gap:var(--s-5);counter-reset:p}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:56px 1fr;gap:var(--s-3);align-items:start}
+.pasos li::before{content:counter(p);font:700 44px/1 var(--titular);color:var(--parche)}
+.pasos h3{font-size:26px;margin-bottom:var(--s-1)}
+.pasos p{color:var(--rin);max-width:40ch}
+@media (min-width:900px){.pasos{padding:var(--s-9) 0}.pasos ol{grid-template-columns:repeat(3,1fr);gap:var(--s-7)}}
+
+/* Galería con espacios para fotos reales */
+.galeria{padding:0 0 var(--s-8)}
+.carril{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:var(--s-3);overflow-x:auto;scroll-snap-type:x mandatory;
+  padding-bottom:var(--s-3);margin-top:var(--s-5);overscroll-behavior-x:contain}
+.carril figure{margin:0;scroll-snap-align:start}
+.hueco{aspect-ratio:4/5;border-radius:8px;border:2px dashed rgb(23 24 26 / .3);display:grid;place-items:center;padding:var(--s-5);text-align:center;
+  background-color:#E2E0D8;background-image:radial-gradient(circle,rgb(23 24 26 / .14) 0 2px,transparent 2.5px);background-size:22px 22px;font-weight:600;color:var(--rin)}
+.carril figcaption{font-size:15px;color:var(--rin);margin-top:var(--s-2)}
+@media (min-width:900px){.carril{grid-auto-flow:row;grid-template-columns:2fr 1fr 1fr;overflow:visible}.carril figure:first-child .hueco{aspect-ratio:auto;height:100%}.carril figure:first-child{grid-row:span 2}.hueco{aspect-ratio:4/3}}
+
+/* Visita */
+.visita{padding:var(--s-8) 0 var(--s-9);background:var(--grasa);color:#ECEBE6}
+.visita .envoltura{display:grid;gap:var(--s-7)}
+.visita a{color:#fff}
+.direccion{font-size:20px;margin-bottom:var(--s-4)}
+.visita .acciones .btn-secundario{color:#ECEBE6;border-color:rgb(236 235 230 / .4)}
+@media (hover:hover) and (pointer:fine){.visita .acciones .btn-secundario:hover{border-color:#ECEBE6}}
+.horario{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.horario th,.horario td{text-align:left;padding:var(--s-3) 0;border-bottom:1px solid rgb(236 235 230 / .16);font-weight:400}
+.horario td{text-align:right}
+.horario tr.hoy th,.horario tr.hoy td{font-weight:600;color:var(--etiqueta)}
+.copiado{min-height:24px;font-size:15px;color:var(--etiqueta);margin-top:var(--s-2)}
+@media (min-width:900px){.visita .envoltura{grid-template-columns:1fr 1fr;gap:var(--s-9)}}
+
+footer{background:var(--grasa);color:#A9AAA6;font-size:15px;padding:0 0 calc(var(--s-10) + env(safe-area-inset-bottom))}
+footer .envoltura{border-top:1px solid rgb(236 235 230 / .16);padding-top:var(--s-5);display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-6);justify-content:space-between}
+footer a{display:inline-block;padding:var(--s-3) 0}
+@media (min-width:900px){footer{padding-bottom:var(--s-6)}}
+
+/* Barra fija inferior en móvil (al alcance del pulgar) */
+.pulgar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:var(--s-3);align-items:center;
+  padding:var(--s-3) 20px calc(var(--s-3) + env(safe-area-inset-bottom));background:var(--grasa);color:#ECEBE6}
+.pulgar .resumen{font-size:15px;line-height:1.3;flex:1;white-space:nowrap}
+.pulgar .resumen b{font:700 20px/1 var(--titular);display:block;font-variant-numeric:tabular-nums}
+.pulgar .btn{flex:none}
+@media (min-width:900px){.pulgar{display:none}}
+
+/* Un solo momento orquestado: la etiqueta se balancea al entrar */
+@media (prefers-reduced-motion:no-preference){
+  .js .etiqueta.colgar{animation:colgar 900ms var(--ease-out) both;transform-origin:50% 26px}
+  @keyframes colgar{0%{transform:rotate(-7deg)}45%{transform:rotate(3deg)}75%{transform:rotate(-1.2deg)}100%{transform:rotate(0)}}
+  .rueda.gira{animation:gira 1.2s var(--ease-out)}
+  @keyframes gira{to{transform:rotate(360deg)}}
+}
+</style>
+</head>
+<body>
+<p class="demo">Demo de portafolio · negocio ficticio, precios de ejemplo</p>
+
+<header class="barra">
+  <div class="envoltura">
+    <a class="marca" href="#inicio" aria-label="La Cámara, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#17181A" stroke-width="4"/><circle cx="16" cy="16" r="4" fill="#C43E0C"/></svg>
+      La Cámara
+    </a>
+    <nav aria-label="Secciones">
+      <a href="#precios">Precios</a><a href="#como">Cómo funciona</a><a href="#visita">Horario y dirección</a>
+    </nav>
+    <a class="btn btn-principal" data-wa href="https://wa.me/?text=Hola%2C%20quiero%20cotizar%20el%20arreglo%20de%20mi%20bici">WhatsApp</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="envoltura">
+      <div>
+        <p class="ubicacion">Taller de bicicletas · Col. Americana, Guadalajara</p>
+        <h1>Déjala en la mañana, llévatela rodando en la tarde</h1>
+        <p class="bajada">Ponchaduras, frenos, cambios y servicio completo para bicis urbanas, de ruta y de montaña.</p>
+        <p class="estado" id="estado"><span class="punto" aria-hidden="true"></span><span id="estado-texto">Lunes a viernes 9:00–19:00</span><span class="horas" id="estado-horas">Sábado 9:00–15:00</span></p>
+        <div class="acciones">
+          <a class="btn btn-principal" href="#precios">Cotizar mi arreglo</a>
+          <a class="btn btn-secundario" href="#visita">Cómo llegar</a>
+        </div>
+      </div>
+      <div class="tablero" id="tablero">
+        <svg viewBox="0 0 400 300" role="img" aria-labelledby="bici-t">
+          <title id="bici-t">Ilustración: bicicleta montada en el soporte del taller</title>
+          <g fill="none" stroke="#17181A" stroke-linecap="round" stroke-linejoin="round">
+            <!-- soporte -->
+            <path d="M150 288h110M205 288V170M205 170l-28-32" stroke-width="7"/>
+            <rect x="166" y="126" width="24" height="16" rx="3" fill="#C43E0C" stroke="none" transform="rotate(-40 178 134)"/>
+            <!-- ruedas -->
+            <g class="rueda" id="rueda-t"><circle cx="105" cy="190" r="66" stroke-width="9"/><circle cx="105" cy="190" r="56" stroke-width="2"/>
+              <path d="M105 134v112M49 190h112M65 150l80 80M145 150l-80 80" stroke-width="1.5"/><circle cx="105" cy="190" r="6" fill="#17181A"/></g>
+            <g class="rueda" id="rueda-d"><circle cx="300" cy="190" r="66" stroke-width="9"/><circle cx="300" cy="190" r="56" stroke-width="2"/>
+              <path d="M300 134v112M244 190h112M260 150l80 80M340 150l-80 80" stroke-width="1.5"/><circle cx="300" cy="190" r="6" fill="#17181A"/></g>
+            <!-- cuadro -->
+            <path d="M105 190l83 4 82-86M188 194l-20-92h104M105 190l63-88M272 102l28 88" stroke-width="7"/>
+            <circle cx="188" cy="194" r="17" stroke-width="4"/>
+            <path d="M188 194l14 14M168 102l-3-14M150 86h36M272 102l-4-18M258 82l30 4" stroke-width="6"/>
+            <!-- parche en la llanta -->
+            <rect x="292" y="118" width="18" height="12" rx="2" fill="#C43E0C" stroke="none"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="precios" id="precios" aria-labelledby="precios-t">
+    <div class="envoltura">
+      <div>
+        <h2 id="precios-t">Lista de precios</h2>
+        <p class="intro">Toca lo que necesita tu bici. Se apunta en la etiqueta y nos la mandas por WhatsApp; te confirmamos el precio al verla.</p>
+        <ul class="lista" id="lista">
+          <li><label><input type="checkbox" value="Reparar ponchadura" data-precio="80"><span><span class="nombre">Reparar ponchadura</span><span class="incluye">Parche o cámara nueva (la cámara se cobra aparte)</span></span><span class="precio">$80</span></label></li>
+          <li><label><input type="checkbox" value="Ajuste de frenos" data-precio="120"><span><span class="nombre">Ajuste de frenos</span><span class="incluye">Las dos ruedas, de rin o de disco mecánico</span></span><span class="precio">$120</span></label></li>
+          <li><label><input type="checkbox" value="Ajuste de cambios" data-precio="150"><span><span class="nombre">Ajuste de cambios</span><span class="incluye">Para que no brinque la cadena ni haga ruido</span></span><span class="precio">$150</span></label></li>
+          <li><label><input type="checkbox" value="Limpieza y lubricación de cadena" data-precio="100"><span><span class="nombre">Limpieza de cadena</span><span class="incluye">Desengrase, lubricación y revisión de desgaste</span></span><span class="precio">$100</span></label></li>
+          <li><label><input type="checkbox" value="Centrado de rueda" data-precio="130"><span><span class="nombre">Centrar rueda</span><span class="incluye">Cuando la rueda baila o roza con el freno</span></span><span class="precio">$130</span></label></li>
+          <li><label><input type="checkbox" value="Servicio completo" data-precio="450"><span><span class="nombre">Servicio completo</span><span class="incluye">Desarmado, limpieza, engrase de mazas y ajuste general</span></span><span class="precio">$450</span></label></li>
+        </ul>
+        <p class="nota">Precios de ejemplo en pesos, solo mano de obra. Refacciones aparte. [Confirmar con el cliente]</p>
+      </div>
+
+      <aside class="etiqueta" id="etiqueta" aria-live="polite" aria-labelledby="etiqueta-t">
+        <h3 id="etiqueta-t">Orden de servicio</h3>
+        <ul id="etiqueta-lista"><li class="vacia">Todavía nada. Toca un arreglo de la lista.</li></ul>
+        <p class="total"><span>Aprox.</span><span id="etiqueta-total">$0</span></p>
+        <a class="btn btn-principal" id="etiqueta-wa" data-wa href="https://wa.me/?text=Hola%2C%20quiero%20cotizar%20el%20arreglo%20de%20mi%20bici">Mandar por WhatsApp</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="pasos" id="como" aria-labelledby="como-t">
+    <div class="envoltura">
+      <h2 id="como-t">Cómo funciona</h2>
+      <ol>
+        <li><div><h3>Mándanos tu orden</h3><p>Con la lista de arriba o una foto de lo que le pasa a tu bici.</p></div></li>
+        <li><div><h3>Tráela al taller</h3><p>La revisamos contigo y te decimos el precio final antes de tocarla.</p></div></li>
+        <li><div><h3>Te avisamos por WhatsApp</h3><p>Cuando esté lista, pasas por ella. [Confirmar tiempos con el cliente]</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="galeria" aria-labelledby="gal-t">
+    <div class="envoltura">
+      <h2 id="gal-t">El taller</h2>
+      <div class="carril">
+        <figure><div class="hueco">[Foto real: el banco de trabajo con una bici en el soporte]</div><figcaption>El banco de trabajo</figcaption></figure>
+        <figure><div class="hueco">[Foto real: tablero de herramientas]</div><figcaption>Herramienta para cada bici</figcaption></figure>
+        <figure><div class="hueco">[Foto real: la fachada desde la calle]</div><figcaption>Así nos encuentras</figcaption></figure>
+        <figure><div class="hueco">[Foto real: el mecánico trabajando]</div><figcaption>[Nombre del mecánico]</figcaption></figure>
+        <figure><div class="hueco">[Foto real: una bici recién entregada]</div><figcaption>Lista para rodar</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="visita" id="visita" aria-labelledby="visita-t">
+    <div class="envoltura">
+      <div>
+        <h2 id="visita-t">Horario y dirección</h2>
+        <p class="direccion" id="direccion">[Calle y número], Col. Americana, Guadalajara, Jal.</p>
+        <div class="acciones">
+          <a class="btn btn-principal" href="https://www.google.com/maps/search/?api=1&amp;query=Colonia+Americana+Guadalajara" target="_blank" rel="noopener">Abrir en Google Maps</a>
+          <button class="btn btn-secundario" type="button" id="copiar">Copiar dirección</button>
+        </div>
+        <p class="copiado" id="copiado" role="status"></p>
+      </div>
+      <table class="horario" id="horario">
+        <caption class="sr" style="position:absolute;left:-9999px">Horario de atención</caption>
+        <tbody>
+          <tr data-dia="1"><th scope="row">Lunes</th><td>9:00–19:00</td></tr>
+          <tr data-dia="2"><th scope="row">Martes</th><td>9:00–19:00</td></tr>
+          <tr data-dia="3"><th scope="row">Miércoles</th><td>9:00–19:00</td></tr>
+          <tr data-dia="4"><th scope="row">Jueves</th><td>9:00–19:00</td></tr>
+          <tr data-dia="5"><th scope="row">Viernes</th><td>9:00–19:00</td></tr>
+          <tr data-dia="6"><th scope="row">Sábado</th><td>9:00–15:00</td></tr>
+          <tr data-dia="0"><th scope="row">Domingo</th><td>Cerrado</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="envoltura">
+    <span>La Cámara · Taller de bicicletas · Guadalajara</span>
+    <a href="#aviso">Aviso de privacidad [pendiente]</a>
+    <span>Diseño: ERA Studio (demo)</span>
+  </div>
+</footer>
+
+<div class="pulgar" id="pulgar">
+  <p class="resumen" id="pulgar-resumen"><b>$0</b>Orden vacía</p>
+  <a class="btn btn-principal" data-wa id="pulgar-wa" href="https://wa.me/?text=Hola%2C%20quiero%20cotizar%20el%20arreglo%20de%20mi%20bici">Cotizar por WhatsApp</a>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  // DEMO: sin número real, wa.me/?text= deja elegir el contacto. Con cliente real: https://wa.me/52NUMERO?text=
+  var WA = 'https://wa.me/?text=';
+  var pesos = function(n){ return '$' + n.toLocaleString('es-MX'); };
+
+  // Abierto ahora (hora de Guadalajara)
+  var HORARIO = {0:null,1:[9,19],2:[9,19],3:[9,19],4:[9,19],5:[9,19],6:[9,15]};
+  try {
+    var partes = new Intl.DateTimeFormat('en-US',{timeZone:'America/Mexico_City',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
+    var get = function(t){ return (partes.find(function(p){return p.type===t;})||{}).value; };
+    var dia = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(get('weekday'));
+    var hora = (+get('hour') % 24) + (+get('minute'))/60;
+    var h = HORARIO[dia], estado = document.getElementById('estado');
+    var fila = document.querySelector('#horario tr[data-dia="'+dia+'"]'); if (fila) fila.classList.add('hoy');
+    if (h && hora >= h[0] && hora < h[1]) {
+      estado.dataset.abierto = 'si';
+      document.getElementById('estado-texto').textContent = 'Abierto ahora';
+      document.getElementById('estado-horas').textContent = 'Cierra a las ' + h[1] + ':00';
+    } else {
+      var sig = dia, vueltas = 0;
+      if (!(h && hora < h[0])) { do { sig = (sig + 1) % 7; vueltas++; } while (!HORARIO[sig] && vueltas < 7); }
+      var nombres = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+      document.getElementById('estado-texto').textContent = 'Cerrado ahora';
+      document.getElementById('estado-horas').textContent = 'Abre ' + (sig === dia ? 'hoy' : (vueltas === 1 ? 'mañana' : 'el ' + nombres[sig])) + ' a las ' + HORARIO[sig][0] + ':00';
+    }
+  } catch (e) { /* queda el horario escrito */ }
+
+  // Cotizador: la lista llena la etiqueta y arma el mensaje
+  var lista = document.getElementById('lista'), etiqueta = document.getElementById('etiqueta');
+  function actualizar(){
+    var marcados = [].slice.call(lista.querySelectorAll('input:checked'));
+    var total = marcados.reduce(function(s,i){ return s + (+i.dataset.precio); }, 0);
+    var ul = document.getElementById('etiqueta-lista');
+    ul.innerHTML = '';
+    if (!marcados.length) { ul.innerHTML = '<li class="vacia">Todavía nada. Toca un arreglo de la lista.</li>'; }
+    marcados.forEach(function(i){
+      var li = document.createElement('li');
+      var a = document.createElement('span'); a.textContent = i.value;
+      var b = document.createElement('span'); b.textContent = pesos(+i.dataset.precio);
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    document.getElementById('etiqueta-total').textContent = pesos(total);
+    var msg = marcados.length
+      ? 'Hola, quiero cotizar en La Cámara: ' + marcados.map(function(i){return i.value;}).join(', ') + ' (aprox. ' + pesos(total) + ').'
+      : 'Hola, quiero cotizar el arreglo de mi bici';
+    var href = WA + encodeURIComponent(msg);
+    document.querySelectorAll('[data-wa]').forEach(function(a){ a.href = href; });
+    document.getElementById('pulgar-resumen').innerHTML = marcados.length
+      ? '<b>' + pesos(total) + '</b>' + marcados.length + (marcados.length === 1 ? ' arreglo' : ' arreglos')
+      : '<b>$0</b>Orden vacía';
+  }
+  lista.addEventListener('change', actualizar);
+  actualizar();
+
+  // La etiqueta se balancea una vez al aparecer
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { etiqueta.classList.add('colgar'); io.disconnect(); } }); }, {threshold:.4});
+    io.observe(etiqueta);
+  }
+
+  // Tocar la bici: las ruedas dan una vuelta
+  document.getElementById('tablero').addEventListener('click', function(){
+    document.querySelectorAll('.rueda').forEach(function(r){ r.classList.remove('gira'); void r.getBoundingClientRect(); r.classList.add('gira'); });
+  });
+
+  // Copiar dirección
+  document.getElementById('copiar').addEventListener('click', function(){
+    var t = document.getElementById('direccion').textContent, aviso = document.getElementById('copiado');
+    var ok = function(){ aviso.textContent = 'Dirección copiada'; setTimeout(function(){ aviso.textContent=''; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function(){ aviso.textContent = 'No se pudo copiar; mantén presionada la dirección.'; });
+    else aviso.textContent = 'Mantén presionada la dirección para copiarla.';
+  });
+})();
+</script>
+</body>
+</html>
