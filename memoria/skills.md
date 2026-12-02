@@ -32,6 +32,9 @@ SEO técnico, títulos, JSON-LD, negocio local, vista previa al compartir. Al ce
 ### web-pro-empresas
 Cualquier cosa visual: webs para clientes, landings, rediseños, cambios de
 diseño en [[era-studio]] y este panel. Obligatoria según CLAUDE.md.
+v2 (2 dic 2026): dirección de arte por giro, lista anti-IA, pulido táctil y
+bucle de capturas con Playwright (`scripts/revisar.js`). Copia en
+`.claude/skills/web-pro-empresas/`; falta subirla a la cuenta (ver [[sesiones/2026-12-02-web-pro-empresas-v2]]).
 
 ### logo-pro
 Logos con proceso de estudio: 3 conceptos SVG, pruebas y manual de marca.
