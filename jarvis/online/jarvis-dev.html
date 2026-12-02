@@ -21,6 +21,7 @@
   --mal: #ff8a8a;
   --bien: #6fdc9b; /* estado de proyecto: publicado, activo, estable */
   --aviso: #f5b850; /* estado de proyecto: en desarrollo */
+  --placa: #ffffff; /* fondo del logo oficial de ERA: su R azul no se ve sobre la noche */
   --brillo: rgba(240, 78, 35, 0.46);
   --sombra: rgba(0, 0, 0, 0.45);
   --f-display: "Chakra Petch", "Trebuchet MS", "Segoe UI", sans-serif;
@@ -1205,6 +1206,23 @@ label.row-main {
 
 /* ---------- Mando: proyectos, foco, ideas, skills y accesos ---------- */
 
+/* Logo oficial de ERA en placa blanca, junto al título del panel. */
+.mando-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-placa {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: var(--placa);
+}
+.logo-placa img {
+  display: block;
+  width: 50px;
+  height: 24px;
+}
 .pane-sub {
   margin: 6px 0 -4px;
   font: 600 12px/1 var(--f-display);
@@ -1902,7 +1920,12 @@ label.row-main {
           aria-labelledby="mandoTitle"
         >
           <div class="pane-head">
-            <h2 id="mandoTitle">Mando</h2>
+            <div class="mando-brand">
+              <span class="logo-placa"
+                ><img src="data:image/png;base64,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" alt="ERA" width="50" height="24"
+              /></span>
+              <h2 id="mandoTitle">Mando</h2>
+            </div>
             <span class="pane-total" id="mandoTotal"></span>
           </div>
           <div class="copy-box" id="copyBox" hidden>

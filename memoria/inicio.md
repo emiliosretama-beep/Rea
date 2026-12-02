@@ -26,6 +26,7 @@ Paraguas: [[eragames]] agrupa los juegos.
 
 ## Lo demás
 - [[skills]]: qué skill usar para cada cosa.
+- [[marca]]: el logo oficial de ERA y cómo usarlo.
 - [[ideas/index|Ideas]]: lo que todavía no es proyecto.
 - [[clientes/index|Clientes]]: webs vendidas o por vender (desde [[clientes/_plantilla-cliente|la plantilla]]).
 - [[sesiones/index|Sesiones]]: bitácora de cada chat y lo que quedó pendiente.

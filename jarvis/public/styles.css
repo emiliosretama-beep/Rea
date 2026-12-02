@@ -15,6 +15,7 @@
   --mal: #ff8a8a;
   --bien: #6fdc9b; /* estado de proyecto: publicado, activo, estable */
   --aviso: #f5b850; /* estado de proyecto: en desarrollo */
+  --placa: #ffffff; /* fondo del logo oficial de ERA: su R azul no se ve sobre la noche */
   --brillo: rgba(240, 78, 35, 0.46);
   --sombra: rgba(0, 0, 0, 0.45);
   --f-display: "Chakra Petch", "Trebuchet MS", "Segoe UI", sans-serif;
@@ -1199,6 +1200,23 @@ label.row-main {
 
 /* ---------- Mando: proyectos, foco, ideas, skills y accesos ---------- */
 
+/* Logo oficial de ERA en placa blanca, junto al título del panel. */
+.mando-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-placa {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: var(--placa);
+}
+.logo-placa img {
+  display: block;
+  width: 50px;
+  height: 24px;
+}
 .pane-sub {
   margin: 6px 0 -4px;
   font: 600 12px/1 var(--f-display);
