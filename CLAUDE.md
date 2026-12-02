@@ -28,3 +28,13 @@ propia ERA Studio.
   archivos de `public/`, nunca `online/rea-studio.html` a mano.
 - Emilio usa sobre todo iPhone y iPad: prueba cada cambio de interfaz en
   pantalla táctil y a 360 px de ancho.
+
+## Memoria (`memoria/`)
+
+- **Al empezar un chat**: lee `memoria/inicio.md` y la nota del proyecto en
+  cuestión (`memoria/proyectos/<proyecto>.md`). Si el tema no es de ningún
+  proyecto, basta con `inicio.md`.
+- **Al terminar** (o cuando Emilio diga "guarda la sesión", "relevo" o "qué
+  quedó pendiente"): usa la skill `relevo`. Actualiza la nota del proyecto y
+  añade una entrada en `memoria/sesiones/`.
+- No inventes: lo que no sepas, escríbelo `❓ por confirmar` y pregúntalo.
