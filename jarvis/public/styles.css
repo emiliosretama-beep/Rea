@@ -16,6 +16,7 @@
   --acento-tinta: #c2410c; /* naranja para texto chico: 5.2:1 sobre blanco */
   --azul-vivo: #2563eb; /* acentos de lectura: 5.2:1 */
   --violeta-vivo: #6d3df5;
+  --verde-vivo: #0a7d45; /* la música (como su mosaico): 5.2:1 */
   --sobre-era: #0e1430; /* texto sobre naranja: el blanco no da contraste */
   --mal: #d92d20;
   --bien: #0a7d45; /* estado de proyecto: publicado, activo, estable (5.3:1) */
@@ -467,8 +468,11 @@ button {
   .core-slot--hero {
     width: clamp(176px, 24vh, 250px);
   }
-  .cluster {
+  .cluster,
+  .musicbar {
     width: min(100%, 640px);
+  }
+  .cluster {
     gap: 12px;
   }
   .instrument {
@@ -1746,8 +1750,70 @@ label.row-main {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* Mini reproductor bajo el tablero: abre ERA Música (vive fuera de Claude,
+   por eso la flechita de «se abre aparte»). */
+.musicbar {
+  width: min(100%, 560px);
+  min-height: 56px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: var(--vidrio);
+  box-shadow: var(--luz-borde), var(--sombra-1);
+  color: var(--texto);
+  text-align: left; /* como los instrumentos (el inicio va centrado) */
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform 0.15s var(--ease-out);
+}
+.musicbar:active {
+  transform: scale(0.98);
+}
+.musicbar-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--verde-vivo) 16%, transparent);
+  color: var(--verde-vivo);
+}
+.musicbar-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+.musicbar-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.musicbar-title {
+  font: 600 15px/1.2 var(--f-display);
+}
+.musicbar-sub {
+  overflow: hidden;
+  color: var(--tenue);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.musicbar-out {
+  flex: none;
+  color: var(--tenue);
+}
+.musicbar-out .icon {
+  width: 18px;
+  height: 18px;
+}
 @media (hover: hover) and (pointer: fine) {
   .instrument:hover,
+  .musicbar:hover,
   .chip:hover {
     background: var(--vidrio-alto);
   }
@@ -1765,8 +1831,12 @@ label.row-main {
   .greeting,
   .telemetry,
   .cluster,
+  .musicbar,
   .chips {
     animation: rise-in 0.6s var(--ease-out) backwards;
+  }
+  .musicbar {
+    animation-delay: 0.34s;
   }
   .greeting {
     animation-delay: 0.18s;
@@ -3253,6 +3323,7 @@ label.row-main {
   --acento-tinta: #ffb089; /* sobre la noche el durazno sí se lee (11:1) */
   --azul-vivo: #8fb0ff;
   --violeta-vivo: #b69cff;
+  --verde-vivo: #6fdc9b;
   --sobre-era: #080b1f;
   --mal: #ff8a8a;
   --bien: #6fdc9b;

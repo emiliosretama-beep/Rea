@@ -1404,6 +1404,35 @@ for (const [name, size] of [
   });
 }
 
+// El inicio tiene el mini reproductor que abre ERA Música (fuera de Claude).
+await scenario("inicio-musica-360", { ...SMALL, fake: {} }, async (page, shot) => {
+  await online(page);
+  await page.waitForSelector("#musicLine .icon");
+  const bar = await page.$eval("#musicLine", (link) => ({
+    href: link.getAttribute("href"),
+    target: link.target,
+    label: link.getAttribute("aria-label"),
+    icons: link.querySelectorAll("svg.icon").length,
+    fits: link.getBoundingClientRect().right <= document.documentElement.clientWidth,
+    height: Math.round(link.getBoundingClientRect().height),
+  }));
+  assert.deepEqual(bar, {
+    href: "https://emiliosretama-beep.github.io/Rea/musica/",
+    target: "_blank",
+    label: "Abrir ERA Música: portada, controles y letra (se abre aparte)",
+    icons: 2,
+    fits: true,
+    height: bar.height,
+  });
+  assert.ok(bar.height >= 44, `alto ${bar.height}`);
+  await page.$eval("#musicLine", (node) => node.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(700); // que termine la entrada del inicio
+  await shot("54-inicio-musica-360");
+  await page.click("#temaToggle");
+  await page.waitForTimeout(200);
+  await shot("55-inicio-musica-noche-360");
+});
+
 // El texto de ayuda de la caja cabe en un renglón en cada modo, aun con el
 // botón de foto, en el teléfono más chico.
 await scenario("caja-360", { ...SMALL, fake: {} }, async (page) => {

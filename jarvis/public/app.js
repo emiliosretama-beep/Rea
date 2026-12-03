@@ -9,7 +9,7 @@ import { createPanels, storeHandlers } from "./panels.js";
 import { MODES, MODE_IDS, imageNote } from "./prompt.js";
 import { layoutPdf, pdfBytes, pdfFilename, pdfTitle } from "./pdf.js";
 import { createPdfView } from "./pdfview.js";
-import { createSpotifyWeb } from "./spotify.js";
+import { MUSIC_PAGE, createSpotifyWeb } from "./spotify.js";
 import { readChat, writeChat } from "./session.js";
 import { greeting, noticeFor, statusText, telemetry } from "./status.js";
 import { createMandoPanel } from "./mandopanel.js";
@@ -856,6 +856,9 @@ function boot() {
   $("#deskPageForward").innerHTML = icon("right");
   $("#newChat").innerHTML = icon("plus");
   $("#attach").innerHTML = icon("photo");
+  $("#musicLine").href = MUSIC_PAGE;
+  $("#musicIcon").innerHTML = icon("music");
+  $("#musicOut").innerHTML = icon("external");
   $("#closeSide").innerHTML = icon("close");
   micButton.innerHTML = icon("mic");
   $("#modes").replaceChildren(

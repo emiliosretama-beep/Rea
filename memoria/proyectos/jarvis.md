@@ -50,6 +50,9 @@ falle o falte, pedir los arreglos (primero en DEV). Opcional: pasar las
 tareas y recuerdos de ERA DEV a la definitiva.
 
 ## Decisiones tomadas
+- 2026-12-03: ERA Música no puede vivir dentro de ERA (reglas de las páginas
+  de Claude). En su lugar, una barra «ERA Música» en el inicio que la abre de
+  un toque (DEV; falta pasarla a la definitiva).
 - 2026-12-03: letra en ERA Música (pedido de Emilio), de LRCLIB (abierta,
   gratis, comunitaria; Spotify no da letras por su API). Sincronizada: la
   línea que suena se ilumina y tocarla salta ahí. Emilio confirmó que

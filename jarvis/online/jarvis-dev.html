@@ -22,6 +22,7 @@
   --acento-tinta: #c2410c; /* naranja para texto chico: 5.2:1 sobre blanco */
   --azul-vivo: #2563eb; /* acentos de lectura: 5.2:1 */
   --violeta-vivo: #6d3df5;
+  --verde-vivo: #0a7d45; /* la música (como su mosaico): 5.2:1 */
   --sobre-era: #0e1430; /* texto sobre naranja: el blanco no da contraste */
   --mal: #d92d20;
   --bien: #0a7d45; /* estado de proyecto: publicado, activo, estable (5.3:1) */
@@ -473,8 +474,11 @@ button {
   .core-slot--hero {
     width: clamp(176px, 24vh, 250px);
   }
-  .cluster {
+  .cluster,
+  .musicbar {
     width: min(100%, 640px);
+  }
+  .cluster {
     gap: 12px;
   }
   .instrument {
@@ -1752,8 +1756,70 @@ label.row-main {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* Mini reproductor bajo el tablero: abre ERA Música (vive fuera de Claude,
+   por eso la flechita de «se abre aparte»). */
+.musicbar {
+  width: min(100%, 560px);
+  min-height: 56px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: var(--vidrio);
+  box-shadow: var(--luz-borde), var(--sombra-1);
+  color: var(--texto);
+  text-align: left; /* como los instrumentos (el inicio va centrado) */
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform 0.15s var(--ease-out);
+}
+.musicbar:active {
+  transform: scale(0.98);
+}
+.musicbar-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--verde-vivo) 16%, transparent);
+  color: var(--verde-vivo);
+}
+.musicbar-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+.musicbar-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.musicbar-title {
+  font: 600 15px/1.2 var(--f-display);
+}
+.musicbar-sub {
+  overflow: hidden;
+  color: var(--tenue);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.musicbar-out {
+  flex: none;
+  color: var(--tenue);
+}
+.musicbar-out .icon {
+  width: 18px;
+  height: 18px;
+}
 @media (hover: hover) and (pointer: fine) {
   .instrument:hover,
+  .musicbar:hover,
   .chip:hover {
     background: var(--vidrio-alto);
   }
@@ -1771,8 +1837,12 @@ label.row-main {
   .greeting,
   .telemetry,
   .cluster,
+  .musicbar,
   .chips {
     animation: rise-in 0.6s var(--ease-out) backwards;
+  }
+  .musicbar {
+    animation-delay: 0.34s;
   }
   .greeting {
     animation-delay: 0.18s;
@@ -3259,6 +3329,7 @@ label.row-main {
   --acento-tinta: #ffb089; /* sobre la noche el durazno sí se lee (11:1) */
   --azul-vivo: #8fb0ff;
   --violeta-vivo: #b69cff;
+  --verde-vivo: #6fdc9b;
   --sobre-era: #080b1f;
   --mal: #ff8a8a;
   --bien: #6fdc9b;
@@ -3674,6 +3745,22 @@ label.row-main {
                 <span class="instrument-sub" id="avisosSub"></span>
               </button>
             </div>
+            <!-- Mini reproductor: abre ERA Música, que vive fuera de Claude. -->
+            <a
+              class="musicbar"
+              id="musicLine"
+              href="https://emiliosretama-beep.github.io/Rea/musica/"
+              target="_blank"
+              rel="noopener"
+              aria-label="Abrir ERA Música: portada, controles y letra (se abre aparte)"
+            >
+              <span class="musicbar-icon" id="musicIcon" aria-hidden="true"></span>
+              <span class="musicbar-text">
+                <span class="musicbar-title">ERA Música</span>
+                <span class="musicbar-sub">Portada, controles y letra</span>
+              </span>
+              <span class="musicbar-out" id="musicOut" aria-hidden="true"></span>
+            </a>
             <div class="chips" id="chips"></div>
           </section>
           <ol class="log" id="log" aria-label="Conversación"></ol>
@@ -7978,6 +8065,7 @@ const ICONS = {
   next: '<path d="M17.5 5.5v13"/><path d="M5.5 6.2v11.6l8.7-5.8z" fill="currentColor"/>',
   playPause: '<path d="M3.5 6.5v11l8-5.5z" fill="currentColor"/><path d="M15.5 6.5v11M20 6.5v11"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2"/>',
+  external: '<path d="M13.5 4.5h6v6"/><path d="M19.5 4.5L11 13"/><path d="M17.5 13.5v4.5a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V8A1.5 1.5 0 0 1 6 6.5h4.5"/>',
   zoomIn: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2M10.5 7.8v5.4M7.8 10.5h5.4"/>',
   zoomOut: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2M7.8 10.5h5.4"/>',
   share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H7A2.5 2.5 0 0 0 4.5 13v5A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-5A2.5 2.5 0 0 0 17 10.5h-1.5"/>',
@@ -13955,6 +14043,9 @@ function boot() {
   $("#deskPageForward").innerHTML = icon("right");
   $("#newChat").innerHTML = icon("plus");
   $("#attach").innerHTML = icon("photo");
+  $("#musicLine").href = MUSIC_PAGE;
+  $("#musicIcon").innerHTML = icon("music");
+  $("#musicOut").innerHTML = icon("external");
   $("#closeSide").innerHTML = icon("close");
   micButton.innerHTML = icon("mic");
   $("#modes").replaceChildren(
