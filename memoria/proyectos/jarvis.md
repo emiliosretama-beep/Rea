@@ -44,6 +44,15 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: Liquid Glass en DEV (versión 10), pedido por Emilio.
+  - Como en iOS 26, el contenido ocupa toda la pantalla y pasa por debajo
+    del encabezado y del dock, que son vidrio con desenfoque.
+  - Los paneles (Tareas, Memoria, Mando, Voz) son una lámina de vidrio
+    oscuro.
+  - Al tocar, el vidrio se aclara y rebota.
+  - El desenfoque va solo en lo que flota fijo; lo que se desplaza es vidrio
+    sin desenfoque, por rendimiento.
+  - Con «Reducir transparencia» de iOS todo queda opaco.
 - 2026-12-03: rediseño visual «cabina de noche» en DEV (versión 9), con la
   skill web-pro-empresas, porque Emilio sentía la app «simple».
   - Una sola luz (el sol de ERA) con horizonte cálido abajo; superficies de

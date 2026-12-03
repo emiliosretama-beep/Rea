@@ -402,6 +402,28 @@ async function undoAction(message, index) {
   }
 }
 
+// Liquid Glass: el contenido pasa por debajo del encabezado y del dock. Su
+// relleno sigue el alto real de esas piezas, que cambia con el aviso, el
+// dictado y al escribir varias líneas.
+function trackChrome() {
+  const shell = $("#shell");
+  const pieces = [".top", "#modes", "#notice"].map((selector) => $(selector));
+  const dock = $("#composer");
+  const measure = () => {
+    const box = shell.getBoundingClientRect();
+    const head = pieces
+      .filter((piece) => piece.offsetParent !== null)
+      .reduce((bottom, piece) => Math.max(bottom, piece.getBoundingClientRect().bottom), box.top);
+    shell.style.setProperty("--head-h", `${Math.round(head - box.top)}px`);
+    shell.style.setProperty("--dock-h", `${Math.round(box.bottom - dock.getBoundingClientRect().top)}px`);
+  };
+  if (globalThis.ResizeObserver) {
+    const observer = new ResizeObserver(measure);
+    for (const piece of [...pieces, dock, shell]) observer.observe(piece);
+  }
+  measure();
+}
+
 // El tablero bajo el saludo: foco del día (abre Mando), lo próximo de la
 // agenda y los avisos de Claude Code del último día (abren el Panel).
 function renderFocusLine() {
@@ -637,6 +659,7 @@ function boot() {
 
   loadChat();
   bindEvents();
+  trackChrome();
   renderMode();
   renderStore();
   setPhase("idle");
