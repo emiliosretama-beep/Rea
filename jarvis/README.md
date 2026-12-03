@@ -206,13 +206,22 @@ teléfono viejo:
   ver». No se guardan en el teléfono: al volver a abrir ERA queda la cuenta.
 - **PDF** (capability `downloads`): «PDF» debajo de cada respuesta larga arma
   un A4 con la pregunta, las fotos y la respuesta (títulos, listas, negritas,
-  código y tablas) y lo ofrece con `downloads.save` (en la app del iPhone,
-  la hoja de Compartir). Si la vista no puede guardar archivos, el botón no
+  código y tablas) y primero lo enseña en una **vista previa** a pantalla
+  completa (`public/pdfview.js`): las páginas en papel blanco (también de
+  noche), «Ampliar» al doble y «Guardar PDF», que lo ofrece con
+  `downloads.save` (en la app del iPhone, la hoja de Compartir). ✕ o Escape
+  cierran sin guardar. Si la vista no puede guardar archivos, el botón no
   aparece y ERA no lo menciona.
 - **Código**: `public/pdf.js` escribe el PDF a mano, sin librerías (jsPDF
   pesaría tanto como ERA): fuentes estándar Helvetica/Courier con WinAnsi
   (acentos, ñ, ¿, ¡) y medidas de Helvetica medidas con Liberation Sans. Lo
   que no cabe en WinAnsi sale como «?» y los emoji se quitan.
+  Va en dos pasos: `layoutPdf` acomoda las páginas (renglones, cortes,
+  posiciones) y dos dibujantes usan ese mismo acomodo: `pdfBytes` (el
+  archivo) y `drawPdfPage` (la vista previa en canvas). Por eso la vista
+  previa es idéntica al PDF. Si el aparato no tiene una letra con las medidas
+  de Helvetica, cada trozo de texto se ajusta a su ancho del PDF para que la
+  negrita de al lado no se encime.
 
 ## Versión independiente: manos libres
 

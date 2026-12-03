@@ -239,32 +239,30 @@ function wrapCode(text, size, maxWidth) {
   return lines;
 }
 
-// ---------- Armar el PDF ----------
+// ---------- Acomodar las páginas ----------
 
-const INK = "0.055 0.078 0.188"; // azul noche de ERA
-const SOFT = "0.357 0.392 0.533"; // tenue
-const ORANGE = "0.941 0.306 0.137"; // naranja ERA
-const CODE_BG = "0.949 0.957 0.98";
-const FONT_ID = { regular: "F1", bold: "F2", mono: "F3" };
+// El acomodo se hace una sola vez y lo usan dos dibujantes: pdfBytes (el
+// archivo) y drawPdfPage (la vista previa en un canvas). Por eso la vista
+// previa es idéntica al PDF: mismos renglones y mismos cortes de página.
+// Coordenadas en puntos de PDF, con el origen abajo a la izquierda. Cada
+// página es una lista de operaciones:
+//   text  { runs: [{ codes, font, x }], y (renglón base), size, color }
+//   rule  { x1, x2, y, color, width }        línea horizontal
+//   image { index, x, y, w, h }              foto (y = borde de abajo)
+//   frame { x, y, w, h, color, width }       marco de la foto
+//   fill  { x, y, w, h, color }              fondo de código y tablas
+// Los colores van en RGB de 0 a 1.
 
-const num = (value) => (Math.round(value * 100) / 100).toString();
-
-// Bytes WinAnsi → cadena literal de PDF (solo ASCII: lo demás en octal).
-function pdfString(codes) {
-  let out = "";
-  for (const code of codes) {
-    if (code === 40 || code === 41 || code === 92) out += `\\${String.fromCharCode(code)}`;
-    else if (code < 32 || code > 126) out += `\\${code.toString(8).padStart(3, "0")}`;
-    else out += String.fromCharCode(code);
-  }
-  return `(${out})`;
-}
+const INK = [0.055, 0.078, 0.188]; // azul noche de ERA
+const SOFT = [0.357, 0.392, 0.533]; // tenue
+const ORANGE = [0.941, 0.306, 0.137]; // naranja ERA
+const CODE_BG = [0.949, 0.957, 0.98];
 
 const twoDigits = (value) => String(value).padStart(2, "0");
 const PDF_DATE = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", year: "numeric" });
 
-// `images`: [{ bytes: Uint8Array (JPEG), width, height }] de la pregunta.
-export function buildPdf({ title, question = "", markdown = "", images = [], date = new Date() }) {
+// `images`: [{ width, height }] de las fotos de la pregunta (basta el tamaño).
+export function layoutPdf({ title, question = "", markdown = "", images = [], date = new Date() }) {
   const { width: pageW, height: pageH, margin } = PDF_PAGE;
   const contentW = pageW - margin * 2;
   const bottom = margin + 18; // deja lugar al pie de página
@@ -273,16 +271,15 @@ export function buildPdf({ title, question = "", markdown = "", images = [], dat
   let y;
 
   function text(parts, x, baseline, size, color) {
-    ops.push(`BT ${color} rg`);
+    const runs = [];
     let cursor = x;
     for (const part of parts) {
-      ops.push(`/${FONT_ID[part.font]} ${num(size)} Tf 1 0 0 1 ${num(cursor)} ${num(baseline)} Tm ${pdfString(part.codes)} Tj`);
+      runs.push({ codes: part.codes, font: part.font, x: cursor });
       cursor += textWidth(part.codes, part.font, size);
     }
-    ops.push("ET");
+    ops.push({ kind: "text", runs, y: baseline, size, color });
   }
-  const rule = (x1, x2, at, color, thickness) =>
-    ops.push(`${color} RG ${num(thickness)} w ${num(x1)} ${num(at)} m ${num(x2)} ${num(at)} l S`);
+  const rule = (x1, x2, at, color, width) => ops.push({ kind: "rule", x1, x2, y: at, color, width });
 
   function newPage() {
     ops = [];
@@ -333,8 +330,8 @@ export function buildPdf({ title, question = "", markdown = "", images = [], dat
     const h = image.height * scale;
     ensure(h + 14);
     const x = margin + (contentW - w) / 2;
-    ops.push(`q ${num(w)} 0 0 ${num(h)} ${num(x)} ${num(y - h)} cm /Im${index + 1} Do Q`);
-    ops.push(`${SOFT} RG 0.4 w ${num(x)} ${num(y - h)} ${num(w)} ${num(h)} re S`);
+    ops.push({ kind: "image", index, x, y: y - h, w, h });
+    ops.push({ kind: "frame", x, y: y - h, w, h, color: SOFT, width: 0.4 });
     y -= h + 14;
   });
   if (images.length || question.trim()) {
@@ -373,20 +370,75 @@ export function buildPdf({ title, question = "", markdown = "", images = [], dat
       const size = 9.5;
       const leading = 13;
       y -= 4;
-      rows.forEach((row, rowIndex) => {
+      for (const row of rows)
         for (const codes of wrapCode(row, size, contentW - 20)) {
           ensure(leading);
-          ops.push(`${CODE_BG} rg ${num(margin)} ${num(y - leading)} ${num(contentW)} ${num(leading)} re f`);
-          const font = block.type === "table" && rowIndex === 0 ? "bold" : "mono";
-          text([{ codes, font: font === "bold" ? "mono" : font }], margin + 10, y - leading + 3.5, size, INK);
+          ops.push({ kind: "fill", x: margin, y: y - leading, w: contentW, h: leading, color: CODE_BG });
+          text([{ codes, font: "mono" }], margin + 10, y - leading + 3.5, size, INK);
           y -= leading;
         }
-      });
       y -= 10;
     }
   }
 
-  // ---- Bytes ----
+  // Pie de página: «página 1 de 3».
+  pages.forEach((pageOps, index) => {
+    ops = pageOps;
+    const foot = winAnsi(`página ${index + 1} de ${pages.length}`);
+    text([{ codes: foot, font: "regular" }], pageW - margin - textWidth(foot, "regular", 8.5), margin - 22, 8.5, SOFT);
+  });
+
+  return {
+    width: pageW,
+    height: pageH,
+    title,
+    date,
+    pages,
+    images: images.map(({ width, height }) => ({ width, height })),
+  };
+}
+
+// ---------- El archivo PDF ----------
+
+const FONT_ID = { regular: "F1", bold: "F2", mono: "F3" };
+const num = (value) => (Math.round(value * 100) / 100).toString();
+const pdfColor = (color) => color.join(" ");
+
+// Bytes WinAnsi → cadena literal de PDF (solo ASCII: lo demás en octal).
+function pdfString(codes) {
+  let out = "";
+  for (const code of codes) {
+    if (code === 40 || code === 41 || code === 92) out += `\\${String.fromCharCode(code)}`;
+    else if (code < 32 || code > 126) out += `\\${code.toString(8).padStart(3, "0")}`;
+    else out += String.fromCharCode(code);
+  }
+  return `(${out})`;
+}
+
+function contentStream(ops) {
+  const out = [];
+  for (const op of ops) {
+    if (op.kind === "text") {
+      out.push(`BT ${pdfColor(op.color)} rg`);
+      for (const run of op.runs)
+        out.push(`/${FONT_ID[run.font]} ${num(op.size)} Tf 1 0 0 1 ${num(run.x)} ${num(op.y)} Tm ${pdfString(run.codes)} Tj`);
+      out.push("ET");
+    } else if (op.kind === "rule")
+      out.push(`${pdfColor(op.color)} RG ${num(op.width)} w ${num(op.x1)} ${num(op.y)} m ${num(op.x2)} ${num(op.y)} l S`);
+    else if (op.kind === "image")
+      out.push(`q ${num(op.w)} 0 0 ${num(op.h)} ${num(op.x)} ${num(op.y)} cm /Im${op.index + 1} Do Q`);
+    else if (op.kind === "frame")
+      out.push(`${pdfColor(op.color)} RG ${num(op.width)} w ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re S`);
+    else if (op.kind === "fill")
+      out.push(`${pdfColor(op.color)} rg ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re f`);
+  }
+  return out.join("\n");
+}
+
+// Acomodo → bytes del PDF. `images`: [{ bytes: Uint8Array (JPEG), width, height }],
+// en el mismo orden que se acomodaron.
+export function pdfBytes(layout, images = []) {
+  const { width: pageW, height: pageH, title, date, pages } = layout;
   const encoder = new TextEncoder();
   const chunks = [];
   let offset = 0;
@@ -430,15 +482,11 @@ export function buildPdf({ title, question = "", markdown = "", images = [], dat
     ? ` /XObject << ${imageIds.map((id, index) => `/Im${index + 1} ${id} 0 R`).join(" ")} >>`
     : "";
   pages.forEach((pageOps, index) => {
-    // Pie de página: «página 1 de 3».
-    ops = pageOps;
-    const foot = winAnsi(`página ${index + 1} de ${pages.length}`);
-    text([{ codes: foot, font: "regular" }], pageW - margin - textWidth(foot, "regular", 8.5), margin - 22, 8.5, SOFT);
     object(
       pageIds[index],
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(pageW)} ${num(pageH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >>${xobjects} >> /Contents ${pageIds[index] + 1} 0 R >>`,
     );
-    stream(pageIds[index] + 1, "", encoder.encode(pageOps.join("\n")));
+    stream(pageIds[index] + 1, "", encoder.encode(contentStream(pageOps)));
   });
   const total = firstPage + pages.length * 2;
   const xref = offset;
@@ -453,6 +501,88 @@ export function buildPdf({ title, question = "", markdown = "", images = [], dat
     at += chunk.length;
   }
   return out;
+}
+
+// Atajo: acomodar y escribir de una vez.
+export function buildPdf(options) {
+  return pdfBytes(layoutPdf(options), options.images ?? []);
+}
+
+// ---------- La vista previa (canvas) ----------
+
+// Del 0x80 al 0x9f WinAnsi no es Latin-1: de vuelta a su carácter.
+const WIN_ANSI_BACK = new Map(
+  [...WIN_ANSI_EXTRA].filter(([, code]) => code >= 0x80 && code <= 0x9f).map(([char, code]) => [code, char]),
+);
+export function winAnsiText(codes) {
+  return codes.map((code) => WIN_ANSI_BACK.get(code) ?? String.fromCharCode(code)).join("");
+}
+
+// Las mismas fuentes que usa el lector de PDF: Helvetica en el iPhone y el
+// Mac; Arial o Liberation Sans (mismas medidas) en lo demás. Ojo: Helvetica
+// Neue NO, tiene otros anchos.
+const CANVAS_FONTS = {
+  regular: 'Helvetica, Arial, "Liberation Sans", sans-serif',
+  bold: 'Helvetica, Arial, "Liberation Sans", sans-serif',
+  mono: 'Courier, "Courier New", "Liberation Mono", monospace',
+};
+const cssColor = (color) => `rgb(${color.map((part) => Math.round(part * 255)).join(" ")})`;
+
+// Dibuja la página `index` en un contexto 2D. `scale`: píxeles por punto.
+// `images`: lo que acepta drawImage (ImageBitmap, <img>…), en el orden del
+// acomodo; si falta una foto se dibuja su lugar en gris.
+export function drawPdfPage(context, layout, index, scale = 1, images = []) {
+  const top = layout.height; // el canvas cuenta desde arriba; el PDF, desde abajo
+  context.save();
+  context.scale(scale, scale);
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, layout.width, layout.height);
+  if ("fontKerning" in context) context.fontKerning = "none"; // el PDF no ajusta pares
+  context.textBaseline = "alphabetic";
+  for (const op of layout.pages[index] ?? []) {
+    if (op.kind === "text") {
+      context.fillStyle = cssColor(op.color);
+      for (const run of op.runs) {
+        if (!run.codes.length) continue;
+        context.font = `${run.font === "bold" ? "bold " : ""}${op.size}px ${CANVAS_FONTS[run.font] ?? CANVAS_FONTS.regular}`;
+        const label = winAnsiText(run.codes);
+        // Si el aparato no tiene una letra con las medidas de Helvetica, el
+        // trozo se estira o encoge un poco para ocupar justo lo que ocupa en
+        // el PDF; si no, el siguiente trozo (una negrita) se le encimaría.
+        const wanted = textWidth(run.codes, run.font, op.size);
+        const measured = context.measureText?.(label).width ?? wanted;
+        if (measured > 0 && Math.abs(measured - wanted) > 0.05) {
+          context.save();
+          context.translate(run.x, top - op.y);
+          context.scale(wanted / measured, 1);
+          context.fillText(label, 0, 0);
+          context.restore();
+        } else context.fillText(label, run.x, top - op.y);
+      }
+    } else if (op.kind === "rule") {
+      context.strokeStyle = cssColor(op.color);
+      context.lineWidth = op.width;
+      context.beginPath();
+      context.moveTo(op.x1, top - op.y);
+      context.lineTo(op.x2, top - op.y);
+      context.stroke();
+    } else if (op.kind === "image") {
+      const image = images[op.index];
+      if (image) context.drawImage(image, op.x, top - op.y - op.h, op.w, op.h);
+      else {
+        context.fillStyle = cssColor(CODE_BG);
+        context.fillRect(op.x, top - op.y - op.h, op.w, op.h);
+      }
+    } else if (op.kind === "frame") {
+      context.strokeStyle = cssColor(op.color);
+      context.lineWidth = op.width;
+      context.strokeRect(op.x, top - op.y - op.h, op.w, op.h);
+    } else if (op.kind === "fill") {
+      context.fillStyle = cssColor(op.color);
+      context.fillRect(op.x, top - op.y - op.h, op.w, op.h);
+    }
+  }
+  context.restore();
 }
 
 // «ERA - Fracciones.pdf»: sin caracteres que los sistemas de archivos rechazan.

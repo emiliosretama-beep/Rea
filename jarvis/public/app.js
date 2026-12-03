@@ -7,7 +7,8 @@ import { createChatView } from "./chat.js";
 import { coreMarkup, createCore, dockCore } from "./core.js";
 import { createPanels, storeHandlers } from "./panels.js";
 import { MODES, MODE_IDS, imageNote } from "./prompt.js";
-import { buildPdf, pdfFilename, pdfTitle } from "./pdf.js";
+import { layoutPdf, pdfBytes, pdfFilename, pdfTitle } from "./pdf.js";
+import { createPdfView } from "./pdfview.js";
 import { readChat, writeChat } from "./session.js";
 import { greeting, noticeFor, statusText, telemetry } from "./status.js";
 import { createMandoPanel } from "./mandopanel.js";
@@ -523,6 +524,16 @@ const desk = createDeskView({
   },
 });
 
+// Vista previa del PDF (pdfview.js): también tapa la app mientras se ve.
+const pdfView = createPdfView({
+  save: savePdfFile,
+  onOpenChange(isOpen) {
+    panels.close();
+    $("#shell").inert = isOpen;
+    $("#side").inert = isOpen;
+  },
+});
+
 // ---------- Caja de texto ----------
 
 function fitInput() {
@@ -594,7 +605,7 @@ function onLogClick(event) {
   else if (button.dataset.act === "speak")
     state.voice.speech?.toggle(message.id, message.content);
   else if (button.dataset.act === "retry") retry(message);
-  else if (button.dataset.act === "pdf") savePdf(button, message);
+  else if (button.dataset.act === "pdf") previewPdf(button, message);
 }
 
 // ---------- Fotos (para que ERA vea la tarea) y PDF ----------
@@ -688,12 +699,13 @@ const DOWNLOAD_ERRORS = {
   too_large: "El PDF quedó demasiado grande. Prueba con menos fotos.",
 };
 
-async function savePdf(button, message) {
-  const downloads = state.downloads;
-  if (!downloads || button.disabled) return;
+// «PDF» bajo una respuesta: arma el PDF y lo enseña antes de guardarlo.
+async function previewPdf(button, message) {
+  if (!state.downloads || button.disabled) return;
   const question = questionFor(message);
   button.disabled = true;
   button.textContent = "Armando PDF…";
+  const bitmaps = [];
   try {
     const photos = [];
     for (const photo of Array.isArray(question?.images) ? question.images : [])
@@ -701,25 +713,45 @@ async function savePdf(button, message) {
         const jpeg = await toJpeg(photo.blob, 1600);
         photos.push({ ...jpeg, bytes: new Uint8Array(await jpeg.blob.arrayBuffer()) });
       }
+    // La vista previa enseña la misma foto (ya en JPEG) que va dentro del PDF.
+    for (const photo of photos) bitmaps.push(await createImageBitmap(photo.blob).catch(() => null));
     const title = pdfTitle(message.content, question?.content);
-    const bytes = buildPdf({
+    const layout = layoutPdf({
       title,
       question: question?.content ?? "",
       markdown: message.content,
       images: photos,
       date: new Date(),
     });
-    await downloads.save({
+    pdfView.open({
+      layout,
+      bytes: pdfBytes(layout, photos),
       filename: pdfFilename(title),
-      data: new Blob([bytes], { type: "application/pdf" }),
+      images: bitmaps,
+      trigger: button,
     });
-    toast.show("PDF listo.");
-  } catch (error) {
-    if (error?.code !== "declined")
-      toast.show(DOWNLOAD_ERRORS[error?.code] ?? "No se pudo guardar el PDF. Intenta otra vez.");
+  } catch {
+    for (const bitmap of bitmaps) bitmap?.close?.();
+    toast.show("No se pudo armar el PDF. Intenta otra vez.");
   } finally {
     button.disabled = false;
     button.textContent = "PDF";
+  }
+}
+
+// «Guardar PDF» en la vista previa. Devuelve true si quedó guardado.
+async function savePdfFile({ filename, bytes }) {
+  try {
+    await state.downloads.save({
+      filename,
+      data: new Blob([bytes], { type: "application/pdf" }),
+    });
+    toast.show("PDF listo.");
+    return true;
+  } catch (error) {
+    if (error?.code !== "declined")
+      toast.show(DOWNLOAD_ERRORS[error?.code] ?? "No se pudo guardar el PDF. Intenta otra vez.");
+    return false;
   }
 }
 

@@ -1442,6 +1442,72 @@ test("pdf: archivo válido, con varias páginas si hace falta y las fotos dentro
   assert.equal(once.match(/\(Suma\) Tj/g).length, 1);
 });
 
+// Un contexto 2D de mentira que apunta lo que se dibuja.
+function recordingContext() {
+  const calls = [];
+  const context = { calls, font: "", fillStyle: "", strokeStyle: "", lineWidth: 1, fontKerning: "auto" };
+  for (const name of ["save", "restore", "scale", "fillRect", "strokeRect", "beginPath", "moveTo", "lineTo", "stroke", "drawImage"])
+    context[name] = (...args) => calls.push([name, ...args]);
+  context.fillText = (text, x, y) => calls.push(["fillText", text, x, y, context.font, context.fillStyle]);
+  return context;
+}
+
+test("pdf: la vista previa dibuja lo mismo que el archivo, en el mismo lugar", () => {
+  const long = Array.from({ length: 70 }, (_, i) => `- Paso ${i + 1}: **suma** y simplifica «½»`).join("\n");
+  const jpeg = { bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), width: 800, height: 600 };
+  const options = { title: "Fracciones", question: "¿Cómo sumo?", markdown: `# Fracciones\n\n${long}\n\n\`\`\`\nx = 1\n\`\`\``, images: [jpeg], date: new Date(2026, 11, 3) };
+  const layout = pdf.layoutPdf(options);
+  // Mismo archivo que antes de separar el acomodo del dibujo.
+  assert.deepEqual(pdf.pdfBytes(layout, options.images), pdf.buildPdf(options));
+  assert.ok(layout.pages.length >= 2);
+  assert.deepEqual(layout.images, [{ width: 800, height: 600 }]);
+
+  const context = recordingContext();
+  const photo = { name: "foto" };
+  pdf.drawPdfPage(context, layout, 0, 2, [photo]);
+  assert.deepEqual(context.calls[0], ["save"]);
+  assert.deepEqual(context.calls[1], ["scale", 2, 2]);
+  assert.deepEqual(context.calls[2], ["fillRect", 0, 0, layout.width, layout.height]); // papel blanco
+  assert.equal(context.fontKerning, "none");
+  // Cada texto del PDF sale en canvas en la misma x y con la y volteada.
+  const texts = context.calls.filter((call) => call[0] === "fillText");
+  const expected = layout.pages[0]
+    .filter((op) => op.kind === "text")
+    .flatMap((op) => op.runs.filter((run) => run.codes.length).map((run) => [pdf.winAnsiText(run.codes), run.x, layout.height - op.y]));
+  assert.deepEqual(texts.map(([, text, x, y]) => [text, x, y]), expected);
+  assert.ok(texts.some(([, text, , , font]) => text === "Fracciones" && font.startsWith("bold 19px")));
+  assert.ok(texts.some(([, text]) => text === "página 1 de " + layout.pages.length));
+  // La foto: en su lugar, con el borde de arriba volteado.
+  const image = layout.pages[0].find((op) => op.kind === "image");
+  assert.deepEqual(context.calls.find((call) => call[0] === "drawImage"), ["drawImage", photo, image.x, layout.height - image.y - image.h, image.w, image.h]);
+  // Sin la foto (no se pudo abrir), su lugar en gris.
+  const empty = recordingContext();
+  pdf.drawPdfPage(empty, layout, 0, 1, []);
+  assert.ok(!empty.calls.some((call) => call[0] === "drawImage"));
+  assert.ok(empty.calls.some((call) => call[0] === "fillRect" && call[1] === image.x && call[3] === image.w));
+  // Con una letra más ancha que Helvetica, cada trozo se encoge a su ancho
+  // del PDF (si no, la negrita de al lado se le encima).
+  const wide = recordingContext();
+  wide.translate = (...args) => wide.calls.push(["translate", ...args]);
+  wide.measureText = (label) => ({ width: label.length * 7 });
+  pdf.drawPdfPage(wide, layout, 0, 1, [photo]);
+  const titleAt = wide.calls.findIndex((call) => call[0] === "fillText" && call[1] === "Fracciones");
+  const titleRun = layout.pages[0].find((op) => op.kind === "text" && pdf.winAnsiText(op.runs[0].codes) === "Fracciones");
+  assert.deepEqual(wide.calls[titleAt - 2], ["translate", titleRun.runs[0].x, layout.height - titleRun.y]);
+  const [, factor] = wide.calls[titleAt - 1];
+  assert.ok(Math.abs(factor * 70 - pdf.textWidth(titleRun.runs[0].codes, "bold", 19)) < 1e-9);
+  assert.deepEqual(wide.calls[titleAt].slice(2, 4), [0, 0]);
+  // El código, en letra fija sobre su franja.
+  const last = recordingContext();
+  pdf.drawPdfPage(last, layout, layout.pages.length - 1, 1);
+  assert.ok(last.calls.some((call) => call[0] === "fillText" && call[1] === "x = 1" && /Courier/.test(call[4])));
+});
+
+test("pdf: de WinAnsi de vuelta a texto (comillas, rayas, acentos)", () => {
+  for (const sample of ["¿Año?", "“hola” — … €", "señal ½ °C", "Ñandú ü"])
+    assert.equal(pdf.winAnsiText(pdf.winAnsi(sample)), sample);
+});
+
 test("pdf: título y nombre de archivo salen de la respuesta o de la pregunta", () => {
   assert.equal(pdf.pdfTitle("## Suma de *fracciones*\n\ntexto", "otra"), "Suma de fracciones");
   assert.equal(pdf.pdfTitle("sin título", "  ¿Cómo  sumo 1/2 + 1/3? "), "¿Cómo sumo 1/2 + 1/3?");

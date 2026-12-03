@@ -3184,6 +3184,180 @@ label.row-main {
   font-size: 12.5px;
   color: var(--tenue);
 }
+
+/* ---------- Vista previa del PDF (pdfview.js) ---------- */
+
+/* Hoja a pantalla completa. Las páginas corren por debajo de dos barras de
+   vidrio (como Archivos en el iPhone) y son papel blanco también de noche:
+   así se ve el PDF que se va a guardar. */
+.pdfview {
+  position: fixed;
+  inset: 0;
+  z-index: 26; /* sobre el escritorio (25), bajo el aviso flotante (30) */
+  background: var(--atmosfera);
+}
+.pdfview[hidden] {
+  display: none;
+}
+.pdfview-pages {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--pv-top, 72px) + 20px) var(--gutter-r) calc(var(--pv-bottom, 120px) + 20px)
+    var(--gutter-l);
+}
+.pdfview-pages:focus {
+  outline: none;
+}
+/* Ampliada, la página es más ancha que la pantalla: margen automático = 0
+   y se recorre de lado. */
+.pdfview-page {
+  width: max-content;
+  margin: 0 auto 20px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(14, 20, 48, 0.1),
+    0 16px 36px -14px rgba(14, 20, 48, 0.38);
+}
+.pdfview-page:last-child {
+  margin-bottom: 0;
+}
+.pdfview-page canvas {
+  display: block;
+  border-radius: 3px;
+}
+.pdfview-top,
+.pdfview-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(var(--fondo-rgb), 0.74);
+  -webkit-backdrop-filter: var(--vidrio-filtro);
+  backdrop-filter: var(--vidrio-filtro);
+}
+.pdfview-top {
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter-r) 10px var(--gutter-l);
+  border-bottom: 1px solid var(--borde);
+}
+.pdfview-heading {
+  flex: 1;
+  min-width: 0;
+}
+.pdfview-heading h2 {
+  margin: 0;
+  font: 600 17px/1.2 var(--f-display);
+}
+.pdfview-heading p {
+  margin: 3px 0 0;
+  display: flex;
+  color: var(--tenue);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.pdfview-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pdfview-count {
+  flex: none;
+}
+.pdfview-top .tool:not(.tool--icon) {
+  padding: 0 14px;
+}
+.pdfview-bottom {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px var(--gutter-r) calc(12px + env(safe-area-inset-bottom, 0px)) var(--gutter-l);
+  border-top: 1px solid var(--borde);
+}
+.pdfview-hint {
+  margin: 0;
+  color: var(--tenue);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+/* La acción principal, ancha y al alcance del pulgar. */
+.pdfview-save {
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  display: inline-flex;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.pdfview-save .icon {
+  width: 20px;
+  height: 20px;
+}
+/* En pantallas anchas la barra se alinea con la hoja: el texto empieza
+   donde empieza la página y el botón termina donde termina. */
+@media (min-width: 640px) {
+  .pdfview-bottom {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    padding-left: max(var(--gutter-l), calc((100% - 760px) / 2));
+    padding-right: max(var(--gutter-r), calc((100% - 760px) / 2));
+  }
+  .pdfview-hint {
+    flex: 1;
+  }
+  .pdfview-save {
+    width: auto;
+    padding: 0 28px;
+  }
+}
+@media (max-width: 359px) {
+  .pdfview-zoom-label {
+    display: none;
+  }
+}
+/* Un solo momento: la hoja aparece y las páginas suben como papel. */
+@media (prefers-reduced-motion: no-preference) {
+  .pdfview:not([hidden]) {
+    animation: pdfview-in 0.2s var(--ease-out);
+  }
+  .pdfview-page {
+    animation: pdfview-page 0.42s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+  .pdfview-page:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .pdfview-page:nth-child(n + 3) {
+    animation-delay: 120ms;
+  }
+}
+@keyframes pdfview-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pdfview-page {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pdfview-top,
+  .pdfview-bottom {
+    background: rgb(var(--fondo-rgb));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 </style>
 <script>window.JARVIS_SITE = true;</script>
 </head>
@@ -3512,6 +3686,33 @@ label.row-main {
           <p class="pane-hint" id="voiceNote"></p>
         </section>
       </aside>
+
+      <!-- Vista previa del PDF (pdfview.js): las páginas tal como se guardan. -->
+      <section
+        class="pdfview"
+        id="pdfView"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pdfViewTitle"
+        aria-describedby="pdfViewInfo"
+        hidden
+      >
+        <div class="pdfview-pages" id="pdfViewPages" tabindex="-1"></div>
+        <header class="pdfview-top">
+          <button class="tool tool--icon" id="pdfViewClose" type="button" aria-label="Cerrar la vista previa"></button>
+          <div class="pdfview-heading">
+            <h2 id="pdfViewTitle">Vista previa</h2>
+            <p id="pdfViewInfo"></p>
+          </div>
+          <button class="tool" id="pdfViewZoom" type="button" aria-pressed="false">
+            <span class="pdfview-zoom-label">Ampliar</span>
+          </button>
+        </header>
+        <footer class="pdfview-bottom">
+          <p class="pdfview-hint" id="pdfViewHint">Al guardar se abre Compartir: puedes guardarlo en Archivos, mandarlo o imprimirlo.</p>
+          <button class="btn-era pdfview-save" id="pdfViewSave" type="button">Guardar PDF</button>
+        </footer>
+      </section>
 
       <section
         class="desk"
@@ -7553,6 +7754,9 @@ const ICONS = {
   heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
   swap: '<path d="M7 7.5h12l-3-3M17 16.5H5l3 3"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  zoomIn: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2M10.5 7.8v5.4M7.8 10.5h5.4"/>',
+  zoomOut: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2M7.8 10.5h5.4"/>',
+  share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H7A2.5 2.5 0 0 0 4.5 13v5A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-5A2.5 2.5 0 0 0 17 10.5h-1.5"/>',
   star: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
   starFull:
     '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor"/>',
@@ -7896,32 +8100,30 @@ function wrapCode(text, size, maxWidth) {
   return lines;
 }
 
-// ---------- Armar el PDF ----------
+// ---------- Acomodar las páginas ----------
 
-const INK = "0.055 0.078 0.188"; // azul noche de ERA
-const SOFT = "0.357 0.392 0.533"; // tenue
-const ORANGE = "0.941 0.306 0.137"; // naranja ERA
-const CODE_BG = "0.949 0.957 0.98";
-const FONT_ID = { regular: "F1", bold: "F2", mono: "F3" };
+// El acomodo se hace una sola vez y lo usan dos dibujantes: pdfBytes (el
+// archivo) y drawPdfPage (la vista previa en un canvas). Por eso la vista
+// previa es idéntica al PDF: mismos renglones y mismos cortes de página.
+// Coordenadas en puntos de PDF, con el origen abajo a la izquierda. Cada
+// página es una lista de operaciones:
+//   text  { runs: [{ codes, font, x }], y (renglón base), size, color }
+//   rule  { x1, x2, y, color, width }        línea horizontal
+//   image { index, x, y, w, h }              foto (y = borde de abajo)
+//   frame { x, y, w, h, color, width }       marco de la foto
+//   fill  { x, y, w, h, color }              fondo de código y tablas
+// Los colores van en RGB de 0 a 1.
 
-const num = (value) => (Math.round(value * 100) / 100).toString();
-
-// Bytes WinAnsi → cadena literal de PDF (solo ASCII: lo demás en octal).
-function pdfString(codes) {
-  let out = "";
-  for (const code of codes) {
-    if (code === 40 || code === 41 || code === 92) out += `\\${String.fromCharCode(code)}`;
-    else if (code < 32 || code > 126) out += `\\${code.toString(8).padStart(3, "0")}`;
-    else out += String.fromCharCode(code);
-  }
-  return `(${out})`;
-}
+const INK = [0.055, 0.078, 0.188]; // azul noche de ERA
+const SOFT = [0.357, 0.392, 0.533]; // tenue
+const ORANGE = [0.941, 0.306, 0.137]; // naranja ERA
+const CODE_BG = [0.949, 0.957, 0.98];
 
 const twoDigits = (value) => String(value).padStart(2, "0");
 const PDF_DATE = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", year: "numeric" });
 
-// `images`: [{ bytes: Uint8Array (JPEG), width, height }] de la pregunta.
-function buildPdf({ title, question = "", markdown = "", images = [], date = new Date() }) {
+// `images`: [{ width, height }] de las fotos de la pregunta (basta el tamaño).
+function layoutPdf({ title, question = "", markdown = "", images = [], date = new Date() }) {
   const { width: pageW, height: pageH, margin } = PDF_PAGE;
   const contentW = pageW - margin * 2;
   const bottom = margin + 18; // deja lugar al pie de página
@@ -7930,16 +8132,15 @@ function buildPdf({ title, question = "", markdown = "", images = [], date = new
   let y;
 
   function text(parts, x, baseline, size, color) {
-    ops.push(`BT ${color} rg`);
+    const runs = [];
     let cursor = x;
     for (const part of parts) {
-      ops.push(`/${FONT_ID[part.font]} ${num(size)} Tf 1 0 0 1 ${num(cursor)} ${num(baseline)} Tm ${pdfString(part.codes)} Tj`);
+      runs.push({ codes: part.codes, font: part.font, x: cursor });
       cursor += textWidth(part.codes, part.font, size);
     }
-    ops.push("ET");
+    ops.push({ kind: "text", runs, y: baseline, size, color });
   }
-  const rule = (x1, x2, at, color, thickness) =>
-    ops.push(`${color} RG ${num(thickness)} w ${num(x1)} ${num(at)} m ${num(x2)} ${num(at)} l S`);
+  const rule = (x1, x2, at, color, width) => ops.push({ kind: "rule", x1, x2, y: at, color, width });
 
   function newPage() {
     ops = [];
@@ -7990,8 +8191,8 @@ function buildPdf({ title, question = "", markdown = "", images = [], date = new
     const h = image.height * scale;
     ensure(h + 14);
     const x = margin + (contentW - w) / 2;
-    ops.push(`q ${num(w)} 0 0 ${num(h)} ${num(x)} ${num(y - h)} cm /Im${index + 1} Do Q`);
-    ops.push(`${SOFT} RG 0.4 w ${num(x)} ${num(y - h)} ${num(w)} ${num(h)} re S`);
+    ops.push({ kind: "image", index, x, y: y - h, w, h });
+    ops.push({ kind: "frame", x, y: y - h, w, h, color: SOFT, width: 0.4 });
     y -= h + 14;
   });
   if (images.length || question.trim()) {
@@ -8030,20 +8231,75 @@ function buildPdf({ title, question = "", markdown = "", images = [], date = new
       const size = 9.5;
       const leading = 13;
       y -= 4;
-      rows.forEach((row, rowIndex) => {
+      for (const row of rows)
         for (const codes of wrapCode(row, size, contentW - 20)) {
           ensure(leading);
-          ops.push(`${CODE_BG} rg ${num(margin)} ${num(y - leading)} ${num(contentW)} ${num(leading)} re f`);
-          const font = block.type === "table" && rowIndex === 0 ? "bold" : "mono";
-          text([{ codes, font: font === "bold" ? "mono" : font }], margin + 10, y - leading + 3.5, size, INK);
+          ops.push({ kind: "fill", x: margin, y: y - leading, w: contentW, h: leading, color: CODE_BG });
+          text([{ codes, font: "mono" }], margin + 10, y - leading + 3.5, size, INK);
           y -= leading;
         }
-      });
       y -= 10;
     }
   }
 
-  // ---- Bytes ----
+  // Pie de página: «página 1 de 3».
+  pages.forEach((pageOps, index) => {
+    ops = pageOps;
+    const foot = winAnsi(`página ${index + 1} de ${pages.length}`);
+    text([{ codes: foot, font: "regular" }], pageW - margin - textWidth(foot, "regular", 8.5), margin - 22, 8.5, SOFT);
+  });
+
+  return {
+    width: pageW,
+    height: pageH,
+    title,
+    date,
+    pages,
+    images: images.map(({ width, height }) => ({ width, height })),
+  };
+}
+
+// ---------- El archivo PDF ----------
+
+const FONT_ID = { regular: "F1", bold: "F2", mono: "F3" };
+const num = (value) => (Math.round(value * 100) / 100).toString();
+const pdfColor = (color) => color.join(" ");
+
+// Bytes WinAnsi → cadena literal de PDF (solo ASCII: lo demás en octal).
+function pdfString(codes) {
+  let out = "";
+  for (const code of codes) {
+    if (code === 40 || code === 41 || code === 92) out += `\\${String.fromCharCode(code)}`;
+    else if (code < 32 || code > 126) out += `\\${code.toString(8).padStart(3, "0")}`;
+    else out += String.fromCharCode(code);
+  }
+  return `(${out})`;
+}
+
+function contentStream(ops) {
+  const out = [];
+  for (const op of ops) {
+    if (op.kind === "text") {
+      out.push(`BT ${pdfColor(op.color)} rg`);
+      for (const run of op.runs)
+        out.push(`/${FONT_ID[run.font]} ${num(op.size)} Tf 1 0 0 1 ${num(run.x)} ${num(op.y)} Tm ${pdfString(run.codes)} Tj`);
+      out.push("ET");
+    } else if (op.kind === "rule")
+      out.push(`${pdfColor(op.color)} RG ${num(op.width)} w ${num(op.x1)} ${num(op.y)} m ${num(op.x2)} ${num(op.y)} l S`);
+    else if (op.kind === "image")
+      out.push(`q ${num(op.w)} 0 0 ${num(op.h)} ${num(op.x)} ${num(op.y)} cm /Im${op.index + 1} Do Q`);
+    else if (op.kind === "frame")
+      out.push(`${pdfColor(op.color)} RG ${num(op.width)} w ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re S`);
+    else if (op.kind === "fill")
+      out.push(`${pdfColor(op.color)} rg ${num(op.x)} ${num(op.y)} ${num(op.w)} ${num(op.h)} re f`);
+  }
+  return out.join("\n");
+}
+
+// Acomodo → bytes del PDF. `images`: [{ bytes: Uint8Array (JPEG), width, height }],
+// en el mismo orden que se acomodaron.
+function pdfBytes(layout, images = []) {
+  const { width: pageW, height: pageH, title, date, pages } = layout;
   const encoder = new TextEncoder();
   const chunks = [];
   let offset = 0;
@@ -8087,15 +8343,11 @@ function buildPdf({ title, question = "", markdown = "", images = [], date = new
     ? ` /XObject << ${imageIds.map((id, index) => `/Im${index + 1} ${id} 0 R`).join(" ")} >>`
     : "";
   pages.forEach((pageOps, index) => {
-    // Pie de página: «página 1 de 3».
-    ops = pageOps;
-    const foot = winAnsi(`página ${index + 1} de ${pages.length}`);
-    text([{ codes: foot, font: "regular" }], pageW - margin - textWidth(foot, "regular", 8.5), margin - 22, 8.5, SOFT);
     object(
       pageIds[index],
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(pageW)} ${num(pageH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >>${xobjects} >> /Contents ${pageIds[index] + 1} 0 R >>`,
     );
-    stream(pageIds[index] + 1, "", encoder.encode(pageOps.join("\n")));
+    stream(pageIds[index] + 1, "", encoder.encode(contentStream(pageOps)));
   });
   const total = firstPage + pages.length * 2;
   const xref = offset;
@@ -8110,6 +8362,88 @@ function buildPdf({ title, question = "", markdown = "", images = [], date = new
     at += chunk.length;
   }
   return out;
+}
+
+// Atajo: acomodar y escribir de una vez.
+function buildPdf(options) {
+  return pdfBytes(layoutPdf(options), options.images ?? []);
+}
+
+// ---------- La vista previa (canvas) ----------
+
+// Del 0x80 al 0x9f WinAnsi no es Latin-1: de vuelta a su carácter.
+const WIN_ANSI_BACK = new Map(
+  [...WIN_ANSI_EXTRA].filter(([, code]) => code >= 0x80 && code <= 0x9f).map(([char, code]) => [code, char]),
+);
+function winAnsiText(codes) {
+  return codes.map((code) => WIN_ANSI_BACK.get(code) ?? String.fromCharCode(code)).join("");
+}
+
+// Las mismas fuentes que usa el lector de PDF: Helvetica en el iPhone y el
+// Mac; Arial o Liberation Sans (mismas medidas) en lo demás. Ojo: Helvetica
+// Neue NO, tiene otros anchos.
+const CANVAS_FONTS = {
+  regular: 'Helvetica, Arial, "Liberation Sans", sans-serif',
+  bold: 'Helvetica, Arial, "Liberation Sans", sans-serif',
+  mono: 'Courier, "Courier New", "Liberation Mono", monospace',
+};
+const cssColor = (color) => `rgb(${color.map((part) => Math.round(part * 255)).join(" ")})`;
+
+// Dibuja la página `index` en un contexto 2D. `scale`: píxeles por punto.
+// `images`: lo que acepta drawImage (ImageBitmap, <img>…), en el orden del
+// acomodo; si falta una foto se dibuja su lugar en gris.
+function drawPdfPage(context, layout, index, scale = 1, images = []) {
+  const top = layout.height; // el canvas cuenta desde arriba; el PDF, desde abajo
+  context.save();
+  context.scale(scale, scale);
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, layout.width, layout.height);
+  if ("fontKerning" in context) context.fontKerning = "none"; // el PDF no ajusta pares
+  context.textBaseline = "alphabetic";
+  for (const op of layout.pages[index] ?? []) {
+    if (op.kind === "text") {
+      context.fillStyle = cssColor(op.color);
+      for (const run of op.runs) {
+        if (!run.codes.length) continue;
+        context.font = `${run.font === "bold" ? "bold " : ""}${op.size}px ${CANVAS_FONTS[run.font] ?? CANVAS_FONTS.regular}`;
+        const label = winAnsiText(run.codes);
+        // Si el aparato no tiene una letra con las medidas de Helvetica, el
+        // trozo se estira o encoge un poco para ocupar justo lo que ocupa en
+        // el PDF; si no, el siguiente trozo (una negrita) se le encimaría.
+        const wanted = textWidth(run.codes, run.font, op.size);
+        const measured = context.measureText?.(label).width ?? wanted;
+        if (measured > 0 && Math.abs(measured - wanted) > 0.05) {
+          context.save();
+          context.translate(run.x, top - op.y);
+          context.scale(wanted / measured, 1);
+          context.fillText(label, 0, 0);
+          context.restore();
+        } else context.fillText(label, run.x, top - op.y);
+      }
+    } else if (op.kind === "rule") {
+      context.strokeStyle = cssColor(op.color);
+      context.lineWidth = op.width;
+      context.beginPath();
+      context.moveTo(op.x1, top - op.y);
+      context.lineTo(op.x2, top - op.y);
+      context.stroke();
+    } else if (op.kind === "image") {
+      const image = images[op.index];
+      if (image) context.drawImage(image, op.x, top - op.y - op.h, op.w, op.h);
+      else {
+        context.fillStyle = cssColor(CODE_BG);
+        context.fillRect(op.x, top - op.y - op.h, op.w, op.h);
+      }
+    } else if (op.kind === "frame") {
+      context.strokeStyle = cssColor(op.color);
+      context.lineWidth = op.width;
+      context.strokeRect(op.x, top - op.y - op.h, op.w, op.h);
+    } else if (op.kind === "fill") {
+      context.fillStyle = cssColor(op.color);
+      context.fillRect(op.x, top - op.y - op.h, op.w, op.h);
+    }
+  }
+  context.restore();
 }
 
 // «ERA - Fracciones.pdf»: sin caracteres que los sistemas de archivos rechazan.
@@ -8130,6 +8464,164 @@ function pdfTitle(markdown, question = "") {
   const asked = String(question).replace(/\s+/g, " ").trim();
   if (asked) return asked.length > 70 ? `${asked.slice(0, 67).trim()}…` : asked;
   return "Respuesta de ERA";
+}
+
+// ---- public/pdfview.js ----
+// Vista previa del PDF antes de guardarlo: una hoja a pantalla completa con
+// las páginas dibujadas en canvas. Usa el mismo acomodo que el archivo
+// (layoutPdf en pdf.js), así que lo que se ve es exactamente lo que se
+// guarda. Las páginas son papel blanco también en modo noche.
+
+
+
+// Ancho máximo de una página en pantalla (px de CSS) y de su canvas en
+// píxeles reales: el iPhone tiene poca memoria para canvas grandes.
+const PREVIEW_MAX_WIDTH = 760;
+const PREVIEW_MAX_PIXELS = 1800;
+const PREVIEW_ZOOM = 2;
+
+// `save(job)`: guarda el PDF (app.js avisa cómo le fue) y devuelve true si
+// quedó guardado. `onOpenChange(isOpen)`: para dejar inerte lo de atrás.
+function createPdfView({ save, onOpenChange }) {
+  const view = $("#pdfView");
+  const scroller = $("#pdfViewPages");
+  const top = $(".pdfview-top", view);
+  const bottom = $(".pdfview-bottom", view);
+  const info = $("#pdfViewInfo");
+  const zoomButton = $("#pdfViewZoom");
+  const saveButton = $("#pdfViewSave");
+  let current = null; // { layout, bytes, filename, images, trigger }
+  let canvases = [];
+  let zoomed = false;
+  let paintedWidth = 0;
+
+  $("#pdfViewClose").innerHTML = icon("close");
+  saveButton.insertAdjacentHTML("afterbegin", icon("share"));
+  // «Compartir» solo existe en el iPhone y el iPad; en la computadora se descarga.
+  $("#pdfViewHint").hidden = !(navigator.maxTouchPoints > 0);
+
+  function renderZoom() {
+    zoomButton.setAttribute("aria-pressed", String(zoomed));
+    zoomButton.innerHTML = `${icon(zoomed ? "zoomOut" : "zoomIn")}<span class="pdfview-zoom-label">${zoomed ? "Ajustar" : "Ampliar"}</span>`;
+  }
+
+  // Las páginas pasan por debajo de las barras: el relleno las respeta.
+  function measureBars() {
+    view.style.setProperty("--pv-top", `${Math.round(top.offsetHeight)}px`);
+    view.style.setProperty("--pv-bottom", `${Math.round(bottom.offsetHeight)}px`);
+  }
+
+  // Pinta las páginas al ancho que cabe (o al doble si está ampliada).
+  function paint(force = false) {
+    if (!current) return;
+    const style = getComputedStyle(scroller);
+    const room = scroller.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const fit = Math.max(200, Math.min(PREVIEW_MAX_WIDTH, Math.floor(room)));
+    const width = Math.round(fit * (zoomed ? PREVIEW_ZOOM : 1));
+    if (!force && width === paintedWidth) return;
+    paintedWidth = width;
+    const { layout, images } = current;
+    const height = Math.round((width * layout.height) / layout.width);
+    const pixels = Math.min(PREVIEW_MAX_PIXELS, Math.round(width * Math.min(globalThis.devicePixelRatio || 1, 3)));
+    for (const [index, canvas] of canvases.entries()) {
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      canvas.width = pixels;
+      canvas.height = Math.round((pixels * layout.height) / layout.width);
+      const context = canvas.getContext("2d");
+      if (context) drawPdfPage(context, layout, index, pixels / layout.width, images);
+    }
+  }
+
+  function open({ layout, bytes, filename, images = [], trigger = null }) {
+    if (current) close();
+    current = { layout, bytes, filename, images, trigger };
+    zoomed = false;
+    renderZoom();
+    const total = layout.pages.length;
+    // El nombre se recorta si no cabe; las páginas siempre se ven.
+    info.replaceChildren(
+      el("span", { class: "pdfview-name", text: filename }),
+      el("span", { class: "pdfview-count", text: ` · ${total === 1 ? "1 página" : `${total} páginas`}` }),
+    );
+    canvases = layout.pages.map((_, index) =>
+      el("canvas", { role: "img", "aria-label": `Página ${index + 1} de ${total}` }),
+    );
+    scroller.replaceChildren(...canvases.map((canvas) => el("figure", { class: "pdfview-page" }, canvas)));
+    view.hidden = false;
+    onOpenChange?.(true);
+    measureBars();
+    paint(true);
+    scroller.scrollTo(0, 0);
+    saveButton.disabled = false;
+    saveButton.focus({ preventScroll: true });
+  }
+
+  function close() {
+    if (!current) return;
+    const { images, trigger } = current;
+    current = null;
+    // Soltar los canvas a mano: Safari tarda en liberar su memoria.
+    for (const canvas of canvases) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+    canvases = [];
+    paintedWidth = 0;
+    scroller.replaceChildren();
+    for (const image of images) image?.close?.();
+    view.hidden = true;
+    onOpenChange?.(false);
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+  }
+
+  // Ampliar o ajustar sin perder el lugar donde iba leyendo.
+  zoomButton.addEventListener("click", () => {
+    if (!current) return;
+    const along = scroller.scrollHeight > scroller.clientHeight ? scroller.scrollTop / scroller.scrollHeight : 0;
+    zoomed = !zoomed;
+    renderZoom();
+    paint(true);
+    scroller.scrollTop = along * scroller.scrollHeight;
+    scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+  });
+
+  // La llamada a guardar sale directo del toque (el iPhone lo exige para
+  // abrir Compartir).
+  saveButton.addEventListener("click", async () => {
+    if (!current || saveButton.disabled) return;
+    const job = current;
+    saveButton.disabled = true;
+    const saved = await save(job);
+    if (current !== job) return;
+    saveButton.disabled = false;
+    if (saved) close();
+  });
+
+  $("#pdfViewClose").addEventListener("click", close);
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  });
+
+  if (globalThis.ResizeObserver) {
+    const observer = new ResizeObserver(() => {
+      if (!current) return;
+      measureBars();
+      paint(); // al girar el iPad: repinta solo si cambió el ancho
+    });
+    for (const node of [top, bottom, scroller]) observer.observe(node);
+  }
+
+  return {
+    open,
+    close,
+    get isOpen() {
+      return Boolean(current);
+    },
+  };
 }
 
 // ---- public/chat.js ----
@@ -11625,6 +12117,7 @@ function setupHandsFree({ talk, speech, toast, skip }) {
 
 
 
+
 const INPUT_MAX_HEIGHT = 132;
 // Tras callar, Jarvis espera un instante antes de volver a escuchar: así no
 // toma como mensaje el final de su propia voz.
@@ -12126,6 +12619,16 @@ const desk = createDeskView({
   },
 });
 
+// Vista previa del PDF (pdfview.js): también tapa la app mientras se ve.
+const pdfView = createPdfView({
+  save: savePdfFile,
+  onOpenChange(isOpen) {
+    panels.close();
+    $("#shell").inert = isOpen;
+    $("#side").inert = isOpen;
+  },
+});
+
 // ---------- Caja de texto ----------
 
 function fitInput() {
@@ -12197,7 +12700,7 @@ function onLogClick(event) {
   else if (button.dataset.act === "speak")
     state.voice.speech?.toggle(message.id, message.content);
   else if (button.dataset.act === "retry") retry(message);
-  else if (button.dataset.act === "pdf") savePdf(button, message);
+  else if (button.dataset.act === "pdf") previewPdf(button, message);
 }
 
 // ---------- Fotos (para que ERA vea la tarea) y PDF ----------
@@ -12291,12 +12794,13 @@ const DOWNLOAD_ERRORS = {
   too_large: "El PDF quedó demasiado grande. Prueba con menos fotos.",
 };
 
-async function savePdf(button, message) {
-  const downloads = state.downloads;
-  if (!downloads || button.disabled) return;
+// «PDF» bajo una respuesta: arma el PDF y lo enseña antes de guardarlo.
+async function previewPdf(button, message) {
+  if (!state.downloads || button.disabled) return;
   const question = questionFor(message);
   button.disabled = true;
   button.textContent = "Armando PDF…";
+  const bitmaps = [];
   try {
     const photos = [];
     for (const photo of Array.isArray(question?.images) ? question.images : [])
@@ -12304,25 +12808,45 @@ async function savePdf(button, message) {
         const jpeg = await toJpeg(photo.blob, 1600);
         photos.push({ ...jpeg, bytes: new Uint8Array(await jpeg.blob.arrayBuffer()) });
       }
+    // La vista previa enseña la misma foto (ya en JPEG) que va dentro del PDF.
+    for (const photo of photos) bitmaps.push(await createImageBitmap(photo.blob).catch(() => null));
     const title = pdfTitle(message.content, question?.content);
-    const bytes = buildPdf({
+    const layout = layoutPdf({
       title,
       question: question?.content ?? "",
       markdown: message.content,
       images: photos,
       date: new Date(),
     });
-    await downloads.save({
+    pdfView.open({
+      layout,
+      bytes: pdfBytes(layout, photos),
       filename: pdfFilename(title),
-      data: new Blob([bytes], { type: "application/pdf" }),
+      images: bitmaps,
+      trigger: button,
     });
-    toast.show("PDF listo.");
-  } catch (error) {
-    if (error?.code !== "declined")
-      toast.show(DOWNLOAD_ERRORS[error?.code] ?? "No se pudo guardar el PDF. Intenta otra vez.");
+  } catch {
+    for (const bitmap of bitmaps) bitmap?.close?.();
+    toast.show("No se pudo armar el PDF. Intenta otra vez.");
   } finally {
     button.disabled = false;
     button.textContent = "PDF";
+  }
+}
+
+// «Guardar PDF» en la vista previa. Devuelve true si quedó guardado.
+async function savePdfFile({ filename, bytes }) {
+  try {
+    await state.downloads.save({
+      filename,
+      data: new Blob([bytes], { type: "application/pdf" }),
+    });
+    toast.show("PDF listo.");
+    return true;
+  } catch (error) {
+    if (error?.code !== "declined")
+      toast.show(DOWNLOAD_ERRORS[error?.code] ?? "No se pudo guardar el PDF. Intenta otra vez.");
+    return false;
   }
 }
 

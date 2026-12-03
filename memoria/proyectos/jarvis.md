@@ -44,6 +44,13 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: vista previa del PDF en DEV (versión 14), pedido de Emilio.
+  - «PDF» abre una hoja con las páginas tal cual; desde ahí «Guardar PDF».
+  - La vista previa usa el mismo acomodo que el archivo (`layoutPdf`), así
+    que no puede salir distinta. Se comparó contra poppler: mismos renglones
+    y cortes de página.
+  - Se descartó enseñar el PDF en un `<iframe>`: dentro del artifact Chrome lo
+    bloquea y el iPhone solo enseña la primera página.
 - 2026-12-03: fotos y PDF en DEV (versión 13), pedido de Emilio para sus
   tareas.
   - Botón de foto en el dock (`sample` con imágenes); las fotos van solo con

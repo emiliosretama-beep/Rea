@@ -362,6 +362,33 @@
         </section>
       </aside>
 
+      <!-- Vista previa del PDF (pdfview.js): las páginas tal como se guardan. -->
+      <section
+        class="pdfview"
+        id="pdfView"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pdfViewTitle"
+        aria-describedby="pdfViewInfo"
+        hidden
+      >
+        <div class="pdfview-pages" id="pdfViewPages" tabindex="-1"></div>
+        <header class="pdfview-top">
+          <button class="tool tool--icon" id="pdfViewClose" type="button" aria-label="Cerrar la vista previa"></button>
+          <div class="pdfview-heading">
+            <h2 id="pdfViewTitle">Vista previa</h2>
+            <p id="pdfViewInfo"></p>
+          </div>
+          <button class="tool" id="pdfViewZoom" type="button" aria-pressed="false">
+            <span class="pdfview-zoom-label">Ampliar</span>
+          </button>
+        </header>
+        <footer class="pdfview-bottom">
+          <p class="pdfview-hint" id="pdfViewHint">Al guardar se abre Compartir: puedes guardarlo en Archivos, mandarlo o imprimirlo.</p>
+          <button class="btn-era pdfview-save" id="pdfViewSave" type="button">Guardar PDF</button>
+        </footer>
+      </section>
+
       <section
         class="desk"
         id="desk"

@@ -3169,3 +3169,177 @@ label.row-main {
   font-size: 12.5px;
   color: var(--tenue);
 }
+
+/* ---------- Vista previa del PDF (pdfview.js) ---------- */
+
+/* Hoja a pantalla completa. Las páginas corren por debajo de dos barras de
+   vidrio (como Archivos en el iPhone) y son papel blanco también de noche:
+   así se ve el PDF que se va a guardar. */
+.pdfview {
+  position: fixed;
+  inset: 0;
+  z-index: 26; /* sobre el escritorio (25), bajo el aviso flotante (30) */
+  background: var(--atmosfera);
+}
+.pdfview[hidden] {
+  display: none;
+}
+.pdfview-pages {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--pv-top, 72px) + 20px) var(--gutter-r) calc(var(--pv-bottom, 120px) + 20px)
+    var(--gutter-l);
+}
+.pdfview-pages:focus {
+  outline: none;
+}
+/* Ampliada, la página es más ancha que la pantalla: margen automático = 0
+   y se recorre de lado. */
+.pdfview-page {
+  width: max-content;
+  margin: 0 auto 20px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(14, 20, 48, 0.1),
+    0 16px 36px -14px rgba(14, 20, 48, 0.38);
+}
+.pdfview-page:last-child {
+  margin-bottom: 0;
+}
+.pdfview-page canvas {
+  display: block;
+  border-radius: 3px;
+}
+.pdfview-top,
+.pdfview-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(var(--fondo-rgb), 0.74);
+  -webkit-backdrop-filter: var(--vidrio-filtro);
+  backdrop-filter: var(--vidrio-filtro);
+}
+.pdfview-top {
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter-r) 10px var(--gutter-l);
+  border-bottom: 1px solid var(--borde);
+}
+.pdfview-heading {
+  flex: 1;
+  min-width: 0;
+}
+.pdfview-heading h2 {
+  margin: 0;
+  font: 600 17px/1.2 var(--f-display);
+}
+.pdfview-heading p {
+  margin: 3px 0 0;
+  display: flex;
+  color: var(--tenue);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.pdfview-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pdfview-count {
+  flex: none;
+}
+.pdfview-top .tool:not(.tool--icon) {
+  padding: 0 14px;
+}
+.pdfview-bottom {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px var(--gutter-r) calc(12px + env(safe-area-inset-bottom, 0px)) var(--gutter-l);
+  border-top: 1px solid var(--borde);
+}
+.pdfview-hint {
+  margin: 0;
+  color: var(--tenue);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+/* La acción principal, ancha y al alcance del pulgar. */
+.pdfview-save {
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  display: inline-flex;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.pdfview-save .icon {
+  width: 20px;
+  height: 20px;
+}
+/* En pantallas anchas la barra se alinea con la hoja: el texto empieza
+   donde empieza la página y el botón termina donde termina. */
+@media (min-width: 640px) {
+  .pdfview-bottom {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    padding-left: max(var(--gutter-l), calc((100% - 760px) / 2));
+    padding-right: max(var(--gutter-r), calc((100% - 760px) / 2));
+  }
+  .pdfview-hint {
+    flex: 1;
+  }
+  .pdfview-save {
+    width: auto;
+    padding: 0 28px;
+  }
+}
+@media (max-width: 359px) {
+  .pdfview-zoom-label {
+    display: none;
+  }
+}
+/* Un solo momento: la hoja aparece y las páginas suben como papel. */
+@media (prefers-reduced-motion: no-preference) {
+  .pdfview:not([hidden]) {
+    animation: pdfview-in 0.2s var(--ease-out);
+  }
+  .pdfview-page {
+    animation: pdfview-page 0.42s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+  .pdfview-page:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .pdfview-page:nth-child(n + 3) {
+    animation-delay: 120ms;
+  }
+}
+@keyframes pdfview-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pdfview-page {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pdfview-top,
+  .pdfview-bottom {
+    background: rgb(var(--fondo-rgb));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

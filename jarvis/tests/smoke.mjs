@@ -19,7 +19,10 @@ await mkdir(shots, { recursive: true });
 const browser = await launch();
 const results = [];
 
+// JARVIS_ONLY=pdf corre solo los escenarios cuyo nombre coincide.
+const only = process.env.JARVIS_ONLY ? new RegExp(process.env.JARVIS_ONLY) : null;
 async function scenario(name, options, run) {
+  if (only && !only.test(name)) return;
   const { page, context, errors } = await browser.open(options);
   const shot = (file) => page.screenshot({ path: join(shots, `${file}.png`) });
   try {
@@ -1227,9 +1230,74 @@ await scenario("fotos-pdf-390", { ...PHONE, fake: {} }, async (page, shot) => {
   );
   assert.equal(await count(page, ".msg--user .msg-photos img"), 2);
   assert.ok(await page.isHidden("#attachments"));
-  // PDF de la respuesta, con las dos fotos dentro.
+  // «PDF» abre primero la vista previa: las páginas tal como se guardan.
   await page.click('.msg--assistant [data-act="pdf"]');
+  await page.waitForSelector("#pdfView:not([hidden]) .pdfview-page canvas");
+  assert.equal(await page.evaluate(() => window.__fakeDownloads?.length ?? 0), 0, "aún no se guarda");
+  const preview = await page.evaluate(() => {
+    const canvases = [...document.querySelectorAll("#pdfViewPages canvas")];
+    // ¿Hay tinta en la página? (no solo papel blanco)
+    const inked = canvases.map((canvas) => {
+      const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let dark = 0;
+      for (let i = 0; i < data.length; i += 16) if (data[i] < 120) dark++;
+      return dark;
+    });
+    // offsetWidth/offsetLeft: sin la escala de la animación de entrada.
+    const sheet = document.querySelector(".pdfview-page");
+    const scroller = document.querySelector("#pdfViewPages");
+    return {
+      pages: canvases.length,
+      labels: canvases.map((canvas) => canvas.getAttribute("aria-label")),
+      inked,
+      width: sheet.offsetWidth,
+      fits: sheet.offsetLeft >= 0 && sheet.offsetLeft + sheet.offsetWidth <= scroller.clientWidth,
+      info: document.querySelector("#pdfViewInfo").textContent,
+      focus: document.activeElement?.id,
+      shellInert: document.querySelector("#shell").inert,
+      pixels: canvases[0].width,
+    };
+  });
+  assert.ok(preview.pages >= 1);
+  assert.equal(preview.labels[0], `Página 1 de ${preview.pages}`);
+  assert.ok(preview.inked.every((dark) => dark > 50), `páginas con tinta: ${preview.inked}`);
+  assert.ok(preview.fits, "la página cabe a lo ancho");
+  assert.equal(
+    preview.info,
+    `ERA - Ejercicio de la foto.pdf · ${preview.pages === 1 ? "1 página" : `${preview.pages} páginas`}`,
+  );
+  assert.equal(preview.focus, "pdfViewSave");
+  assert.ok(preview.shellInert, "lo de atrás no se toca");
+  assert.ok(preview.pixels <= 1800);
+  assert.deepEqual(await smallTargets(page), []);
+  await calm(page);
+  await shot("40-pdf-vista-390");
+  // Ampliar: la página crece al doble y se recorre de lado; Ajustar la regresa.
+  await page.click("#pdfViewZoom");
+  assert.equal(await page.getAttribute("#pdfViewZoom", "aria-pressed"), "true");
+  const zoomed = await page.evaluate(() => document.querySelector(".pdfview-page").offsetWidth);
+  assert.equal(zoomed, preview.width * 2);
+  assert.ok(await page.evaluate(() => {
+    const scroller = document.querySelector("#pdfViewPages");
+    return scroller.scrollWidth > scroller.clientWidth;
+  }));
+  await calm(page);
+  await shot("41-pdf-ampliado-390");
+  await page.click("#pdfViewZoom");
+  assert.equal(await page.evaluate(() => document.querySelector(".pdfview-page").offsetWidth), preview.width);
+  // Escape cierra sin guardar y el foco vuelve al botón «PDF».
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#pdfView", { state: "hidden" });
+  assert.equal(await page.evaluate(() => window.__fakeDownloads?.length ?? 0), 0);
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset.act), "pdf");
+  assert.ok(!(await page.evaluate(() => document.querySelector("#shell").inert)));
+  assert.equal(await count(page, "#pdfViewPages canvas"), 0, "los canvas se sueltan al cerrar");
+  // Otra vez, y ahora sí se guarda desde la vista previa.
+  await page.click('.msg--assistant [data-act="pdf"]');
+  await page.waitForSelector("#pdfView:not([hidden]) .pdfview-page canvas");
+  await page.click("#pdfViewSave");
   await page.waitForFunction(() => window.__fakeDownloads?.length === 1);
+  await page.waitForSelector("#pdfView", { state: "hidden" });
   const file = await page.evaluate(() => window.__fakeDownloads[0]);
   assert.equal(file.filename, "ERA - Ejercicio de la foto.pdf");
   assert.ok(file.text.startsWith("%PDF-1.4"));
@@ -1237,8 +1305,6 @@ await scenario("fotos-pdf-390", { ...PHONE, fake: {} }, async (page, shot) => {
   // El título no se repite: una vez como título del PDF y ya.
   assert.equal(file.text.match(/\(Ejercicio de la foto\) Tj/g).length, 1);
   await toastSays(page, /PDF listo/);
-  await calm(page);
-  await shot("40-pdf-390");
   // La pregunta siguiente ya no manda fotos, pero ERA sabe que existieron.
   await say(page, "y si fuera 1/4 + 1/3?");
   await settled(page);
@@ -1253,6 +1319,53 @@ await scenario("fotos-pdf-390", { ...PHONE, fake: {} }, async (page, shot) => {
   await online(page);
   assert.equal(await text(page, ".msg--user .msg-photos-note"), "Mandaste 2 fotos");
 });
+
+// Vista previa a 360 px de noche y en iPad horizontal: nada se encima, el
+// papel sigue blanco y el botón de guardar queda a mano.
+for (const [name, size] of [
+  ["pdf-vista-noche-360", { ...SMALL, fake: {} }],
+  ["pdf-vista-ipad", { width: 1180, height: 820, mobile: true, scale: 2, fake: {} }],
+]) {
+  await scenario(name, size, async (page, shot) => {
+    await online(page);
+    if (name.includes("noche")) await page.click("#temaToggle");
+    await page.waitForSelector("#attach:not([hidden])");
+    await page.setInputFiles("#attachInput", [photoFile("tarea.png")]);
+    await page.waitForSelector("#attachments li");
+    await page.click("#send");
+    await settled(page);
+    await page.click('.msg--assistant [data-act="pdf"]');
+    await page.waitForSelector("#pdfView:not([hidden]) .pdfview-page canvas");
+    await calm(page);
+    const look = await page.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const heading = box(".pdfview-heading");
+      const close = box("#pdfViewClose");
+      const zoom = box("#pdfViewZoom");
+      const sheet = document.querySelector(".pdfview-page");
+      const canvas = sheet.querySelector("canvas");
+      const corner = canvas.getContext("2d").getImageData(4, 4, 1, 1).data;
+      return {
+        clear: close.right <= heading.left && heading.right <= zoom.left,
+        count: getComputedStyle(document.querySelector(".pdfview-count")).display !== "none" &&
+          box(".pdfview-count").right <= zoom.left,
+        paper: [...corner.slice(0, 3)],
+        save: box("#pdfViewSave"),
+        bottom: box(".pdfview-bottom"),
+        fits: sheet.offsetLeft >= 0 && sheet.offsetLeft + sheet.offsetWidth <= document.querySelector("#pdfViewPages").clientWidth,
+        width: sheet.offsetWidth,
+      };
+    });
+    assert.ok(look.clear, "el título no se encima con los botones");
+    assert.ok(look.count, "se ve cuántas páginas son");
+    assert.deepEqual(look.paper, [255, 255, 255], "la página es blanca también de noche");
+    assert.ok(look.fits);
+    assert.ok(look.save.bottom <= look.bottom.bottom && look.save.height >= 48);
+    if (name.includes("ipad")) assert.ok(look.width <= 760, "en iPad la página no crece de más");
+    assert.deepEqual(await smallTargets(page), []);
+    await shot(name);
+  });
+}
 
 // Donde la vista no deja mandar fotos ni guardar archivos, no hay botones.
 await scenario(

@@ -35,6 +35,7 @@ const MODULES = [
   "public/ui.js",
   "public/tema.js",
   "public/pdf.js",
+  "public/pdfview.js",
   "public/chat.js",
   "public/panels.js",
   "public/mandopanel.js",
