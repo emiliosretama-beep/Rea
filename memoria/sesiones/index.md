@@ -2,6 +2,7 @@
 
 Bitácora de chats, la más nueva arriba. La skill `relevo` añade las entradas.
 
+- [[sesiones/2026-12-03-era-panel]]: ERA DEV con página Panel (agenda, alertas de Claude Code y Spotify).
 - [[sesiones/2026-12-02-web-pro-empresas-v2]]: skill web-pro-empresas v2 (anti-IA, pulido táctil, dirección de arte, Playwright).
 - [[sesiones/2026-12-02-agentic-os]]: creación del Agentic OS (memoria, regla, relevo, panel).
 

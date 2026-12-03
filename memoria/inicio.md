@@ -17,7 +17,7 @@ nota y la del proyecto en cuestión, y termina actualizándolas (ver [[como-func
 | [[tycoon-city-3d]] | Juego (ERAGames) | En desarrollo (3D DEV, 2D estable) |
 | [[eragames-web]] | Web del estudio | Borrador en rama |
 | [[era-studio]] | Constructor de webs (negocio) | Activo, versión online publicada |
-| [[jarvis|ERA (asistente)]] | Asistente, centro de mando y escritorio | Definitiva publicada |
+| [[jarvis|ERA (asistente)]] | Asistente, centro de mando y escritorio | Definitiva publicada; Panel en DEV |
 | [[era-factory]] | Fábrica de canales de YouTube | Estable v1.1.0 |
 | [[lecciones-claude-101]] | Videos para aprender | Lección 1 terminada |
 | [[rea]] | Herramienta (copia de morluto/rea) | ❓ por confirmar uso |
