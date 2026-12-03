@@ -61,6 +61,21 @@ export function eventLabel(event) {
   return `${day}${event.time ? `, ${event.time}` : ""} · ${event.text}`;
 }
 
+// «Hoy · 17:30», «Mañana», «Sáb 5 de dic · 9:00»: cuándo, visto desde `now`.
+export function eventWhen(event, now) {
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const date = parseDateKey(event.date);
+  const day =
+    event.date === dateKey(now)
+      ? "Hoy"
+      : event.date === dateKey(tomorrow)
+        ? "Mañana"
+        : date
+          ? EVENT_DAY.format(date).replace(/^./, (first) => first.toUpperCase())
+          : event.date;
+  return event.time ? `${day} · ${event.time}` : day;
+}
+
 // Las semanas de un mes para el calendario, de lunes a domingo. Cada día:
 // { key, day, inMonth }. Entre 4 y 6 semanas, sin filas sobrantes.
 export function monthGrid(year, month) {

@@ -332,9 +332,10 @@ async function seedProjects(page) {
 await scenario("mando-390", { ...PHONE, fake: {} }, async (page, shot) => {
   await online(page);
   await seedProjects(page);
-  // El foco del día aparece bajo el saludo y abre el panel.
+  // El foco del día aparece en el tablero del inicio y abre el panel.
   await page.waitForSelector("#focusLine:not([hidden])");
-  assert.match(await text(page, "#focusLine"), /ERA Studio · Probar el Inspector/);
+  assert.equal(await text(page, "#focusLineText"), "ERA Studio");
+  assert.equal(await text(page, "#focusLineNext"), "Probar el Inspector en iPad");
   await page.click("#focusLine");
   await page.waitForSelector("#paneMando .proj");
   assert.equal(await count(page, "#projectList .proj"), 2);
@@ -1082,6 +1083,40 @@ for (const [width, dev] of [[390, true], [360, true], [390, false]]) {
     },
   );
 }
+
+// El tablero del inicio: datos reales de la agenda y los avisos; tocarlos
+// abre el escritorio directo en el Panel.
+await scenario("tablero-390", { ...PHONE, fake: {} }, async (page, shot) => {
+  await online(page);
+  assert.equal(await text(page, "#agendaValue"), "Libre");
+  assert.equal(await text(page, "#avisosValue"), "Sin avisos");
+  assert.ok(await page.isHidden("#focusLine"), "sin foco no se enseña");
+  await page.evaluate(async () => {
+    const db = await window.claude.use("db");
+    const root = db.collection("data/users/u_fake1").doc("jarvis");
+    const day = new Date();
+    day.setDate(day.getDate() + 1);
+    const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+    await root.collection("agenda").doc("e1").set({ date: key, time: "09:15", text: "Examen de mate", createdAt: 1 });
+    await root.collection("avisos").doc("a1").set({
+      estado: "necesita",
+      titulo: "ERA Studio",
+      texto: "¿Qué color uso?",
+      creadoEn: new Date().toISOString(),
+    });
+  });
+  await page.waitForFunction(() => document.querySelector("#agendaValue").textContent === "Examen de mate");
+  assert.equal(await text(page, "#agendaSub"), "Mañana · 09:15");
+  await page.waitForFunction(() => document.querySelector("#avisosValue").textContent === "1 aviso");
+  assert.equal(await text(page, "#avisosSub"), "Te necesita: ERA Studio");
+  assert.deepEqual(await smallTargets(page), []);
+  await calm(page);
+  await shot("36-tablero-390");
+  await page.click("#agendaLine");
+  await page.waitForFunction(
+    () => document.querySelector('.desk-tab[aria-pressed="true"]')?.textContent === "Panel",
+  );
+});
 
 await scenario(
   "marcadores-390",

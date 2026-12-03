@@ -32,6 +32,23 @@
   --gutter-l: max(16px, env(safe-area-inset-left, 0px));
   --gutter-r: max(16px, env(safe-area-inset-right, 0px));
   --energy: 0; /* 0 a 1: lo mueve core.js con cada trozo de texto */
+  /* «Cabina de noche»: una sola fuente de luz, el sol de ERA. Las superficies
+     son cristal de tablero con el filo de arriba iluminado y sombra con
+     dirección (la luz viene de arriba), nunca halos. */
+  --cristal: rgba(23, 30, 70, 0.66);
+  --cristal-alto: rgba(33, 42, 96, 0.8);
+  --borde: rgba(196, 206, 255, 0.1);
+  --luz-borde: inset 0 1px 0 rgba(255, 226, 210, 0.08);
+  --sombra-1: 0 1px 2px rgba(3, 5, 18, 0.45), 0 12px 28px -16px rgba(3, 5, 18, 0.9);
+  --sombra-2: 0 2px 6px rgba(3, 5, 18, 0.5), 0 28px 56px -24px rgba(3, 5, 18, 1);
+  /* Botón naranja: filo de luz arriba y su sombra (su mismo tono, oscurecido)
+     cae hacia abajo. Nada de halo alrededor. */
+  --luz-era: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 16px -10px rgba(110, 28, 8, 0.85);
+  /* La escena: horizonte cálido abajo (el amanecer) y cielo azul arriba. */
+  --atmosfera:
+    radial-gradient(130% 55% at 50% 118%, rgba(240, 78, 35, 0.13), transparent 62%),
+    radial-gradient(110% 55% at 50% -12%, rgba(91, 120, 255, 0.1), transparent 60%),
+    var(--noche);
   color-scheme: dark;
 }
 
@@ -45,6 +62,12 @@
 html {
   height: 100%;
   background: var(--noche);
+  caret-color: var(--era);
+  accent-color: var(--era);
+}
+::selection {
+  background: rgba(240, 78, 35, 0.38);
+  color: var(--texto);
 }
 @supports (height: 100dvh) {
   html {
@@ -55,13 +78,14 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--noche);
+  background: var(--atmosfera);
   color: var(--texto);
   font: 400 16px/1.5 var(--f-body);
   -webkit-text-size-adjust: 100%;
 }
 button,
 input,
+select,
 textarea {
   font: inherit;
   color: inherit;
@@ -180,9 +204,10 @@ button {
   justify-content: center;
   gap: 6px;
   padding: 0 10px;
-  border: 1px solid var(--linea);
+  border: 1px solid var(--borde);
   border-radius: 12px;
-  background: transparent;
+  background: var(--cristal);
+  box-shadow: var(--luz-borde), var(--sombra-1);
   font: 600 13px/1 var(--f-display);
   letter-spacing: 0.03em;
   transition:
@@ -190,7 +215,7 @@ button {
     transform 0.15s var(--ease-out);
 }
 .tool:active {
-  background: var(--panel);
+  background: var(--cristal-alto);
   transform: scale(0.96);
 }
 .tool--icon {
@@ -254,21 +279,23 @@ button {
   display: grid;
   gap: 2px;
   padding: 3px;
-  border: 1px solid var(--linea);
+  border: 1px solid var(--borde);
   border-radius: 14px;
+  background: var(--cristal);
+  box-shadow: var(--luz-borde), var(--sombra-1);
 }
 .modes {
   max-width: 480px; /* en iPad y escritorio no se estira a todo el ancho */
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .mode {
-  min-height: 40px;
+  min-height: 44px; /* zona de toque de 44 px */
   padding: 0 4px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: var(--tenue);
-  font: 600 12.5px/1 var(--f-display);
+  font: 600 13px/1 var(--f-display);
   letter-spacing: 0.02em;
   white-space: nowrap;
   transition:
@@ -278,6 +305,7 @@ button {
 .mode[aria-pressed="true"] {
   background: var(--era);
   color: var(--sobre-era);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28); /* va dentro de su riel: sin sombra */
 }
 
 /* ---------- Aviso (modo demo, sin memoria) ---------- */
@@ -338,6 +366,22 @@ button {
   gap: 10px;
   padding-block: 16px;
   text-align: center;
+  position: relative;
+  isolation: isolate;
+}
+/* La luz del sol de ERA sobre la escena: sale del núcleo, detrás de todo. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -10% -20%;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 46% 38% at 50% 36%,
+    rgba(255, 140, 90, 0.16),
+    rgba(240, 78, 35, 0.05) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
 }
 [data-view="chat"] .hero {
   display: none;
@@ -356,8 +400,8 @@ button {
 }
 .greeting {
   margin: 14px 0 0;
-  font: 600 22px/1.2 var(--f-display);
-  letter-spacing: 0.01em;
+  font: 600 clamp(24px, 6.4vw, 32px) / 1.12 var(--f-display);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .telemetry {
@@ -377,9 +421,10 @@ button {
 .chip {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--linea);
+  border: 1px solid var(--borde);
   border-radius: 999px;
-  background: var(--panel);
+  background: var(--cristal);
+  box-shadow: var(--luz-borde), var(--sombra-1);
   font-size: 14px;
   transition: transform 0.15s var(--ease-out);
 }
@@ -396,6 +441,24 @@ button {
 .core-slot--hero {
   width: clamp(96px, 22vh, 176px);
   aspect-ratio: 1;
+}
+/* iPad y pantallas grandes: el sol crece y el tablero se ensancha, para que
+   el inicio no quede como un punto en medio de la noche. */
+@media (min-width: 600px) and (min-height: 820px) {
+  .core-slot--hero {
+    width: clamp(176px, 24vh, 250px);
+  }
+  .cluster {
+    width: min(100%, 640px);
+    gap: 12px;
+  }
+  .instrument {
+    min-height: 96px;
+    padding: 14px 16px;
+  }
+  .instrument-value {
+    font-size: 17px;
+  }
 }
 /* Pantallas bajas (iPhone con las barras de Safari): inicio más compacto. */
 @media (max-height: 700px) {
@@ -640,25 +703,11 @@ button {
 .msg--mode:not(:first-child) {
   margin-top: 12px;
 }
-/* El texto se desvanece en los bordes del scroll en vez de cortarse en seco. */
-[data-view="chat"] .main::before,
-[data-view="chat"] .main::after {
-  content: "";
-  position: sticky;
-  z-index: 2;
-  flex: none;
-  height: 16px;
-  pointer-events: none;
-}
-[data-view="chat"] .main::before {
-  top: 0;
-  margin-bottom: -16px;
-  background: linear-gradient(var(--noche), transparent);
-}
-[data-view="chat"] .main::after {
-  bottom: 0;
-  margin-top: -16px;
-  background: linear-gradient(transparent, var(--noche));
+/* El texto se desvanece en los bordes del scroll en vez de cortarse en seco
+   (con máscara: el fondo ya no es un color liso, es la escena). */
+[data-view="chat"] .main {
+  -webkit-mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 16px), transparent);
 }
 .msg {
   min-width: 0;
@@ -685,9 +734,10 @@ button {
 .bubble {
   max-width: min(86%, 560px);
   padding: 10px 14px;
-  border: 1px solid var(--linea);
+  border: 1px solid var(--borde);
   border-radius: 18px 18px 6px 18px;
-  background: var(--panel);
+  background: var(--cristal-alto);
+  box-shadow: var(--luz-borde), var(--sombra-1);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -892,12 +942,23 @@ button {
 
 /* ---------- Caja de texto ---------- */
 
+/* El dock: doble borde. La carcasa de cristal con su filo de luz y, dentro,
+   el campo y los botones con radios concéntricos (30 − 6 = 24). */
 .composer {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 8px;
-  padding-block: 8px 10px;
+  gap: 6px;
+  margin-block: 6px 10px;
+  padding: 6px;
+  border: 1px solid var(--borde);
+  border-radius: 30px;
+  background: var(--cristal);
+  box-shadow: var(--luz-borde), var(--sombra-2);
+  transition: border-color 0.2s var(--ease-out);
+}
+.composer:focus-within {
+  border-color: rgba(255, 176, 137, 0.45);
 }
 /* Modo voz: qué hacer para hablarle, encima de la caja. */
 .voice-hint {
@@ -905,7 +966,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-left: 4px;
+  padding: 2px 4px 0 12px;
   font-size: 13px;
   line-height: 1.35;
   color: var(--amanecer);
@@ -917,7 +978,7 @@ button {
 }
 .voice-hint button {
   flex: none;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 10px;
   border: 0;
   border-radius: 8px;
@@ -933,9 +994,9 @@ button {
   min-height: 48px;
   max-height: 132px;
   padding: 12px 14px;
-  border: 1px solid var(--linea);
-  border-radius: 18px;
-  background: var(--panel);
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background: transparent;
   font: 400 16px/1.4 var(--f-body); /* 16 px: Safari no hace zoom al enfocar */
   resize: none;
 }
@@ -943,7 +1004,9 @@ button {
 .add input::placeholder {
   color: var(--tenue);
 }
-.composer textarea:focus-visible,
+.composer textarea:focus-visible {
+  outline: none; /* el foco lo enseña la carcasa (.composer:focus-within) */
+}
 .add input:focus-visible {
   outline: none;
   border-color: var(--amanecer);
@@ -954,9 +1017,9 @@ button {
   height: 48px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--linea);
+  border: 1px solid var(--borde);
   border-radius: 50%;
-  background: transparent;
+  background: rgba(196, 206, 255, 0.06);
   transition:
     transform 0.15s var(--ease-out),
     opacity 0.15s;
@@ -974,6 +1037,7 @@ button {
   border-color: var(--era);
   background: var(--era);
   color: var(--sobre-era);
+  box-shadow: var(--luz-era);
 }
 /* Anillo que se llena mientras corre la pausa antes de enviar lo dictado. */
 @property --arm-turn {
@@ -1009,8 +1073,13 @@ button {
     --arm-turn: 0turn;
   }
 }
+/* Sin texto: cristal teñido de naranja con la flecha naranja (antes, naranja
+   al 45 % sobre la noche se veía café). */
 .round--send.is-empty {
-  opacity: 0.45;
+  border-color: rgba(240, 78, 35, 0.35);
+  background: rgba(240, 78, 35, 0.12);
+  color: var(--era);
+  box-shadow: none;
 }
 .round--mic[aria-pressed="true"] {
   border-color: var(--amanecer);
@@ -1265,6 +1334,7 @@ label.row-main {
   border: 1px solid color-mix(in srgb, var(--era) 55%, var(--linea));
   border-radius: 18px;
   background: linear-gradient(160deg, color-mix(in srgb, var(--era) 12%, var(--panel)), var(--panel) 60%);
+  box-shadow: var(--luz-borde), var(--sombra-1);
 }
 .focus-label {
   font: 600 11px/1 var(--f-display);
@@ -1294,6 +1364,7 @@ label.row-main {
   border: 0;
   border-radius: 999px;
   background: var(--era);
+  box-shadow: var(--luz-era);
   color: var(--sobre-era);
   font: 600 14px/1 var(--f-display);
   letter-spacing: 0.03em;
@@ -1321,9 +1392,10 @@ label.row-main {
   display: grid;
   gap: 8px;
   padding: 12px 12px 12px 14px;
-  border: 1px solid var(--linea);
+  border: 1px solid var(--borde);
   border-radius: 16px;
   background: var(--panel);
+  box-shadow: var(--luz-borde), var(--sombra-1);
 }
 .proj--focus {
   border-color: color-mix(in srgb, var(--era) 55%, var(--linea));
@@ -1410,7 +1482,7 @@ label.row-main {
 .proj-actions > *,
 .proj-edit-actions button:not(.btn-era),
 .copy-box button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   display: inline-flex;
   align-items: center;
@@ -1590,29 +1662,119 @@ label.row-main {
   overflow-wrap: anywhere;
 }
 /* Bajo el saludo: el foco del día, que abre el panel Mando. */
-.focus-line {
-  max-width: min(100%, 420px);
-  min-height: 44px;
-  margin-top: 4px;
-  padding: 8px 14px;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  border: 1px solid color-mix(in srgb, var(--era) 50%, var(--linea));
-  border-radius: 16px;
-  background: var(--panel);
-  font-size: 14px;
-  line-height: 1.35;
-  text-align: center;
+/* Tablero del inicio: instrumentos de cabina con datos reales. La etiqueta
+   chica dice qué mide cada uno (como RPM o FUEL en un tablero), no adorna. */
+.cluster {
+  width: min(100%, 560px);
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 8px;
 }
-.focus-line-label {
+.cluster[hidden] {
+  display: none;
+}
+.instrument {
+  min-width: 0;
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 12px 11px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: var(--cristal);
+  box-shadow: var(--luz-borde), var(--sombra-1);
+  color: var(--texto);
+  text-align: left;
+  transition: transform 0.15s var(--ease-out);
+}
+.instrument:active {
+  transform: scale(0.97);
+}
+/* El foco del día es lo único con el filo naranja: es lo que toca hacer. */
+.instrument--foco {
+  border-color: rgba(240, 78, 35, 0.45);
+}
+.instrument-label {
   font: 600 11px/1 var(--f-display);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--amanecer);
 }
-#focusLineText {
+.instrument-value {
+  max-width: 100%;
+  font: 600 15px/1.2 var(--f-display);
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.instrument-sub {
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--tenue);
+  font-variant-numeric: tabular-nums;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .instrument:hover,
+  .chip:hover {
+    background: var(--cristal-alto);
+  }
+}
+/* El amanecer: al abrir, el sol sube y su luz se enciende una vez; el
+   saludo y el tablero llegan detrás. Solo si la persona no pidió menos
+   movimiento; sin relleno al terminar (no deja animaciones vivas). */
+@media (prefers-reduced-motion: no-preference) {
+  .core-slot--hero {
+    animation: sun-rise 0.9s var(--ease-out) backwards;
+  }
+  .hero::before {
+    animation: sun-light 1.2s var(--ease-out) backwards;
+  }
+  .greeting,
+  .telemetry,
+  .cluster,
+  .chips {
+    animation: rise-in 0.6s var(--ease-out) backwards;
+  }
+  .greeting {
+    animation-delay: 0.18s;
+  }
+  .telemetry {
+    animation-delay: 0.24s;
+  }
+  .cluster {
+    animation-delay: 0.3s;
+  }
+  .chips {
+    animation-delay: 0.38s;
+  }
+}
+@keyframes sun-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+@keyframes sun-light {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 /* ---------- Modo escritorio (deskview.js) ---------- */
@@ -1627,7 +1789,7 @@ label.row-main {
   gap: 10px;
   padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter-r)
     calc(12px + env(safe-area-inset-bottom, 0px)) var(--gutter-l);
-  background: var(--noche);
+  background: var(--atmosfera);
 }
 .desk[hidden] {
   display: none;
@@ -1670,9 +1832,10 @@ label.row-main {
   min-height: 40px;
   padding: 0 14px;
   align-items: center;
-  border: 1px solid var(--linea);
+  border: 1px solid var(--borde);
   border-radius: 999px;
-  background: transparent;
+  background: var(--cristal);
+  box-shadow: var(--luz-borde);
   color: var(--tenue);
   font: 600 14px/1 var(--f-display);
   letter-spacing: 0.03em;
@@ -1800,13 +1963,14 @@ label.row-main {
   flex-direction: column;
   gap: 6px;
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--tile) 35%, var(--linea));
+  border: 1px solid color-mix(in srgb, var(--tile) 30%, var(--borde));
   border-radius: 20px;
   background: linear-gradient(
     165deg,
     color-mix(in srgb, var(--tile) 16%, var(--panel)),
-    var(--panel) 70%
+    color-mix(in srgb, var(--panel) 82%, transparent) 70%
   );
+  box-shadow: var(--luz-borde), var(--sombra-1);
   overflow: hidden;
 }
 .tile--m {
@@ -1982,6 +2146,7 @@ label.row-main {
   border-color: var(--era);
   background: var(--era);
   color: var(--sobre-era);
+  box-shadow: var(--luz-era);
 }
 .pomo-btn .icon {
   flex: none;
@@ -2697,7 +2862,7 @@ label.row-main {
                 <span class="logo-placa"
                   ><img src="data:image/png;base64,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" alt="ERA" width="50" height="24"
                 /></span>
-              <span style="position:absolute;top:-7px;right:-12px;padding:1px 5px;border-radius:999px;font:700 9px/1.3 sans-serif;letter-spacing:0.08em;background:#f5b850;color:#080b1f;pointer-events:none">DEV</span></h1>
+              <span style="position:absolute;top:-7px;right:-12px;padding:1px 5px;border-radius:999px;font:700 9px/1.3 var(--f-display);letter-spacing:0.08em;background:#f5b850;color:#080b1f;pointer-events:none">DEV</span></h1>
               <p class="status" id="status" role="status">conectando…</p>
             </div>
           </div>
@@ -2761,10 +2926,24 @@ label.row-main {
             <span class="core-slot core-slot--hero" id="heroCore"></span>
             <h2 class="greeting" id="greeting"></h2>
             <p class="telemetry" id="telemetry"></p>
-            <button type="button" class="focus-line" id="focusLine" hidden>
-              <span class="focus-line-label">Foco de hoy</span>
-              <span id="focusLineText"></span>
-            </button>
+            <!-- Tablero: tres instrumentos con datos reales; cada uno abre lo suyo. -->
+            <div class="cluster" id="cluster" hidden>
+              <button type="button" class="instrument instrument--foco" id="focusLine" hidden>
+                <span class="instrument-label">Foco de hoy</span>
+                <span class="instrument-value" id="focusLineText"></span>
+                <span class="instrument-sub" id="focusLineNext"></span>
+              </button>
+              <button type="button" class="instrument" id="agendaLine">
+                <span class="instrument-label">Agenda</span>
+                <span class="instrument-value" id="agendaValue"></span>
+                <span class="instrument-sub" id="agendaSub"></span>
+              </button>
+              <button type="button" class="instrument" id="avisosLine">
+                <span class="instrument-label">Claude Code</span>
+                <span class="instrument-value" id="avisosValue"></span>
+                <span class="instrument-sub" id="avisosSub"></span>
+              </button>
+            </div>
             <div class="chips" id="chips"></div>
           </section>
           <ol class="log" id="log" aria-label="Conversación"></ol>
@@ -3418,6 +3597,21 @@ function eventLabel(event) {
   const date = parseDateKey(event.date);
   const day = date ? EVENT_DAY.format(date) : event.date;
   return `${day}${event.time ? `, ${event.time}` : ""} · ${event.text}`;
+}
+
+// «Hoy · 17:30», «Mañana», «Sáb 5 de dic · 9:00»: cuándo, visto desde `now`.
+function eventWhen(event, now) {
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const date = parseDateKey(event.date);
+  const day =
+    event.date === dateKey(now)
+      ? "Hoy"
+      : event.date === dateKey(tomorrow)
+        ? "Mañana"
+        : date
+          ? EVENT_DAY.format(date).replace(/^./, (first) => first.toUpperCase())
+          : event.date;
+  return event.time ? `${day} · ${event.time}` : day;
 }
 
 // Las semanas de un mes para el calendario, de lunes a domingo. Cada día:
@@ -9757,9 +9951,13 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
 
   // ---------- Abrir y cerrar ----------
 
-  function openDesk(trigger) {
+  // `pageId`: abrir directo en esa página (p. ej. el Panel desde el inicio).
+  function openDesk(trigger, pageId) {
     open = true;
     opener = trigger ?? document.activeElement;
+    // Aunque las páginas aún no existan (se siembran al abrir): renderPages
+    // salta a ella en cuanto aparece.
+    if (pageId) currentPage = pageId;
     desk.hidden = false;
     onOpenChange(true);
     unlockAudio();
@@ -10459,6 +10657,8 @@ function setupHandsFree({ talk, speech, toast, skip }) {
 
 
 
+
+
 const INPUT_MAX_HEIGHT = 132;
 // Tras callar, Jarvis espera un instante antes de volver a escuchar: así no
 // toma como mensaje el final de su propia voz.
@@ -10841,12 +11041,31 @@ async function undoAction(message, index) {
   }
 }
 
-// El foco del día bajo el saludo: un toque abre el panel Mando.
+// El tablero bajo el saludo: foco del día (abre Mando), lo próximo de la
+// agenda y los avisos de Claude Code del último día (abren el Panel).
 function renderFocusLine() {
-  const focus = state.store?.projects?.find((project) => project.focus);
+  const store = state.store;
+  $("#cluster").hidden = !store;
+  if (!store) return;
+  const focus = store.projects?.find((project) => project.focus);
   $("#focusLine").hidden = !focus;
-  if (!focus) return;
-  $("#focusLineText").textContent = `${focus.name} · ${focus.next || "sin siguiente paso"}`;
+  if (focus) {
+    $("#focusLineText").textContent = focus.name;
+    $("#focusLineNext").textContent = focus.next || "Sin siguiente paso";
+  }
+  const now = new Date();
+  const next = upcomingEvents(store.agenda ?? [], now, 14)[0];
+  $("#agendaValue").textContent = next ? next.text : "Libre";
+  $("#agendaSub").textContent = next ? eventWhen(next, now) : "Nada en 14 días";
+  const recent = (store.avisos ?? []).filter(
+    (aviso) => now.getTime() - aviso.creadoEn < 24 * 3_600_000,
+  );
+  $("#avisosValue").textContent = recent.length
+    ? `${recent.length} ${recent.length === 1 ? "aviso" : "avisos"}`
+    : "Sin avisos";
+  $("#avisosSub").textContent = recent.length
+    ? `${AVISO_STATES[recent[0].estado].label}: ${recent[0].titulo || recent[0].texto}`
+    : "En las últimas 24 h";
 }
 
 // ---------- Tareas y memoria desde los paneles ----------
@@ -11012,6 +11231,8 @@ function bindEvents() {
   $("#focusLine").addEventListener("click", (event) =>
     panels.open("mando", event.currentTarget),
   );
+  for (const id of ["#agendaLine", "#avisosLine"])
+    $(id).addEventListener("click", (event) => desk.open(event.currentTarget, "p-panel"));
   $("#voiceSettings").addEventListener("click", (event) =>
     panels.open("voice", event.currentTarget),
   );

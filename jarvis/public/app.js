@@ -1,6 +1,8 @@
 // Jarvis, el asistente personal de Emilio. Este archivo une las piezas: estado
 // de la conversación, envío de mensajes, modos, voz y paneles.
 import { AskError, createBackend } from "./backend.js";
+import { eventWhen, upcomingEvents } from "./agenda.js";
+import { AVISO_STATES } from "./avisos.js";
 import { createChatView } from "./chat.js";
 import { coreMarkup, createCore, dockCore } from "./core.js";
 import { createPanels, storeHandlers } from "./panels.js";
@@ -400,12 +402,31 @@ async function undoAction(message, index) {
   }
 }
 
-// El foco del día bajo el saludo: un toque abre el panel Mando.
+// El tablero bajo el saludo: foco del día (abre Mando), lo próximo de la
+// agenda y los avisos de Claude Code del último día (abren el Panel).
 function renderFocusLine() {
-  const focus = state.store?.projects?.find((project) => project.focus);
+  const store = state.store;
+  $("#cluster").hidden = !store;
+  if (!store) return;
+  const focus = store.projects?.find((project) => project.focus);
   $("#focusLine").hidden = !focus;
-  if (!focus) return;
-  $("#focusLineText").textContent = `${focus.name} · ${focus.next || "sin siguiente paso"}`;
+  if (focus) {
+    $("#focusLineText").textContent = focus.name;
+    $("#focusLineNext").textContent = focus.next || "Sin siguiente paso";
+  }
+  const now = new Date();
+  const next = upcomingEvents(store.agenda ?? [], now, 14)[0];
+  $("#agendaValue").textContent = next ? next.text : "Libre";
+  $("#agendaSub").textContent = next ? eventWhen(next, now) : "Nada en 14 días";
+  const recent = (store.avisos ?? []).filter(
+    (aviso) => now.getTime() - aviso.creadoEn < 24 * 3_600_000,
+  );
+  $("#avisosValue").textContent = recent.length
+    ? `${recent.length} ${recent.length === 1 ? "aviso" : "avisos"}`
+    : "Sin avisos";
+  $("#avisosSub").textContent = recent.length
+    ? `${AVISO_STATES[recent[0].estado].label}: ${recent[0].titulo || recent[0].texto}`
+    : "En las últimas 24 h";
 }
 
 // ---------- Tareas y memoria desde los paneles ----------
@@ -571,6 +592,8 @@ function bindEvents() {
   $("#focusLine").addEventListener("click", (event) =>
     panels.open("mando", event.currentTarget),
   );
+  for (const id of ["#agendaLine", "#avisosLine"])
+    $(id).addEventListener("click", (event) => desk.open(event.currentTarget, "p-panel"));
   $("#voiceSettings").addEventListener("click", (event) =>
     panels.open("voice", event.currentTarget),
   );

@@ -749,6 +749,15 @@ test("agenda: fechas locales, horas limpias y meses de lunes a domingo", () => {
   }
 });
 
+test("agenda: cuándo es un evento, visto desde hoy", () => {
+  const now = new Date(2026, 11, 3, 20, 0);
+  assert.equal(agenda.eventWhen({ date: "2026-12-03", time: "17:30" }, now), "Hoy · 17:30");
+  assert.equal(agenda.eventWhen({ date: "2026-12-04", time: "" }, now), "Mañana");
+  assert.match(agenda.eventWhen({ date: "2026-12-05", time: "09:00" }, now), /^[A-ZÁÉÍÓÚ].*5.*dic.* · 09:00$/);
+  // El 31 de diciembre, «mañana» es el 1 de enero.
+  assert.equal(agenda.eventWhen({ date: "2027-01-01", time: "" }, new Date(2026, 11, 31, 23)), "Mañana");
+});
+
 test("agenda: ordena por día y hora y solo enseña los próximos días", () => {
   const events = [
     { id: "a", date: "2026-12-05", time: "", text: "Todo el día", createdAt: 1 },

@@ -1589,9 +1589,13 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
 
   // ---------- Abrir y cerrar ----------
 
-  function openDesk(trigger) {
+  // `pageId`: abrir directo en esa página (p. ej. el Panel desde el inicio).
+  function openDesk(trigger, pageId) {
     open = true;
     opener = trigger ?? document.activeElement;
+    // Aunque las páginas aún no existan (se siembran al abrir): renderPages
+    // salta a ella en cuanto aparece.
+    if (pageId) currentPage = pageId;
     desk.hidden = false;
     onOpenChange(true);
     unlockAudio();

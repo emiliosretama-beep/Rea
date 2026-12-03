@@ -152,7 +152,7 @@ ${appScript}
 // Insignia chica sobre la esquina del logo: no ocupa lugar en la cabecera
 // (antes, a su lado, se encimaba con los botones en el iPhone).
 const devTag =
-  '<span style="position:absolute;top:-7px;right:-12px;padding:1px 5px;border-radius:999px;font:700 9px/1.3 sans-serif;letter-spacing:0.08em;background:#f5b850;color:#080b1f;pointer-events:none">DEV</span>';
+  '<span style="position:absolute;top:-7px;right:-12px;padding:1px 5px;border-radius:999px;font:700 9px/1.3 var(--f-display);letter-spacing:0.08em;background:#f5b850;color:#080b1f;pointer-events:none">DEV</span>';
 const dev = html
   .replace(title, "<title>ERA DEV</title>")
   .replace(/(<h1 class="wordmark">[\s\S]*?)(<\/h1>)/, `$1${devTag}$2`);

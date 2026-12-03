@@ -44,6 +44,15 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: rediseño visual «cabina de noche» en DEV (versión 9), con la
+  skill web-pro-empresas, porque Emilio sentía la app «simple».
+  - Una sola luz (el sol de ERA) con horizonte cálido abajo; superficies de
+    cristal con el filo iluminado y sombras con dirección.
+  - El inicio pasa a ser un tablero: Foco · Agenda · Claude Code, con datos
+    reales.
+  - La barra para escribir es un dock de doble borde.
+  - El amanecer al abrir es la única animación grande.
+  - La marca y las fuentes no cambian.
 - 2026-12-03: plan C para las alertas de Claude Code. El conector no deja.
   - Cada chat escribe en `data/users/<id>/jarvis/avisos` con la skill
     `avisar-era` (regla en CLAUDE.md).
