@@ -44,6 +44,11 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: se evaluó cambiar a Apple Music y se descartó. No hay conector
+  de Apple Music en Claude; Apple no deja que una página controle la app
+  Música; MusicKit JS cuesta $99 USD/año y reproduce dentro de la página.
+  Emilio usa más Spotify: ERA se queda con Spotify. Los atajos con Siri sirven
+  para los dos.
 - 2026-12-03: los Atajos NO abren desde la app de Claude (Emilio lo probó en
   el iPad: «no pasa nada»). Se cambió a **ERA Música**, página propia en
   GitHub Pages (repo público, gratis, sin la API de Claude) con la API de
