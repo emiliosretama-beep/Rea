@@ -21,7 +21,9 @@ const { AskError, createBackend, createRunner, runMarkers, splitMarkers } =
 const { projectPrompt, safeLink, skillHints, skillPrompt, SKILLS, statusKey } =
   await import("../public/mando.js");
 const desk = await import("../public/desk.js");
-const { readDeskTile, readPomodoro } = await import("../public/store.js");
+const agenda = await import("../public/agenda.js");
+const connectors = await import("../public/connectors.js");
+const { readDeskTile, readEvent, readPomodoro } = await import("../public/store.js");
 const { rankVoices, scoreVoice, speechChunks, speechText, voiceLabel } =
   await import("../public/voice.js");
 const { afterWakeWord, glue, withoutSent } = await import("../public/talk.js");
@@ -517,11 +519,19 @@ test("escritorio: páginas por defecto con ids fijos y botones que funcionan", (
     { id: "era-studio", name: "ERA Studio", group: "negocio" },
   ];
   const { pages, tiles } = desk.defaultDesk(projects);
-  assert.deepEqual(pages.map((page) => page.name), ["Enfoque", "Proyectos", "Skills", "Accesos"]);
+  assert.deepEqual(pages.map((page) => page.name), [
+    "Enfoque",
+    "Panel",
+    "Proyectos",
+    "Skills",
+    "Accesos",
+  ]);
   assert.equal(new Set(tiles.map((tile) => tile.id)).size, tiles.length, "ids únicos");
   assert.deepEqual(desk.defaultDesk(projects), { pages, tiles }, "siempre igual");
   const enfoque = tiles.filter((tile) => tile.page === "p-enfoque").map((tile) => tile.kind);
   assert.deepEqual(enfoque, ["clock", "pomodoro", "focus", "ask", "ask"]);
+  const panel = tiles.filter((tile) => tile.page === "p-panel").map((tile) => tile.kind);
+  assert.deepEqual(panel, ["calendar", "claude", "music"]);
   const rally = tiles.find((tile) => tile.value === "born-to-rally");
   assert.deepEqual([rally.kind, rally.color, rally.icon], ["project", "era", "game"]);
   const skills = new Set(SKILLS.flatMap((group) => group.items).map((skill) => skill.name));
@@ -594,16 +604,239 @@ test("store con db: el escritorio vive en data/users/<id>/jarvis", async () => {
   await store.restoreDesk(desk.defaultDesk([]));
   await store.setPomodoro(desk.pomodoroStart(store.pomodoro, 1000));
   await tick();
-  assert.equal(store.deskPages.length, 4);
+  assert.equal(store.deskPages.length, 5);
   assert.equal(store.pomodoro.running, true);
   const db = await globalThis.claude.use("db");
   const root = db.collection("data/users/u_fake1").doc("jarvis");
-  assert.equal((await root.collection("paginas").get()).size, 4);
+  assert.equal((await root.collection("paginas").get()).size, 5);
   assert.ok((await root.collection("botones").get()).size >= 5);
   assert.equal((await root.collection("estado").doc("pomodoro").get()).data().running, true);
   for (const page of store.deskPages) await root.collection("paginas").doc(page.id).delete();
   for (const tile of store.deskTiles) await root.collection("botones").doc(tile.id).delete();
   await root.collection("estado").doc("pomodoro").delete();
+});
+
+test("escritorio: un escritorio viejo recibe la página Panel una sola vez", () => {
+  const upgrade = desk.deskUpgrade(0);
+  assert.deepEqual(upgrade.pages.map((page) => page.id), ["p-panel"]);
+  assert.deepEqual(upgrade.tiles.map((tile) => tile.kind), ["calendar", "claude", "music"]);
+  // Los mismos ids que en un escritorio nuevo: dos dispositivos no duplican.
+  const fresh = desk.defaultDesk([]);
+  for (const tile of upgrade.tiles)
+    assert.deepEqual(fresh.tiles.find((item) => item.id === tile.id), tile);
+  assert.deepEqual(desk.deskUpgrade(desk.DESK_VERSION), { pages: [], tiles: [] });
+});
+
+// ---------- Agenda ----------
+
+test("agenda: fechas locales, horas limpias y meses de lunes a domingo", () => {
+  assert.equal(agenda.dateKey(new Date(2026, 11, 5)), "2026-12-05");
+  assert.equal(agenda.parseDateKey("2026-02-31"), null, "no existe");
+  assert.equal(agenda.parseDateKey("5/12/2026"), null);
+  assert.equal(agenda.dateKey(agenda.parseDateKey("2028-02-29")), "2028-02-29");
+  assert.equal(agenda.cleanTime("9:05"), "09:05");
+  assert.equal(agenda.cleanTime("24:00"), "");
+  assert.equal(agenda.cleanTime("9:5"), "");
+  // Diciembre de 2026 empieza en martes: la primera fila trae el 30 de noviembre.
+  const december = agenda.monthGrid(2026, 11);
+  assert.equal(december[0][0].key, "2026-11-30");
+  assert.equal(december[0][0].inMonth, false);
+  assert.equal(december[0][1].key, "2026-12-01");
+  assert.ok(december.every((week) => week.length === 7));
+  assert.equal(december.flat().filter((day) => day.inMonth).length, 31);
+  // Febrero de 2027 empieza en lunes y cabe justo en 4 semanas.
+  assert.equal(agenda.monthGrid(2027, 1).length, 4);
+  for (let month = 0; month < 12; month++) {
+    const weeks = agenda.monthGrid(2026, month);
+    assert.ok(weeks.length >= 4 && weeks.length <= 6);
+    assert.ok(weeks.at(-1).some((day) => day.inMonth), "sin fila sobrante");
+  }
+});
+
+test("agenda: ordena por día y hora y solo enseña los próximos días", () => {
+  const events = [
+    { id: "a", date: "2026-12-05", time: "", text: "Todo el día", createdAt: 1 },
+    { id: "b", date: "2026-12-05", time: "09:00", text: "Dentista", createdAt: 2 },
+    { id: "c", date: "2026-12-01", time: "", text: "Ayer", createdAt: 3 },
+    { id: "d", date: "2027-01-30", time: "", text: "Lejos", createdAt: 4 },
+  ];
+  const next = agenda.upcomingEvents(events, new Date(2026, 11, 2), 14);
+  assert.deepEqual(next.map((event) => event.id), ["b", "a"]);
+  // El formato del día depende del motor (Node: «sáb 5 de dic»; Safari puede variar).
+  assert.match(agenda.eventLabel(events[1]), /5 (de )?dic.*, 09:00 · Dentista$/);
+  const odd = readEvent("x", { date: "2026-13-01", time: "7", text: "  hola   mundo " });
+  assert.deepEqual([odd.date, odd.time, odd.text], ["", "", "hola mundo"]);
+});
+
+test("store de sesión: agenda con deshacer y en la copia completa", async () => {
+  const store = createSessionStore();
+  const event = await store.addEvent({ date: "2026-12-05", time: "17:00", text: "Dentista" });
+  await store.addEvent({ date: "2026-12-04", text: "Entregar tarea" });
+  assert.deepEqual(store.agenda.map((item) => item.text), ["Entregar tarea", "Dentista"]);
+  await assert.rejects(() => store.addEvent({ date: "mañana", text: "x" }), StoreError);
+  await assert.rejects(() => store.addEvent({ date: "2026-12-05", text: " " }), StoreError);
+  const removed = await store.removeEvent(event.id);
+  assert.equal(store.agenda.length, 1);
+  await store.restoreEvent(removed);
+  assert.equal(store.agenda.length, 2);
+  await store.setDeskVersion(2);
+  const copy = createSessionStore();
+  copy.replace({ tasks: [], memories: [], ...store.snapshot() });
+  assert.equal(copy.agenda.length, 2);
+  assert.equal(copy.deskVersion, 2);
+});
+
+test("store con db: la agenda vive en data/users/<id>/jarvis/agenda", async () => {
+  const store = await createStore(() => {});
+  await tick();
+  const event = await store.addEvent({ date: "2026-12-05", time: "9:30", text: "Ensayo" });
+  await store.setDeskVersion(2);
+  await tick();
+  assert.equal(store.agenda[0].time, "09:30");
+  assert.equal(store.deskVersion, 2);
+  const db = await globalThis.claude.use("db");
+  const root = db.collection("data/users/u_fake1").doc("jarvis");
+  assert.equal((await root.collection("agenda").doc(event.id).get()).data().text, "Ensayo");
+  assert.equal((await root.collection("estado").doc("escritorio").get()).data().version, 2);
+  await store.removeEvent(event.id);
+  await tick();
+  assert.equal(store.agenda.length, 0);
+  await root.collection("estado").doc("escritorio").delete();
+});
+
+test("runner y marcadores: agendar valida fecha y hora y se puede deshacer", async () => {
+  const store = createSessionStore();
+  const actions = [];
+  const runner = createRunner({
+    actions: store,
+    tasks: [],
+    memories: [],
+    agenda: store.agenda,
+    onAction: (action) => actions.push(action),
+  });
+  assert.match(await runner.schedule("2026-12-05", "17:00", "Dentista"), /^Agendado: .*17:00 · Dentista\.$/);
+  assert.equal(actions.at(-1).undo.kind, "event-added");
+  await assert.rejects(() => runner.schedule("el viernes", "", "x"), /no es válida/);
+  await assert.rejects(() => runner.schedule("2026-12-05", "5pm", "x"), /hora/);
+  const { visible, commands } = splitMarkers(
+    "Listo.\n[[agenda: 2026-12-06 | Partido]]\n[[agenda: 2026-12-07 08:15 | Examen | de mate]]",
+  );
+  assert.equal(visible, "Listo.");
+  await runMarkers(commands, runner);
+  const texts = store.agenda.map((event) => `${event.date} ${event.time} ${event.text}`);
+  assert.deepEqual(texts, [
+    "2026-12-05 17:00 Dentista",
+    "2026-12-06  Partido",
+    "2026-12-07 08:15 Examen | de mate",
+  ]);
+});
+
+test("instrucciones: llevan la fecha de hoy y la agenda de los próximos días", () => {
+  const text = buildInstructions({
+    mode: "general",
+    tasks: [],
+    memories: [],
+    agenda: [{ id: "a", date: "2026-12-05", time: "17:00", text: "Dentista", createdAt: 1 }],
+    now: new Date(2026, 11, 2, 10),
+    actMode: "markers",
+    persistent: true,
+  });
+  assert.ok(text.includes("hoy es 2026-12-02"));
+  assert.match(text, /5 (de )?dic, 17:00 · Dentista/);
+  assert.ok(text.includes("[[agenda: AAAA-MM-DD HH:MM | texto del evento]]"));
+  const empty = buildInstructions({
+    mode: "general",
+    tasks: [],
+    memories: [],
+    now: new Date(2026, 11, 2, 10),
+    actMode: "tools",
+    persistent: true,
+  });
+  assert.ok(empty.includes("Nada agendado."));
+  assert.ok(empty.includes("agendar eventos"));
+});
+
+// ---------- Conectores (Claude Code y Spotify) ----------
+
+const SESSIONS = {
+  ccr: {
+    data: [
+      {
+        id: "session_old1",
+        title: "Born to Rally: derrape",
+        status_bucket: "working",
+        updated_at: "2026-12-02T10:00:00Z",
+      },
+      {
+        id: "session_new2",
+        title: "ERA: agenda",
+        status_bucket: "SESSION_STATUS_BUCKET_BLOCKED",
+        post_turn_summary: { recent_action: "Pregunta qué color usar" },
+        updated_at: "2026-12-02T11:00:00Z",
+      },
+      { id: "no-es-sesion", title: "x" },
+      { id: "session_raro3", status_bucket: "inventado", updated_at: "basura" },
+    ],
+  },
+};
+
+test("conectores: lee las sesiones de Claude Code sin confiar en la forma", () => {
+  const sessions = connectors.readSessions(SESSIONS);
+  assert.deepEqual(
+    sessions.map((session) => [session.id, session.state]),
+    [
+      ["session_new2", "blocked"],
+      ["session_old1", "working"],
+      ["session_raro3", "unknown"],
+    ],
+  );
+  assert.equal(sessions[0].action, "Pregunta qué color usar");
+  assert.equal(sessions[2].title, "Sesión sin título");
+  assert.deepEqual(connectors.readSessions(null), []);
+  assert.deepEqual(connectors.readSessions({ data: "no" }), []);
+  assert.equal(connectors.sessionUrl("session_new2"), "https://claude.ai/code/session_new2");
+  assert.equal(connectors.sessionUrl("javascript:alert(1)"), "");
+});
+
+test("conectores: solo avisa cuando una sesión cambia a un estado que pide atención", () => {
+  const first = connectors.readSessions(SESSIONS);
+  assert.deepEqual(connectors.sessionAlerts(null, first), [], "la primera lectura no avisa");
+  const seen = new Map(first.map((session) => [session.id, session.state]));
+  assert.deepEqual(connectors.sessionAlerts(seen, first), [], "sin cambios no avisa");
+  const later = first.map((session) =>
+    session.id === "session_old1" ? { ...session, state: "completed" } : session,
+  );
+  later.push({ id: "session_nueva9", title: "Nueva", state: "failed", action: "", updatedAt: 0 });
+  const alerts = connectors.sessionAlerts(seen, later);
+  assert.deepEqual(alerts.map((session) => session.id), ["session_old1"]);
+  assert.equal(connectors.alertText(alerts[0]), "Claude Code terminó: Born to Rally: derrape");
+});
+
+test("conectores: qué suena en Spotify y mensajes de error en español", () => {
+  const now = connectors.readNowPlaying({
+    payload: {
+      item: {
+        name: "Canción",
+        artists: [{ name: "Uno" }, { name: "Dos" }],
+        uri: "spotify:track:abc123",
+        external_urls: { spotify: "https://open.spotify.com/track/abc123" },
+      },
+    },
+  });
+  assert.deepEqual(
+    [now.title, now.artist, now.uri, now.url],
+    ["Canción", "Uno, Dos", "spotify:track:abc123", "https://open.spotify.com/track/abc123"],
+  );
+  const text = connectors.readNowPlaying({
+    content: [{ type: "text", text: "Nothing   is playing" }],
+  });
+  assert.deepEqual([text.title, text.uri, text.text], ["", "", "Nothing is playing"]);
+  assert.match(connectors.connectorMessage({ code: "needs_reauth" }, "Spotify"), /Vuelve a conectar Spotify/);
+  assert.match(
+    connectors.connectorMessage({ code: "server_not_connected" }, connectors.CLAUDE_CODE),
+    /Agrega Claude Code/,
+  );
+  assert.match(connectors.connectorMessage({}, "Spotify"), /No pude hablar con Spotify/);
 });
 
 // ---------- Conexión con Claude (visor simulado) ----------
@@ -643,8 +876,8 @@ test("backend: con herramientas crea la tarea y el texto llega en streaming", as
   const call = globalThis.__fakeCalls.sample.at(-1);
   assert.equal(call.modelTier, "quick");
   assert.equal(call.cache, false);
-  // Tareas (3), recuerdos (2), ideas (2) y proyectos (1).
-  assert.equal(call.tools.length, 8);
+  // Tareas (3), recuerdos (2), ideas (2), proyectos (1) y agenda (1).
+  assert.equal(call.tools.length, 9);
 });
 
 test("backend: Escuela y Juegos piden el modelo que piensa", async () => {

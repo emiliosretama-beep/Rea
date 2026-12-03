@@ -70,7 +70,7 @@ test("worker: guarda tareas y memoria limpias", async () => {
   const nothing = await empty.json();
   assert.deepEqual(
     { ...nothing, desk: undefined },
-    { tasks: [], memories: [], projects: [], ideas: [], desk: undefined },
+    { tasks: [], memories: [], projects: [], ideas: [], agenda: [], desk: undefined },
   );
   assert.deepEqual(nothing.desk.pages, []);
   assert.equal(nothing.desk.pomodoro.focusMin, 25);
@@ -117,6 +117,7 @@ test("worker: guarda tareas y memoria limpias", async () => {
     memories: [{ id: "m1", text: "Examen el viernes", createdAt: 7 }],
     projects: [],
     ideas: [],
+    agenda: [],
     desk: saved.desk,
   });
   assert.deepEqual(saved.desk.tiles, []);
@@ -183,7 +184,13 @@ test("worker: guarda el escritorio validado (páginas, botones y temporizador)",
           { id: "t3", page: "p1", kind: "inventado" },
         ],
         pomodoro: { phase: "break", running: true, endsAt: 99, breakMin: 10 },
+        version: 2.7,
       },
+      agenda: [
+        { id: "e1", date: "2026-12-05", time: "9:30", text: "  Dentista ", createdAt: 3 },
+        { id: "e2", date: "2026-02-31", text: "Fecha imposible" },
+        { id: "e3", date: "2026-12-06", text: "" },
+      ],
     }),
   });
   assert.equal(put.status, 200);
@@ -195,6 +202,14 @@ test("worker: guarda el escritorio validado (páginas, botones y temporizador)",
     [desk.pomodoro.phase, desk.pomodoro.running, desk.pomodoro.breakMin],
     ["break", true, 10],
   );
+  assert.equal(desk.version, 2);
+});
+
+test("worker: guarda la agenda validada (fecha real, hora limpia y texto)", async () => {
+  const { agenda } = await (await fetch(`${BASE}/api/data`, { headers: auth })).json();
+  assert.deepEqual(agenda, [
+    { id: "e1", date: "2026-12-05", time: "09:30", text: "Dentista", createdAt: 3 },
+  ]);
 });
 
 test("worker: el chat llega en streaming desde Claude", async () => {

@@ -9,9 +9,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import { DurableObject } from "cloudflare:workers";
 import { MANDO_LIMITS } from "../public/mando.js";
 import { DESK_LIMITS } from "../public/desk.js";
+import { AGENDA_LIMITS } from "../public/agenda.js";
 import {
   deskTileUsable,
   readDeskPage,
+  readEvent,
   readDeskTile,
   readIdea,
   readPomodoro,
@@ -256,8 +258,14 @@ export function cleanState(raw) {
       .map((tile) => readDeskTile(id(tile?.id), tile))
       .filter(deskTileUsable),
     pomodoro: readPomodoro(raw?.desk?.pomodoro),
+    // Versión de las páginas por defecto (desk.js): un entero chico.
+    version: Math.min(99, Math.max(0, Math.trunc(Number(raw?.desk?.version)) || 0)),
   };
-  return { tasks, memories, projects, ideas, desk };
+  const agenda = list(raw?.agenda)
+    .slice(0, AGENDA_LIMITS.events)
+    .map((event) => readEvent(id(event?.id), event))
+    .filter((event) => event.id && event.date && event.text);
+  return { tasks, memories, projects, ideas, desk, agenda };
 }
 
 // Un solo objeto con todo el estado de Emilio.

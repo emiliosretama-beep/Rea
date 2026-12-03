@@ -4,6 +4,7 @@
 // del historial que ella misma guarda. El estado (tareas, recuerdos, fecha) va
 // dentro de las instrucciones para no gastar rondas de herramientas en leerlo.
 import { PROJECT_GROUPS, PROJECT_STATUS, skillHints } from "./mando.js";
+import { dateKey, eventLabel, upcomingEvents } from "./agenda.js";
 
 export const USER_NAME = "Emilio";
 
@@ -119,7 +120,7 @@ const STATUS_KEYS = Object.keys(PROJECT_STATUS).join(", ");
 
 const HOW_TO_ACT = {
   tools: [
-    "Tienes herramientas para crear, completar y borrar tareas; para guardar u olvidar recuerdos; para anotar o borrar ideas, y para cambiar el estado, el siguiente paso o el foco de un proyecto.",
+    "Tienes herramientas para crear, completar y borrar tareas; para guardar u olvidar recuerdos; para anotar o borrar ideas; para cambiar el estado, el siguiente paso o el foco de un proyecto, y para agendar eventos.",
     "Úsalas solo cuando Emilio lo pida o cuando esté claro que quiere que algo quede anotado. No anotes cosas por tu cuenta.",
     "Después de usarlas, confirma en una frase lo que hiciste.",
   ],
@@ -135,6 +136,7 @@ const HOW_TO_ACT = {
     "[[siguiente: número del proyecto | nuevo siguiente paso]]",
     `[[estado: número del proyecto | uno de: ${STATUS_KEYS}]]`,
     "[[foco: número del proyecto]]",
+    "[[agenda: AAAA-MM-DD HH:MM | texto del evento]] (la hora es opcional)",
     "Escribe una orden solo cuando Emilio lo pida o cuando esté claro que quiere que algo quede anotado, y confirma en una frase lo que hiciste. No expliques el formato ni lo uses como ejemplo.",
   ],
 };
@@ -188,12 +190,24 @@ function numbered(items, describe, empty) {
 }
 
 // `tasks` y `memories` van numerados: Claude se refiere a ellos por número.
+// La agenda de los próximos días, con la fecha de hoy para que ERA calcule
+// "el viernes" o "mañana" como fechas exactas.
+function agendaLines(agenda, now) {
+  const next = upcomingEvents(agenda, now, 14);
+  return [
+    `Agenda de ${USER_NAME} (hoy es ${dateKey(now)}; próximos 14 días):`,
+    next.length ? next.map((event) => `- ${eventLabel(event)}`).join("\n") : "Nada agendado.",
+    "- Para agendar, convierte «mañana», «el viernes» o «el 5» en una fecha exacta AAAA-MM-DD a partir de hoy, y confirma la fecha en tu respuesta.",
+  ];
+}
+
 export function buildInstructions({
   mode,
   tasks,
   memories,
   projects = [],
   ideas = [],
+  agenda = [],
   now,
   actMode,
   persistent,
@@ -227,6 +241,8 @@ export function buildInstructions({
     numbered(memories, (memory) => memory.text, "Nada todavía."),
     "",
     ...mandoLines(projects, ideas),
+    "",
+    ...agendaLines(agenda, now),
     "",
     "Cómo actuar",
     ...HOW_TO_ACT[actMode].map((line) =>

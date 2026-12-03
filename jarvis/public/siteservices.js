@@ -36,13 +36,14 @@ export function createSiteBackend() {
     acts: "markers",
     async ask(request) {
       const { mode, turns, tasks, memories, spoken, actions, signal } = request;
-      const { projects = [], ideas = [] } = request;
+      const { projects = [], ideas = [], agenda = [] } = request;
       const runner = createRunner({
         actions,
         tasks,
         memories,
         projects,
         ideas,
+        agenda,
         onAction: request.onAction,
       });
       const system = buildInstructions({
@@ -51,6 +52,7 @@ export function createSiteBackend() {
         memories,
         projects,
         ideas,
+        agenda,
         spoken,
         persistent: true,
         now: new Date(),
@@ -144,6 +146,7 @@ export function createSiteStore(onChange = () => {}) {
         projects: list(state.projects),
         ideas: list(state.ideas),
         desk: state.desk,
+        agenda: list(state.agenda),
       });
       loaded = true;
       sync = "ok";
@@ -184,6 +187,12 @@ export function createSiteStore(onChange = () => {}) {
     },
     get pomodoro() {
       return store.pomodoro;
+    },
+    get deskVersion() {
+      return store.deskVersion;
+    },
+    get agenda() {
+      return store.agenda;
     },
     retry: load,
   };

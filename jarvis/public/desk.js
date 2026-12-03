@@ -10,6 +10,9 @@ export const DESK_KINDS = {
   clock: { label: "Reloj", widget: true },
   pomodoro: { label: "Temporizador de enfoque", widget: true },
   focus: { label: "Foco de hoy", widget: true },
+  calendar: { label: "Calendario y agenda", widget: true },
+  claude: { label: "Alertas de Claude Code", widget: true },
+  music: { label: "Música (Spotify)", widget: true },
   project: { label: "Proyecto: copiar su prompt" },
   skill: { label: "Skill: copiar su prompt" },
   link: { label: "Enlace" },
@@ -41,6 +44,9 @@ export const DESK_ICONS = {
   timer: "Tiempo",
   sun: "Sol",
   mando: "Brújula",
+  calendar: "Calendario",
+  bell: "Campana",
+  music: "Música",
 };
 
 // s: una columna. m: dos columnas. l: dos columnas por dos filas.
@@ -107,6 +113,24 @@ export function pomodoroSwitch(state) {
 }
 
 // ---------- Páginas por defecto ----------
+
+// Versión de las páginas por defecto. Al subirla, deskUpgrade() dice qué
+// agregar a un escritorio que ya existía (se aplica una sola vez).
+export const DESK_VERSION = 2;
+
+// v2: la página Panel, con calendario, alertas de Claude Code y música.
+const PANEL_PAGE = { id: "p-panel", name: "Panel", order: 15 };
+const PANEL_TILES = [
+  { id: "t-calendario", kind: "calendar", size: "l", color: "azul", icon: "calendar", order: 10 },
+  { id: "t-claude", kind: "claude", size: "l", color: "era", icon: "bell", order: 20 },
+  { id: "t-musica", kind: "music", size: "m", color: "verde", icon: "music", order: 30 },
+].map((tile) => ({ page: PANEL_PAGE.id, label: "", value: "", ...tile }));
+
+// Lo que le falta a un escritorio guardado con la versión `version`.
+export function deskUpgrade(version) {
+  if (version >= 2) return { pages: [], tiles: [] };
+  return { pages: [{ ...PANEL_PAGE }], tiles: PANEL_TILES.map((tile) => ({ ...tile })) };
+}
 // Ids fijos: si dos dispositivos siembran a la vez, escriben lo mismo.
 
 const GROUP_LOOK = {
@@ -130,6 +154,7 @@ const DEFAULT_SKILLS = [
 export function defaultDesk(projects = []) {
   const pages = [
     { id: "p-enfoque", name: "Enfoque", order: 10 },
+    { ...PANEL_PAGE },
     { id: "p-proyectos", name: "Proyectos", order: 20 },
     { id: "p-skills", name: "Skills", order: 30 },
     { id: "p-accesos", name: "Accesos", order: 40 },
@@ -175,6 +200,7 @@ export function defaultDesk(projects = []) {
       icon: "chat",
     }),
   ];
+  tiles.push(...PANEL_TILES.map((panelTile) => ({ ...panelTile })));
   projects.forEach((project, i) => {
     const look = GROUP_LOOK[project.group] ?? { color: "gris", icon: "mando" };
     tiles.push(

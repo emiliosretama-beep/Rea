@@ -1,0 +1,246 @@
+// Conectores de claude.ai que usa el modo escritorio (capability `mcp`).
+// Siempre con los permisos de quien abre ERA; la primera vez claude.ai le
+// pregunta si lo permite.
+// - Claude Code Remote: la lista de las sesiones de Claude Code en la nube,
+//   para avisar cuando una termina o necesita a Emilio.
+// - Spotify: qué está sonando y guardarlo en la biblioteca. Ese conector no
+//   tiene play, pausa ni siguiente, así que esos controles no existen aquí.
+// Las funciones de lectura no confían en la forma exacta de las respuestas:
+// toman lo que reconocen y descartan lo demás.
+
+export const CLAUDE_CODE = "Claude Code Remote";
+export const SPOTIFY = "Spotify";
+
+export const SESSION_STATES = {
+  working: { label: "Trabajando", tone: "" },
+  blocked: { label: "Te necesita", tone: "warn", alert: "te necesita" },
+  review_ready: { label: "Lista para revisar", tone: "ok", alert: "está lista para revisar" },
+  completed: { label: "Terminó", tone: "ok", alert: "terminó" },
+  failed: { label: "Falló", tone: "bad", alert: "falló" },
+  unknown: { label: "Sin estado", tone: "" },
+};
+
+const SESSION_ID = /^session_[A-Za-z0-9]+$/;
+
+function stateOf(session) {
+  const bucket = String(session?.status_bucket ?? "")
+    .toLowerCase()
+    .replace(/^session_status_bucket_/, "");
+  return Object.hasOwn(SESSION_STATES, bucket) ? bucket : "unknown";
+}
+
+// La respuesta de list_sessions → [{ id, title, state, action, updatedAt }],
+// de la más reciente a la más vieja.
+export function readSessions(payload) {
+  const root = payload?.ccr ?? payload;
+  const list = Array.isArray(root?.data)
+    ? root.data
+    : Array.isArray(root)
+      ? root
+      : [];
+  return list
+    .filter((session) => SESSION_ID.test(session?.id ?? ""))
+    .map((session) => ({
+      id: session.id,
+      title: String(session.title ?? "").trim().slice(0, 120) || "Sesión sin título",
+      state: stateOf(session),
+      action: String(
+        session.post_turn_summary?.recent_action ?? session.task_summary ?? "",
+      )
+        .trim()
+        .slice(0, 200),
+      updatedAt: Date.parse(session.updated_at) || 0,
+    }))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+// Las sesiones que desde la lectura anterior pasaron a un estado que pide
+// atención. `before` (Map id → estado) es null en la primera lectura: de lo
+// que ya estaba así no se avisa.
+export function sessionAlerts(before, sessions) {
+  if (!before) return [];
+  return sessions.filter(
+    (session) =>
+      SESSION_STATES[session.state].alert &&
+      before.has(session.id) &&
+      before.get(session.id) !== session.state,
+  );
+}
+
+export function alertText(session) {
+  return `Claude Code ${SESSION_STATES[session.state].alert}: ${session.title}`;
+}
+
+export function sessionUrl(id) {
+  return SESSION_ID.test(id) ? `https://claude.ai/code/${id}` : "";
+}
+
+const SPOTIFY_URI = /spotify:(?:track|episode):[A-Za-z0-9]+/;
+const SPOTIFY_URL = /https:\/\/open\.spotify\.com\/(?:track|episode)\/[A-Za-z0-9]+/;
+
+function names(value) {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value))
+    return value
+      .map((item) => (typeof item === "string" ? item : item?.name))
+      .filter((name) => typeof name === "string")
+      .join(", ");
+  return typeof value?.name === "string" ? value.name : "";
+}
+
+// La respuesta de get_currently_playing → { title, artist, uri, url, text }.
+// `text` es lo que respondió el conector, por si no se reconoce su forma.
+export function readNowPlaying(result) {
+  const payload = result?.payload ?? result;
+  const raw =
+    typeof payload === "string"
+      ? payload
+      : JSON.stringify(payload ?? "") || "";
+  const item = payload?.item ?? payload?.track ?? payload?.episode ?? payload;
+  const title =
+    typeof item?.name === "string"
+      ? item.name
+      : typeof item?.title === "string"
+        ? item.title
+        : "";
+  const artist =
+    names(item?.artists) || names(item?.artist) || names(item?.show) || "";
+  const firstText = result?.content?.find?.((block) => block?.type === "text")?.text;
+  return {
+    title: title.slice(0, 120),
+    artist: artist.slice(0, 120),
+    uri: raw.match(SPOTIFY_URI)?.[0] ?? "",
+    url: raw.match(SPOTIFY_URL)?.[0] ?? "",
+    text: String(typeof payload === "string" ? payload : (firstText ?? ""))
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 180),
+  };
+}
+
+// Qué decirle a Emilio según el código del error (contrato de `mcp`).
+export function connectorMessage(error, server) {
+  const name = server === CLAUDE_CODE ? "Claude Code" : server;
+  switch (error?.code) {
+    case "needs_reauth":
+      return `Vuelve a conectar ${name} en claude.ai → Ajustes → Conectores.`;
+    case "server_not_connected":
+    case "server_not_found":
+      return `Agrega ${name} en claude.ai → Ajustes → Conectores.`;
+    case "selection_required":
+      return `Tienes más de un conector ${name}: elige uno cuando claude.ai te lo pregunte.`;
+    case "not_in_manifest":
+    case "approval_required":
+    case "consent_required":
+      return `ERA no tiene permiso para usar ${name}. Toca «Conectar» para pedirlo.`;
+    case "blocked_by_policy":
+      return `Tu cuenta no deja usar ${name} desde aquí.`;
+    case "not_granted":
+    case "capability_disabled":
+    case "capability_removed":
+      return `Aquí no se pueden usar conectores. Abre ERA en claude.ai.`;
+    case "server_unavailable":
+    case "rate_limited":
+      return `${name} no respondió. Lo intento otra vez en un momento.`;
+    case "tool_error":
+      return `${name} respondió con un error: ${String(error.message ?? "").slice(0, 140)}`;
+    default:
+      return `No pude hablar con ${name}. Intenta otra vez en un momento.`;
+  }
+}
+
+// Qué puede hacer Emilio ante cada error: "connect" (tocar para aprobar otra
+// vez), "manage" (abrir el panel de Permisos) o nada (el mensaje lo explica).
+export function connectorFix(error) {
+  const code = error?.code;
+  if (code === "approval_required" || code === "consent_required") return "connect";
+  if (code === "not_in_manifest") return "manage";
+  return "";
+}
+
+// Errores que significan "esta vista no puede o no debe": se borra lo mostrado.
+export const CONNECTOR_DENIED = new Set([
+  "needs_reauth",
+  "server_not_connected",
+  "server_not_found",
+  "blocked_by_policy",
+  "approval_required",
+  "not_in_manifest",
+  "not_granted",
+  "capability_disabled",
+  "capability_removed",
+  "consent_required",
+]);
+
+// Acceso a la capability `mcp` y a los permisos, cuando la vista los tiene.
+// Contrato: watchTool devuelve su "dejar de mirar" de forma síncrona y el
+// primer evento llega después; por eso `watch` es síncrono y se llama
+// después de `ready()`.
+export function createConnectors() {
+  const claude = () => globalThis.window?.claude;
+  let mcpReady = null;
+  let permissionsReady = null;
+  const mcp = () =>
+    (mcpReady ??= claude()?.use
+      ? claude().use("mcp").catch(() => null)
+      : Promise.resolve(null));
+  const permissions = () =>
+    (permissionsReady ??= claude()?.use
+      ? claude().use("permissions").catch(() => null)
+      : Promise.resolve(null));
+
+  let api = null;
+
+  return {
+    // true si esta vista puede usar conectores.
+    async ready() {
+      api = await mcp();
+      return Boolean(api);
+    },
+    // "unavailable" (no se puede aquí), "granted", "prompt" o "denied".
+    async state(server) {
+      if (!(await mcp())) return "unavailable";
+      const perms = await permissions();
+      if (!perms) return "prompt";
+      return Promise.resolve(perms.state(`mcp:${server}`)).catch(() => "unavailable");
+    },
+    // false si el conector de Emilio no trae esa herramienta; null si no se
+    // pudo saber (entonces se intenta igual y el error lo dirá).
+    async hasTool(server, tool) {
+      const found = await mcp();
+      if (!found?.listTools) return null;
+      try {
+        const { servers } = await found.listTools(server);
+        const entry = servers?.find((item) => item.server === server);
+        if (!entry || entry.authStatus === "unknown") return null;
+        return entry.tools.some((item) => item.name === tool);
+      } catch {
+        return null;
+      }
+    },
+    async call(server, tool, input = {}) {
+      const found = await mcp();
+      if (!found) throw { code: "capability_disabled" };
+      return found.callTool(server, tool, input, { cache: false });
+    },
+    // Síncrono: devuelve la función para dejar de mirar antes del primer evento.
+    watch(server, tool, input, handler, refetchInterval) {
+      if (!api) {
+        queueMicrotask(() =>
+          handler({ type: "error", error: { code: "capability_disabled" } }),
+        );
+        return () => {};
+      }
+      return api.watchTool(server, tool, input, handler, { refetchInterval });
+    },
+    // Abre el panel de Permisos de claude.ai. false si no se abrió.
+    async manage() {
+      const perms = await permissions();
+      if (!perms?.manage) return false;
+      return perms.manage().then(
+        () => true,
+        () => false,
+      );
+    },
+  };
+}

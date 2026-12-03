@@ -446,8 +446,8 @@ await scenario("escritorio-390", { ...PHONE, fake: {} }, async (page, shot) => {
   await seedProjects(page);
   await page.click("#openDesk");
   await page.waitForSelector(".tile--pomodoro");
-  // Se siembran las páginas por defecto y abre en Enfoque.
-  await page.waitForFunction(() => document.querySelectorAll(".desk-tab").length === 5);
+  // Se siembran las páginas por defecto (5 + la Guía) y abre en Enfoque.
+  await page.waitForFunction(() => document.querySelectorAll(".desk-tab").length === 6);
   assert.equal(await text(page, '.desk-tab[aria-pressed="true"]'), "Enfoque");
   assert.equal(await deskCols(page), 2);
   assert.match(await text(page, ".clock-time"), /^\d{2}:\d{2}$/);
@@ -529,7 +529,7 @@ await scenario("escritorio-390", { ...PHONE, fake: {} }, async (page, shot) => {
 
   // Páginas: crear, renombrar y borrar.
   await page.click("#deskPageAdd");
-  await page.waitForFunction(() => document.querySelectorAll(".desk-tab").length === 6);
+  await page.waitForFunction(() => document.querySelectorAll(".desk-tab").length === 7);
   await page.fill("#deskPageName", "Videos");
   await page.press("#deskPageName", "Enter");
   await page.locator("#deskPageName").blur();
@@ -537,7 +537,7 @@ await scenario("escritorio-390", { ...PHONE, fake: {} }, async (page, shot) => {
     [...document.querySelectorAll(".desk-tab")].some((tab) => tab.textContent === "Videos"),
   );
   await page.click("#deskPageRemove");
-  await page.waitForFunction(() => document.querySelectorAll(".desk-tab").length === 5);
+  await page.waitForFunction(() => document.querySelectorAll(".desk-tab").length === 6);
   assert.deepEqual(await smallTargets(page), []);
   await page.click("#deskEdit");
 
@@ -602,6 +602,231 @@ await scenario("escritorio-360-cabecera", { ...SMALL, fake: {} }, async (page) =
   });
   assert.ok(boxes.brandRight <= boxes.firstTool, `la marca (${boxes.brandRight}) choca con los botones (${boxes.firstTool})`);
   assert.ok(boxes.lastTool <= 360, `los botones se salen: ${boxes.lastTool}`);
+});
+
+// ---------- Panel: calendario, alertas de Claude Code y música ----------
+
+const PANEL = '[data-page="p-panel"]';
+const PANEL_MCP = {
+  perms: { "Claude Code Remote": "granted", Spotify: "prompt" },
+  watchMs: 400,
+};
+const toastSays = (page, pattern) =>
+  page.waitForFunction(
+    (source) => new RegExp(source).test(document.querySelector("#toast").textContent),
+    pattern.source,
+  );
+
+async function openPanel(page, tabs = 6) {
+  await page.click("#openDesk");
+  await page.waitForFunction((total) => document.querySelectorAll(".desk-tab").length === total, tabs);
+  await page.click('.desk-tab[data-goto="p-panel"]');
+  await page.waitForFunction(
+    () => document.querySelector('.desk-tab[aria-pressed="true"]').textContent === "Panel",
+  );
+  await page.waitForSelector(`${PANEL} .tile--calendar`);
+}
+
+const todayKey = (page) =>
+  page.evaluate(() => {
+    const day = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+  });
+
+await scenario("panel-390", { ...PHONE, fake: { mcp: PANEL_MCP } }, async (page, shot) => {
+  await online(page);
+  await openPanel(page);
+  // Calendario: hoy marcado y elegido.
+  const today = await todayKey(page);
+  const todayCell = `${PANEL} [data-day="${today}"]`;
+  assert.equal(await page.getAttribute(todayCell, "aria-pressed"), "true");
+  assert.match(await page.getAttribute(todayCell, "class"), /is-today/);
+  assert.match(await text(page, `${PANEL} .cal-when`), /^Hoy · /);
+  // Agregar un evento con hora: se guarda en la agenda de la base.
+  await page.fill(`${PANEL} .cal-add input[name="time"]`, "17:30");
+  await page.fill(`${PANEL} .cal-add input[name="text"]`, "Dentista");
+  await page.click(`${PANEL} .cal-add button[type="submit"]`);
+  await page.waitForFunction(
+    (sel) => document.querySelector(sel).textContent.includes("Dentista"),
+    `${PANEL} .cal-events`,
+  );
+  assert.match(await text(page, `${PANEL} .cal-events`), /17:30Dentista/);
+  assert.match(await page.getAttribute(todayCell, "class"), /has-events/);
+  assert.equal(await page.inputValue(`${PANEL} .cal-add input[name="text"]`), "");
+  const agenda = await page.evaluate(() =>
+    Object.entries(JSON.parse(localStorage.getItem("__fake_claude_db__")))
+      .filter(([key]) => key.startsWith("data/users/u_fake1/jarvis/agenda/"))
+      .map(([, value]) => `${value.date} ${value.time} ${value.text}`),
+  );
+  assert.deepEqual(agenda, [`${today} 17:30 Dentista`]);
+  // Borrar y deshacer.
+  await page.click(`${PANEL} .cal-del`);
+  await page.waitForFunction(
+    (sel) => !document.querySelector(sel).textContent.includes("Dentista"),
+    `${PANEL} .cal-events`,
+  );
+  await page.click("#toast button");
+  await page.waitForFunction(
+    (sel) => document.querySelector(sel).textContent.includes("Dentista"),
+    `${PANEL} .cal-events`,
+  );
+  // Otro mes y otro día, y de regreso.
+  const month = await text(page, `${PANEL} .cal-title`);
+  await page.click(`${PANEL} [data-cal="next"]`);
+  assert.notEqual(await text(page, `${PANEL} .cal-title`), month);
+  await page.locator(`${PANEL} .cal-day:not(.is-out)`).nth(9).click();
+  assert.match(await text(page, `${PANEL} .cal-when`), /^[A-ZÁÉÍÓÚ][a-záéíóú]+, 10 de /);
+  assert.match(await text(page, `${PANEL} .cal-events`), /Nada agendado/);
+  await page.click(`${PANEL} [data-cal="prev"]`);
+  await page.click(todayCell);
+  assert.match(await text(page, `${PANEL} .cal-events`), /Dentista/);
+
+  // Claude Code: con permiso, la lista llega sola y avisa cuando una cambia.
+  await page.waitForSelector(`${PANEL} .cc-item`);
+  assert.equal(await count(page, `${PANEL} .cc-item`), 2);
+  assert.match(await text(page, `${PANEL} .cc-item >> nth=0`), /^Trabajando.*Born to Rally/);
+  assert.equal(
+    await page.getAttribute(`${PANEL} .cc-item >> nth=0`, "href"),
+    "https://claude.ai/code/session_01FakeRally",
+  );
+  await page.evaluate(() => {
+    window.__fakeMcp.sessions[0].status_bucket = "SESSION_STATUS_BUCKET_COMPLETED";
+  });
+  await toastSays(page, /Claude Code terminó: Born to Rally: derrape/);
+  await page.waitForFunction(
+    (sel) => /^Terminó/.test(document.querySelector(sel).textContent),
+    `${PANEL} .cc-item`,
+  );
+
+  // Música: la primera vez pregunta (el visor simulado dice que sí).
+  await page.click(`${PANEL} [data-music="now"]`);
+  await page.waitForSelector(`${PANEL} .music-title`);
+  assert.equal(await text(page, `${PANEL} .music-title`), "Canción de prueba");
+  assert.equal(await text(page, `${PANEL} .music-artist`), "Artista Uno");
+  assert.equal(
+    await page.getAttribute(`${PANEL} .tile--music a.pomo-btn`, "href"),
+    "https://open.spotify.com/track/fake123",
+  );
+  await page.click(`${PANEL} [data-music="save"]`);
+  await toastSays(page, /Guardada en tu biblioteca de Spotify/);
+  assert.deepEqual(await page.evaluate(() => window.__fakeMcp.saved), ["spotify:track:fake123"]);
+  // Sin nada sonando lo dice tal cual.
+  await page.evaluate(() => {
+    window.__fakeMcp.playing = null;
+  });
+  await page.click(`${PANEL} [data-music="now"]`);
+  await page.waitForFunction(
+    (sel) => document.querySelector(sel).textContent.includes("No active playback"),
+    `${PANEL} .tile--music`,
+  );
+  assert.equal(await count(page, `${PANEL} [data-music="save"]`), 0);
+  assert.deepEqual(await smallTargets(page), []);
+  await page.evaluate(() => {
+    window.__fakeMcp.playing = {
+      item: { name: "Canción de prueba", artists: [{ name: "Artista Uno" }], uri: "spotify:track:fake123" },
+    };
+  });
+  await page.click(`${PANEL} [data-music="now"]`);
+  await page.waitForSelector(`${PANEL} .music-title`);
+  await calm(page);
+  await shot("31-panel-390");
+
+  // Al cerrar el escritorio deja de vigilar Claude Code.
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#desk", { state: "hidden" });
+  assert.equal(await page.evaluate(() => window.__fakeMcp.watches), 0);
+});
+
+await scenario(
+  "panel-360",
+  { ...SMALL, fake: { mcp: { perms: { "Claude Code Remote": "granted", Spotify: "granted" } } } },
+  async (page, shot) => {
+    await online(page);
+    await openPanel(page);
+    await page.waitForSelector(`${PANEL} .cc-item`);
+    await calm(page);
+    // Medido dentro de su página (las páginas van lado a lado en un carrusel).
+    const right = await page.evaluate((sel) => {
+      const left = document.querySelector(sel).getBoundingClientRect().left;
+      const days = [...document.querySelectorAll(`${sel} .tile--calendar .cal-day`)];
+      return Math.max(...days.map((node) => node.getBoundingClientRect().right - left));
+    }, PANEL);
+    assert.ok(right <= 360 - 16, `el calendario se sale: ${right}`);
+    assert.deepEqual(await smallTargets(page), []);
+    await calm(page);
+    await shot("32-panel-360");
+  },
+);
+
+await scenario(
+  "panel-permisos",
+  { ...PHONE, fake: { mcp: { perms: { "Claude Code Remote": "prompt" }, watchMs: 400 } } },
+  async (page) => {
+    await online(page);
+    await openPanel(page);
+    // Sin permiso todavía: no vigila hasta que Emilio toca «Conectar».
+    await page.waitForSelector(`${PANEL} [data-cc="connect"]`);
+    assert.equal(await page.evaluate(() => window.__fakeMcp.watches), 0);
+    await page.click(`${PANEL} [data-cc="connect"]`);
+    await page.waitForSelector(`${PANEL} .cc-item`);
+    assert.equal(await page.evaluate(() => window.__fakeMcp.watches), 1);
+    // Si luego le quita el permiso, se borra lo mostrado y se puede volver a pedir.
+    await page.evaluate(() => {
+      window.__fakeMcp.perms["Claude Code Remote"] = "prompt";
+    });
+    await page.waitForSelector(`${PANEL} [data-cc="connect"]`);
+    assert.equal(await count(page, `${PANEL} .cc-item`), 0);
+    assert.equal(await page.evaluate(() => window.__fakeMcp.watches), 0);
+  },
+);
+
+await scenario(
+  "panel-negado",
+  { ...PHONE, fake: { mcp: { perms: { "Claude Code Remote": "denied" } } } },
+  async (page) => {
+    await online(page);
+    await openPanel(page);
+    await page.waitForSelector(`${PANEL} [data-cc="manage"]`);
+    assert.match(await text(page, `${PANEL} .tile--claude`), /Permisos/);
+    await page.click(`${PANEL} [data-cc="manage"]`);
+    await page.waitForFunction(() => window.__fakeMcp.managed === 1);
+    assert.equal(await page.evaluate(() => window.__fakeMcp.watches), 0);
+  },
+);
+
+await scenario("panel-mejora", { ...PHONE, fake: {} }, async (page) => {
+  await online(page);
+  // Un escritorio de antes (sin versión): recibe la página Panel una vez y
+  // conserva lo suyo.
+  await page.evaluate(() => {
+    const base = "data/users/u_fake1/jarvis";
+    const docs = JSON.parse(localStorage.getItem("__fake_claude_db__") ?? "{}");
+    docs[`${base}/paginas/p-enfoque`] = { name: "Mi enfoque", order: 10 };
+    docs[`${base}/botones/t-reloj`] = {
+      page: "p-enfoque",
+      kind: "clock",
+      size: "m",
+      color: "gris",
+      icon: "timer",
+      label: "",
+      value: "",
+      order: 10,
+    };
+    localStorage.setItem("__fake_claude_db__", JSON.stringify(docs));
+  });
+  await page.reload();
+  await online(page);
+  await openPanel(page, 3);
+  assert.equal(await text(page, '.desk-tab[data-goto="p-enfoque"]'), "Mi enfoque");
+  assert.equal(await count(page, '[data-page="p-enfoque"] .tile'), 1);
+  await page.waitForFunction(() => {
+    const docs = JSON.parse(localStorage.getItem("__fake_claude_db__"));
+    return docs["data/users/u_fake1/jarvis/estado/escritorio"]?.version === 2;
+  });
+  // Sin conectores en esta vista, el aviso lo dice y no hay botón inútil.
+  assert.match(await text(page, `${PANEL} .tile--claude`), /no se pueden usar conectores/);
+  assert.equal(await count(page, `${PANEL} [data-cc]`), 0);
 });
 
 await scenario(

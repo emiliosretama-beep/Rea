@@ -8,6 +8,7 @@
 // - "markers": órdenes de texto tipo [[tarea: ...]] que la página interpreta.
 import { demoReply } from "./demo.js";
 import { PROJECT_STATUS, statusKey } from "./mando.js";
+import { cleanTime, eventLabel, parseDateKey } from "./agenda.js";
 import { MODES, buildInput, buildInstructions } from "./prompt.js";
 
 const ASK_ERRORS = {
@@ -54,6 +55,7 @@ export function createRunner({
   memories,
   projects = [],
   ideas = [],
+  agenda = [],
   onAction,
 }) {
   const listed = {
@@ -136,6 +138,19 @@ export function createRunner({
         undo: { kind: "idea", item: removed },
       });
       return `Idea ${number} borrada.`;
+    },
+    // `date` AAAA-MM-DD; `time` HH:MM o vacío.
+    async schedule(date, time, text) {
+      if (!parseDateKey(date))
+        throw new Error(`La fecha «${date}» no es válida. Usa AAAA-MM-DD.`);
+      if (time && !cleanTime(time))
+        throw new Error(`La hora «${time}» no es válida. Usa HH:MM.`);
+      const event = await actions.addEvent({ date, time: cleanTime(time), text });
+      report({
+        label: `Agendado: ${eventLabel(event)}`,
+        undo: { kind: "event-added", item: event },
+      });
+      return `Agendado: ${eventLabel(event)}.`;
     },
     // `changes`: { status?, next?, focus? }. Valida todo antes de guardar.
     async updateProject(number, { status, next, focus } = {}) {
@@ -315,11 +330,28 @@ function makeTools(runner) {
         }),
       ),
     },
+    {
+      name: "agendar",
+      description:
+        "Agrega un evento a la agenda de Emilio. Calcula la fecha exacta desde la fecha de hoy que está en tus instrucciones.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          fecha: { type: "string", description: "Fecha AAAA-MM-DD." },
+          hora: { type: "string", description: "Hora HH:MM (24 h), opcional." },
+          texto: { type: "string", description: "Qué es, en pocas palabras." },
+        },
+        required: ["fecha", "texto"],
+      },
+      execute: guarded(({ fecha, hora, texto }) =>
+        runner.schedule(String(fecha ?? ""), String(hora ?? ""), String(texto ?? "")),
+      ),
+    },
   ];
 }
 
 const MARKER =
-  /\[\[\s*(tarea|hecha|borrar|recuerda|olvida|idea|descartar|siguiente|estado|foco)\s*:\s*([^\]\n]+?)\s*\]\]/gi;
+  /\[\[\s*(tarea|hecha|borrar|recuerda|olvida|idea|descartar|siguiente|estado|foco|agenda)\s*:\s*([^\]\n]+?)\s*\]\]/gi;
 
 // "3 | texto" → número y texto. Sin barra, el texto queda vacío.
 function numberAndText(value) {
@@ -360,6 +392,12 @@ const MARKER_RUN = {
     return runner.updateProject(number, { status: text });
   },
   foco: (runner, value) => runner.updateProject(value, { focus: true }),
+  // "2026-12-05 17:00 | Dentista" o "2026-12-05 | Dentista"
+  agenda(runner, value) {
+    const { number: when, text } = numberAndText(value);
+    const [date, time = ""] = when.split(/\s+/);
+    return runner.schedule(date, time, text);
+  },
 };
 
 export async function runMarkers(commands, runner, onAction) {
@@ -396,6 +434,7 @@ function demoBackend() {
       memories,
       projects,
       ideas,
+      agenda,
       actions,
       signal,
       onText,
@@ -407,6 +446,7 @@ function demoBackend() {
         memories,
         projects,
         ideas,
+        agenda,
         onAction,
       });
       await new Promise((done) => setTimeout(done, 450));
@@ -428,7 +468,7 @@ function demoBackend() {
 }
 
 // Todas las herramientas o ninguna: si la vista admite menos, se usan marcadores.
-const TOOL_COUNT = 8;
+const TOOL_COUNT = 9;
 
 function cloudBackend(sample, limits, onGone) {
   let acts = (limits?.tools?.maxCount ?? 0) >= TOOL_COUNT ? "tools" : "markers";
@@ -448,6 +488,7 @@ function cloudBackend(sample, limits, onGone) {
       memories,
       projects,
       ideas,
+      agenda,
       persistent,
       spoken,
       actions,
@@ -461,6 +502,7 @@ function cloudBackend(sample, limits, onGone) {
         memories,
         projects,
         ideas,
+        agenda,
         onAction,
       });
       const instructions = buildInstructions({
@@ -469,6 +511,7 @@ function cloudBackend(sample, limits, onGone) {
         memories,
         projects,
         ideas,
+        agenda,
         persistent,
         spoken,
         now: new Date(),

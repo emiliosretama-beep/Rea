@@ -20,6 +20,7 @@ const read = (path) => readFile(new URL(path, root), "utf8");
 // cargar lo que ya se declaró arriba (prompt.js lee mando.js al cargar).
 const MODULES = [
   "public/mando.js",
+  "public/agenda.js",
   "public/desk.js",
   "public/prompt.js",
   "public/markdown.js",
@@ -34,6 +35,7 @@ const MODULES = [
   "public/chat.js",
   "public/panels.js",
   "public/mandopanel.js",
+  "public/connectors.js",
   "public/deskview.js",
   "public/session.js",
   "public/status.js",

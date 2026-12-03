@@ -323,6 +323,7 @@ async function runTurn() {
       memories: store.memories,
       projects: store.projects ?? [],
       ideas: store.ideas ?? [],
+      agenda: store.agenda ?? [],
       persistent: store.persistent,
       spoken: Boolean(speech),
       actions: store,
@@ -384,6 +385,8 @@ async function undoAction(message, index) {
       task: () => store.restoreTask(action.undo.item),
       memory: () => store.restoreMemory(action.undo.item),
       idea: () => store.restoreIdea(action.undo.item),
+      // "Deshacer" de algo recién agendado: se quita.
+      "event-added": () => store.removeEvent(action.undo.item.id),
     }[action.undo.kind];
     await restore?.();
     action.undone = true;

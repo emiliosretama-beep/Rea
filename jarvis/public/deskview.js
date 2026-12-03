@@ -14,7 +14,9 @@ import {
   DESK_KINDS,
   DESK_SIZES,
   DESK_GROUP_LOOK,
+  DESK_VERSION,
   defaultDesk,
+  deskUpgrade,
   deskTileLabel,
   pomodoroFinished,
   pomodoroLeft,
@@ -24,6 +26,21 @@ import {
   pomodoroSwitch,
 } from "./desk.js";
 import { PROJECT_STATUS, SKILLS, projectPrompt, skillPrompt } from "./mando.js";
+import { dateKey, monthGrid, parseDateKey } from "./agenda.js";
+import {
+  CLAUDE_CODE,
+  CONNECTOR_DENIED,
+  SESSION_STATES,
+  SPOTIFY,
+  alertText,
+  connectorFix,
+  connectorMessage,
+  createConnectors,
+  readNowPlaying,
+  readSessions,
+  sessionAlerts,
+  sessionUrl,
+} from "./connectors.js";
 import { $, copyText, el, icon } from "./ui.js";
 
 const DESK_PREFS = { page: "jarvis:desk:page", awake: "jarvis:desk:awake" };
@@ -71,6 +88,21 @@ function mmss(ms) {
 }
 
 const RING = 2 * Math.PI * 52;
+
+const CAL_MONTH_FORMAT = new Intl.DateTimeFormat("es-MX", {
+  month: "long",
+  year: "numeric",
+});
+const CAL_DAY_FORMAT = new Intl.DateTimeFormat("es-MX", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+// Lunes primero; X es miércoles, como en los calendarios en español.
+const CAL_WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"];
+const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+// Cada cuánto se revisan las sesiones de Claude Code (el mínimo es ~30 s).
+const CLAUDE_REFRESH_MS = 30_000;
 
 function deskGuide() {
   const steps = [
@@ -121,6 +153,20 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
   let pageOrder = "";
   let observer = null;
   let opener = null;
+  // Widgets que hablan con conectores (connectors.js) y el calendario.
+  const connectors = createConnectors();
+  const live = {
+    claude: { status: "idle", sessions: [], message: "", seen: null },
+    music: { status: "idle", now: null, message: "" },
+  };
+  let stopClaude = null;
+  let claudeStarting = false;
+  const todayDate = new Date();
+  const cal = {
+    year: todayDate.getFullYear(),
+    month: todayDate.getMonth(),
+    selected: dateKey(todayDate),
+  };
 
   const pages = () => store?.deskPages ?? [];
   const tilesOf = (pageId) =>
@@ -178,15 +224,20 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     });
   }
 
-  function announceEnd(state) {
-    const text =
-      state.phase === "focus"
-        ? "Terminó tu bloque de enfoque. Toma un descanso."
-        : "Terminó el descanso. ¿Otro bloque?";
+  // Aviso con sonido, en pantalla y en voz alta (si la voz está encendida).
+  function announce(text) {
     chime();
     toast.show(text);
     const voice = speech();
     if (voice && !voice.settings?.muted) voice.say(text);
+  }
+
+  function announceEnd(state) {
+    announce(
+      state.phase === "focus"
+        ? "Terminó tu bloque de enfoque. Toma un descanso."
+        : "Terminó el descanso. ¿Otro bloque?",
+    );
   }
 
   // ---------- Pantalla encendida ----------
@@ -404,11 +455,442 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     );
   }
 
+  // ---------- Calendario ----------
+
+  function calendarTile(tile) {
+    const today = dateKey(new Date());
+    const events = store?.agenda ?? [];
+    const perDay = new Map();
+    for (const event of events) perDay.set(event.date, (perDay.get(event.date) ?? 0) + 1);
+    const head = el(
+      "div",
+      { class: "cal-head" },
+      el("button", {
+        type: "button",
+        class: "cal-nav",
+        "data-cal": "prev",
+        "aria-label": "Mes anterior",
+        html: icon("left"),
+      }),
+      el("strong", {
+        class: "cal-title",
+        text: upperFirst(CAL_MONTH_FORMAT.format(new Date(cal.year, cal.month, 1))),
+      }),
+      el("button", {
+        type: "button",
+        class: "cal-nav",
+        "data-cal": "next",
+        "aria-label": "Mes siguiente",
+        html: icon("right"),
+      }),
+    );
+    const grid = el(
+      "div",
+      { class: "cal-grid" },
+      ...CAL_WEEKDAYS.map((day) =>
+        el("span", { class: "cal-wd", "aria-hidden": "true", text: day }),
+      ),
+    );
+    for (const week of monthGrid(cal.year, cal.month))
+      for (const day of week) {
+        const count = perDay.get(day.key) ?? 0;
+        const classes = [
+          "cal-day",
+          !day.inMonth && "is-out",
+          day.key === today && "is-today",
+          count && "has-events",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        grid.append(
+          el("button", {
+            type: "button",
+            class: classes,
+            "data-day": day.key,
+            "aria-pressed": String(day.key === cal.selected),
+            "aria-label":
+              upperFirst(CAL_DAY_FORMAT.format(parseDateKey(day.key))) +
+              (count ? `, ${count} ${count === 1 ? "evento" : "eventos"}` : ""),
+            text: String(day.day),
+          }),
+        );
+      }
+    const dayEvents = events.filter((event) => event.date === cal.selected);
+    const list = el(
+      "ul",
+      { class: "cal-events" },
+      ...(dayEvents.length
+        ? dayEvents.map((event) =>
+            el(
+              "li",
+              {},
+              el("span", { class: "cal-time", text: event.time || "Todo el día" }),
+              el("span", { class: "cal-text", text: event.text }),
+              editing
+                ? null
+                : el("button", {
+                    type: "button",
+                    class: "cal-del",
+                    "data-del-event": event.id,
+                    "aria-label": `Borrar evento: ${event.text}`,
+                    html: icon("close"),
+                  }),
+            ),
+          )
+        : [el("li", { class: "cal-none", text: "Nada agendado este día." })]),
+    );
+    const timeId = `calTime-${tile.id}`;
+    const textId = `calText-${tile.id}`;
+    const form = editing
+      ? null
+      : el(
+          "form",
+          { class: "cal-add", "data-cal-form": true, autocomplete: "off" },
+          el("label", { class: "sr-only", for: timeId, text: "Hora (opcional)" }),
+          el("input", { id: timeId, name: "time", type: "time" }),
+          el("label", { class: "sr-only", for: textId, text: "Nuevo evento" }),
+          el("input", {
+            id: textId,
+            name: "text",
+            type: "text",
+            maxlength: "200",
+            placeholder: "Nuevo evento",
+            enterkeyhint: "done",
+          }),
+          el("button", { type: "submit", class: "pomo-btn pomo-btn--main", text: "Agregar" }),
+        );
+    const selected = parseDateKey(cal.selected) ?? new Date();
+    return tileFrame(
+      tile,
+      head,
+      grid,
+      el("p", {
+        class: "cal-when",
+        text:
+          (cal.selected === today ? "Hoy · " : "") +
+          upperFirst(CAL_DAY_FORMAT.format(selected)),
+      }),
+      list,
+      form,
+    );
+  }
+
+  function moveMonth(step) {
+    const next = new Date(cal.year, cal.month + step, 1);
+    cal.year = next.getFullYear();
+    cal.month = next.getMonth();
+    renderPages();
+  }
+
+  function pickDay(key) {
+    const date = parseDateKey(key);
+    if (!date) return;
+    cal.selected = key;
+    cal.year = date.getFullYear();
+    cal.month = date.getMonth();
+    renderPages();
+  }
+
+  async function addEvent(form) {
+    const time = form.elements.time.value;
+    const text = form.elements.text.value.trim();
+    if (!text) return form.elements.text.focus();
+    // Se vacía ya; si no se guarda, el texto vuelve.
+    form.elements.text.value = "";
+    form.elements.time.value = "";
+    const saved = await save((current) =>
+      current.addEvent({ date: cal.selected, time, text }),
+    );
+    if (!saved) {
+      const again = pagesBox.querySelector(`#${CSS.escape(form.elements.text.id)}`);
+      if (again && !again.value) again.value = text;
+    }
+  }
+
+  async function removeEvent(id) {
+    const removed = await save((current) => current.removeEvent(id));
+    if (removed)
+      toast.show("Evento borrado", {
+        action: "Deshacer",
+        onAction: () => save((current) => current.restoreEvent(removed)),
+      });
+  }
+
+  // ---------- Alertas de Claude Code y música (conectores) ----------
+
+  function liveHead(tile, title, note = "") {
+    return el(
+      "div",
+      { class: "live-head" },
+      el("span", { class: "tile-icon", html: icon(tile.icon) }),
+      el("strong", { class: "tile-label", text: tile.label || title }),
+      note ? el("span", { class: "live-note", text: note }) : null,
+    );
+  }
+
+  function claudeTile(tile) {
+    const state = live.claude;
+    const body = [];
+    if (state.status === "ok") {
+      const shown = state.sessions.slice(0, tile.size === "l" ? 5 : 3);
+      body.push(
+        shown.length
+          ? el(
+              "ul",
+              { class: "cc-list" },
+              ...shown.map((session) => {
+                const info = SESSION_STATES[session.state];
+                return el(
+                  "li",
+                  {},
+                  el(
+                    "a",
+                    {
+                      // Naranja solo lo que espera a Emilio.
+                      class: session.state === "blocked" ? "cc-item is-alert" : "cc-item",
+                      href: sessionUrl(session.id),
+                      target: "_blank",
+                      rel: "noopener",
+                    },
+                    el("span", {
+                      class: info.tone ? `pill pill--${info.tone}` : "pill",
+                      text: info.label,
+                    }),
+                    el("b", { text: session.title }),
+                    session.action ? el("small", { text: session.action }) : null,
+                  ),
+                );
+              }),
+            )
+          : el("p", { class: "live-msg", text: "No hay sesiones recientes." }),
+      );
+      if (state.message) body.push(el("p", { class: "live-msg", text: state.message }));
+    } else if (state.status === "loading") {
+      body.push(el("p", { class: "live-msg", text: "Conectando con Claude Code…" }));
+    } else {
+      body.push(
+        el("p", {
+          class: "live-msg",
+          text:
+            state.status === "error"
+              ? state.message
+              : "Te aviso aquí, con sonido y en voz alta, cuando un chat de Claude Code termine o te necesite.",
+        }),
+      );
+      const fix = state.status === "error" ? state.fix : "connect";
+      if (fix)
+        body.push(
+          el("button", {
+            type: "button",
+            class: "pomo-btn pomo-btn--main",
+            "data-cc": fix,
+            text: fix === "manage" ? "Abrir permisos" : "Conectar con Claude Code",
+          }),
+        );
+    }
+    return tileFrame(
+      tile,
+      liveHead(tile, "Claude Code", state.status === "ok" ? "en vivo" : ""),
+      ...body,
+    );
+  }
+
+  function musicTile(tile) {
+    const state = live.music;
+    const now = state.now;
+    const body = [];
+    if (state.status === "loading")
+      body.push(el("p", { class: "live-msg", text: "Preguntando a Spotify…" }));
+    else if (state.status === "error")
+      body.push(el("p", { class: "live-msg", text: state.message }));
+    else if (now?.title)
+      body.push(
+        el("strong", { class: "music-title", text: now.title }),
+        now.artist ? el("span", { class: "music-artist", text: now.artist }) : null,
+      );
+    else if (now)
+      body.push(
+        el("p", { class: "live-msg", text: now.text || "No está sonando nada en Spotify." }),
+      );
+    else
+      body.push(
+        el("p", { class: "live-msg", text: "Toca «¿Qué suena?» para ver la canción de Spotify." }),
+      );
+    const actions = el(
+      "div",
+      { class: "pomo-actions music-actions" },
+      el("button", {
+        type: "button",
+        class: "pomo-btn pomo-btn--main",
+        "data-music": "now",
+        text: "¿Qué suena?",
+      }),
+      now?.uri
+        ? el("button", {
+            type: "button",
+            class: "pomo-btn",
+            "data-music": "save",
+            "aria-label": "Guardar en tu biblioteca de Spotify",
+            html: `${icon("heart")}<span>Guardar</span>`,
+          })
+        : null,
+      el("a", {
+        class: "pomo-btn",
+        href: now?.url || "https://open.spotify.com",
+        target: "_blank",
+        rel: "noopener",
+        text: "Abrir Spotify",
+      }),
+    );
+    return tileFrame(
+      tile,
+      liveHead(tile, "Spotify"),
+      ...body,
+      actions,
+      el("small", {
+        class: "live-foot",
+        text: "Spotify no deja pausar ni saltar canciones desde aquí.",
+      }),
+    );
+  }
+
+  function setClaude(patch) {
+    live.claude = { ...live.claude, ...patch };
+    renderPages();
+  }
+
+  function onSessions(result) {
+    const sessions = readSessions(result?.payload);
+    const alerts = sessionAlerts(live.claude.seen, sessions);
+    // Varias a la vez (p. ej. al volver a abrir el escritorio): un solo aviso.
+    if (alerts.length === 1) announce(alertText(alerts[0]));
+    else if (alerts.length > 1)
+      announce(`Claude Code: ${alerts.length} sesiones cambiaron y te esperan.`);
+    const seen = new Map(sessions.map((session) => [session.id, session.state]));
+    // Sin cambios no se redibuja: así no se mueve el cursor si Emilio escribe.
+    const sign = sessions.map((s) => [s.id, s.state, s.title, s.action].join("\u0001")).join("\u0002");
+    if (live.claude.status === "ok" && !live.claude.message && live.claude.sign === sign) {
+      live.claude.seen = seen;
+      return;
+    }
+    setClaude({ status: "ok", sessions, message: "", seen, sign });
+  }
+
+  // Contrato de `mcp`: un fallo pasajero deja a la vista lo último que se vio
+  // y la vigilancia sigue; una negativa (permiso, cuenta) borra lo mostrado.
+  function claudeFailed(error) {
+    const message = connectorMessage(error, CLAUDE_CODE);
+    if (!CONNECTOR_DENIED.has(error?.code)) {
+      if (live.claude.status === "ok") return setClaude({ message });
+      return setClaude({ status: "error", message, fix: stopClaude ? "" : "connect" });
+    }
+    stopClaude?.();
+    stopClaude = null;
+    setClaude({ status: "error", sessions: [], seen: null, sign: "", message, fix: connectorFix(error) });
+  }
+
+  // Sin permiso todavía, espera a que Emilio toque «Conectar» (la primera
+  // llamada es la que pregunta; una vigilancia nunca pregunta). Con permiso,
+  // vigila sola cada 30 s mientras el escritorio está abierto.
+  async function startClaude(fromTap = false) {
+    if (stopClaude || claudeStarting || !open) return;
+    claudeStarting = true;
+    try {
+      if (!(await connectors.ready()))
+        return setClaude({
+          status: "error",
+          message: "Aquí no se pueden usar conectores. Abre ERA en claude.ai.",
+          fix: "",
+        });
+      if (!fromTap) {
+        const state = await connectors.state(CLAUDE_CODE);
+        if (state === "unavailable")
+          return setClaude({
+            status: "error",
+            message: "Esta vista no puede usar Claude Code. Abre ERA en claude.ai.",
+            fix: "",
+          });
+        if (state === "denied")
+          return setClaude({
+            status: "error",
+            sessions: [],
+            message: "Le dijiste que no a Claude Code en esta página. Puedes activarlo en Permisos.",
+            fix: "manage",
+          });
+        if (state !== "granted") return setClaude({ status: "connect" });
+        if ((await connectors.hasTool(CLAUDE_CODE, "list_sessions")) === false)
+          return setClaude({
+            status: "error",
+            message: "Tu conector de Claude Code no deja ver la lista de sesiones desde una página.",
+            fix: "",
+          });
+      }
+      setClaude({ status: "loading" });
+      if (fromTap) onSessions(await connectors.call(CLAUDE_CODE, "list_sessions", { limit: 20 }));
+      if (!open || stopClaude) return;
+      stopClaude = connectors.watch(
+        CLAUDE_CODE,
+        "list_sessions",
+        { limit: 20 },
+        (event) => (event.type === "data" ? onSessions(event.result) : claudeFailed(event.error)),
+        CLAUDE_REFRESH_MS,
+      );
+    } catch (error) {
+      claudeFailed(error);
+    } finally {
+      claudeStarting = false;
+    }
+  }
+
+  async function managePermissions() {
+    if (!(await connectors.manage()))
+      return toast.show("Abre el menú Permisos de ERA en claude.ai y activa Claude Code.");
+    stopClaude?.();
+    stopClaude = null;
+    startClaude(false);
+  }
+
+  function startLive() {
+    if (open && (store?.deskTiles ?? []).some((tile) => tile.kind === "claude"))
+      startClaude(false);
+  }
+
+  function stopLive() {
+    stopClaude?.();
+    stopClaude = null;
+  }
+
+  async function nowPlaying() {
+    live.music = { ...live.music, status: "loading" };
+    renderPages();
+    try {
+      const result = await connectors.call(SPOTIFY, "get_currently_playing", {});
+      live.music = { status: "ok", now: readNowPlaying(result), message: "" };
+    } catch (error) {
+      live.music = { status: "error", now: null, message: connectorMessage(error, SPOTIFY) };
+    }
+    renderPages();
+  }
+
+  async function saveSong() {
+    const uri = live.music.now?.uri;
+    if (!uri) return;
+    try {
+      await connectors.call(SPOTIFY, "save_to_library", { uri });
+      toast.show("Guardada en tu biblioteca de Spotify.");
+    } catch (error) {
+      toast.show(connectorMessage(error, SPOTIFY));
+    }
+  }
+
   function tileNode(tile) {
     let node;
     if (tile.kind === "clock") node = clockTile(tile);
     else if (tile.kind === "pomodoro") node = pomodoroTile(tile);
     else if (tile.kind === "focus") node = focusTile(tile);
+    else if (tile.kind === "calendar") node = calendarTile(tile);
+    else if (tile.kind === "claude") node = claudeTile(tile);
+    else if (tile.kind === "music") node = musicTile(tile);
     else node = actionTile(tile);
     if (editing) {
       const label = deskTileLabel(tile, projects());
@@ -465,7 +947,15 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
           text: "Página vacía. Toca Editar para agregar botones.",
         }),
       );
+    // Lo escrito en un campo (la agenda) sobrevive al repintado.
+    const typed = [...grid.querySelectorAll("input[id]")].map((node) => [node.id, node.value]);
+    const focusedId = grid.contains(document.activeElement) ? document.activeElement.id : "";
     grid.replaceChildren(...tiles);
+    for (const [id, value] of typed) {
+      const node = grid.querySelector(`#${CSS.escape(id)}`);
+      if (node) node.value = value;
+    }
+    if (focusedId) grid.querySelector(`#${CSS.escape(focusedId)}`)?.focus();
     section.setAttribute("aria-label", page.name);
   }
 
@@ -630,6 +1120,18 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     if (edit === "back") return moveTile(tile, -1);
     if (edit === "forward") return moveTile(tile, 1);
     if (editing) return;
+    const calAct = target.closest("[data-cal]")?.dataset.cal;
+    if (calAct) return moveMonth(calAct === "next" ? 1 : -1);
+    const day = target.closest("[data-day]")?.dataset.day;
+    if (day) return pickDay(day);
+    const eventId = target.closest("[data-del-event]")?.dataset.delEvent;
+    if (eventId) return removeEvent(eventId);
+    const cc = target.closest("[data-cc]")?.dataset.cc;
+    if (cc === "manage") return managePermissions();
+    if (cc) return startClaude(true);
+    const music = target.closest("[data-music]")?.dataset.music;
+    if (music === "now") return nowPlaying();
+    if (music === "save") return saveSong();
     const pomo = target.closest("[data-pomo]")?.dataset.pomo;
     if (pomo) return changePomodoro(pomo);
     const focusId = target.closest("[data-copy-focus]")?.dataset.copyFocus;
@@ -890,6 +1392,7 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     render(store);
     startTicking();
     keepAwake();
+    startLive();
     $("#deskClose").focus();
   }
 
@@ -901,6 +1404,7 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     $("#deskCopy").hidden = true;
     clearInterval(ticker);
     letSleep();
+    stopLive();
     observer?.disconnect();
     desk.hidden = true;
     onOpenChange(false);
@@ -918,11 +1422,21 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
 
   // Siembra las páginas por defecto la primera vez, cuando ya se sabe que la
   // base está vacía (no mientras carga).
+  // Y a un escritorio de una versión anterior le agrega lo nuevo (una vez).
   function maybeSeed() {
-    if (!store || seeding || pages().length) return;
+    if (!store || seeding) return;
     if (store.persistent && store.sync !== "ok") return;
+    const version = store.deskVersion ?? 0;
+    if (pages().length && version >= DESK_VERSION) return;
+    const plan = pages().length
+      ? deskUpgrade(version)
+      : defaultDesk(store.projects ?? []);
     seeding = true;
-    save((current) => current.restoreDesk(defaultDesk(current.projects ?? []))).finally(() => {
+    save(async (current) => {
+      await current.restoreDesk(plan);
+      await current.setDeskVersion(DESK_VERSION);
+      return true;
+    }).finally(() => {
       seeding = false;
     });
   }
@@ -938,11 +1452,18 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     maybeSeed();
     renderPages();
     tick();
+    startLive();
   }
 
   // ---------- Eventos ----------
 
   pagesBox.addEventListener("click", onPagesClick);
+  pagesBox.addEventListener("submit", (event) => {
+    const form = event.target.closest("[data-cal-form]");
+    if (!form) return;
+    event.preventDefault();
+    addEvent(form);
+  });
   tabs.addEventListener("click", (event) => {
     const id = event.target.closest("[data-goto]")?.dataset.goto;
     if (id) goTo(id);

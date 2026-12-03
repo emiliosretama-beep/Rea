@@ -123,12 +123,13 @@ Para dejar un iPad o un iPhone viejo de pie en el escritorio, como un "stream
 deck" (idea tomada de OldPhoneDeck, adaptada a lo que se puede sin una Mac).
 Se abre con el botón de cuatro cuadritos.
 
-- **Páginas que se deslizan** (Enfoque, Proyectos, Skills, Accesos y una
-  Guía fija). La rejilla tiene 2 columnas en iPhone, 4 en iPad vertical y 6
+- **Páginas que se deslizan** (Enfoque, Panel, Proyectos, Skills, Accesos y
+  una Guía fija). La rejilla tiene 2 columnas en iPhone, 4 en iPad vertical y 6
   en horizontal o escritorio; cada botón es chico, ancho o grande.
 - **Botones**: proyecto (copia su prompt para Claude Code), skill (copia su
   prompt), enlace, «Preguntar a Jarvis» (le manda un texto fijo) y los widgets
-  reloj, temporizador de enfoque y foco del día.
+  reloj, temporizador de enfoque, foco del día, calendario, alertas de Claude
+  Code y música.
 - **Temporizador de enfoque**: arco que se vacía; 25/5 minutos (se cambia en
   el editor). El estado se guarda en la base, así que el iPad y el iPhone ven
   el mismo. Al terminar: aviso, sonido y la voz de Jarvis (después de un
@@ -148,6 +149,40 @@ Se abre con el botón de cuatro cuadritos.
   por defecto, todo puro) y `public/deskview.js` (la interfaz). Las páginas
   por defecto se siembran la primera vez que se abre, con ids fijos para que
   dos dispositivos no las dupliquen.
+- **Versiones del escritorio**: `DESK_VERSION` (desk.js) y
+  `estado/escritorio.version` en la base. A un escritorio guardado con una
+  versión anterior, `deskUpgrade()` le agrega lo nuevo una sola vez (la
+  versión 2 agregó la página Panel) sin tocar lo que Emilio ya acomodó.
+
+### Página Panel (idea tomada de PhoneBox)
+
+Lo que le faltaba para parecerse a un panel de escritorio hecho con un
+teléfono viejo:
+
+- **Calendario y agenda**: mes de lunes a domingo, punto en los días con
+  algo, lista del día elegido con borrar (y deshacer) y un campo para agregar
+  con hora opcional. Los eventos van a `data/users/<id>/jarvis/agenda`. ERA
+  ve los de los próximos 14 días con la fecha de hoy, y puede agendar con la
+  herramienta `agendar` o el marcador `[[agenda: AAAA-MM-DD HH:MM | texto]]`
+  («agéndame el dentista el viernes a las 5»). Código: `public/agenda.js`.
+- **Alertas de Claude Code**: con el conector **Claude Code Remote**
+  (herramienta `list_sessions`), mientras el escritorio está abierto revisa
+  las sesiones cada 30 s y avisa con sonido, toast y voz cuando una pasa a
+  «Terminó», «Lista para revisar», «Falló» o «Te necesita». Cada sesión abre
+  su chat en claude.ai. La primera vez hay que tocar «Conectar» (claude.ai
+  pregunta); si Emilio dijo que no, el botón abre el panel de Permisos.
+- **Música**: con el conector **Spotify**, «¿Qué suena?» muestra la canción,
+  «Guardar» la agrega a la biblioteca y «Abrir Spotify» abre la app. El
+  conector no trae play, pausa ni siguiente, así que esos botones no existen.
+- **Código**: `public/connectors.js` (lectura defensiva de las respuestas,
+  mensajes por código de error según el contrato de `mcp`, y el acceso a
+  `mcp` y `permissions`).
+- **Lo que no se puede** (y PhoneBox sí, porque usa una app en la PC):
+  cerrar apps lentas, controlar la música de la computadora o avisar con
+  ERA cerrada. Las alertas solo llegan con el escritorio abierto en pantalla.
+- **Sin verificar con datos reales**: la forma de la respuesta de
+  `get_currently_playing` (el código toma lo que reconoce y, si no, muestra
+  el texto tal cual). La de `list_sessions` sí se comprobó.
 
 ## Versión independiente: manos libres
 
@@ -245,7 +280,14 @@ jarvis/
    y `site/index.html`.
 3. Publica primero `online/jarvis-dev.html` en la URL DEV y pruébalo. Solo
    cuando Emilio lo apruebe, publica `online/jarvis.html` en la URL estable.
-   Las dos con estas capabilities: `sample`, `db`, `user`, `dictation`.
+   Las dos con estas capabilities: `sample`, `db`, `user`, `dictation` y
+   `mcp` con `{servers: [{server: "Claude Code Remote", tools:
+   ["list_sessions"]}, {server: "Spotify", tools: ["get_currently_playing",
+   "save_to_library"]}]}` (la definitiva aún no lleva `mcp`: se agrega cuando
+   Emilio apruebe el Panel).
+4. El build reescribe también `online/jarvis.html`; mientras la definitiva no
+   cambie, no lo subas al repo (`git checkout -- online/jarvis.html`), para
+   que siempre coincida con lo publicado.
 
 ## Pruebas
 

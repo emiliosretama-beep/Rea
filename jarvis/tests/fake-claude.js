@@ -1,6 +1,6 @@
 // Visor simulado de claude.ai para probar Jarvis sin publicarlo.
 // Imita lo que promete el contrato de las capabilities (sample, db, user,
-// dictation) tal como lo leímos en sus definiciones de tipos. NO es la
+// dictation, mcp y permissions) tal como lo leímos en sus definiciones de tipos. NO es la
 // plataforma real: sirve para comprobar la lógica de la página, no a Claude.
 //
 // Se inyecta antes que los scripts de la página. La configuración va en
@@ -17,6 +17,11 @@
     chunkMs: 45,
     dbMs: 40,
     dbFail: "",
+    // mcp: false, o { perms: { "<conector>": "granted" | "prompt" | "denied" },
+    // consent: lo que contesta Emilio cuando se le pregunta ("granted" o
+    // "denied"), watchMs: cada cuánto se refresca una vigilancia, playing:
+    // lo que suena en Spotify }. Las pruebas cambian window.__fakeMcp.
+    mcp: false,
     ...window.__JARVIS_FAKE__,
   };
   const calls = (window.__fakeCalls = { sample: [], dictation: [] });
@@ -418,11 +423,137 @@
     };
   }
 
+  // ---------- mcp y permissions ----------
+
+  // Sesiones de Claude Code como las devuelve list_sessions (forma real,
+  // datos inventados). Las pruebas cambian su status_bucket para simular
+  // que una termina.
+  function fakeSessions() {
+    return [
+      {
+        id: "session_01FakeRally",
+        title: "Born to Rally: derrape",
+        status_bucket: "SESSION_STATUS_BUCKET_WORKING",
+        post_turn_summary: { recent_action: "Ajustando el agarre en tierra" },
+        updated_at: "2026-12-02T11:00:00Z",
+      },
+      {
+        id: "session_01FakeStudio",
+        title: "ERA Studio: Inspector en iPad",
+        status_bucket: "SESSION_STATUS_BUCKET_COMPLETED",
+        updated_at: "2026-12-02T10:00:00Z",
+      },
+    ];
+  }
+
+  function makeMcp() {
+    const state = (window.__fakeMcp = {
+      perms: { ...(config.mcp.perms ?? {}) },
+      consent: config.mcp.consent ?? "granted",
+      sessions: fakeSessions(),
+      playing:
+        config.mcp.playing === undefined
+          ? {
+              is_playing: true,
+              item: {
+                name: "Canción de prueba",
+                artists: [{ name: "Artista Uno" }],
+                uri: "spotify:track:fake123",
+                external_urls: { spotify: "https://open.spotify.com/track/fake123" },
+              },
+            }
+          : config.mcp.playing,
+      saved: [],
+      calls: [],
+      watches: 0,
+    });
+    const TOOLS = {
+      "Claude Code Remote": ["list_sessions"],
+      Spotify: ["get_currently_playing", "save_to_library"],
+    };
+    const fail = (code, message = code) => Promise.reject({ code, message });
+    const result = (payload) => ({
+      content: [{ type: "text", text: JSON.stringify(payload) }],
+      payload,
+    });
+    function run(server, tool, input) {
+      if (server === "Claude Code Remote" && tool === "list_sessions")
+        return result({ ccr: { data: state.sessions.map((s) => ({ ...s })) } });
+      if (server === "Spotify" && tool === "get_currently_playing")
+        return state.playing === null
+          ? { content: [{ type: "text", text: "No active playback" }], payload: "No active playback" }
+          : result(state.playing);
+      if (server === "Spotify" && tool === "save_to_library") {
+        state.saved.push(input.uri);
+        return result({ success: true });
+      }
+      return null;
+    }
+    // callTool pregunta si el permiso está en "prompt"; una vigilancia no.
+    async function callTool(server, tool, input = {}) {
+      await wait(config.useMs);
+      state.calls.push({ server, tool, input });
+      if (!TOOLS[server]?.includes(tool)) return fail("not_in_manifest");
+      if (state.perms[server] === "prompt") state.perms[server] = state.consent;
+      if (state.perms[server] !== "granted") return fail("not_in_manifest");
+      return run(server, tool, input) ?? fail("tool_error");
+    }
+    function watchTool(server, tool, input, handler, options = {}) {
+      let alive = true;
+      state.watches += 1;
+      const deliver = () => {
+        if (!alive) return;
+        if (state.perms[server] !== "granted")
+          return handler({ type: "error", error: { code: "approval_required", message: "x" } });
+        handler({ type: "data", result: run(server, tool, input) });
+      };
+      queueMicrotask(deliver);
+      const timer = setInterval(deliver, config.mcp.watchMs ?? options.refetchInterval ?? 30000);
+      return () => {
+        if (!alive) return;
+        alive = false;
+        state.watches -= 1;
+        clearInterval(timer);
+      };
+    }
+    async function listTools(server) {
+      const names = server ? [server] : Object.keys(TOOLS);
+      return {
+        servers: names
+          .filter((name) => TOOLS[name])
+          .map((name) => ({
+            server: name,
+            authStatus: state.perms[name] === "granted" ? "connected" : "unknown",
+            tools: TOOLS[name].map((tool) => ({ name: tool, description: "" })),
+          })),
+      };
+    }
+    return Object.freeze({ callTool, watchTool, listTools });
+  }
+
+  function makePermissions() {
+    return Object.freeze({
+      async state(name) {
+        if (!name) return {};
+        const server = name.startsWith("mcp:") ? name.slice(4) : "";
+        return window.__fakeMcp?.perms[server] ?? "unavailable";
+      },
+      async request(names = []) {
+        return Object.fromEntries(names.map((name) => [name, "unavailable"]));
+      },
+      async manage() {
+        window.__fakeMcp.managed = (window.__fakeMcp.managed ?? 0) + 1;
+      },
+    });
+  }
+
   const capabilities = {
     sample: config.sample ? sample : null,
     db: config.db ? makeDb() : null,
     user: config.user ? user : null,
     dictation: config.dictation ? makeDictation() : null,
+    mcp: config.mcp ? makeMcp() : null,
+    permissions: makePermissions(),
   };
 
   window.claude = {

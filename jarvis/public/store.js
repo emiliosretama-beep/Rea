@@ -26,6 +26,7 @@ import {
   DESK_SIZES,
   POMODORO_DEFAULT,
 } from "./desk.js";
+import { AGENDA_LIMITS, cleanTime, parseDateKey, sortEvents } from "./agenda.js";
 
 export const STORE_LIMITS = {
   taskChars: 280,
@@ -205,6 +206,23 @@ function checkDeskItem(kind, item) {
     throw new StoreError("El enlace tiene que empezar con https://");
 }
 
+// Un evento de la agenda: fecha real, hora opcional y texto.
+export function readEvent(id, data = {}) {
+  const date = parseDateKey(data.date) ? String(data.date) : "";
+  return {
+    id: String(id ?? ""),
+    date,
+    time: cleanTime(data.time),
+    text: cleanText(data.text, AGENDA_LIMITS.text),
+    createdAt: Number(data.createdAt) || 0,
+  };
+}
+
+function checkEvent(event) {
+  if (!event.date) throw new StoreError("Falta una fecha válida para el evento.");
+  if (!event.text) throw new StoreError("Falta el texto del evento.");
+}
+
 function newIdea(id, text) {
   return { id, text, createdAt: Date.now() };
 }
@@ -222,6 +240,8 @@ export function createSessionStore(onChange = () => {}) {
   let ideas = [];
   let desk = { pages: [], tiles: [] };
   let pomodoro = { ...POMODORO_DEFAULT };
+  let deskVersion = 0;
+  let events = [];
   const changed = () => onChange();
   function upsertDesk(kind, item) {
     const list = desk[kind];
@@ -365,6 +385,36 @@ export function createSessionStore(onChange = () => {}) {
       changed();
       return { ...pomodoro };
     },
+    // Qué mejoras del escritorio ya se aplicaron (desk.js, DESK_VERSION).
+    get deskVersion() {
+      return deskVersion;
+    },
+    async setDeskVersion(version) {
+      deskVersion = Number(version) || 0;
+      changed();
+    },
+    get agenda() {
+      return sortEvents(events);
+    },
+    async addEvent(fields) {
+      const event = readEvent(localId(), { ...fields, createdAt: Date.now() });
+      checkEvent(event);
+      checkRoom(events, AGENDA_LIMITS.events, "eventos");
+      events.push(event);
+      changed();
+      return event;
+    },
+    async removeEvent(id) {
+      const event = events.find((item) => item.id === id);
+      if (!event) throw new StoreError("Ese evento ya no existe.");
+      events = events.filter((item) => item.id !== id);
+      changed();
+      return event;
+    },
+    async restoreEvent(event) {
+      if (!events.some((item) => item.id === event.id)) events.push({ ...event });
+      changed();
+    },
     retry() {},
     // Para la versión con servidor (sitestore.js): todo el estado de una vez.
     snapshot: () => ({
@@ -376,7 +426,9 @@ export function createSessionStore(onChange = () => {}) {
         pages: desk.pages.map((page) => ({ ...page })),
         tiles: desk.tiles.map((tile) => ({ ...tile })),
         pomodoro: { ...pomodoro },
+        version: deskVersion,
       },
+      agenda: events.map((event) => ({ ...event })),
     }),
     replace(state) {
       tasks = state.tasks.map((task) => ({ ...task }));
@@ -396,6 +448,10 @@ export function createSessionStore(onChange = () => {}) {
           .filter(deskTileUsable),
       };
       pomodoro = readPomodoro(state.desk?.pomodoro);
+      deskVersion = Number(state.desk?.version) || 0;
+      events = (state.agenda ?? [])
+        .map((event) => readEvent(event?.id, event))
+        .filter((event) => event.id && event.date && event.text);
       changed();
     },
   };
@@ -553,11 +609,17 @@ export function createCloudStore(db, userId, onChange = () => {}) {
       read: (doc) => readDeskTile(doc.id, doc.data() ?? {}),
       keep: deskTileUsable,
     },
-    // Un solo documento, "pomodoro"; se valida al leerlo (readPomodoro).
+    // Dos documentos: "pomodoro" (se valida al leerlo con readPomodoro) y
+    // "escritorio" (qué mejoras del escritorio ya se aplicaron).
     deskState: {
       ref: root.collection("estado"),
       read: (doc) => ({ id: doc.id, data: doc.data() ?? {} }),
-      keep: (entry) => entry.id === "pomodoro",
+      keep: (entry) => entry.id === "pomodoro" || entry.id === "escritorio",
+    },
+    agenda: {
+      ref: root.collection("agenda"),
+      read: (doc) => readEvent(doc.id, doc.data() ?? {}),
+      keep: (event) => event.date && event.text,
     },
   };
   const state = {
@@ -568,6 +630,7 @@ export function createCloudStore(db, userId, onChange = () => {}) {
     deskPages: [],
     deskTiles: [],
     deskState: [],
+    agenda: [],
   };
   const DESK_STATE_KEY = { pages: "deskPages", tiles: "deskTiles" };
   const write = createWriter();
@@ -725,6 +788,35 @@ export function createCloudStore(db, userId, onChange = () => {}) {
       const clean = readPomodoro(next);
       await write("pomodoro", () => collections.deskState.ref.doc("pomodoro").set(clean));
       return clean;
+    },
+    get deskVersion() {
+      const saved = state.deskState.find((entry) => entry.id === "escritorio");
+      return Number(saved?.data?.version) || 0;
+    },
+    async setDeskVersion(version) {
+      const data = { version: Number(version) || 0 };
+      await write("escritorio", () => collections.deskState.ref.doc("escritorio").set(data));
+    },
+    get agenda() {
+      return sortEvents(state.agenda);
+    },
+    async addEvent(fields) {
+      const ref = collections.agenda.ref.doc();
+      const event = readEvent(ref.id, { ...fields, createdAt: Date.now() });
+      checkEvent(event);
+      checkRoom(state.agenda, AGENDA_LIMITS.events, "eventos");
+      const { id, ...data } = event;
+      await write(id, () => ref.set(data));
+      return event;
+    },
+    async removeEvent(id) {
+      const event = find("agenda", id, "Ese evento ya no existe.");
+      await write(id, () => collections.agenda.ref.doc(id).delete());
+      return event;
+    },
+    async restoreEvent(event) {
+      const { id, ...data } = event;
+      await write(id, () => collections.agenda.ref.doc(id).set(data));
     },
     retry: () => watch.retry(),
   };
