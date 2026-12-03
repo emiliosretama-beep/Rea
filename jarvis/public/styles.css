@@ -147,6 +147,8 @@ button {
   min-width: 0;
 }
 .wordmark {
+  position: relative; /* para la insignia DEV de la versión de pruebas */
+  width: max-content;
   margin: 0;
   font: 600 17px/1 var(--f-display);
   letter-spacing: 0.16em;
@@ -211,6 +213,31 @@ button {
 @media (max-width: 379px) {
   .tool-label--mid {
     display: none;
+  }
+}
+/* En teléfono, durante la conversación el núcleo chico ocupa el lugar del
+   logo: con los cinco botones no caben los dos (el logo se aplastaba o se
+   encimaba con el botón del escritorio). El logo sigue en el inicio. */
+@media (max-width: 479px) {
+  [data-view="chat"] .wordmark,
+  [data-view="chat"] .tool-label--mid {
+    display: none;
+  }
+  .status {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+/* Más angosto aún: el estado solo para el lector de pantalla (el núcleo ya
+   enseña si ERA piensa o habla). */
+@media (max-width: 379px) {
+  [data-view="chat"] .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -2267,6 +2294,22 @@ label.row-main {
   line-height: 1.35;
   color: var(--tenue);
   overflow-wrap: anywhere;
+}
+/* Avisos: la tarjeta y su ✕ lado a lado. */
+.aviso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 2px;
+}
+.aviso-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.aviso-when {
+  font-size: 12px;
+  color: var(--tenue);
 }
 .pill--bad {
   background: color-mix(in srgb, var(--mal) 16%, transparent);

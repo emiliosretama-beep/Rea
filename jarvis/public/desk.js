@@ -11,7 +11,10 @@ export const DESK_KINDS = {
   pomodoro: { label: "Temporizador de enfoque", widget: true },
   focus: { label: "Foco de hoy", widget: true },
   calendar: { label: "Calendario y agenda", widget: true },
-  claude: { label: "Alertas de Claude Code", widget: true },
+  avisos: { label: "Avisos de Claude Code", widget: true },
+  // Con el conector Claude Code Remote. Oculto en el editor: claude.ai no deja
+  // a la página usarlo (2026-12-03); se conserva por si lo habilitan.
+  claude: { label: "Claude Code en vivo (conector)", widget: true, hidden: true },
   music: { label: "Música (Spotify)", widget: true },
   project: { label: "Proyecto: copiar su prompt" },
   skill: { label: "Skill: copiar su prompt" },
@@ -116,20 +119,29 @@ export function pomodoroSwitch(state) {
 
 // Versión de las páginas por defecto. Al subirla, deskUpgrade() dice qué
 // agregar a un escritorio que ya existía (se aplica una sola vez).
-export const DESK_VERSION = 2;
+export const DESK_VERSION = 3;
 
-// v2: la página Panel, con calendario, alertas de Claude Code y música.
+// v2: la página Panel, con calendario, Claude Code y música.
+// v3: el mosaico de Claude Code pasa a ser el de avisos (plan C).
 const PANEL_PAGE = { id: "p-panel", name: "Panel", order: 15 };
 const PANEL_TILES = [
   { id: "t-calendario", kind: "calendar", size: "l", color: "azul", icon: "calendar", order: 10 },
-  { id: "t-claude", kind: "claude", size: "l", color: "era", icon: "bell", order: 20 },
+  { id: "t-avisos", kind: "avisos", size: "l", color: "era", icon: "bell", order: 20 },
   { id: "t-musica", kind: "music", size: "m", color: "verde", icon: "music", order: 30 },
 ].map((tile) => ({ page: PANEL_PAGE.id, label: "", value: "", ...tile }));
 
-// Lo que le falta a un escritorio guardado con la versión `version`.
+// Lo que le falta a un escritorio guardado con la versión `version`:
+// páginas y botones que agregar, e ids de botones que quitar.
 export function deskUpgrade(version) {
-  if (version >= 2) return { pages: [], tiles: [] };
-  return { pages: [{ ...PANEL_PAGE }], tiles: PANEL_TILES.map((tile) => ({ ...tile })) };
+  const plan = { pages: [], tiles: [], remove: [] };
+  if (version < 2) {
+    plan.pages.push({ ...PANEL_PAGE });
+    plan.tiles.push(...PANEL_TILES.map((tile) => ({ ...tile })));
+  } else if (version < 3) {
+    plan.tiles.push({ ...PANEL_TILES.find((tile) => tile.kind === "avisos") });
+    plan.remove.push("t-claude");
+  }
+  return plan;
 }
 // Ids fijos: si dos dispositivos siembran a la vez, escriben lo mismo.
 

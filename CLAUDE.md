@@ -38,6 +38,10 @@ propia ERA Studio.
   `data/users/<id>/jarvis/`: no los cambies sin migrar lo guardado.
 - Los cambios van primero a DEV (`online/jarvis-dev.html`) y a la definitiva
   (`online/jarvis.html`) solo cuando Emilio lo pide.
+- **Avisos a ERA**: al terminar una tarea que Emilio pidió, al dejar algo listo
+  para revisar, al detenerte a esperar una decisión suya o si algo falla sin
+  remedio, usa la skill `avisar-era` (un aviso por tarea; nunca en respuestas
+  rápidas).
 
 ## Memoria (`memoria/`)
 

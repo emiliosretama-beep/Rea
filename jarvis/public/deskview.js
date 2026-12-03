@@ -27,6 +27,7 @@ import {
 } from "./desk.js";
 import { PROJECT_STATUS, SKILLS, projectPrompt, skillPrompt } from "./mando.js";
 import { dateKey, monthGrid, parseDateKey } from "./agenda.js";
+import { AVISO_STATES, avisoAgo, avisoText, newAvisos } from "./avisos.js";
 import {
   CLAUDE_CODE,
   CONNECTOR_DENIED,
@@ -161,6 +162,8 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     music: { status: "idle", now: null, message: "" },
   };
   let stopClaude = null;
+  // Ids de avisos ya vistos; null hasta la primera lectura buena de la base.
+  let avisosSeen = null;
   let claudeStarting = false;
   const todayDate = new Date();
   const cal = {
@@ -973,6 +976,114 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     }
   }
 
+  // ---------- Avisos de Claude Code (plan C, ver avisos.js) ----------
+
+  function avisosTile(tile) {
+    const now = Date.now();
+    const avisos = store?.avisos ?? [];
+    const shown = avisos.slice(0, tile.size === "l" ? 5 : tile.size === "m" ? 3 : 2);
+    const list = shown.length
+      ? el(
+          "ul",
+          { class: "cc-list" },
+          ...shown.map((aviso) => {
+            const info = AVISO_STATES[aviso.estado];
+            const title = aviso.titulo || aviso.texto;
+            const content = [
+              el(
+                "span",
+                { class: "aviso-top" },
+                el("span", { class: `pill pill--${info.tone}`, text: info.label }),
+                el("small", { class: "aviso-when", text: avisoAgo(aviso.creadoEn, now) }),
+              ),
+              el("b", { text: title }),
+              aviso.titulo && aviso.texto ? el("small", { text: aviso.texto }) : null,
+            ];
+            // Naranja solo lo que espera a Emilio.
+            const cls = aviso.estado === "necesita" ? "cc-item is-alert" : "cc-item";
+            const card = aviso.enlace
+              ? el("a", { class: cls, href: aviso.enlace, target: "_blank", rel: "noopener" }, ...content)
+              : el("div", { class: cls }, ...content);
+            return el(
+              "li",
+              { class: "aviso" },
+              card,
+              editing
+                ? null
+                : el("button", {
+                    type: "button",
+                    class: "cal-del",
+                    "data-del-aviso": aviso.id,
+                    "aria-label": `Borrar aviso: ${title}`,
+                    html: icon("close"),
+                  }),
+            );
+          }),
+        )
+      : el("p", {
+          class: "live-msg",
+          text: "Sin avisos. Cuando un chat de Claude Code termine o te necesite, aparece aquí y te aviso con sonido y en voz alta.",
+        });
+    const more =
+      avisos.length > shown.length
+        ? el("small", { class: "live-foot", text: `Y ${avisos.length - shown.length} más.` })
+        : null;
+    const clear =
+      !editing && avisos.length > 1
+        ? el(
+            "div",
+            { class: "pomo-actions live-actions" },
+            el("button", { type: "button", class: "pomo-btn", "data-avisos": "clear", text: "Borrar todos" }),
+          )
+        : null;
+    return tileFrame(tile, liveHead(tile, "Claude Code"), list, more, clear);
+  }
+
+  // Un aviso nuevo se anuncia: con el escritorio abierto, con sonido, aviso y
+  // voz; si no, solo el aviso en pantalla. Lo que ya estaba al abrir, no.
+  function checkAvisos() {
+    if (!store || (store.persistent && store.sync !== "ok")) return;
+    const avisos = store.avisos ?? [];
+    if (!avisosSeen) {
+      avisosSeen = new Set(avisos.map((aviso) => aviso.id));
+      return;
+    }
+    const fresh = newAvisos(avisosSeen, avisos, Date.now());
+    for (const aviso of avisos) avisosSeen.add(aviso.id);
+    if (!fresh.length) return;
+    const text =
+      fresh.length === 1 ? avisoText(fresh[0]) : `Claude Code: ${fresh.length} avisos nuevos.`;
+    if (open) announce(text);
+    else toast.show(text);
+  }
+
+  async function removeAviso(id) {
+    const removed = await save((current) => current.removeAviso(id));
+    if (removed)
+      toast.show("Aviso borrado", {
+        action: "Deshacer",
+        onAction: () => save((current) => current.restoreAviso(removed)),
+      });
+  }
+
+  async function clearAvisos() {
+    const all = [...(store?.avisos ?? [])];
+    if (!all.length) return;
+    const done = await save(async (current) => {
+      for (const aviso of all) await current.removeAviso(aviso.id);
+      return true;
+    });
+    if (done)
+      toast.show(`${all.length} avisos borrados`, {
+        action: "Deshacer",
+        onAction: () =>
+          save(async (current) => {
+            for (const aviso of all) await current.restoreAviso(aviso);
+            return true;
+          }),
+      });
+  }
+
   function tileNode(tile) {
     let node;
     if (tile.kind === "clock") node = clockTile(tile);
@@ -980,6 +1091,7 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     else if (tile.kind === "focus") node = focusTile(tile);
     else if (tile.kind === "calendar") node = calendarTile(tile);
     else if (tile.kind === "claude") node = claudeTile(tile);
+    else if (tile.kind === "avisos") node = avisosTile(tile);
     else if (tile.kind === "music") node = musicTile(tile);
     else node = actionTile(tile);
     if (editing) {
@@ -1217,6 +1329,9 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     if (day) return pickDay(day);
     const eventId = target.closest("[data-del-event]")?.dataset.delEvent;
     if (eventId) return removeEvent(eventId);
+    const avisoId = target.closest("[data-del-aviso]")?.dataset.delAviso;
+    if (avisoId) return removeAviso(avisoId);
+    if (target.closest('[data-avisos="clear"]')) return clearAvisos();
     const cc = target.closest("[data-cc]")?.dataset.cc;
     if (cc === "manage") return managePermissions();
     if (cc) return startClaude(true);
@@ -1363,7 +1478,8 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     if (isNew) {
       const select = el("select", { id: "deskKind", name: "kind" });
       for (const [key, info] of Object.entries(DESK_KINDS))
-        select.append(el("option", { value: key, text: info.label, selected: key === kind }));
+        if (!info.hidden || key === kind)
+          select.append(el("option", { value: key, text: info.label, selected: key === kind }));
       select.addEventListener("change", () => {
         kind = select.value;
         const look = kind === "project" ? DESK_GROUP_LOOK[projects()[0]?.group] : null;
@@ -1525,6 +1641,10 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     seeding = true;
     save(async (current) => {
       await current.restoreDesk(plan);
+      const gone = (plan.remove ?? []).filter((id) =>
+        (current.deskTiles ?? []).some((tile) => tile.id === id),
+      );
+      if (gone.length) await current.removeDeskItems("tiles", gone);
       await current.setDeskVersion(DESK_VERSION);
       return true;
     }).finally(() => {
@@ -1534,6 +1654,7 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
 
   function render(next) {
     store = next;
+    checkAvisos();
     if (!open) return;
     if (!store) {
       pagesBox.replaceChildren(el("p", { class: "desk-empty", text: "Conectando con tu memoria…" }));

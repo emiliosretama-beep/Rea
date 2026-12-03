@@ -128,7 +128,7 @@ Se abre con el botón de cuatro cuadritos.
   en horizontal o escritorio; cada botón es chico, ancho o grande.
 - **Botones**: proyecto (copia su prompt para Claude Code), skill (copia su
   prompt), enlace, «Preguntar a Jarvis» (le manda un texto fijo) y los widgets
-  reloj, temporizador de enfoque, foco del día, calendario, alertas de Claude
+  reloj, temporizador de enfoque, foco del día, calendario, avisos de Claude
   Code y música.
 - **Temporizador de enfoque**: arco que se vacía; 25/5 minutos (se cambia en
   el editor). El estado se guarda en la base, así que el iPad y el iPhone ven
@@ -151,8 +151,9 @@ Se abre con el botón de cuatro cuadritos.
   dos dispositivos no las dupliquen.
 - **Versiones del escritorio**: `DESK_VERSION` (desk.js) y
   `estado/escritorio.version` en la base. A un escritorio guardado con una
-  versión anterior, `deskUpgrade()` le agrega lo nuevo una sola vez (la
-  versión 2 agregó la página Panel) sin tocar lo que Emilio ya acomodó.
+  versión anterior, `deskUpgrade()` le agrega lo nuevo una sola vez sin tocar
+  lo que Emilio ya acomodó (v2: la página Panel; v3: el mosaico de avisos en
+  lugar del de conector, que se quita).
 
 ### Página Panel (idea tomada de PhoneBox)
 
@@ -165,12 +166,19 @@ teléfono viejo:
   ve los de los próximos 14 días con la fecha de hoy, y puede agendar con la
   herramienta `agendar` o el marcador `[[agenda: AAAA-MM-DD HH:MM | texto]]`
   («agéndame el dentista el viernes a las 5»). Código: `public/agenda.js`.
-- **Alertas de Claude Code**: con el conector **Claude Code Remote**
-  (herramienta `list_sessions`), mientras el escritorio está abierto revisa
-  las sesiones cada 30 s y avisa con sonido, toast y voz cuando una pasa a
-  «Terminó», «Lista para revisar», «Falló» o «Te necesita». Cada sesión abre
-  su chat en claude.ai. La primera vez hay que tocar «Conectar» (claude.ai
-  pregunta); si Emilio dijo que no, el botón abre el panel de Permisos.
+- **Avisos de Claude Code** (plan C, `public/avisos.js`): cada chat de Claude
+  Code escribe un aviso en `data/users/<id>/jarvis/avisos` con ArtifactData
+  (skill `avisar-era` en `.claude/skills/`, regla en `CLAUDE.md`). ERA lo
+  anuncia: con el escritorio abierto, sonido, aviso y voz («Claude Code
+  terminó: …»); si no, solo el aviso en pantalla. Solo se anuncia lo que llegó
+  hace menos de 15 min. Cada aviso abre su chat si trae enlace; se borra con ✕
+  (o «Borrar todos») y se puede deshacer. ERA también los conoce en el chat
+  («¿qué terminó?»).
+- **Claude Code en vivo (conector, oculto)**: el mosaico que vigila
+  `list_sessions` con el conector **Claude Code Remote** sigue en el código,
+  pero no viene por defecto ni se ofrece en el editor: claude.ai no deja a la
+  página usar ese conector (2026-12-03: `upstream_error`, el permiso se queda
+  en «prompt» en la app del iPhone y en Safari).
 - **Música**: con el conector **Spotify**, «¿Qué suena?» muestra la canción,
   «Guardar» la agrega a la biblioteca y «Abrir Spotify» abre la app. El
   conector no trae play, pausa ni siguiente, así que esos botones no existen.
@@ -180,9 +188,13 @@ teléfono viejo:
 - **Lo que no se puede** (y PhoneBox sí, porque usa una app en la PC):
   cerrar apps lentas, controlar la música de la computadora o avisar con
   ERA cerrada. Las alertas solo llegan con el escritorio abierto en pantalla.
-- **Sin verificar con datos reales**: la forma de la respuesta de
-  `get_currently_playing` (el código toma lo que reconoce y, si no, muestra
-  el texto tal cual). La de `list_sessions` sí se comprobó.
+- **Spotify, forma real** (vista en el iPhone el 2026-12-03):
+  `{ currently_playing_entity: { uri, …nombre…, creators: [{ name }] } }`;
+  sin nada sonando responde `{}`. Si cambia, el mosaico muestra el texto tal
+  cual en vez de romperse.
+- **Cabecera en teléfono**: durante la conversación el núcleo chico ocupa el
+  lugar del logo, Tareas queda solo con icono y, bajo 380 px, el estado solo
+  lo oye el lector de pantalla (con cinco botones no cabía todo).
 
 ## Versión independiente: manos libres
 

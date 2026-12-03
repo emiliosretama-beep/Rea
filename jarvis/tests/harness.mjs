@@ -53,6 +53,9 @@ export async function launch() {
   const browser = await chromium.launch();
   const fragment = await readFile(join(here, "../online/jarvis.html"), "utf8");
   const html = `${SKELETON}${fragment}</body></html>`;
+  // `dev: true` abre la versión DEV (título y etiqueta propios).
+  const devFragment = await readFile(join(here, "../online/jarvis-dev.html"), "utf8");
+  const devHtml = `${SKELETON}${devFragment}</body></html>`;
 
   // `fake`: configuración del visor simulado, o null para abrir sin visor.
   async function open({
@@ -63,6 +66,7 @@ export async function launch() {
     mobile = false,
     scale = 1,
     reducedMotion,
+    dev = false,
   }) {
     const context = await browser.newContext({
       viewport: { width, height },
@@ -75,7 +79,7 @@ export async function launch() {
     });
     await routeFonts(context);
     await context.route(`${ORIGIN}/`, (route) =>
-      route.fulfill({ contentType: "text/html; charset=utf-8", body: html }),
+      route.fulfill({ contentType: "text/html; charset=utf-8", body: dev ? devHtml : html }),
     );
     await context.route(`${ORIGIN}/favicon.ico`, (route) =>
       route.fulfill({ status: 204 }),

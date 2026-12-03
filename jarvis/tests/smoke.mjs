@@ -47,6 +47,31 @@ const count = (page, selector) => page.locator(selector).count();
 const lastCall = (page) =>
   page.evaluate(() => window.__fakeCalls.sample.at(-1));
 
+// Lo visible dentro de la marca (núcleo, logo, insignia DEV, estado) contra
+// el primer botón de la derecha: no se deben encimar.
+const headerClash = (page) =>
+  page.evaluate(() => {
+    const visible = (node) => {
+      const box = node.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && getComputedStyle(node).visibility !== "hidden";
+    };
+    const brand = [...document.querySelectorAll(".brand *")].filter(visible);
+    const tools = [...document.querySelectorAll(".top-actions > button")].filter(
+      (node) => node.offsetParent !== null,
+    );
+    // Un texto que se desborda de su caja también cuenta (scrollWidth).
+    const right = (node) => {
+      const box = node.getBoundingClientRect();
+      const spills = getComputedStyle(node).overflowX === "visible";
+      return box.left + Math.max(box.width, spills ? node.scrollWidth : 0);
+    };
+    return {
+      brandRight: Math.max(...brand.map(right)),
+      firstTool: Math.min(...tools.map((node) => node.getBoundingClientRect().left)),
+      lastTool: Math.max(...tools.map((node) => node.getBoundingClientRect().right)),
+    };
+  });
+
 // Tamaño mínimo de los controles táctiles visibles.
 function smallTargets(page) {
   return page.evaluate(() =>
@@ -593,18 +618,12 @@ await scenario("escritorio-360-cabecera", { ...SMALL, fake: {} }, async (page) =
   // Con la conversación abierta caben los botones de arriba sin encimarse.
   await say(page, "hola");
   await settled(page);
-  const boxes = await page.evaluate(() => {
-    const brand = document.querySelector(".brand").getBoundingClientRect();
-    const tools = [...document.querySelectorAll(".top-actions > button")]
-      .filter((node) => node.offsetParent !== null)
-      .map((node) => node.getBoundingClientRect());
-    return { brandRight: brand.right, firstTool: Math.min(...tools.map((box) => box.left)), lastTool: Math.max(...tools.map((box) => box.right)) };
-  });
+  const boxes = await headerClash(page);
   assert.ok(boxes.brandRight <= boxes.firstTool, `la marca (${boxes.brandRight}) choca con los botones (${boxes.firstTool})`);
   assert.ok(boxes.lastTool <= 360, `los botones se salen: ${boxes.lastTool}`);
 });
 
-// ---------- Panel: calendario, alertas de Claude Code y música ----------
+// ---------- Panel: calendario, avisos de Claude Code y música ----------
 
 const PANEL = '[data-page="p-panel"]';
 const PANEL_MCP = {
@@ -626,6 +645,43 @@ async function openPanel(page, tabs = 6) {
   );
   await page.waitForSelector(`${PANEL} .tile--calendar`);
 }
+
+// El mosaico «en vivo» (conector) ya no viene por defecto: para probarlo se
+// pone en la base, como si Emilio lo hubiera agregado.
+async function addLiveTile(page) {
+  await page.evaluate(() => {
+    const docs = JSON.parse(localStorage.getItem("__fake_claude_db__") ?? "{}");
+    docs["data/users/u_fake1/jarvis/botones/t-claude-vivo"] = {
+      page: "p-panel",
+      kind: "claude",
+      size: "l",
+      color: "era",
+      icon: "bell",
+      label: "",
+      value: "",
+      order: 25,
+    };
+    localStorage.setItem("__fake_claude_db__", JSON.stringify(docs));
+  });
+  await page.reload();
+  await online(page);
+}
+
+// Un aviso escrito en la base, como lo hace un chat de Claude Code con ArtifactData.
+const writeAviso = (page, id, data) =>
+  page.evaluate(
+    async ([docId, fields]) => {
+      const db = await window.claude.use("db");
+      await db.collection("data/users/u_fake1").doc("jarvis").collection("avisos").doc(docId).set(fields);
+    },
+    [id, data],
+  );
+const avisoCards = `${PANEL} .tile--avisos .cc-item`;
+const cardCount = (page, total) =>
+  page.waitForFunction(
+    ([sel, wanted]) => document.querySelectorAll(sel).length === wanted,
+    [avisoCards, total],
+  );
 
 const todayKey = (page) =>
   page.evaluate(() => {
@@ -682,22 +738,41 @@ await scenario("panel-390", { ...PHONE, fake: { mcp: PANEL_MCP } }, async (page,
   await page.click(todayCell);
   assert.match(await text(page, `${PANEL} .cal-events`), /Dentista/);
 
-  // Claude Code: con permiso, la lista llega sola y avisa cuando una cambia.
-  await page.waitForSelector(`${PANEL} .cc-item`);
-  assert.equal(await count(page, `${PANEL} .cc-item`), 2);
-  assert.match(await text(page, `${PANEL} .cc-item >> nth=0`), /^Trabajando.*Born to Rally/);
-  assert.equal(
-    await page.getAttribute(`${PANEL} .cc-item >> nth=0`, "href"),
-    "https://claude.ai/code/session_01FakeRally",
-  );
-  await page.evaluate(() => {
-    window.__fakeMcp.sessions[0].status_bucket = "SESSION_STATUS_BUCKET_COMPLETED";
+  // Avisos: un chat de Claude Code escribe en la base y ERA lo anuncia.
+  assert.match(await text(page, `${PANEL} .tile--avisos`), /Sin avisos/);
+  await writeAviso(page, "a1", {
+    estado: "termino",
+    titulo: "Born to Rally: derrape",
+    texto: "Quedó el agarre en tierra",
+    enlace: "https://claude.ai/code/session_01FakeRally",
+    creadoEn: new Date().toISOString(),
   });
   await toastSays(page, /Claude Code terminó: Born to Rally: derrape/);
-  await page.waitForFunction(
-    (sel) => /^Terminó/.test(document.querySelector(sel).textContent),
-    `${PANEL} .cc-item`,
+  await cardCount(page, 1);
+  assert.equal(
+    await text(page, avisoCards),
+    "TerminóahoraBorn to Rally: derrapeQuedó el agarre en tierra",
   );
+  assert.equal(
+    await page.getAttribute(`${PANEL} .tile--avisos a.cc-item`, "href"),
+    "https://claude.ai/code/session_01FakeRally",
+  );
+  // Uno que te necesita; un enlace que no es de Claude Code se descarta.
+  await writeAviso(page, "a2", {
+    estado: "necesita",
+    titulo: "ERA Studio",
+    texto: "¿Qué color uso?",
+    enlace: "javascript:alert(1)",
+    creadoEn: Date.now(),
+  });
+  await toastSays(page, /Claude Code te necesita: ERA Studio/);
+  await cardCount(page, 2);
+  assert.equal(await count(page, `${PANEL} .tile--avisos div.cc-item.is-alert`), 1);
+  // Borrar uno y deshacer.
+  await page.click(`${PANEL} [data-del-aviso="a2"]`);
+  await cardCount(page, 1);
+  await page.click("#toast button");
+  await cardCount(page, 2);
 
   // Música: la primera vez pregunta (el visor simulado dice que sí).
   await page.click(`${PANEL} [data-music="now"]`);
@@ -744,7 +819,13 @@ await scenario(
   async (page, shot) => {
     await online(page);
     await openPanel(page);
-    await page.waitForSelector(`${PANEL} .cc-item`);
+    await writeAviso(page, "a1", {
+      estado: "revisar",
+      titulo: "Topple-Town: nivel 3",
+      texto: "Lista la física de las fichas",
+      creadoEn: Date.now(),
+    });
+    await cardCount(page, 1);
     await calm(page);
     // Medido dentro de su página (las páginas van lado a lado en un carrusel).
     const right = await page.evaluate((sel) => {
@@ -764,19 +845,26 @@ await scenario(
   { ...PHONE, fake: { mcp: { perms: { "Claude Code Remote": "prompt" }, watchMs: 400 } } },
   async (page) => {
     await online(page);
+    await addLiveTile(page);
     await openPanel(page);
     // Sin permiso todavía: no vigila hasta que Emilio toca «Conectar».
     await page.waitForSelector(`${PANEL} [data-cc="connect"]`);
     assert.equal(await page.evaluate(() => window.__fakeMcp.watches), 0);
     await page.click(`${PANEL} [data-cc="connect"]`);
-    await page.waitForSelector(`${PANEL} .cc-item`);
+    await page.waitForSelector(`${PANEL} .tile--claude .cc-item`);
     assert.equal(await page.evaluate(() => window.__fakeMcp.watches), 1);
+    assert.match(await text(page, `${PANEL} .tile--claude .cc-item >> nth=0`), /^Trabajando.*Born to Rally/);
+    // Cuando una sesión cambia a «Terminó», avisa.
+    await page.evaluate(() => {
+      window.__fakeMcp.sessions[0].status_bucket = "SESSION_STATUS_BUCKET_COMPLETED";
+    });
+    await toastSays(page, /Claude Code terminó: Born to Rally: derrape/);
     // Si luego le quita el permiso, se borra lo mostrado y se puede volver a pedir.
     await page.evaluate(() => {
       window.__fakeMcp.perms["Claude Code Remote"] = "prompt";
     });
     await page.waitForSelector(`${PANEL} [data-cc="connect"]`);
-    assert.equal(await count(page, `${PANEL} .cc-item`), 0);
+    assert.equal(await count(page, `${PANEL} .tile--claude .cc-item`), 0);
     assert.equal(await page.evaluate(() => window.__fakeMcp.watches), 0);
   },
 );
@@ -786,6 +874,7 @@ await scenario(
   { ...PHONE, fake: { mcp: { perms: { "Claude Code Remote": "denied" } } } },
   async (page) => {
     await online(page);
+    await addLiveTile(page);
     await openPanel(page);
     await page.waitForSelector(`${PANEL} [data-cc="manage"]`);
     assert.match(await text(page, `${PANEL} .tile--claude`), /Permisos/);
@@ -800,6 +889,7 @@ await scenario(
   { ...PHONE, fake: { mcp: { perms: { "Claude Code Remote": "prompt", Spotify: "granted" } } } },
   async (page, shot) => {
     await online(page);
+    await addLiveTile(page);
     await openPanel(page);
     // Un error reintentable se reintenta una vez solo y funciona.
     await page.evaluate(() => {
@@ -842,7 +932,7 @@ await scenario(
     assert.equal(await count(page, `${PANEL} .tile--claude [data-cc="manage"]`), 1);
     // Y se puede volver a intentar.
     await page.click(`${PANEL} [data-cc="connect"]`);
-    await page.waitForSelector(`${PANEL} .cc-item`);
+    await page.waitForSelector(`${PANEL} .tile--claude .cc-item`);
     assert.equal(await count(page, `${PANEL} .tile--claude .live-detail`), 0);
     // Spotify sin nada sonando responde {}: se dice así, no «{}».
     await page.evaluate(() => {
@@ -897,12 +987,101 @@ await scenario("panel-mejora", { ...PHONE, fake: {} }, async (page) => {
   assert.equal(await count(page, '[data-page="p-enfoque"] .tile'), 1);
   await page.waitForFunction(() => {
     const docs = JSON.parse(localStorage.getItem("__fake_claude_db__"));
-    return docs["data/users/u_fake1/jarvis/estado/escritorio"]?.version === 2;
+    return docs["data/users/u_fake1/jarvis/estado/escritorio"]?.version === 3;
   });
-  // Sin conectores en esta vista, el aviso lo dice y no hay botón inútil.
-  assert.match(await text(page, `${PANEL} .tile--claude`), /no se pueden usar conectores/);
-  assert.equal(await count(page, `${PANEL} [data-cc]`), 0);
+  assert.equal(await count(page, `${PANEL} .tile--claude`), 0);
+  assert.match(await text(page, `${PANEL} .tile--avisos`), /Sin avisos/);
 });
+
+await scenario("panel-v2-a-v3", { ...PHONE, fake: {} }, async (page, shot) => {
+  await online(page);
+  // Un escritorio de la versión 2 (con el mosaico del conector) y un aviso viejo.
+  await page.evaluate(() => {
+    const base = "data/users/u_fake1/jarvis";
+    const docs = JSON.parse(localStorage.getItem("__fake_claude_db__") ?? "{}");
+    const tile = (page, kind, order, size = "l") => ({
+      page,
+      kind,
+      size,
+      color: "era",
+      icon: "bell",
+      label: "",
+      value: "",
+      order,
+    });
+    docs[`${base}/paginas/p-enfoque`] = { name: "Enfoque", order: 10 };
+    docs[`${base}/paginas/p-panel`] = { name: "Panel", order: 15 };
+    docs[`${base}/botones/t-reloj`] = tile("p-enfoque", "clock", 10, "m");
+    docs[`${base}/botones/t-calendario`] = tile("p-panel", "calendar", 10);
+    docs[`${base}/botones/t-claude`] = tile("p-panel", "claude", 20);
+    docs[`${base}/botones/t-musica`] = tile("p-panel", "music", 30, "m");
+    docs[`${base}/estado/escritorio`] = { version: 2 };
+    docs[`${base}/avisos/viejo`] = {
+      estado: "termino",
+      titulo: "Chat de ayer",
+      creadoEn: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+    };
+    localStorage.setItem("__fake_claude_db__", JSON.stringify(docs));
+  });
+  await page.reload();
+  await online(page);
+  await openPanel(page, 3);
+  // El del conector se va, llega el de avisos; lo demás se queda.
+  await page.waitForSelector(`${PANEL} .tile--avisos`);
+  await page.waitForFunction((sel) => !document.querySelector(`${sel} .tile--claude`), PANEL);
+  await page.waitForFunction(() => {
+    const docs = JSON.parse(localStorage.getItem("__fake_claude_db__"));
+    return docs["data/users/u_fake1/jarvis/estado/escritorio"]?.version === 3;
+  });
+  assert.equal(await count(page, `${PANEL} .tile--music`), 1);
+  // El aviso viejo se ve pero no se anuncia.
+  await cardCount(page, 1);
+  assert.match(await text(page, avisoCards), /hace 2 h/);
+  assert.ok(await page.isHidden("#toast"));
+  // Uno nuevo sí; con dos, «Borrar todos» y deshacer.
+  await writeAviso(page, "nuevo", { estado: "fallo", titulo: "Build de itch.io", creadoEn: Date.now() });
+  await toastSays(page, /Claude Code falló: Build de itch.io/);
+  await cardCount(page, 2);
+  await calm(page);
+  await shot("35-panel-avisos");
+  await page.click(`${PANEL} [data-avisos="clear"]`);
+  await cardCount(page, 0);
+  await toastSays(page, /2 avisos borrados/);
+  await page.click("#toast button");
+  await cardCount(page, 2);
+  // En el editor ya no se ofrece el mosaico del conector.
+  await page.click("#deskEdit");
+  await page.click(`${PANEL} .tile-add`);
+  const kinds = await page.$$eval("#deskKind option", (nodes) => nodes.map((node) => node.value));
+  assert.ok(kinds.includes("avisos") && !kinds.includes("claude"), kinds.join(","));
+});
+
+// La cabecera a 390 y 360, en el inicio y conversando, en DEV (con su
+// insignia) y en la definitiva: nada de la marca toca los botones.
+for (const [width, dev] of [[390, true], [360, true], [390, false]]) {
+  await scenario(
+    `cabecera-${dev ? "dev" : "definitiva"}-${width}`,
+    { width, height: 760, mobile: true, scale: 2, fake: {}, dev },
+    async (page, shot) => {
+      await online(page);
+      for (const phase of ["inicio", "conversación"]) {
+        if (phase === "conversación") {
+          await say(page, "hola");
+          await settled(page);
+        }
+        const boxes = await headerClash(page);
+        assert.ok(
+          boxes.brandRight <= boxes.firstTool,
+          `${phase}: la marca (${boxes.brandRight}) choca con los botones (${boxes.firstTool})`,
+        );
+        assert.ok(boxes.lastTool <= width, `${phase}: los botones se salen: ${boxes.lastTool}`);
+        if (phase === "inicio") await shot(`34-cabecera-${dev ? "dev" : "def"}-${width}-inicio`);
+      }
+      assert.equal(await page.title(), dev ? "ERA DEV" : "ERA");
+      await shot(`34-cabecera-${dev ? "dev" : "def"}-${width}-chat`);
+    },
+  );
+}
 
 await scenario(
   "marcadores-390",

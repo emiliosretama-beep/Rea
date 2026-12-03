@@ -324,6 +324,7 @@ async function runTurn() {
       projects: store.projects ?? [],
       ideas: store.ideas ?? [],
       agenda: store.agenda ?? [],
+      avisos: store.avisos ?? [],
       persistent: store.persistent,
       spoken: Boolean(speech),
       actions: store,

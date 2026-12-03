@@ -162,6 +162,8 @@ button {
   min-width: 0;
 }
 .wordmark {
+  position: relative; /* para la insignia DEV de la versión de pruebas */
+  width: max-content;
   margin: 0;
   font: 600 17px/1 var(--f-display);
   letter-spacing: 0.16em;
@@ -226,6 +228,31 @@ button {
 @media (max-width: 379px) {
   .tool-label--mid {
     display: none;
+  }
+}
+/* En teléfono, durante la conversación el núcleo chico ocupa el lugar del
+   logo: con los cinco botones no caben los dos (el logo se aplastaba o se
+   encimaba con el botón del escritorio). El logo sigue en el inicio. */
+@media (max-width: 479px) {
+  [data-view="chat"] .wordmark,
+  [data-view="chat"] .tool-label--mid {
+    display: none;
+  }
+  .status {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+/* Más angosto aún: el estado solo para el lector de pantalla (el núcleo ya
+   enseña si ERA piensa o habla). */
+@media (max-width: 379px) {
+  [data-view="chat"] .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -2283,6 +2310,22 @@ label.row-main {
   color: var(--tenue);
   overflow-wrap: anywhere;
 }
+/* Avisos: la tarjeta y su ✕ lado a lado. */
+.aviso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 2px;
+}
+.aviso-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.aviso-when {
+  font-size: 12px;
+  color: var(--tenue);
+}
 .pill--bad {
   background: color-mix(in srgb, var(--mal) 16%, transparent);
   color: var(--mal);
@@ -3412,6 +3455,91 @@ function monthGrid(year, month) {
   return weeks;
 }
 
+// ---- public/avisos.js ----
+// Avisos de Claude Code (plan C). Los chats de Claude Code escriben un aviso
+// en la base de ERA con ArtifactData (skill `avisar-era`) y ERA lo anuncia.
+// Se hizo así porque claude.ai no deja a esta página usar el conector Claude
+// Code Remote (2026-12-03: `upstream_error`, el permiso nunca queda dado).
+//
+// Documento en data/users/<id>/jarvis/avisos/<id>:
+//   { estado: "termino" | "revisar" | "necesita" | "fallo",
+//     titulo: "Tema del chat", texto: "Qué pasó, en una línea",
+//     enlace: "https://claude.ai/code/session_…" (opcional),
+//     creadoEn: "2026-12-03T13:40:00Z" (o milisegundos) }
+// Aquí solo hay funciones puras; store.js los guarda y deskview.js los dibuja.
+
+const AVISO_LIMITS = { shown: 50, titulo: 80, texto: 200 };
+
+const AVISO_STATES = {
+  termino: { label: "Terminó", tone: "ok", say: "terminó" },
+  revisar: { label: "Lista para revisar", tone: "ok", say: "está lista para revisar" },
+  necesita: { label: "Te necesita", tone: "warn", say: "te necesita" },
+  fallo: { label: "Falló", tone: "bad", say: "falló" },
+};
+
+// Solo se anuncia lo que llegó hace poco (no lo viejo al abrir ERA).
+const AVISO_FRESH_MS = 15 * 60_000;
+
+const SESSION_LINK = /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+$/;
+
+const clean = (value, max) =>
+  String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+
+function timeOf(value) {
+  const ms = typeof value === "number" ? value : Date.parse(String(value ?? ""));
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+
+// Lo que llega de la base se valida campo por campo.
+function readAviso(id, data = {}) {
+  const estado = Object.hasOwn(AVISO_STATES, data.estado) ? data.estado : "termino";
+  const enlace = String(data.enlace ?? "").trim();
+  return {
+    id: String(id ?? ""),
+    estado,
+    titulo: clean(data.titulo, AVISO_LIMITS.titulo),
+    texto: clean(data.texto, AVISO_LIMITS.texto),
+    enlace: SESSION_LINK.test(enlace) ? enlace : "",
+    creadoEn: timeOf(data.creadoEn),
+  };
+}
+
+const avisoUsable = (aviso) => Boolean(aviso.id && (aviso.titulo || aviso.texto));
+
+// El más nuevo primero, como mucho AVISO_LIMITS.shown.
+function sortAvisos(avisos) {
+  return [...avisos]
+    .sort((a, b) => b.creadoEn - a.creadoEn)
+    .slice(0, AVISO_LIMITS.shown);
+}
+
+// Los que no estaban en `seen` y llegaron hace poco.
+function newAvisos(seen, avisos, now) {
+  return avisos.filter(
+    (aviso) => !seen.has(aviso.id) && now - aviso.creadoEn < AVISO_FRESH_MS,
+  );
+}
+
+// «Claude Code terminó: Born to Rally, derrape»
+function avisoText(aviso) {
+  return `Claude Code ${AVISO_STATES[aviso.estado].say}: ${aviso.titulo || aviso.texto}`;
+}
+
+// «hace 5 min», «hace 2 h», «ayer», «hace 3 días»
+function avisoAgo(at, now) {
+  if (!at) return "";
+  const minutes = Math.max(0, Math.round((now - at) / 60_000));
+  if (minutes < 1) return "ahora";
+  if (minutes < 60) return `hace ${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `hace ${hours} h`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "ayer" : `hace ${days} días`;
+}
+
 // ---- public/desk.js ----
 // Modo escritorio de Jarvis: páginas de botones y widgets para dejar un iPad
 // o un iPhone viejo de pie en el escritorio (inspirado en los "stream deck").
@@ -3425,7 +3553,10 @@ const DESK_KINDS = {
   pomodoro: { label: "Temporizador de enfoque", widget: true },
   focus: { label: "Foco de hoy", widget: true },
   calendar: { label: "Calendario y agenda", widget: true },
-  claude: { label: "Alertas de Claude Code", widget: true },
+  avisos: { label: "Avisos de Claude Code", widget: true },
+  // Con el conector Claude Code Remote. Oculto en el editor: claude.ai no deja
+  // a la página usarlo (2026-12-03); se conserva por si lo habilitan.
+  claude: { label: "Claude Code en vivo (conector)", widget: true, hidden: true },
   music: { label: "Música (Spotify)", widget: true },
   project: { label: "Proyecto: copiar su prompt" },
   skill: { label: "Skill: copiar su prompt" },
@@ -3530,20 +3661,29 @@ function pomodoroSwitch(state) {
 
 // Versión de las páginas por defecto. Al subirla, deskUpgrade() dice qué
 // agregar a un escritorio que ya existía (se aplica una sola vez).
-const DESK_VERSION = 2;
+const DESK_VERSION = 3;
 
-// v2: la página Panel, con calendario, alertas de Claude Code y música.
+// v2: la página Panel, con calendario, Claude Code y música.
+// v3: el mosaico de Claude Code pasa a ser el de avisos (plan C).
 const PANEL_PAGE = { id: "p-panel", name: "Panel", order: 15 };
 const PANEL_TILES = [
   { id: "t-calendario", kind: "calendar", size: "l", color: "azul", icon: "calendar", order: 10 },
-  { id: "t-claude", kind: "claude", size: "l", color: "era", icon: "bell", order: 20 },
+  { id: "t-avisos", kind: "avisos", size: "l", color: "era", icon: "bell", order: 20 },
   { id: "t-musica", kind: "music", size: "m", color: "verde", icon: "music", order: 30 },
 ].map((tile) => ({ page: PANEL_PAGE.id, label: "", value: "", ...tile }));
 
-// Lo que le falta a un escritorio guardado con la versión `version`.
+// Lo que le falta a un escritorio guardado con la versión `version`:
+// páginas y botones que agregar, e ids de botones que quitar.
 function deskUpgrade(version) {
-  if (version >= 2) return { pages: [], tiles: [] };
-  return { pages: [{ ...PANEL_PAGE }], tiles: PANEL_TILES.map((tile) => ({ ...tile })) };
+  const plan = { pages: [], tiles: [], remove: [] };
+  if (version < 2) {
+    plan.pages.push({ ...PANEL_PAGE });
+    plan.tiles.push(...PANEL_TILES.map((tile) => ({ ...tile })));
+  } else if (version < 3) {
+    plan.tiles.push({ ...PANEL_TILES.find((tile) => tile.kind === "avisos") });
+    plan.remove.push("t-claude");
+  }
+  return plan;
 }
 // Ids fijos: si dos dispositivos siembran a la vez, escriben lo mismo.
 
@@ -3674,6 +3814,7 @@ const DESK_GROUP_LOOK = Object.fromEntries(
 // la página manda estas instrucciones como primer turno de usuario, seguidas
 // del historial que ella misma guarda. El estado (tareas, recuerdos, fecha) va
 // dentro de las instrucciones para no gastar rondas de herramientas en leerlo.
+
 
 
 const USER_NAME = "Emilio";
@@ -3860,6 +4001,23 @@ function numbered(items, describe, empty) {
 }
 
 // `tasks` y `memories` van numerados: Claude se refiere a ellos por número.
+// Los avisos de los chats de Claude Code del último día (plan C).
+function avisosLines(avisos, now) {
+  const recent = avisos.filter((aviso) => now - aviso.creadoEn < 24 * 3_600_000).slice(0, 5);
+  return [
+    "Avisos de los chats de Claude Code (últimas 24 horas, lo más nuevo primero):",
+    recent.length
+      ? recent
+          .map(
+            (aviso) =>
+              `- ${AVISO_STATES[aviso.estado].label} · ${aviso.titulo || aviso.texto}${aviso.titulo && aviso.texto ? `: ${aviso.texto}` : ""} (${avisoAgo(aviso.creadoEn, now)})`,
+          )
+          .join("\n")
+      : "Ninguno.",
+    `- Si ${USER_NAME} pregunta qué terminó, qué le falta revisar o qué chat lo necesita, responde con estos avisos.`,
+  ];
+}
+
 // La agenda de los próximos días, con la fecha de hoy para que ERA calcule
 // "el viernes" o "mañana" como fechas exactas.
 function agendaLines(agenda, now) {
@@ -3878,6 +4036,7 @@ function buildInstructions({
   projects = [],
   ideas = [],
   agenda = [],
+  avisos = [],
   now,
   actMode,
   persistent,
@@ -3913,6 +4072,8 @@ function buildInstructions({
     ...mandoLines(projects, ideas),
     "",
     ...agendaLines(agenda, now),
+    "",
+    ...avisosLines(avisos, now.getTime()),
     "",
     "Cómo actuar",
     ...HOW_TO_ACT[actMode].map((line) =>
@@ -4225,6 +4386,7 @@ function renderMarkdown(source) {
 
 
 
+
 const STORE_LIMITS = {
   taskChars: 280,
   memoryChars: 500,
@@ -4439,6 +4601,8 @@ function createSessionStore(onChange = () => {}) {
   let pomodoro = { ...POMODORO_DEFAULT };
   let deskVersion = 0;
   let events = [];
+  // Avisos de Claude Code: solo llegan por la base de claude.ai (aquí, vacío).
+  let avisos = [];
   const changed = () => onChange();
   function upsertDesk(kind, item) {
     const list = desk[kind];
@@ -4610,6 +4774,20 @@ function createSessionStore(onChange = () => {}) {
     },
     async restoreEvent(event) {
       if (!events.some((item) => item.id === event.id)) events.push({ ...event });
+      changed();
+    },
+    get avisos() {
+      return sortAvisos(avisos);
+    },
+    async removeAviso(id) {
+      const aviso = avisos.find((item) => item.id === id);
+      if (!aviso) throw new StoreError("Ese aviso ya no existe.");
+      avisos = avisos.filter((item) => item.id !== id);
+      changed();
+      return aviso;
+    },
+    async restoreAviso(aviso) {
+      if (!avisos.some((item) => item.id === aviso.id)) avisos.push({ ...aviso });
       changed();
     },
     retry() {},
@@ -4818,6 +4996,12 @@ function createCloudStore(db, userId, onChange = () => {}) {
       read: (doc) => readEvent(doc.id, doc.data() ?? {}),
       keep: (event) => event.date && event.text,
     },
+    // Los escriben los chats de Claude Code con ArtifactData (avisos.js).
+    avisos: {
+      ref: root.collection("avisos"),
+      read: (doc) => readAviso(doc.id, doc.data() ?? {}),
+      keep: avisoUsable,
+    },
   };
   const state = {
     tasks: [],
@@ -4828,6 +5012,7 @@ function createCloudStore(db, userId, onChange = () => {}) {
     deskTiles: [],
     deskState: [],
     agenda: [],
+    avisos: [],
   };
   const DESK_STATE_KEY = { pages: "deskPages", tiles: "deskTiles" };
   const write = createWriter();
@@ -5014,6 +5199,18 @@ function createCloudStore(db, userId, onChange = () => {}) {
     async restoreEvent(event) {
       const { id, ...data } = event;
       await write(id, () => collections.agenda.ref.doc(id).set(data));
+    },
+    get avisos() {
+      return sortAvisos(state.avisos);
+    },
+    async removeAviso(id) {
+      const aviso = find("avisos", id, "Ese aviso ya no existe.");
+      await write(id, () => collections.avisos.ref.doc(id).delete());
+      return aviso;
+    },
+    async restoreAviso(aviso) {
+      const { id, ...data } = aviso;
+      await write(id, () => collections.avisos.ref.doc(id).set(data));
     },
     retry: () => watch.retry(),
   };
@@ -5581,6 +5778,7 @@ function cloudBackend(sample, limits, onGone) {
       projects,
       ideas,
       agenda,
+      avisos,
       persistent,
       spoken,
       actions,
@@ -5604,6 +5802,7 @@ function cloudBackend(sample, limits, onGone) {
         projects,
         ideas,
         agenda,
+        avisos,
         persistent,
         spoken,
         now: new Date(),
@@ -8025,6 +8224,7 @@ function createConnectors() {
 
 
 
+
 const DESK_PREFS = { page: "jarvis:desk:page", awake: "jarvis:desk:awake" };
 const DESK_GUIDE_ID = "guia";
 
@@ -8142,6 +8342,8 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     music: { status: "idle", now: null, message: "" },
   };
   let stopClaude = null;
+  // Ids de avisos ya vistos; null hasta la primera lectura buena de la base.
+  let avisosSeen = null;
   let claudeStarting = false;
   const todayDate = new Date();
   const cal = {
@@ -8954,6 +9156,114 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     }
   }
 
+  // ---------- Avisos de Claude Code (plan C, ver avisos.js) ----------
+
+  function avisosTile(tile) {
+    const now = Date.now();
+    const avisos = store?.avisos ?? [];
+    const shown = avisos.slice(0, tile.size === "l" ? 5 : tile.size === "m" ? 3 : 2);
+    const list = shown.length
+      ? el(
+          "ul",
+          { class: "cc-list" },
+          ...shown.map((aviso) => {
+            const info = AVISO_STATES[aviso.estado];
+            const title = aviso.titulo || aviso.texto;
+            const content = [
+              el(
+                "span",
+                { class: "aviso-top" },
+                el("span", { class: `pill pill--${info.tone}`, text: info.label }),
+                el("small", { class: "aviso-when", text: avisoAgo(aviso.creadoEn, now) }),
+              ),
+              el("b", { text: title }),
+              aviso.titulo && aviso.texto ? el("small", { text: aviso.texto }) : null,
+            ];
+            // Naranja solo lo que espera a Emilio.
+            const cls = aviso.estado === "necesita" ? "cc-item is-alert" : "cc-item";
+            const card = aviso.enlace
+              ? el("a", { class: cls, href: aviso.enlace, target: "_blank", rel: "noopener" }, ...content)
+              : el("div", { class: cls }, ...content);
+            return el(
+              "li",
+              { class: "aviso" },
+              card,
+              editing
+                ? null
+                : el("button", {
+                    type: "button",
+                    class: "cal-del",
+                    "data-del-aviso": aviso.id,
+                    "aria-label": `Borrar aviso: ${title}`,
+                    html: icon("close"),
+                  }),
+            );
+          }),
+        )
+      : el("p", {
+          class: "live-msg",
+          text: "Sin avisos. Cuando un chat de Claude Code termine o te necesite, aparece aquí y te aviso con sonido y en voz alta.",
+        });
+    const more =
+      avisos.length > shown.length
+        ? el("small", { class: "live-foot", text: `Y ${avisos.length - shown.length} más.` })
+        : null;
+    const clear =
+      !editing && avisos.length > 1
+        ? el(
+            "div",
+            { class: "pomo-actions live-actions" },
+            el("button", { type: "button", class: "pomo-btn", "data-avisos": "clear", text: "Borrar todos" }),
+          )
+        : null;
+    return tileFrame(tile, liveHead(tile, "Claude Code"), list, more, clear);
+  }
+
+  // Un aviso nuevo se anuncia: con el escritorio abierto, con sonido, aviso y
+  // voz; si no, solo el aviso en pantalla. Lo que ya estaba al abrir, no.
+  function checkAvisos() {
+    if (!store || (store.persistent && store.sync !== "ok")) return;
+    const avisos = store.avisos ?? [];
+    if (!avisosSeen) {
+      avisosSeen = new Set(avisos.map((aviso) => aviso.id));
+      return;
+    }
+    const fresh = newAvisos(avisosSeen, avisos, Date.now());
+    for (const aviso of avisos) avisosSeen.add(aviso.id);
+    if (!fresh.length) return;
+    const text =
+      fresh.length === 1 ? avisoText(fresh[0]) : `Claude Code: ${fresh.length} avisos nuevos.`;
+    if (open) announce(text);
+    else toast.show(text);
+  }
+
+  async function removeAviso(id) {
+    const removed = await save((current) => current.removeAviso(id));
+    if (removed)
+      toast.show("Aviso borrado", {
+        action: "Deshacer",
+        onAction: () => save((current) => current.restoreAviso(removed)),
+      });
+  }
+
+  async function clearAvisos() {
+    const all = [...(store?.avisos ?? [])];
+    if (!all.length) return;
+    const done = await save(async (current) => {
+      for (const aviso of all) await current.removeAviso(aviso.id);
+      return true;
+    });
+    if (done)
+      toast.show(`${all.length} avisos borrados`, {
+        action: "Deshacer",
+        onAction: () =>
+          save(async (current) => {
+            for (const aviso of all) await current.restoreAviso(aviso);
+            return true;
+          }),
+      });
+  }
+
   function tileNode(tile) {
     let node;
     if (tile.kind === "clock") node = clockTile(tile);
@@ -8961,6 +9271,7 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     else if (tile.kind === "focus") node = focusTile(tile);
     else if (tile.kind === "calendar") node = calendarTile(tile);
     else if (tile.kind === "claude") node = claudeTile(tile);
+    else if (tile.kind === "avisos") node = avisosTile(tile);
     else if (tile.kind === "music") node = musicTile(tile);
     else node = actionTile(tile);
     if (editing) {
@@ -9198,6 +9509,9 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     if (day) return pickDay(day);
     const eventId = target.closest("[data-del-event]")?.dataset.delEvent;
     if (eventId) return removeEvent(eventId);
+    const avisoId = target.closest("[data-del-aviso]")?.dataset.delAviso;
+    if (avisoId) return removeAviso(avisoId);
+    if (target.closest('[data-avisos="clear"]')) return clearAvisos();
     const cc = target.closest("[data-cc]")?.dataset.cc;
     if (cc === "manage") return managePermissions();
     if (cc) return startClaude(true);
@@ -9344,7 +9658,8 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     if (isNew) {
       const select = el("select", { id: "deskKind", name: "kind" });
       for (const [key, info] of Object.entries(DESK_KINDS))
-        select.append(el("option", { value: key, text: info.label, selected: key === kind }));
+        if (!info.hidden || key === kind)
+          select.append(el("option", { value: key, text: info.label, selected: key === kind }));
       select.addEventListener("change", () => {
         kind = select.value;
         const look = kind === "project" ? DESK_GROUP_LOOK[projects()[0]?.group] : null;
@@ -9506,6 +9821,10 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     seeding = true;
     save(async (current) => {
       await current.restoreDesk(plan);
+      const gone = (plan.remove ?? []).filter((id) =>
+        (current.deskTiles ?? []).some((tile) => tile.id === id),
+      );
+      if (gone.length) await current.removeDeskItems("tiles", gone);
       await current.setDeskVersion(DESK_VERSION);
       return true;
     }).finally(() => {
@@ -9515,6 +9834,7 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
 
   function render(next) {
     store = next;
+    checkAvisos();
     if (!open) return;
     if (!store) {
       pagesBox.replaceChildren(el("p", { class: "desk-empty", text: "Conectando con tu memoria…" }));
@@ -10457,6 +10777,7 @@ async function runTurn() {
       projects: store.projects ?? [],
       ideas: store.ideas ?? [],
       agenda: store.agenda ?? [],
+      avisos: store.avisos ?? [],
       persistent: store.persistent,
       spoken: Boolean(speech),
       actions: store,

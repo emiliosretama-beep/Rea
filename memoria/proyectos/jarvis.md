@@ -20,12 +20,12 @@ memoria, centro de mando (Mando) y modo escritorio (fase A).
 del modo escritorio, inspirada en el reel de PhoneBox: calendario y agenda
 (ERA también agenda por chat), alertas de Claude Code (conector Claude Code
 Remote) y música (conector Spotify: qué suena y guardar). En el iPhone:
-- ✅ Spotify funciona (versión 7 de DEV).
-- ❌ Claude Code no: claude.ai nunca le pregunta el permiso
-  (`upstream_error`, permiso «prompt», conector «unknown»).
-- ❓ Probar «Permisos» y abrirlo una vez en Safari o en la computadora.
-- Plan C si no: que las sesiones de Claude Code escriban sus avisos en la
-  base de ERA (eso sí funciona en el iPhone).
+- ✅ Spotify funciona.
+- ❌ El conector Claude Code Remote no funciona desde la página, ni en la
+  app ni en Safari, aun activado en el panel de permisos.
+- ✅ Plan C en DEV (versión 8): los chats de Claude Code escriben su aviso
+  en la base de ERA con la skill `avisar-era`, y ERA lo anuncia.
+  ❓ Falta probarlo en el iPhone.
 Hay además una **versión independiente manos libres** ("Jarvis, …") en un
 Worker de Cloudflare; ❓ por confirmar si está desplegada.
 Fase 2 (resumen matutino y conexión a OpenJarvis): no empezada.
@@ -44,6 +44,14 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: plan C para las alertas de Claude Code. El conector no deja.
+  - Cada chat escribe en `data/users/<id>/jarvis/avisos` con la skill
+    `avisar-era` (regla en CLAUDE.md).
+  - Los avisos van a ERA DEV mientras el Panel solo esté ahí: al pasarlo a la
+    definitiva, cambiar la URL en la skill.
+- 2026-12-03: cabecera en teléfono. En la conversación, el núcleo chico va en
+  lugar del logo y Tareas solo con icono (no cabía; también pasaba en la
+  definitiva).
 - 2026-12-03: del reel de PhoneBox se implementó lo que un artifact sí puede:
   agenda, alertas de Claude Code y música con los conectores de Emilio. No se
   puede: cerrar apps de la PC, play/pausa/siguiente en Spotify (el conector no

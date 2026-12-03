@@ -23,6 +23,7 @@ const { projectPrompt, safeLink, skillHints, skillPrompt, SKILLS, statusKey } =
 const desk = await import("../public/desk.js");
 const agenda = await import("../public/agenda.js");
 const connectors = await import("../public/connectors.js");
+const avisos = await import("../public/avisos.js");
 const { readDeskTile, readEvent, readPomodoro } = await import("../public/store.js");
 const { rankVoices, scoreVoice, speechChunks, speechText, voiceLabel } =
   await import("../public/voice.js");
@@ -531,7 +532,7 @@ test("escritorio: páginas por defecto con ids fijos y botones que funcionan", (
   const enfoque = tiles.filter((tile) => tile.page === "p-enfoque").map((tile) => tile.kind);
   assert.deepEqual(enfoque, ["clock", "pomodoro", "focus", "ask", "ask"]);
   const panel = tiles.filter((tile) => tile.page === "p-panel").map((tile) => tile.kind);
-  assert.deepEqual(panel, ["calendar", "claude", "music"]);
+  assert.deepEqual(panel, ["calendar", "avisos", "music"]);
   const rally = tiles.find((tile) => tile.value === "born-to-rally");
   assert.deepEqual([rally.kind, rally.color, rally.icon], ["project", "era", "game"]);
   const skills = new Set(SKILLS.flatMap((group) => group.items).map((skill) => skill.name));
@@ -619,12 +620,107 @@ test("store con db: el escritorio vive en data/users/<id>/jarvis", async () => {
 test("escritorio: un escritorio viejo recibe la página Panel una sola vez", () => {
   const upgrade = desk.deskUpgrade(0);
   assert.deepEqual(upgrade.pages.map((page) => page.id), ["p-panel"]);
-  assert.deepEqual(upgrade.tiles.map((tile) => tile.kind), ["calendar", "claude", "music"]);
+  assert.deepEqual(upgrade.tiles.map((tile) => tile.kind), ["calendar", "avisos", "music"]);
   // Los mismos ids que en un escritorio nuevo: dos dispositivos no duplican.
   const fresh = desk.defaultDesk([]);
   for (const tile of upgrade.tiles)
     assert.deepEqual(fresh.tiles.find((item) => item.id === tile.id), tile);
-  assert.deepEqual(desk.deskUpgrade(desk.DESK_VERSION), { pages: [], tiles: [] });
+  // De la versión 2: llega el mosaico de avisos y se va el del conector.
+  const v2 = desk.deskUpgrade(2);
+  assert.deepEqual([v2.pages, v2.tiles.map((tile) => tile.id), v2.remove], [[], ["t-avisos"], ["t-claude"]]);
+  assert.deepEqual(desk.deskUpgrade(desk.DESK_VERSION), { pages: [], tiles: [], remove: [] });
+  // El del conector queda oculto en el editor, pero un botón guardado se sigue leyendo.
+  assert.equal(desk.DESK_KINDS.claude.hidden, true);
+  assert.equal(readDeskTile("x", { page: "p", kind: "claude" }).kind, "claude");
+});
+
+// ---------- Avisos de Claude Code (plan C) ----------
+
+test("avisos: lo que escribe un chat se valida campo por campo", () => {
+  const ok = avisos.readAviso("a1", {
+    estado: "necesita",
+    titulo: "  ERA   Studio ",
+    texto: "¿Qué color uso?",
+    enlace: "https://claude.ai/code/session_01Abc",
+    creadoEn: "2026-12-03T13:40:00Z",
+  });
+  assert.deepEqual(ok, {
+    id: "a1",
+    estado: "necesita",
+    titulo: "ERA Studio",
+    texto: "¿Qué color uso?",
+    enlace: "https://claude.ai/code/session_01Abc",
+    creadoEn: Date.parse("2026-12-03T13:40:00Z"),
+  });
+  const odd = avisos.readAviso("a2", {
+    estado: "explotó",
+    titulo: "x".repeat(300),
+    enlace: "javascript:alert(1)",
+    creadoEn: "ayer",
+  });
+  assert.deepEqual([odd.estado, odd.titulo.length, odd.enlace, odd.creadoEn], ["termino", 80, "", 0]);
+  assert.equal(avisos.avisoUsable(avisos.readAviso("a3", {})), false);
+  assert.equal(avisos.readAviso("a4", { creadoEn: 1234 }).creadoEn, 1234);
+});
+
+test("avisos: el más nuevo primero, solo se anuncia lo nuevo y reciente", () => {
+  const now = Date.parse("2026-12-03T14:00:00Z");
+  const list = avisos.sortAvisos([
+    { id: "viejo", estado: "termino", titulo: "Viejo", texto: "", enlace: "", creadoEn: now - 3 * 3_600_000 },
+    { id: "nuevo", estado: "fallo", titulo: "Build", texto: "", enlace: "", creadoEn: now - 60_000 },
+    { id: "visto", estado: "termino", titulo: "Visto", texto: "", enlace: "", creadoEn: now - 30_000 },
+  ]);
+  assert.deepEqual(list.map((aviso) => aviso.id), ["visto", "nuevo", "viejo"]);
+  const fresh = avisos.newAvisos(new Set(["visto"]), list, now);
+  assert.deepEqual(fresh.map((aviso) => aviso.id), ["nuevo"]);
+  assert.equal(avisos.avisoText(fresh[0]), "Claude Code falló: Build");
+  assert.equal(avisos.avisoAgo(now - 20_000, now), "ahora");
+  assert.equal(avisos.avisoAgo(now - 5 * 60_000, now), "hace 5 min");
+  assert.equal(avisos.avisoAgo(now - 2 * 3_600_000, now), "hace 2 h");
+  assert.equal(avisos.avisoAgo(now - 26 * 3_600_000, now), "ayer");
+  assert.equal(avisos.avisoAgo(now - 72 * 3_600_000, now), "hace 3 días");
+});
+
+test("store con db: los avisos se leen de data/users/<id>/jarvis/avisos", async () => {
+  const store = await createStore(() => {});
+  await tick();
+  const db = await globalThis.claude.use("db");
+  const root = db.collection("data/users/u_fake1").doc("jarvis");
+  await root.collection("avisos").doc("s1-fin").set({
+    estado: "revisar",
+    titulo: "Topple-Town",
+    texto: "Nivel 3 listo",
+    creadoEn: new Date().toISOString(),
+  });
+  await root.collection("avisos").doc("vacio").set({ estado: "termino" });
+  await tick();
+  assert.deepEqual(store.avisos.map((aviso) => aviso.id), ["s1-fin"]);
+  const removed = await store.removeAviso("s1-fin");
+  await tick();
+  assert.equal(store.avisos.length, 0);
+  await store.restoreAviso(removed);
+  await tick();
+  assert.equal(store.avisos[0].texto, "Nivel 3 listo");
+  await root.collection("avisos").doc("s1-fin").delete();
+  await root.collection("avisos").doc("vacio").delete();
+});
+
+test("instrucciones: ERA conoce los avisos del último día", () => {
+  const now = new Date(2026, 11, 3, 10);
+  const text = buildInstructions({
+    mode: "general",
+    tasks: [],
+    memories: [],
+    avisos: [
+      { id: "a", estado: "necesita", titulo: "ERA Studio", texto: "¿Qué color?", enlace: "", creadoEn: now.getTime() - 10 * 60_000 },
+      { id: "b", estado: "termino", titulo: "Viejo", texto: "", enlace: "", creadoEn: now.getTime() - 30 * 3_600_000 },
+    ],
+    now,
+    actMode: "tools",
+    persistent: true,
+  });
+  assert.ok(text.includes("- Te necesita · ERA Studio: ¿Qué color? (hace 10 min)"));
+  assert.ok(!text.includes("Viejo"));
 });
 
 // ---------- Agenda ----------

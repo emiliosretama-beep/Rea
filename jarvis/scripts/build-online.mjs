@@ -21,6 +21,7 @@ const read = (path) => readFile(new URL(path, root), "utf8");
 const MODULES = [
   "public/mando.js",
   "public/agenda.js",
+  "public/avisos.js",
   "public/desk.js",
   "public/prompt.js",
   "public/markdown.js",
@@ -148,8 +149,10 @@ ${appScript}
 // Versión DEV: otra página de Claude (otra URL, otra base de datos) para
 // probar cambios sin tocar la app ERA que Emilio usa a diario. Solo cambian el
 // título y una etiqueta junto al nombre.
+// Insignia chica sobre la esquina del logo: no ocupa lugar en la cabecera
+// (antes, a su lado, se encimaba con los botones en el iPhone).
 const devTag =
-  '<span style="margin-left:8px;padding:2px 7px;border-radius:999px;font-size:11px;letter-spacing:0.08em;background:#f5b850;color:#080b1f;vertical-align:middle">DEV</span>';
+  '<span style="position:absolute;top:-7px;right:-12px;padding:1px 5px;border-radius:999px;font:700 9px/1.3 sans-serif;letter-spacing:0.08em;background:#f5b850;color:#080b1f;pointer-events:none">DEV</span>';
 const dev = html
   .replace(title, "<title>ERA DEV</title>")
   .replace(/(<h1 class="wordmark">[\s\S]*?)(<\/h1>)/, `$1${devTag}$2`);

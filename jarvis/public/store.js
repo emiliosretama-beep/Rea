@@ -27,6 +27,7 @@ import {
   POMODORO_DEFAULT,
 } from "./desk.js";
 import { AGENDA_LIMITS, cleanTime, parseDateKey, sortEvents } from "./agenda.js";
+import { avisoUsable, readAviso, sortAvisos } from "./avisos.js";
 
 export const STORE_LIMITS = {
   taskChars: 280,
@@ -242,6 +243,8 @@ export function createSessionStore(onChange = () => {}) {
   let pomodoro = { ...POMODORO_DEFAULT };
   let deskVersion = 0;
   let events = [];
+  // Avisos de Claude Code: solo llegan por la base de claude.ai (aquí, vacío).
+  let avisos = [];
   const changed = () => onChange();
   function upsertDesk(kind, item) {
     const list = desk[kind];
@@ -413,6 +416,20 @@ export function createSessionStore(onChange = () => {}) {
     },
     async restoreEvent(event) {
       if (!events.some((item) => item.id === event.id)) events.push({ ...event });
+      changed();
+    },
+    get avisos() {
+      return sortAvisos(avisos);
+    },
+    async removeAviso(id) {
+      const aviso = avisos.find((item) => item.id === id);
+      if (!aviso) throw new StoreError("Ese aviso ya no existe.");
+      avisos = avisos.filter((item) => item.id !== id);
+      changed();
+      return aviso;
+    },
+    async restoreAviso(aviso) {
+      if (!avisos.some((item) => item.id === aviso.id)) avisos.push({ ...aviso });
       changed();
     },
     retry() {},
@@ -621,6 +638,12 @@ export function createCloudStore(db, userId, onChange = () => {}) {
       read: (doc) => readEvent(doc.id, doc.data() ?? {}),
       keep: (event) => event.date && event.text,
     },
+    // Los escriben los chats de Claude Code con ArtifactData (avisos.js).
+    avisos: {
+      ref: root.collection("avisos"),
+      read: (doc) => readAviso(doc.id, doc.data() ?? {}),
+      keep: avisoUsable,
+    },
   };
   const state = {
     tasks: [],
@@ -631,6 +654,7 @@ export function createCloudStore(db, userId, onChange = () => {}) {
     deskTiles: [],
     deskState: [],
     agenda: [],
+    avisos: [],
   };
   const DESK_STATE_KEY = { pages: "deskPages", tiles: "deskTiles" };
   const write = createWriter();
@@ -817,6 +841,18 @@ export function createCloudStore(db, userId, onChange = () => {}) {
     async restoreEvent(event) {
       const { id, ...data } = event;
       await write(id, () => collections.agenda.ref.doc(id).set(data));
+    },
+    get avisos() {
+      return sortAvisos(state.avisos);
+    },
+    async removeAviso(id) {
+      const aviso = find("avisos", id, "Ese aviso ya no existe.");
+      await write(id, () => collections.avisos.ref.doc(id).delete());
+      return aviso;
+    },
+    async restoreAviso(aviso) {
+      const { id, ...data } = aviso;
+      await write(id, () => collections.avisos.ref.doc(id).set(data));
     },
     retry: () => watch.retry(),
   };

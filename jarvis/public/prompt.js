@@ -5,6 +5,7 @@
 // dentro de las instrucciones para no gastar rondas de herramientas en leerlo.
 import { PROJECT_GROUPS, PROJECT_STATUS, skillHints } from "./mando.js";
 import { dateKey, eventLabel, upcomingEvents } from "./agenda.js";
+import { AVISO_STATES, avisoAgo } from "./avisos.js";
 
 export const USER_NAME = "Emilio";
 
@@ -190,6 +191,23 @@ function numbered(items, describe, empty) {
 }
 
 // `tasks` y `memories` van numerados: Claude se refiere a ellos por número.
+// Los avisos de los chats de Claude Code del último día (plan C).
+function avisosLines(avisos, now) {
+  const recent = avisos.filter((aviso) => now - aviso.creadoEn < 24 * 3_600_000).slice(0, 5);
+  return [
+    "Avisos de los chats de Claude Code (últimas 24 horas, lo más nuevo primero):",
+    recent.length
+      ? recent
+          .map(
+            (aviso) =>
+              `- ${AVISO_STATES[aviso.estado].label} · ${aviso.titulo || aviso.texto}${aviso.titulo && aviso.texto ? `: ${aviso.texto}` : ""} (${avisoAgo(aviso.creadoEn, now)})`,
+          )
+          .join("\n")
+      : "Ninguno.",
+    `- Si ${USER_NAME} pregunta qué terminó, qué le falta revisar o qué chat lo necesita, responde con estos avisos.`,
+  ];
+}
+
 // La agenda de los próximos días, con la fecha de hoy para que ERA calcule
 // "el viernes" o "mañana" como fechas exactas.
 function agendaLines(agenda, now) {
@@ -208,6 +226,7 @@ export function buildInstructions({
   projects = [],
   ideas = [],
   agenda = [],
+  avisos = [],
   now,
   actMode,
   persistent,
@@ -243,6 +262,8 @@ export function buildInstructions({
     ...mandoLines(projects, ideas),
     "",
     ...agendaLines(agenda, now),
+    "",
+    ...avisosLines(avisos, now.getTime()),
     "",
     "Cómo actuar",
     ...HOW_TO_ACT[actMode].map((line) =>
