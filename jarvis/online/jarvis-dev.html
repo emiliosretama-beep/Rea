@@ -11425,20 +11425,18 @@ function createDeskView({ save, toast, ask, speech, onOpenChange, spotifyWeb = n
     return el(
       "details",
       { class: "music-help", open: musicHelpOpen },
-      el("summary", { html: `${icon("right")}<span>Activar pausa y saltos (Atajos de iPhone)</span>` }),
+      el("summary", { html: `${icon("right")}<span>Activar pausa y saltos (Atajos de iPhone y iPad)</span>` }),
       el(
         "ol",
         {},
-        el("li", { text: "Abre la app Atajos y toca «+» para crear un atajo." }),
-        el("li", { text: "Agrega la acción «Reproducir/pausar» (búscala escribiendo «pausa»)." }),
-        el("li", { text: "Agrega «Abrir app» y elige Claude, para que te regrese a ERA." }),
-        el("li", { text: "Nómbralo exactamente «ERA Pausa»." }),
-        el("li", {
-          text: "Repite con la acción que salta a la siguiente canción (busca «saltar») → «ERA Siguiente», y con la que regresa a la anterior → «ERA Anterior».",
-        }),
+        el("li", { text: "Son tres atajos, uno por botón. Cada uno lleva solo dos acciones, en este orden." }),
+        el("li", { text: "«ERA Pausa»: «Reproducir/pausar» y después «Abrir app → Claude» (para regresar a ERA)." }),
+        el("li", { text: "«ERA Siguiente»: «Avanzar» (la de ⏩) y después «Abrir app → Claude»." }),
+        el("li", { text: "«ERA Anterior»: la de ⏪ (busca «retroceder» o «atrás») y después «Abrir app → Claude»." }),
+        el("li", { text: "El nombre debe ser exacto: ERA los busca así. Para hacerlo rápido, deja presionado un atajo y toca «Duplicar»." }),
       ),
       el("p", {
-        text: "La primera vez el iPhone pregunta si Claude puede abrir Atajos: toca «Permitir». Spotify no deja pausar ni saltar desde Claude; por eso van con Atajos.",
+        text: "No uses «Saltar al tiempo»: esa mueve la canción a un segundo exacto. La primera vez el iPhone pregunta si Claude puede abrir Atajos: toca «Permitir». Spotify no deja pausar ni saltar desde Claude; por eso van con Atajos.",
       }),
     );
   }

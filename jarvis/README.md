@@ -232,9 +232,11 @@ El mosaico de Spotify del Panel funciona distinto según dónde se abra ERA
   dice qué suena, busca y guarda; no pausa ni salta, y una página de Claude no
   puede enseñar imágenes de otros sitios (no hay portada).
   - ⏮ ⏯ ⏭ abren **Atajos de iPhone** por nombre (`shortcuts://run-shortcut`):
-    «ERA Anterior», «ERA Pausa» y «ERA Siguiente». Emilio los crea una vez
-    (acción «Reproducir/pausar» o la de saltar, más «Abrir app → Claude» para
-    regresar). Los pasos están en el mosaico.
+    «ERA Anterior», «ERA Pausa» y «ERA Siguiente». Emilio los crea una vez,
+    tres atajos de dos acciones cada uno: «Reproducir/pausar», «Avanzar» (⏩)
+    o la de ⏪, y después «Abrir app → Claude» para regresar. Ojo: «Saltar al
+    tiempo» no sirve (mueve la canción a un segundo exacto). Los pasos están
+    en el mosaico.
   - Buscador: usa la herramienta `search` del conector; tocar un resultado
     abre la dirección que da Spotify (`open.spotify.com/…`), y la app de
     Spotify la pone.
