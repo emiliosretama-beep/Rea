@@ -454,12 +454,12 @@
       playing:
         config.mcp.playing === undefined
           ? {
-              is_playing: true,
-              item: {
-                name: "Canción de prueba",
-                artists: [{ name: "Artista Uno" }],
+              // Forma vista en el iPhone (los datos son inventados).
+              currently_playing_entity: {
                 uri: "spotify:track:fake123",
-                external_urls: { spotify: "https://open.spotify.com/track/fake123" },
+                entity_type: "track",
+                name: "Canción de prueba",
+                creators: [{ name: "Artista Uno", uri: "spotify:artist:fakeA1" }],
               },
             }
           : config.mcp.playing,

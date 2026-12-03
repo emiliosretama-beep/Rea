@@ -2207,6 +2207,7 @@ label.row-main {
   font-size: 14.5px;
   line-height: 1.45;
   color: var(--tenue);
+  overflow-wrap: anywhere; /* un texto largo sin espacios no se corta */
 }
 .live-actions {
   margin-top: auto;

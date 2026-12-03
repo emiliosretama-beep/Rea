@@ -847,6 +847,30 @@ test("conectores: qué suena en Spotify y mensajes de error en español", () => 
     ],
   });
   assert.deepEqual([second.title, second.uri, second.text], ["Otra", "spotify:track:zz9", ""]);
+  // Forma real vista en el iPhone (datos inventados): currently_playing_entity
+  // con creators. Se prueba con «name» y con otra clave que termina en name.
+  for (const key of ["name", "entity_name"]) {
+    const entity = connectors.readNowPlaying({
+      payload: {
+        currently_playing_entity: {
+          uri: "spotify:track:Abc123",
+          entity_type: "track",
+          [key]: "Tema de prueba",
+          creators: [{ name: "Artista A", uri: "spotify:artist:Zz1" }, { name: "Artista B" }],
+        },
+      },
+    });
+    assert.deepEqual(
+      [entity.title, entity.artist, entity.uri, entity.url, entity.text],
+      [
+        "Tema de prueba",
+        "Artista A, Artista B",
+        "spotify:track:Abc123",
+        "https://open.spotify.com/track/Abc123",
+        "",
+      ],
+    );
+  }
   assert.match(connectors.connectorMessage({ code: "needs_reauth" }, "Spotify"), /Vuelve a conectar Spotify/);
   assert.match(
     connectors.connectorMessage({ code: "server_not_connected" }, connectors.CLAUDE_CODE),

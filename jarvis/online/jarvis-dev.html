@@ -2213,6 +2213,7 @@ label.row-main {
   font-size: 14.5px;
   line-height: 1.45;
   color: var(--tenue);
+  overflow-wrap: anywhere; /* un texto largo sin espacios no se corta */
 }
 .live-actions {
   margin-top: auto;
@@ -7715,15 +7716,36 @@ function names(value) {
 
 const EMPTY_TEXT = /^(\{\s*\}|\[\s*\]|null|)$/;
 
+const TITLE_KEYS = ["name", "title", "entity_name", "track_name", "display_name"];
+
+// El nombre de lo que suena: primero claves conocidas y, si no, cualquier
+// clave de texto que termine en "name" (no se sabe la exacta de antemano).
+function titleOf(item) {
+  for (const key of TITLE_KEYS)
+    if (typeof item[key] === "string" && item[key].trim()) return item[key].trim();
+  for (const [key, value] of Object.entries(item))
+    if (/name$/i.test(key) && typeof value === "string" && value.trim()) return value.trim();
+  return "";
+}
+
 function trackOf(value) {
-  const item = value?.item ?? value?.track ?? value?.episode ?? value;
-  const title =
-    typeof item?.name === "string" ? item.name : typeof item?.title === "string" ? item.title : "";
+  if (!value || typeof value !== "object") return null;
+  // Forma vista en el iPhone (2026-12-03): { currently_playing_entity: { uri,
+  // …nombre…, creators: [{ name, uri }] } }. Las otras, por si cambia.
+  const item =
+    value.currently_playing_entity ?? value.item ?? value.track ?? value.episode ?? value;
+  if (!item || typeof item !== "object") return null;
+  const title = titleOf(item);
   if (!title) return null;
   return {
     title,
-    artist: names(item?.artists) || names(item?.artist) || names(item?.show) || "",
-    paused: value?.is_playing === false,
+    artist:
+      names(item.creators) ||
+      names(item.artists) ||
+      names(item.artist) ||
+      names(item.show) ||
+      "",
+    paused: value.is_playing === false || item.is_playing === false,
   };
 }
 
@@ -7750,13 +7772,18 @@ function readNowPlaying(result) {
   const raw =
     typeof payload === "string" ? payload : (JSON.stringify(payload ?? null) ?? "");
   const said = typeof payload === "string" ? payload : track ? "" : texts.join(" ");
+  const uri = raw.match(SPOTIFY_URI)?.[0] ?? texts.join(" ").match(SPOTIFY_URI)?.[0] ?? "";
   return {
     title: (track?.title ?? "").slice(0, 120),
     artist: (track?.artist ?? "").slice(0, 120),
     paused: Boolean(track?.paused),
-    uri: raw.match(SPOTIFY_URI)?.[0] ?? texts.join(" ").match(SPOTIFY_URI)?.[0] ?? "",
-    url: raw.match(SPOTIFY_URL)?.[0] ?? texts.join(" ").match(SPOTIFY_URL)?.[0] ?? "",
-    text: (EMPTY_TEXT.test(said.trim()) ? "" : said).replace(/\s+/g, " ").trim().slice(0, 180),
+    uri,
+    // Si no trae enlace web, se arma desde la uri (spotify:track:ID).
+    url:
+      raw.match(SPOTIFY_URL)?.[0] ??
+      texts.join(" ").match(SPOTIFY_URL)?.[0] ??
+      (uri ? `https://open.spotify.com/${uri.split(":")[1]}/${uri.split(":")[2]}` : ""),
+    text: (EMPTY_TEXT.test(said.trim()) ? "" : said).replace(/\s+/g, " ").trim().slice(0, 400),
     raw: raw.replace(/\s+/g, " ").slice(0, 80),
   };
 }
