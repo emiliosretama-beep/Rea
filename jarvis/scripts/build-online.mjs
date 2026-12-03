@@ -33,6 +33,7 @@ const MODULES = [
   "public/voice.js",
   "public/core.js",
   "public/ui.js",
+  "public/tema.js",
   "public/chat.js",
   "public/panels.js",
   "public/mandopanel.js",
@@ -88,7 +89,8 @@ if (!fonts)
 
 let body = index.slice(index.indexOf("<body>") + 6, index.indexOf("</body>"));
 body = body.replace(/\s*<script[^>]*src="app\.js"[^>]*><\/script>/, "");
-if (/<script/.test(body))
+// Solo se permite el script mínimo del tema (va antes de pintar, ver index.html).
+if (/<script(?![^>]*data-tema)/.test(body))
   throw new Error("Quedó un <script> sin unir en el body");
 
 const js = modules

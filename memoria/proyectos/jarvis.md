@@ -51,8 +51,14 @@ Después: fase B (notas a mano y pendientes por proyecto).
     etiqueta de color por instrumento.
   - Contraste medido: todos los textos ≥ 4.5:1. El texto sobre naranja va
     en azul noche porque el blanco da 3.6:1.
-  - ❓ Propuesto, sin decidir: un modo oscuro automático de noche para el
-    escritorio.
+- 2026-12-03: botón de modo noche (una luna) en la cabecera y en el
+  escritorio (DEV versión 12), pedido de Emilio.
+  - Se guarda en cada dispositivo (`jarvis:tema` en el navegador): el iPad
+    puede ir de noche y el iPhone de día.
+  - Un script mínimo en el body aplica el tema antes de pintar (sin
+    destello blanco); el build solo permite ese script (`data-tema`).
+  - En teléfono, Tareas va solo con icono y el estado de la conversación lo
+    muestra el núcleo, para que quepa la luna.
 - 2026-12-03: Liquid Glass en DEV (versión 10), pedido por Emilio.
   - Como en iOS 26, el contenido ocupa toda la pantalla y pasa por debajo
     del encabezado y del dock, que son vidrio con desenfoque.

@@ -75,6 +75,14 @@
     radial-gradient(60% 38% at 0% 100%, rgba(255, 184, 77, 0.24), transparent 70%),
     radial-gradient(75% 40% at 100% -6%, rgba(47, 107, 255, 0.14), transparent 70%),
     var(--noche);
+  /* Tonos que dependen del tema (ver también :root[data-tema="noche"]). */
+  --fondo-rgb: 255, 255, 255; /* para fundidos del scroll y láminas */
+  --toast-fondo: rgba(255, 255, 255, 0.82);
+  --tile-fondo: rgba(255, 255, 255, 0.55);
+  --tarjeta-fondo: rgba(255, 255, 255, 0.7);
+  --hundido: rgba(14, 20, 48, 0.04);
+  --pista: #eef1f8;
+  --arco-quieto: color-mix(in srgb, #f04e23 42%, #ffffff); /* temporizador quieto */
   color-scheme: light;
 }
 
@@ -1041,7 +1049,7 @@ button {
   place-items: center;
   border: 1px solid var(--borde);
   border-radius: 50%;
-  background: rgba(14, 20, 48, 0.04);
+  background: var(--hundido);
   transition:
     transform 0.15s var(--ease-out),
     opacity 0.15s;
@@ -2110,11 +2118,11 @@ label.row-main {
   stroke-width: 7;
 }
 .pomo-track {
-  stroke: #eef1f8;
+  stroke: var(--pista);
 }
 /* Quieto: naranja suave (no un aro gris pesado sobre blanco); corriendo, ERA. */
 .pomo-arc {
-  stroke: color-mix(in srgb, var(--era) 42%, #ffffff);
+  stroke: var(--arco-quieto);
   stroke-linecap: round;
   transition: stroke-dashoffset 0.9s linear;
 }
@@ -2375,7 +2383,6 @@ label.row-main {
   appearance: none;
   display: block;
   max-width: 100%;
-  color-scheme: light;
 }
 .cal-add input[type="time"]::-webkit-date-and-time-value {
   text-align: left;
@@ -2922,12 +2929,12 @@ label.row-main {
 [data-view="chat"] .shell::before {
   grid-row: 1 / 4;
   margin-bottom: -18px;
-  background: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.75) 55%, rgba(255, 255, 255, 0));
+  background: linear-gradient(rgba(var(--fondo-rgb), 0.94), rgba(var(--fondo-rgb), 0.75) 55%, rgba(var(--fondo-rgb), 0));
 }
 [data-view="chat"] .shell::after {
   grid-row: 5;
   margin-top: -22px;
-  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.92));
+  background: linear-gradient(rgba(var(--fondo-rgb), 0), rgba(var(--fondo-rgb), 0.75) 45%, rgba(var(--fondo-rgb), 0.92));
 }
 /* El vidrio que flota fijo desenfoca y satura lo que tiene detrás. */
 .tool,
@@ -2947,13 +2954,13 @@ label.row-main {
 }
 .toast {
   border-color: var(--borde);
-  background: var(--brillo-vidrio), rgba(255, 255, 255, 0.82);
+  background: var(--brillo-vidrio), var(--toast-fondo);
   box-shadow: var(--luz-borde), var(--sombra-2);
 }
 /* Tareas, Memoria, Mando y Voz: una lámina de vidrio oscuro sobre la
    conversación (se adivina detrás, no estorba la lectura). */
 .side {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(var(--fondo-rgb), 0.73);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   backdrop-filter: blur(28px) saturate(160%);
 }
@@ -2962,12 +2969,12 @@ label.row-main {
 .tile {
   background:
     var(--brillo-vidrio),
-    linear-gradient(165deg, color-mix(in srgb, var(--tile) 18%, transparent), rgba(255, 255, 255, 0.55) 72%);
+    linear-gradient(165deg, color-mix(in srgb, var(--tile) 18%, transparent), var(--tile-fondo) 72%);
   border-color: color-mix(in srgb, var(--tile) 28%, rgba(14, 20, 48, 0.08));
 }
 .proj,
 .focus-card {
-  background: var(--brillo-vidrio), rgba(255, 255, 255, 0.7);
+  background: var(--brillo-vidrio), var(--tarjeta-fondo);
 }
 /* El naranja también es vidrio: teñido, con su filo de luz. */
 .mode[aria-pressed="true"],
@@ -2999,6 +3006,10 @@ label.row-main {
     --cristal: rgba(255, 255, 255, 0.97);
     --cristal-alto: rgba(246, 247, 252, 0.98);
   }
+  :root[data-tema="noche"] {
+    --cristal: rgba(24, 31, 72, 0.97);
+    --cristal-alto: rgba(36, 45, 100, 0.98);
+  }
   .tool,
   .modes,
   .notice,
@@ -3018,15 +3029,98 @@ label.row-main {
   :root {
     --cristal: rgba(255, 255, 255, 0.92);
   }
+  :root[data-tema="noche"] {
+    --cristal: rgba(28, 36, 82, 0.9);
+  }
   .side {
     background: var(--noche);
+  }
+}
+
+/* ---------- Modo noche (botón de la luna, tema.js) ---------- */
+/* La cabina oscura de antes, con el mismo vidrio y los colores vivos. Se
+   guarda por dispositivo: el iPad de pie en el escritorio de noche no
+   encandila. */
+:root[data-tema="noche"] {
+  --noche: #080b1f;
+  --panel: #12183a;
+  --panel-alto: #1a2250;
+  --linea: #2b3570;
+  --texto: #eef0fa;
+  --tenue: #9aa3cc;
+  --amanecer: #ffb089;
+  --acento-tinta: #ffb089; /* sobre la noche el durazno sí se lee (11:1) */
+  --azul-vivo: #8fb0ff;
+  --violeta-vivo: #b69cff;
+  --sobre-era: #080b1f;
+  --mal: #ff8a8a;
+  --bien: #6fdc9b;
+  --aviso: #f5b850;
+  --brillo: rgba(240, 78, 35, 0.46);
+  --sombra: rgba(0, 0, 0, 0.45);
+  --cristal: rgba(36, 44, 96, 0.36);
+  --cristal-alto: rgba(56, 66, 130, 0.5);
+  --borde: rgba(255, 255, 255, 0.13);
+  --luz-borde: inset 0 1px 0.5px rgba(255, 255, 255, 0.34), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.1);
+  --brillo-vidrio: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0) 72%);
+  --sombra-1: 0 1px 2px rgba(3, 5, 18, 0.45), 0 12px 28px -16px rgba(3, 5, 18, 0.9);
+  --sombra-2: 0 2px 6px rgba(3, 5, 18, 0.5), 0 28px 56px -24px rgba(3, 5, 18, 1);
+  --luz-era: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 16px -10px rgba(110, 28, 8, 0.85);
+  --vidrio-filtro: blur(20px) saturate(185%);
+  --atmosfera:
+    radial-gradient(130% 55% at 50% 118%, rgba(240, 78, 35, 0.16), transparent 62%),
+    radial-gradient(110% 55% at 50% -12%, rgba(91, 120, 255, 0.12), transparent 60%),
+    #080b1f;
+  --fondo-rgb: 8, 11, 31;
+  --toast-fondo: rgba(40, 50, 108, 0.62);
+  --tile-fondo: rgba(36, 44, 96, 0.3);
+  --tarjeta-fondo: rgba(30, 38, 86, 0.55);
+  --hundido: rgba(196, 206, 255, 0.06);
+  --pista: #2b3570;
+  --arco-quieto: #9aa3cc;
+  color-scheme: dark;
+}
+/* La luna llena indica que el modo noche está puesto. */
+[data-tema-toggle][aria-pressed="true"] {
+  color: var(--acento-tinta);
+}
+/* Teléfono: con la luna, la cabecera lleva un botón más. Tareas queda solo
+   con su icono (y su número); conversando, el estado lo enseña el núcleo; y
+   en el escritorio no hay «pantalla completa» (el iPhone no la tiene). */
+@media (max-width: 479px) {
+  .tool-label--mid {
+    display: none;
+  }
+  [data-view="chat"] .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #deskFull {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .top-actions {
+    gap: 4px;
   }
 }
 </style>
 <script>window.JARVIS_SITE = true;</script>
 </head>
 <body>
-<div class="app" id="app" data-view="empty" data-core="idle" data-panel="">
+<!-- Antes de pintar: el tema guardado en este dispositivo (sin destello
+         blanco al abrir de noche). tema.js maneja los botones. -->
+    <script data-tema>
+      try {
+        if (localStorage.getItem("jarvis:tema") === "noche")
+          document.documentElement.dataset.tema = "noche";
+      } catch {}
+    </script>
+    <div class="app" id="app" data-view="empty" data-core="idle" data-panel="">
       <div class="shell" id="shell">
         <header class="top">
           <div class="brand">
@@ -3041,6 +3135,14 @@ label.row-main {
             </div>
           </div>
           <div class="top-actions">
+            <button
+              class="tool tool--icon"
+              id="temaToggle"
+              type="button"
+              data-tema-toggle
+              aria-pressed="false"
+              aria-label="Modo noche"
+            ></button>
             <button
               class="tool"
               id="openDesk"
@@ -3346,6 +3448,14 @@ label.row-main {
               type="button"
               aria-pressed="true"
               aria-label="Mantener la pantalla encendida"
+            ></button>
+            <button
+              class="tool tool--icon"
+              id="deskTema"
+              type="button"
+              data-tema-toggle
+              aria-pressed="false"
+              aria-label="Modo noche"
             ></button>
             <button
               class="tool tool--icon"
@@ -7322,6 +7432,9 @@ const ICONS = {
   calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  moon: '<path d="M19.5 14.8A7.8 7.8 0 0 1 9.2 4.5a7.8 7.8 0 1 0 10.3 10.3z"/>',
+  moonFull:
+    '<path d="M19.5 14.8A7.8 7.8 0 0 1 9.2 4.5a7.8 7.8 0 1 0 10.3 10.3z" fill="currentColor"/><path d="M16.5 4.5v2.4M15.3 5.7h2.4"/>',
   heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
   swap: '<path d="M7 7.5h12l-3-3M17 16.5H5l3 3"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
@@ -7378,6 +7491,52 @@ function selectContents(node) {
   range.selectNodeContents(node);
   selection.removeAllRanges();
   selection.addRange(range);
+}
+
+// ---- public/tema.js ----
+// Modo noche: un botón en el encabezado y otro en el escritorio (todos los
+// [data-tema-toggle]). La elección se guarda en este dispositivo: el iPad del
+// escritorio puede ir de noche y el iPhone de día. El primer pintado lo decide
+// el <script data-tema> del body; aquí solo se cambia y se recuerda.
+
+const TEMA_KEY = "jarvis:tema";
+
+function savedTema() {
+  try {
+    return localStorage.getItem(TEMA_KEY) === "noche" ? "noche" : "dia";
+  } catch {
+    return document.documentElement.dataset.tema === "noche" ? "noche" : "dia";
+  }
+}
+
+function paintToggles(tema) {
+  for (const button of document.querySelectorAll("[data-tema-toggle]")) {
+    button.setAttribute("aria-pressed", String(tema === "noche"));
+    button.innerHTML = icon(tema === "noche" ? "moonFull" : "moon");
+  }
+}
+
+function setTema(tema) {
+  const root = document.documentElement;
+  if (tema === "noche") root.dataset.tema = "noche";
+  else delete root.dataset.tema;
+  try {
+    localStorage.setItem(TEMA_KEY, tema);
+  } catch {
+    // Sin almacenamiento (vista privada): cambia igual, solo no se recuerda.
+  }
+  paintToggles(tema);
+}
+
+function bindTema() {
+  let tema = savedTema();
+  if (tema === "noche") document.documentElement.dataset.tema = "noche";
+  paintToggles(tema);
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest?.("[data-tema-toggle]")) return;
+    tema = tema === "noche" ? "dia" : "noche";
+    setTema(tema);
+  });
 }
 
 // ---- public/chat.js ----
@@ -10835,6 +10994,7 @@ function setupHandsFree({ talk, speech, toast, skip }) {
 
 
 
+
 const INPUT_MAX_HEIGHT = 132;
 // Tras callar, Jarvis espera un instante antes de volver a escuchar: así no
 // toma como mensaje el final de su propia voz.
@@ -11474,6 +11634,7 @@ function boot() {
 
   loadChat();
   bindEvents();
+  bindTema();
   trackChrome();
   renderMode();
   renderStore();

@@ -18,6 +18,7 @@ import { createSiteBackend, createSiteStore } from "./siteservices.js";
 import { createTalk } from "./talk.js";
 import { $, copyText, createToast, el, icon, selectContents } from "./ui.js";
 import { createVoice } from "./voice.js";
+import { bindTema } from "./tema.js";
 import { bindVoicePanel } from "./voicepanel.js";
 
 const INPUT_MAX_HEIGHT = 132;
@@ -659,6 +660,7 @@ function boot() {
 
   loadChat();
   bindEvents();
+  bindTema();
   trackChrome();
   renderMode();
   renderStore();

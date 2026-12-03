@@ -51,18 +51,34 @@ const lastCall = (page) =>
 // el primer botón de la derecha: no se deben encimar.
 const headerClash = (page) =>
   page.evaluate(() => {
+    // Lo oculto solo a la vista (para el lector de pantalla: 1 px recortado)
+    // no cuenta.
     const visible = (node) => {
       const box = node.getBoundingClientRect();
-      return box.width > 0 && box.height > 0 && getComputedStyle(node).visibility !== "hidden";
+      const style = getComputedStyle(node);
+      return (
+        box.width > 1 &&
+        box.height > 1 &&
+        style.visibility !== "hidden" &&
+        style.clipPath !== "inset(50%)"
+      );
     };
-    const brand = [...document.querySelectorAll(".brand *")].filter(visible);
+    // De un SVG cuenta lo que se pinta (sus formas), no su caja: la del sol
+    // escalado incluye zona transparente.
+    const brand = [...document.querySelectorAll(".brand *")]
+      .filter((node) => node.tagName.toLowerCase() !== "svg")
+      .filter(visible);
     const tools = [...document.querySelectorAll(".top-actions > button")].filter(
       (node) => node.offsetParent !== null,
     );
-    // Un texto que se desborda de su caja también cuenta (scrollWidth).
+    // Un texto que se desborda de su caja también cuenta (scrollWidth), pero
+    // solo en elementos con texto propio: en un contenedor, scrollWidth
+    // incluiría zonas transparentes de sus hijos.
+    const ownText = (node) =>
+      [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim());
     const right = (node) => {
       const box = node.getBoundingClientRect();
-      const spills = getComputedStyle(node).overflowX === "visible";
+      const spills = getComputedStyle(node).overflowX === "visible" && ownText(node);
       return box.left + Math.max(box.width, spills ? node.scrollWidth : 0);
     };
     return {
@@ -1116,6 +1132,38 @@ await scenario("tablero-390", { ...PHONE, fake: {} }, async (page, shot) => {
   await page.waitForFunction(
     () => document.querySelector('.desk-tab[aria-pressed="true"]')?.textContent === "Panel",
   );
+});
+
+// Modo noche: la luna lo pone y lo quita, se recuerda en este dispositivo
+// y el botón del escritorio va sincronizado con el del encabezado.
+await scenario("modo-noche-390", { ...PHONE, fake: {} }, async (page, shot) => {
+  await online(page);
+  const look = () =>
+    page.evaluate(() => ({
+      tema: document.documentElement.dataset.tema ?? "dia",
+      fondo: getComputedStyle(document.body).backgroundColor,
+      luna: document.querySelector("#temaToggle").getAttribute("aria-pressed"),
+    }));
+  assert.deepEqual(await look(), { tema: "dia", fondo: "rgb(255, 255, 255)", luna: "false" });
+  await page.click("#temaToggle");
+  assert.deepEqual(await look(), { tema: "noche", fondo: "rgb(8, 11, 31)", luna: "true" });
+  assert.deepEqual(await smallTargets(page), []);
+  await calm(page);
+  await shot("37-noche-390");
+  // Se queda puesto al volver a abrir.
+  await page.reload();
+  await online(page);
+  assert.deepEqual(await look(), { tema: "noche", fondo: "rgb(8, 11, 31)", luna: "true" });
+  // Desde el escritorio se quita, y los dos botones lo reflejan.
+  await page.click("#openDesk");
+  await page.waitForSelector(".tile--clock");
+  assert.equal(await page.getAttribute("#deskTema", "aria-pressed"), "true");
+  await shot("38-noche-escritorio-390");
+  await page.click("#deskTema");
+  assert.equal(await page.getAttribute("#deskTema", "aria-pressed"), "false");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#desk", { state: "hidden" });
+  assert.deepEqual(await look(), { tema: "dia", fondo: "rgb(255, 255, 255)", luna: "false" });
 });
 
 await scenario(

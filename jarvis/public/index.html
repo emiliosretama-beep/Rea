@@ -37,6 +37,14 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <!-- Antes de pintar: el tema guardado en este dispositivo (sin destello
+         blanco al abrir de noche). tema.js maneja los botones. -->
+    <script data-tema>
+      try {
+        if (localStorage.getItem("jarvis:tema") === "noche")
+          document.documentElement.dataset.tema = "noche";
+      } catch {}
+    </script>
     <div class="app" id="app" data-view="empty" data-core="idle" data-panel="">
       <div class="shell" id="shell">
         <header class="top">
@@ -52,6 +60,14 @@
             </div>
           </div>
           <div class="top-actions">
+            <button
+              class="tool tool--icon"
+              id="temaToggle"
+              type="button"
+              data-tema-toggle
+              aria-pressed="false"
+              aria-label="Modo noche"
+            ></button>
             <button
               class="tool"
               id="openDesk"
@@ -357,6 +373,14 @@
               type="button"
               aria-pressed="true"
               aria-label="Mantener la pantalla encendida"
+            ></button>
+            <button
+              class="tool tool--icon"
+              id="deskTema"
+              type="button"
+              data-tema-toggle
+              aria-pressed="false"
+              aria-label="Modo noche"
             ></button>
             <button
               class="tool tool--icon"
