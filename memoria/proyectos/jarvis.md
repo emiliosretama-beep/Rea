@@ -44,6 +44,12 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: los Atajos NO abren desde la app de Claude (Emilio lo probó en
+  el iPad: «no pasa nada»). Se cambió a **ERA Música**, página propia en
+  GitHub Pages (repo público, gratis, sin la API de Claude) con la API de
+  Spotify: portada, ⏮ ⏯ ⏭, avance, buscar y poner. ERA DEV la abre con el
+  botón «Pausa, saltos y portada». Rama `gh-pages` creada; ❓ falta que Emilio
+  active Pages (esta sesión no tiene permiso para cambiar la configuración).
 - 2026-12-03: música en ERA (pedido de Emilio: cambiar canciones, pausar y
   ver la portada). Emilio eligió los tres caminos y tiene Spotify Premium.
   - El conector de Spotify de claude.ai NO tiene pausa/siguiente ni da

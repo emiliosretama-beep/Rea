@@ -231,26 +231,34 @@ El mosaico de Spotify del Panel funciona distinto según dónde se abra ERA
 - **Dentro de Claude (ERA DEV):** el conector de Spotify de claude.ai solo
   dice qué suena, busca y guarda; no pausa ni salta, y una página de Claude no
   puede enseñar imágenes de otros sitios (no hay portada).
-  - ⏮ ⏯ ⏭ abren **Atajos de iPhone** por nombre (`shortcuts://run-shortcut`):
-    «ERA Anterior», «ERA Pausa» y «ERA Siguiente». Emilio los crea una vez,
-    tres atajos de dos acciones cada uno: «Reproducir/pausar», «Avanzar» (⏩)
-    o la de ⏪, y después «Abrir app → Claude» para regresar. Ojo: «Saltar al
-    tiempo» no sirve (mueve la canción a un segundo exacto). Los pasos están
-    en el mosaico.
   - Buscador: usa la herramienta `search` del conector; tocar un resultado
-    abre la dirección que da Spotify (`open.spotify.com/…`), y la app de
+    abre la dirección que da Spotify (`open.spotify.com/…`) y la app de
     Spotify la pone.
-  - Al regresar a ERA (de un atajo o de Spotify) se vuelve a leer qué suena.
-- **Versión independiente (Worker, en Safari):** la API de Spotify directo
-  desde el navegador, con portada, avance, pausa, siguiente, anterior y
-  buscar y poner. Se entra con PKCE (solo el Client ID, sin secreto); el
-  token se guarda en el dispositivo (`jarvis:spotify:v1`) y se renueva solo.
-  Desde febrero de 2026 Spotify pide que el dueño de la app tenga Premium y
-  limita las apps en modo de desarrollo a 5 usuarios.
-  1. En <https://developer.spotify.com/dashboard>: «Create app», marcar «Web
-     API» y en «Redirect URIs» pegar la dirección del Worker
-     (`https://…workers.dev/`; el mosaico la enseña con botón de copiar).
-  2. Copiar el Client ID y pegarlo en el mosaico; «Conectar Spotify».
+  - «Pausa, saltos y portada» abre **ERA Música** (abajo).
+  - Se probó con Atajos de iPhone (`shortcuts://run-shortcut`): la app de
+    Claude no deja abrirlos desde una página. Los atajos de Emilio («ERA
+    Pausa», «ERA Siguiente», «ERA Anterior») sí sirven con Siri.
+- **ERA Música** (`public/musica.html` + `public/musica.js`, se arma con
+  `npm run build:musica` en `musica/`): página propia en GitHub Pages,
+  <https://emiliosretama-beep.github.io/rea/musica/>, con la API de Spotify
+  directo desde el navegador: portada (también tiñe el fondo), avance, ⏮ ⏯ ⏭,
+  buscar y poner. Se puede agregar a la pantalla de inicio (ícono
+  `musica/icon-180.png`). No usa la API de Claude: es gratis.
+  - Se entra con PKCE (solo el Client ID, sin secreto); el token se guarda en
+    el dispositivo (`jarvis:spotify:v1`) y se renueva solo. Desde febrero de
+    2026 Spotify pide que el dueño de la app tenga Premium y limita las apps en
+    modo de desarrollo a 5 usuarios.
+  - Preparar (una vez): en <https://developer.spotify.com/dashboard>, «Create
+    app», marcar «Web API» y en «Redirect URIs» pegar
+    `https://emiliosretama-beep.github.io/rea/musica/`; copiar el Client ID y
+    pegarlo en la página.
+  - Publicar cambios: `npm run build:musica`, copiar `musica/index.html` (y el
+    ícono) a la rama `gh-pages`, carpeta `musica/`, y subirla. Pages se activa
+    en Settings → Pages → «Deploy from a branch» → `gh-pages` / root.
+  - Pruebas: `npm run test:musica` (Spotify simulado, iPhone claro y noche,
+    iPad).
+- **Versión del Worker:** el mismo mosaico usa la API de Spotify con
+  portada y controles dentro del Panel (pide desplegar el Worker; ver abajo).
 
 ## Versión independiente: manos libres
 

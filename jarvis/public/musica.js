@@ -1,0 +1,250 @@
+// ERA Música: página propia, fuera de Claude, para controlar Spotify con su
+// API (spotify.js): portada, avance, ⏮ ⏯ ⏭, buscar y poner. Dentro de Claude
+// eso no se puede (el conector no pausa ni da portadas, y una página de
+// Claude no carga imágenes de fuera); por eso ERA enlaza aquí. Se publica en
+// GitHub Pages (scripts/build-musica.mjs → musica/index.html).
+
+import { createSpotifyWeb, playTime } from "./spotify.js";
+
+const web = createSpotifyWeb();
+const byId = (id) => document.getElementById(id);
+const live = {
+  now: null, // lo que suena (readPlayback) o null
+  at: 0, // cuándo se leyó, para mover el avance entre lecturas
+  busy: false,
+  results: [],
+};
+let toastTimer = null;
+
+function toast(text) {
+  const box = byId("toast");
+  box.textContent = text;
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    box.hidden = true;
+  }, 4000);
+}
+
+function show(section) {
+  for (const id of ["setup", "connect", "player"]) byId(id).hidden = id !== section;
+  byId("forget").hidden = section === "setup";
+}
+
+function render() {
+  if (!web.clientId) {
+    byId("redirect").textContent = web.redirectUri;
+    return show("setup");
+  }
+  if (!web.connected) return show("connect");
+  show("player");
+  paint();
+}
+
+// Cuánto lleva la canción, contando lo que pasó desde la última lectura.
+function elapsed() {
+  const now = live.now;
+  if (!now?.durationMs) return 0;
+  const run = now.playing ? Date.now() - live.at : 0;
+  return Math.min(now.durationMs, now.progressMs + run);
+}
+
+function paint() {
+  const now = live.now;
+  const cover = byId("cover");
+  if (now?.cover) {
+    if (cover.getAttribute("src") !== now.cover) cover.src = now.cover;
+    cover.alt = now.album ? `Portada de «${now.album}»` : "Portada de la canción";
+    // La portada ya viene validada (https://i.scdn.co/…); como texto de CSS.
+    document.body.style.setProperty("--cover", `url(${JSON.stringify(now.cover)})`);
+  } else document.body.style.removeProperty("--cover");
+  cover.hidden = !now?.cover;
+  byId("coverEmpty").hidden = Boolean(now?.cover);
+
+  byId("title").textContent = now?.title || "No está sonando nada";
+  byId("artist").textContent = now
+    ? now.artist
+    : "Abre Spotify en tu iPhone, iPad o compu y pon algo, o busca una canción aquí abajo.";
+  byId("album").textContent = now?.album ?? "";
+  byId("album").hidden = !now?.album;
+  byId("paused").hidden = !now || now.playing;
+  byId("device").textContent = now?.device ? `Sonando en ${now.device}` : "";
+  byId("device").hidden = !now?.device;
+
+  const playing = Boolean(now?.playing);
+  const toggle = byId("toggle");
+  toggle.dataset.act = playing ? "pause" : "play";
+  toggle.setAttribute("aria-label", playing ? "Pausar" : "Seguir");
+  // Un <svg> no tiene la propiedad «hidden»: se pone o quita el atributo.
+  byId("iconPlay").toggleAttribute("hidden", playing);
+  byId("iconPause").toggleAttribute("hidden", !playing);
+
+  byId("progress").hidden = !now?.durationMs;
+  if (now?.durationMs) {
+    byId("total").textContent = playTime(now.durationMs);
+    byId("bar").setAttribute("aria-valuemax", String(Math.round(now.durationMs / 1000)));
+  }
+  tick();
+}
+
+function tick() {
+  const now = live.now;
+  if (!now?.durationMs) return;
+  const done = elapsed();
+  byId("elapsed").textContent = playTime(done);
+  byId("fill").style.setProperty("--avance", (done / now.durationMs).toFixed(4));
+  byId("bar").setAttribute("aria-valuenow", String(Math.round(done / 1000)));
+}
+
+async function refresh() {
+  if (!web.connected || live.busy) return;
+  live.busy = true;
+  try {
+    live.now = await web.player();
+    live.at = Date.now();
+    byId("message").textContent = "";
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    byId("message").textContent = error.message;
+    if (error.reconnect) live.now = null;
+  } finally {
+    live.busy = false;
+    render();
+  }
+}
+
+async function control(action) {
+  try {
+    await web.control(action);
+    // Pausa y seguir se ven al momento; Spotify tarda un poco en reflejarlo.
+    if (live.now && (action === "play" || action === "pause")) {
+      live.now = { ...live.now, progressMs: elapsed(), playing: action === "play" };
+      live.at = Date.now();
+      paint();
+    }
+    setTimeout(refresh, 450);
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    toast(error.message);
+    if (error.reconnect) render();
+  }
+}
+
+function paintResults(query) {
+  const list = byId("results");
+  const note = byId("searchNote");
+  list.replaceChildren(
+    ...live.results.map((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "result";
+      button.dataset.uri = item.uri;
+      button.setAttribute("aria-label", `Poner «${item.title}»`);
+      const text = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const meta = document.createElement("small");
+      meta.textContent = [item.artist, item.album].filter(Boolean).join(" · ");
+      text.append(title, meta);
+      button.append(text);
+      button.insertAdjacentHTML(
+        "beforeend",
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="relleno" d="M8 5.5v13l10.5-6.5z"/></svg>',
+      );
+      const row = document.createElement("li");
+      row.append(button);
+      return row;
+    }),
+  );
+  note.hidden = live.results.length > 0;
+  note.textContent = `No encontré canciones con «${query}».`;
+}
+
+async function search(event) {
+  event.preventDefault();
+  const query = byId("query").value.trim();
+  if (!query) return;
+  const note = byId("searchNote");
+  note.hidden = false;
+  note.textContent = "Buscando…";
+  try {
+    live.results = await web.search(query);
+    paintResults(query);
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    note.textContent = error.message;
+  }
+}
+
+async function playFound(uri) {
+  const item = live.results.find((found) => found.uri === uri);
+  try {
+    await web.playUri(uri);
+    toast(item ? `Poniendo «${item.title}».` : "Poniendo la canción.");
+    setTimeout(refresh, 600);
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    toast(error.message);
+  }
+}
+
+function bind() {
+  byId("setupForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!web.setClientId(byId("clientId").value)) {
+      toast("Ese Client ID no se ve bien: son 32 letras y números, sin espacios.");
+      return;
+    }
+    render();
+  });
+  byId("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(web.redirectUri);
+      toast("Dirección copiada.");
+    } catch {
+      toast("Cópiala a mano: mantén presionada la dirección.");
+    }
+  });
+  byId("connectBtn").addEventListener("click", () => web.login().catch((error) => toast(error.message)));
+  const forget = () => {
+    web.forget();
+    live.now = null;
+    live.results = [];
+    byId("results").replaceChildren();
+    render();
+  };
+  byId("changeId").addEventListener("click", forget);
+  byId("forget").addEventListener("click", forget);
+  document.querySelector(".controles").addEventListener("click", (event) => {
+    const action = event.target.closest("[data-act]")?.dataset.act;
+    if (action) control(action);
+  });
+  byId("searchForm").addEventListener("submit", search);
+  byId("results").addEventListener("click", (event) => {
+    const uri = event.target.closest("[data-uri]")?.dataset.uri;
+    if (uri) playFound(uri);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refresh();
+  });
+}
+
+async function start() {
+  bind();
+  try {
+    const result = await web.finishLogin();
+    if (result === "connected") toast("Spotify conectado.");
+    else if (result === "denied") toast("No diste permiso en Spotify. Inténtalo otra vez.");
+  } catch (error) {
+    toast(error.message);
+  }
+  render();
+  refresh();
+  setInterval(tick, 1000);
+  // Cada 4 s mientras se ve la página: lo que cambie en Spotify llega solo.
+  setInterval(() => {
+    if (document.visibilityState === "visible") refresh();
+  }, 4000);
+}
+
+start();

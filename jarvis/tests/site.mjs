@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { routeFonts, settled } from "./harness.mjs";
 import { CLAVE, startLocalWorker } from "./localworker.mjs";
+import { SPOTIFY_CLIENT, fakeSpotify } from "./fake-spotify.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -221,84 +222,6 @@ await scenario("apagar-el-microfono", {}, async (page) => {
 // Spotify con su propia API (spotify.js): Spotify simulado con las rutas de
 // Playwright. Recorre conectar (PKCE), portada, pausa, siguiente, buscar y
 // poner, y el aviso de Premium.
-const SPOTIFY_CLIENT = "0123456789abcdef0123456789abcdef";
-// PNG de 1×1 naranja: la «portada».
-const COVER_PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4b8QAAAQAAZD+DLUAAAAASUVORK5CYII=",
-  "base64",
-);
-function fakeSpotify() {
-  const fake = { calls: [], tokens: [], playing: true, track: 1, fail: {} };
-  const track = (n) => ({
-    name: n === 1 ? "Canción de prueba" : n === 2 ? "Otra canción" : "Puesta desde ERA",
-    uri: `spotify:track:t${n}`,
-    duration_ms: 200000,
-    artists: [{ name: "Artista Uno" }],
-    album: {
-      name: "Álbum de prueba",
-      images: [640, 300, 64].map((size) => ({ url: `https://i.scdn.co/image/c${n}-${size}`, width: size, height: size })),
-    },
-    external_urls: { spotify: `https://open.spotify.com/track/t${n}` },
-  });
-  fake.route = async (context) => {
-    // Spotify pide permiso y regresa con ?code=…&state=… a la página.
-    await context.route("https://accounts.spotify.com/authorize?**", (route) => {
-      const url = new URL(route.request().url());
-      fake.authorize = Object.fromEntries(url.searchParams);
-      const back = `${url.searchParams.get("redirect_uri")}?code=codigo-1&state=${url.searchParams.get("state")}`;
-      return route.fulfill({ contentType: "text/html", body: `<script>location.replace(${JSON.stringify(back)})</script>` });
-    });
-    await context.route("https://accounts.spotify.com/api/token", (route) => {
-      fake.tokens.push(Object.fromEntries(new URLSearchParams(route.request().postData())));
-      return route.fulfill({
-        contentType: "application/json",
-        headers: { "access-control-allow-origin": "*" },
-        body: JSON.stringify({ access_token: "tok-1", refresh_token: "ref-1", expires_in: 3600 }),
-      });
-    });
-    await context.route("https://i.scdn.co/**", (route) => route.fulfill({ contentType: "image/png", body: COVER_PNG }));
-    await context.route("https://api.spotify.com/**", (route) => {
-      const request = route.request();
-      const url = new URL(request.url());
-      const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type", "access-control-allow-methods": "GET, PUT, POST" };
-      if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
-      const key = `${request.method()} ${url.pathname}`;
-      fake.calls.push({ key, auth: request.headers().authorization, body: request.postData() });
-      const failure = fake.fail[key]?.shift();
-      if (failure)
-        return route.fulfill({ status: failure.status, headers: cors, contentType: "application/json", body: JSON.stringify({ error: failure }) });
-      const empty = () => route.fulfill({ status: 204, headers: cors });
-      if (key === "GET /v1/me/player")
-        return route.fulfill({
-          headers: cors,
-          contentType: "application/json",
-          body: JSON.stringify({ is_playing: fake.playing, progress_ms: 65000, device: { name: "iPhone" }, item: track(fake.track) }),
-        });
-      if (key === "PUT /v1/me/player/pause") {
-        fake.playing = false;
-        return empty();
-      }
-      if (key === "PUT /v1/me/player/play") {
-        fake.playing = true;
-        if (request.postData()) fake.track = 3;
-        return empty();
-      }
-      if (key === "POST /v1/me/player/next") {
-        fake.track = 2;
-        return empty();
-      }
-      if (key === "GET /v1/search")
-        return route.fulfill({
-          headers: cors,
-          contentType: "application/json",
-          body: JSON.stringify({ tracks: { items: [track(3)] } }),
-        });
-      return route.fulfill({ status: 404, headers: cors, body: "{}" });
-    });
-  };
-  return fake;
-}
-
 const spotify = fakeSpotify();
 await scenario("spotify-completo", { setup: spotify.route }, async (page, shot) => {
   const MUSIC = '[data-page="p-panel"] .tile--music';

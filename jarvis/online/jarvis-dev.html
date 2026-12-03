@@ -2700,43 +2700,20 @@ label.row-main {
   width: 18px;
   height: 18px;
 }
-.music-help {
-  color: var(--tenue);
-  font-size: 13.5px;
-  line-height: 1.45;
-}
-.music-help summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--texto);
-  font: 600 13.5px/1.3 var(--f-display);
-  list-style: none;
-  cursor: pointer;
-}
-.music-help summary::-webkit-details-marker {
-  display: none;
-}
-.music-help summary .icon {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--tile);
-  transition: transform 0.2s var(--ease-out);
-}
-.music-help[open] summary .icon {
-  transform: rotate(90deg);
-}
-.music-help ol,
 .music-steps {
   margin: 0 0 8px;
   padding-left: 20px;
   display: grid;
   gap: 6px;
 }
-.music-help p {
-  margin: 0;
+.music-full {
+  align-self: stretch;
+  min-height: 52px;
+  font-size: 15px;
+}
+.music-full .icon {
+  width: 22px;
+  height: 22px;
 }
 .music-steps {
   color: var(--texto);
@@ -8859,23 +8836,19 @@ function createPdfView({ save, onOpenChange }) {
 // Spotify en ERA, por dos caminos (ver README, «Música»):
 // 1. Dentro de Claude (artifact): el conector de Spotify de claude.ai dice qué
 //    suena, busca y guarda, pero no pausa ni salta, y la página no puede
-//    enseñar imágenes de otros sitios. Para pausar y saltar, los botones abren
-//    Atajos de iPhone que Emilio crea una vez (MUSIC_SHORTCUTS).
-// 2. En la versión independiente (el Worker): la API de Spotify directo desde
-//    el navegador, con la app de Emilio en developer.spotify.com. Se entra con
-//    PKCE (solo el Client ID, sin secreto). Ahí sí hay portada, pausa,
-//    siguiente, anterior y poner una canción. Spotify pide Premium.
+//    enseñar imágenes de otros sitios. Para eso, el mosaico abre ERA Música.
+// 2. Fuera de Claude (ERA Música en GitHub Pages, y la versión del Worker):
+//    la API de Spotify directo desde el navegador, con la app de Emilio en
+//    developer.spotify.com. Se entra con PKCE (solo el Client ID, sin
+//    secreto). Ahí sí hay portada, pausa, siguiente, anterior y poner una
+//    canción. Spotify pide Premium.
 
-// ---------- Atajos de iPhone (dentro de Claude) ----------
+// ---------- ERA Música (la página propia) ----------
 
-// Los nombres deben coincidir con los atajos que crea Emilio.
-const MUSIC_SHORTCUTS = [
-  { action: "prev", name: "ERA Anterior", label: "Canción anterior", icon: "prev" },
-  { action: "toggle", name: "ERA Pausa", label: "Pausar o seguir", icon: "playPause" },
-  { action: "next", name: "ERA Siguiente", label: "Canción siguiente", icon: "next" },
-];
-
-const shortcutUrl = (name) => `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+// Dentro de Claude no se puede pausar ni saltar (y los enlaces a Atajos no
+// abren desde la app de Claude): el mosaico manda a esta página, publicada en
+// GitHub Pages (scripts/build-musica.mjs).
+const MUSIC_PAGE = "https://emiliosretama-beep.github.io/rea/musica/";
 
 // ---------- Búsqueda con el conector ----------
 
@@ -10609,7 +10582,6 @@ function createDeskView({ save, toast, ask, speech, onOpenChange, spotifyWeb = n
   };
   let musicTimer = null;
   let musicBusy = false;
-  let musicHelpOpen = false; // la ayuda de los Atajos sigue abierta al repintar
   let stopClaude = null;
   // Ids de avisos ya vistos; null hasta la primera lectura buena de la base.
   let avisosSeen = null;
@@ -11257,7 +11229,7 @@ function createDeskView({ save, toast, ask, speech, onOpenChange, spotifyWeb = n
       );
     actions.append(
       el("a", {
-        class: "pomo-btn",
+        class: "pomo-btn music-open",
         href: now?.url || "https://open.spotify.com",
         target: "_blank",
         rel: "noopener",
@@ -11333,7 +11305,8 @@ function createDeskView({ save, toast, ask, speech, onOpenChange, spotifyWeb = n
     );
   }
 
-  // Con la API, botones. Dentro de Claude, enlaces a los Atajos de iPhone.
+  // Con la API, botones. Dentro de Claude no se puede pausar ni saltar: un
+  // enlace a ERA Música, que sí puede (ver spotify.js).
   function musicControls(now) {
     if (spotifyWeb) {
       const playing = Boolean(now?.title) && !now.paused;
@@ -11351,21 +11324,13 @@ function createDeskView({ save, toast, ask, speech, onOpenChange, spotifyWeb = n
         el("button", { type: "button", class: "music-ctl", "data-music": "next", "aria-label": "Canción siguiente", html: icon("next") }),
       );
     }
-    return el(
-      "div",
-      { class: "music-controls" },
-      ...MUSIC_SHORTCUTS.map((shortcut) =>
-        el("a", {
-          class: `music-ctl${shortcut.action === "toggle" ? " music-ctl--main" : ""}`,
-          href: shortcutUrl(shortcut.name),
-          target: "_blank",
-          rel: "noopener",
-          "data-shortcut": shortcut.action,
-          "aria-label": `${shortcut.label} (atajo «${shortcut.name}»)`,
-          html: icon(shortcut.icon),
-        }),
-      ),
-    );
+    return el("a", {
+      class: "pomo-btn pomo-btn--main music-full",
+      href: MUSIC_PAGE,
+      target: "_blank",
+      rel: "noopener",
+      html: `${icon("playPause")}<span>Pausa, saltos y portada</span>`,
+    });
   }
 
   function musicSearch(tile) {
@@ -11421,24 +11386,12 @@ function createDeskView({ save, toast, ask, speech, onOpenChange, spotifyWeb = n
     return out;
   }
 
+  // Los atajos que Emilio creó no abren desde la app de Claude, pero Siri sí.
   function musicHelp() {
-    return el(
-      "details",
-      { class: "music-help", open: musicHelpOpen },
-      el("summary", { html: `${icon("right")}<span>Activar pausa y saltos (Atajos de iPhone y iPad)</span>` }),
-      el(
-        "ol",
-        {},
-        el("li", { text: "Son tres atajos, uno por botón. Cada uno lleva solo dos acciones, en este orden." }),
-        el("li", { text: "«ERA Pausa»: «Reproducir/pausar» y después «Abrir app → Claude» (para regresar a ERA)." }),
-        el("li", { text: "«ERA Siguiente»: «Avanzar» (la de ⏩) y después «Abrir app → Claude»." }),
-        el("li", { text: "«ERA Anterior»: la de ⏪ (busca «retroceder» o «atrás») y después «Abrir app → Claude»." }),
-        el("li", { text: "El nombre debe ser exacto: ERA los busca así. Para hacerlo rápido, deja presionado un atajo y toca «Duplicar»." }),
-      ),
-      el("p", {
-        text: "No uses «Saltar al tiempo»: esa mueve la canción a un segundo exacto. La primera vez el iPhone pregunta si Claude puede abrir Atajos: toca «Permitir». Spotify no deja pausar ni saltar desde Claude; por eso van con Atajos.",
-      }),
-    );
+    return el("small", {
+      class: "live-foot",
+      text: "Con la voz también: «Oye Siri, ERA Pausa», «ERA Siguiente» o «ERA Anterior».",
+    });
   }
 
   function musicSetup(tile) {
@@ -12500,14 +12453,6 @@ function createDeskView({ save, toast, ask, speech, onOpenChange, spotifyWeb = n
   pagesBox.addEventListener("input", (event) => {
     if (event.target.matches?.('.cal-add input[type="time"]')) markTimeFields(pagesBox);
   });
-  // «toggle» no burbujea: se escucha en la fase de captura.
-  pagesBox.addEventListener(
-    "toggle",
-    (event) => {
-      if (event.target.matches?.(".music-help")) musicHelpOpen = event.target.open;
-    },
-    true,
-  );
   pagesBox.addEventListener("submit", (event) => {
     const form = event.target.closest("[data-cal-form], [data-music-search], [data-music-setup]");
     if (!form) return;

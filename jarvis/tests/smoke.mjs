@@ -801,7 +801,7 @@ await scenario("panel-390", { ...PHONE, fake: { mcp: PANEL_MCP } }, async (page,
   assert.equal(await text(page, `${PANEL} .music-title`), "Canción de prueba");
   assert.equal(await text(page, `${PANEL} .music-artist`), "Artista Uno");
   assert.equal(
-    await page.getAttribute(`${PANEL} .tile--music a.pomo-btn`, "href"),
+    await page.getAttribute(`${PANEL} .tile--music a.music-open`, "href"),
     "https://open.spotify.com/track/fake123",
   );
   await page.click(`${PANEL} [data-music="save"]`);
@@ -828,22 +828,13 @@ await scenario("panel-390", { ...PHONE, fake: { mcp: PANEL_MCP } }, async (page,
   await calm(page);
   await shot("31-panel-390");
 
-  // Pausa y saltos: enlaces a los Atajos de iPhone, con su nombre exacto.
+  // Pausa, saltos y portada: dentro de Claude no se puede; abre ERA Música.
   assert.deepEqual(
-    await page.$$eval(`${PANEL} .tile--music a.music-ctl`, (links) =>
-      links.map((link) => [link.dataset.shortcut, link.getAttribute("href"), link.getAttribute("aria-label")]),
-    ),
-    [
-      ["prev", "shortcuts://run-shortcut?name=ERA%20Anterior", "Canción anterior (atajo «ERA Anterior»)"],
-      ["toggle", "shortcuts://run-shortcut?name=ERA%20Pausa", "Pausar o seguir (atajo «ERA Pausa»)"],
-      ["next", "shortcuts://run-shortcut?name=ERA%20Siguiente", "Canción siguiente (atajo «ERA Siguiente»)"],
-    ],
+    await page.$eval(`${PANEL} .tile--music a.music-full`, (link) => [link.getAttribute("href"), link.target, link.textContent]),
+    ["https://emiliosretama-beep.github.io/rea/musica/", "_blank", "Pausa, saltos y portada"],
   );
   assert.equal(await count(page, `${PANEL} .tile--music .music-cover--empty svg`), 1, "sin portada: la nota");
-  // Cómo crear los atajos: plegado hasta que se pide.
-  assert.ok(!(await page.isVisible(`${PANEL} .music-help ol`)));
-  await page.click(`${PANEL} .music-help summary`);
-  assert.match(await text(page, `${PANEL} .music-help ol`), /«ERA Pausa».*«ERA Siguiente».*«ERA Anterior»/s);
+  assert.match(await text(page, `${PANEL} .tile--music .live-foot`), /Oye Siri, ERA Pausa/);
   // Buscar y poner otra canción: abre en Spotify la dirección que da el conector.
   await page.fill(`${PANEL} .music-search input`, "Kidd Keo");
   await page.press(`${PANEL} .music-search input`, "Enter");

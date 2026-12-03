@@ -11,7 +11,9 @@
     "test:worker": "node scripts/build-online.mjs && node --test tests/worker.test.mjs",
     "test:site": "node scripts/build-online.mjs && node tests/site.mjs",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "build:musica": "node scripts/build-musica.mjs",
+    "test:musica": "node scripts/build-musica.mjs && node tests/musica.mjs"
   },
   "engines": {
     "node": ">=22.9.0"

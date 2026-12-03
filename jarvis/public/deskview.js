@@ -44,7 +44,7 @@ import {
   sessionUrl,
 } from "./connectors.js";
 import { $, copyText, el, icon } from "./ui.js";
-import { MUSIC_SHORTCUTS, playTime, readSearch, shortcutUrl } from "./spotify.js";
+import { MUSIC_PAGE, playTime, readSearch } from "./spotify.js";
 
 const DESK_PREFS = { page: "jarvis:desk:page", awake: "jarvis:desk:awake" };
 const DESK_GUIDE_ID = "guia";
@@ -168,7 +168,6 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange, spotify
   };
   let musicTimer = null;
   let musicBusy = false;
-  let musicHelpOpen = false; // la ayuda de los Atajos sigue abierta al repintar
   let stopClaude = null;
   // Ids de avisos ya vistos; null hasta la primera lectura buena de la base.
   let avisosSeen = null;
@@ -816,7 +815,7 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange, spotify
       );
     actions.append(
       el("a", {
-        class: "pomo-btn",
+        class: "pomo-btn music-open",
         href: now?.url || "https://open.spotify.com",
         target: "_blank",
         rel: "noopener",
@@ -892,7 +891,8 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange, spotify
     );
   }
 
-  // Con la API, botones. Dentro de Claude, enlaces a los Atajos de iPhone.
+  // Con la API, botones. Dentro de Claude no se puede pausar ni saltar: un
+  // enlace a ERA Música, que sí puede (ver spotify.js).
   function musicControls(now) {
     if (spotifyWeb) {
       const playing = Boolean(now?.title) && !now.paused;
@@ -910,21 +910,13 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange, spotify
         el("button", { type: "button", class: "music-ctl", "data-music": "next", "aria-label": "Canción siguiente", html: icon("next") }),
       );
     }
-    return el(
-      "div",
-      { class: "music-controls" },
-      ...MUSIC_SHORTCUTS.map((shortcut) =>
-        el("a", {
-          class: `music-ctl${shortcut.action === "toggle" ? " music-ctl--main" : ""}`,
-          href: shortcutUrl(shortcut.name),
-          target: "_blank",
-          rel: "noopener",
-          "data-shortcut": shortcut.action,
-          "aria-label": `${shortcut.label} (atajo «${shortcut.name}»)`,
-          html: icon(shortcut.icon),
-        }),
-      ),
-    );
+    return el("a", {
+      class: "pomo-btn pomo-btn--main music-full",
+      href: MUSIC_PAGE,
+      target: "_blank",
+      rel: "noopener",
+      html: `${icon("playPause")}<span>Pausa, saltos y portada</span>`,
+    });
   }
 
   function musicSearch(tile) {
@@ -980,24 +972,12 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange, spotify
     return out;
   }
 
+  // Los atajos que Emilio creó no abren desde la app de Claude, pero Siri sí.
   function musicHelp() {
-    return el(
-      "details",
-      { class: "music-help", open: musicHelpOpen },
-      el("summary", { html: `${icon("right")}<span>Activar pausa y saltos (Atajos de iPhone y iPad)</span>` }),
-      el(
-        "ol",
-        {},
-        el("li", { text: "Son tres atajos, uno por botón. Cada uno lleva solo dos acciones, en este orden." }),
-        el("li", { text: "«ERA Pausa»: «Reproducir/pausar» y después «Abrir app → Claude» (para regresar a ERA)." }),
-        el("li", { text: "«ERA Siguiente»: «Avanzar» (la de ⏩) y después «Abrir app → Claude»." }),
-        el("li", { text: "«ERA Anterior»: la de ⏪ (busca «retroceder» o «atrás») y después «Abrir app → Claude»." }),
-        el("li", { text: "El nombre debe ser exacto: ERA los busca así. Para hacerlo rápido, deja presionado un atajo y toca «Duplicar»." }),
-      ),
-      el("p", {
-        text: "No uses «Saltar al tiempo»: esa mueve la canción a un segundo exacto. La primera vez el iPhone pregunta si Claude puede abrir Atajos: toca «Permitir». Spotify no deja pausar ni saltar desde Claude; por eso van con Atajos.",
-      }),
-    );
+    return el("small", {
+      class: "live-foot",
+      text: "Con la voz también: «Oye Siri, ERA Pausa», «ERA Siguiente» o «ERA Anterior».",
+    });
   }
 
   function musicSetup(tile) {
@@ -2059,14 +2039,6 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange, spotify
   pagesBox.addEventListener("input", (event) => {
     if (event.target.matches?.('.cal-add input[type="time"]')) markTimeFields(pagesBox);
   });
-  // «toggle» no burbujea: se escucha en la fase de captura.
-  pagesBox.addEventListener(
-    "toggle",
-    (event) => {
-      if (event.target.matches?.(".music-help")) musicHelpOpen = event.target.open;
-    },
-    true,
-  );
   pagesBox.addEventListener("submit", (event) => {
     const form = event.target.closest("[data-cal-form], [data-music-search], [data-music-setup]");
     if (!form) return;

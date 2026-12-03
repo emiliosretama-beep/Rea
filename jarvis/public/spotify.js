@@ -1,23 +1,19 @@
 // Spotify en ERA, por dos caminos (ver README, «Música»):
 // 1. Dentro de Claude (artifact): el conector de Spotify de claude.ai dice qué
 //    suena, busca y guarda, pero no pausa ni salta, y la página no puede
-//    enseñar imágenes de otros sitios. Para pausar y saltar, los botones abren
-//    Atajos de iPhone que Emilio crea una vez (MUSIC_SHORTCUTS).
-// 2. En la versión independiente (el Worker): la API de Spotify directo desde
-//    el navegador, con la app de Emilio en developer.spotify.com. Se entra con
-//    PKCE (solo el Client ID, sin secreto). Ahí sí hay portada, pausa,
-//    siguiente, anterior y poner una canción. Spotify pide Premium.
+//    enseñar imágenes de otros sitios. Para eso, el mosaico abre ERA Música.
+// 2. Fuera de Claude (ERA Música en GitHub Pages, y la versión del Worker):
+//    la API de Spotify directo desde el navegador, con la app de Emilio en
+//    developer.spotify.com. Se entra con PKCE (solo el Client ID, sin
+//    secreto). Ahí sí hay portada, pausa, siguiente, anterior y poner una
+//    canción. Spotify pide Premium.
 
-// ---------- Atajos de iPhone (dentro de Claude) ----------
+// ---------- ERA Música (la página propia) ----------
 
-// Los nombres deben coincidir con los atajos que crea Emilio.
-export const MUSIC_SHORTCUTS = [
-  { action: "prev", name: "ERA Anterior", label: "Canción anterior", icon: "prev" },
-  { action: "toggle", name: "ERA Pausa", label: "Pausar o seguir", icon: "playPause" },
-  { action: "next", name: "ERA Siguiente", label: "Canción siguiente", icon: "next" },
-];
-
-export const shortcutUrl = (name) => `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+// Dentro de Claude no se puede pausar ni saltar (y los enlaces a Atajos no
+// abren desde la app de Claude): el mosaico manda a esta página, publicada en
+// GitHub Pages (scripts/build-musica.mjs).
+export const MUSIC_PAGE = "https://emiliosretama-beep.github.io/rea/musica/";
 
 // ---------- Búsqueda con el conector ----------
 
