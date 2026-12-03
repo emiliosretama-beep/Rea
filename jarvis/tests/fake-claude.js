@@ -465,7 +465,11 @@
           : config.mcp.playing,
       saved: [],
       calls: [],
+      requested: [],
       watches: 0,
+      // Errores a devolver, en orden, por "<conector>/<herramienta>":
+      // window.__fakeMcp.fail["Spotify/get_currently_playing"] = [{ code, retryable }]
+      fail: {},
     });
     const TOOLS = {
       "Claude Code Remote": ["list_sessions"],
@@ -493,6 +497,8 @@
     async function callTool(server, tool, input = {}) {
       await wait(config.useMs);
       state.calls.push({ server, tool, input });
+      const queued = state.fail[`${server}/${tool}`]?.shift();
+      if (queued) return Promise.reject({ message: queued.code, ...queued });
       if (!TOOLS[server]?.includes(tool)) return fail("not_in_manifest");
       if (state.perms[server] === "prompt") state.perms[server] = state.consent;
       if (state.perms[server] !== "granted") return fail("not_in_manifest");
@@ -538,8 +544,21 @@
         const server = name.startsWith("mcp:") ? name.slice(4) : "";
         return window.__fakeMcp?.perms[server] ?? "unavailable";
       },
+      // Como el real: pregunta solo lo que está en "prompt" y contesta con
+      // el estado que quedó.
       async request(names = []) {
-        return Object.fromEntries(names.map((name) => [name, "unavailable"]));
+        const fake = window.__fakeMcp;
+        return Object.fromEntries(
+          names.map((name) => {
+            const server = name.startsWith("mcp:") ? name.slice(4) : "";
+            if (!fake?.perms[server]) return [name, "unavailable"];
+            if (fake.perms[server] === "prompt") {
+              fake.requested.push(name);
+              fake.perms[server] = fake.consent;
+            }
+            return [name, fake.perms[server]];
+          }),
+        );
       },
       async manage() {
         window.__fakeMcp.managed = (window.__fakeMcp.managed ?? 0) + 1;

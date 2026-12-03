@@ -2112,7 +2112,19 @@ label.row-main {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 6px;
 }
+.cal-field {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.cal-label {
+  font: 600 11px/1 var(--f-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
 .cal-add input {
+  width: 100%;
   min-width: 0;
   min-height: 44px;
   padding: 0 12px;
@@ -2122,8 +2134,10 @@ label.row-main {
   color: var(--texto);
   font-size: 16px; /* 16 px: iOS no hace zoom al escribir */
 }
-.cal-add input[type="time"] {
+.cal-add .cal-field:first-child {
   width: 112px;
+}
+.cal-add input[type="time"] {
   color-scheme: dark;
 }
 .cal-add .pomo-btn {
@@ -2132,6 +2146,7 @@ label.row-main {
 @media (min-width: 600px) {
   .cal-add {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
   }
   .cal-add .pomo-btn {
     grid-column: auto;
@@ -2161,6 +2176,11 @@ label.row-main {
   font-size: 14.5px;
   line-height: 1.45;
   color: var(--tenue);
+}
+.live-detail {
+  font: 500 12px/1.4 var(--f-mono);
+  color: var(--tenue);
+  overflow-wrap: anywhere;
 }
 .live-foot {
   margin-top: auto;

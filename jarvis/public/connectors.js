@@ -144,9 +144,31 @@ export function connectorMessage(error, server) {
       return `${name} no respondió. Lo intento otra vez en un momento.`;
     case "tool_error":
       return `${name} respondió con un error: ${String(error.message ?? "").slice(0, 140)}`;
+    case "upstream_error":
+      return error.retryable
+        ? `claude.ai no alcanzó a preguntarte si ERA puede usar ${name}. Toca otra vez.`
+        : `claude.ai no pudo hablar con ${name} ahora.`;
+    case "bad_request":
+    case "transform_error":
+      return `Esta app no aceptó la llamada a ${name}. Prueba abrir ERA en claude.ai desde Safari.`;
+    case "cancelled":
+      return `Se canceló la llamada a ${name}.`;
+    case "user_changed":
+      return "Cambió la cuenta abierta en claude.ai. Vuelve a abrir ERA.";
     default:
       return `No pude hablar con ${name}. Intenta otra vez en un momento.`;
   }
+}
+
+// La línea chica bajo el mensaje: el código exacto, para saber qué pasó
+// (en una captura de pantalla basta). Un fallo del propio código de ERA se
+// distingue de un error del conector.
+export function errorDetail(error) {
+  if (error?.code)
+    return `Código: ${String(error.code).slice(0, 40)}${error.retryable ? " · se puede reintentar" : ""}`;
+  if (error instanceof Error)
+    return `Error de ERA: ${error.name}: ${String(error.message).slice(0, 120)}`;
+  return `Error sin código: ${String(error).slice(0, 120)}`;
 }
 
 // Qué puede hacer Emilio ante cada error: "connect" (tocar para aprobar otra
@@ -191,6 +213,12 @@ export function createConnectors() {
 
   let api = null;
 
+  async function call(server, tool, input = {}) {
+    const found = await mcp();
+    if (!found) throw { code: "capability_disabled" };
+    return found.callTool(server, tool, input, { cache: false });
+  }
+
   return {
     // true si esta vista puede usar conectores.
     async ready() {
@@ -218,10 +246,32 @@ export function createConnectors() {
         return null;
       }
     },
-    async call(server, tool, input = {}) {
-      const found = await mcp();
-      if (!found) throw { code: "capability_disabled" };
-      return found.callTool(server, tool, input, { cache: false });
+    call,
+    // Para lecturas: si el error dice que se puede reintentar, una sola vez
+    // más, después de la espera que pide (contrato de `mcp`).
+    async read(server, tool, input = {}) {
+      try {
+        return await call(server, tool, input);
+      } catch (error) {
+        if (!error?.retryable) throw error;
+        const pause = Math.min(Math.max(Number(error.retryAfterMs) || 0, 800), 8000);
+        await new Promise((done) => setTimeout(done, pause + Math.random() * 400));
+        return call(server, tool, input);
+      }
+    },
+    // Pide el permiso de un conector con el diálogo de claude.ai (solo tras
+    // un toque). Devuelve el estado que quedó; si no se pudo saber, "prompt"
+    // y la llamada misma preguntará o dirá qué pasa.
+    async ask(server) {
+      const perms = await permissions();
+      if (!perms?.request) return "prompt";
+      const name = `mcp:${server}`;
+      const answer = Promise.resolve(perms.request([name])).then(
+        (states) => states?.[name] ?? "prompt",
+        () => "prompt",
+      );
+      const giveUp = new Promise((done) => setTimeout(() => done("prompt"), 45_000));
+      return Promise.race([answer, giveUp]);
     },
     // Síncrono: devuelve la función para dejar de mirar antes del primer evento.
     watch(server, tool, input, handler, refetchInterval) {

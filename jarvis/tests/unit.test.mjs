@@ -837,6 +837,27 @@ test("conectores: qué suena en Spotify y mensajes de error en español", () => 
     /Agrega Claude Code/,
   );
   assert.match(connectors.connectorMessage({}, "Spotify"), /No pude hablar con Spotify/);
+  assert.match(
+    connectors.connectorMessage({ code: "upstream_error", retryable: true }, "Spotify"),
+    /no alcanzó a preguntarte/,
+  );
+  assert.match(connectors.connectorMessage({ code: "bad_request" }, "Spotify"), /Safari/);
+});
+
+test("conectores: el detalle dice el código exacto o que falló ERA", () => {
+  assert.equal(connectors.errorDetail({ code: "bad_request" }), "Código: bad_request");
+  assert.equal(
+    connectors.errorDetail({ code: "upstream_error", retryable: true }),
+    "Código: upstream_error · se puede reintentar",
+  );
+  assert.equal(
+    connectors.errorDetail(new TypeError("x is undefined")),
+    "Error de ERA: TypeError: x is undefined",
+  );
+  assert.equal(connectors.errorDetail("raro"), "Error sin código: raro");
+  assert.equal(connectors.connectorFix({ code: "approval_required" }), "connect");
+  assert.equal(connectors.connectorFix({ code: "not_in_manifest" }), "manage");
+  assert.equal(connectors.connectorFix({ code: "needs_reauth" }), "");
 });
 
 // ---------- Conexión con Claude (visor simulado) ----------

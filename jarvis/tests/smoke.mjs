@@ -795,6 +795,50 @@ await scenario(
   },
 );
 
+await scenario(
+  "panel-errores",
+  { ...PHONE, fake: { mcp: { perms: { "Claude Code Remote": "prompt", Spotify: "granted" } } } },
+  async (page, shot) => {
+    await online(page);
+    await openPanel(page);
+    // Un error reintentable se reintenta una vez solo y funciona.
+    await page.evaluate(() => {
+      window.__fakeMcp.fail["Spotify/get_currently_playing"] = [
+        { code: "upstream_error", retryable: true, retryAfterMs: 10 },
+      ];
+    });
+    await page.click(`${PANEL} [data-music="now"]`);
+    await page.waitForSelector(`${PANEL} .music-title`);
+    const spotifyCalls = () =>
+      page.evaluate(() => window.__fakeMcp.calls.filter((call) => call.server === "Spotify").length);
+    assert.equal(await spotifyCalls(), 2);
+    // Uno que no se reintenta: se dice qué pasó y el código exacto.
+    await page.evaluate(() => {
+      window.__fakeMcp.fail["Spotify/get_currently_playing"] = [{ code: "bad_request" }];
+    });
+    await page.click(`${PANEL} [data-music="now"]`);
+    await page.waitForSelector(`${PANEL} .tile--music .live-detail`);
+    assert.match(await text(page, `${PANEL} .tile--music .live-msg`), /no aceptó la llamada a Spotify/);
+    assert.equal(await text(page, `${PANEL} .tile--music .live-detail`), "Código: bad_request");
+    assert.equal(await spotifyCalls(), 3);
+    // Claude Code: al tocar «Conectar» se pide el permiso con el diálogo de
+    // claude.ai antes de llamar; un código desconocido se ve tal cual.
+    await page.evaluate(() => {
+      window.__fakeMcp.fail["Claude Code Remote/list_sessions"] = [{ code: "codigo_nuevo" }];
+    });
+    await page.click(`${PANEL} [data-cc="connect"]`);
+    await page.waitForSelector(`${PANEL} .tile--claude .live-detail`);
+    assert.deepEqual(await page.evaluate(() => window.__fakeMcp.requested), ["mcp:Claude Code Remote"]);
+    assert.equal(await text(page, `${PANEL} .tile--claude .live-detail`), "Código: codigo_nuevo");
+    // Y se puede volver a intentar.
+    await page.click(`${PANEL} [data-cc="connect"]`);
+    await page.waitForSelector(`${PANEL} .cc-item`);
+    assert.equal(await count(page, `${PANEL} .tile--claude .live-detail`), 0);
+    await calm(page);
+    await shot("33-panel-errores");
+  },
+);
+
 await scenario("panel-mejora", { ...PHONE, fake: {} }, async (page) => {
   await online(page);
   // Un escritorio de antes (sin versión): recibe la página Panel una vez y

@@ -2127,7 +2127,19 @@ label.row-main {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 6px;
 }
+.cal-field {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.cal-label {
+  font: 600 11px/1 var(--f-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
 .cal-add input {
+  width: 100%;
   min-width: 0;
   min-height: 44px;
   padding: 0 12px;
@@ -2137,8 +2149,10 @@ label.row-main {
   color: var(--texto);
   font-size: 16px; /* 16 px: iOS no hace zoom al escribir */
 }
-.cal-add input[type="time"] {
+.cal-add .cal-field:first-child {
   width: 112px;
+}
+.cal-add input[type="time"] {
   color-scheme: dark;
 }
 .cal-add .pomo-btn {
@@ -2147,6 +2161,7 @@ label.row-main {
 @media (min-width: 600px) {
   .cal-add {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
   }
   .cal-add .pomo-btn {
     grid-column: auto;
@@ -2176,6 +2191,11 @@ label.row-main {
   font-size: 14.5px;
   line-height: 1.45;
   color: var(--tenue);
+}
+.live-detail {
+  font: 500 12px/1.4 var(--f-mono);
+  color: var(--tenue);
+  overflow-wrap: anywhere;
 }
 .live-foot {
   margin-top: auto;
@@ -7721,9 +7741,31 @@ function connectorMessage(error, server) {
       return `${name} no respondió. Lo intento otra vez en un momento.`;
     case "tool_error":
       return `${name} respondió con un error: ${String(error.message ?? "").slice(0, 140)}`;
+    case "upstream_error":
+      return error.retryable
+        ? `claude.ai no alcanzó a preguntarte si ERA puede usar ${name}. Toca otra vez.`
+        : `claude.ai no pudo hablar con ${name} ahora.`;
+    case "bad_request":
+    case "transform_error":
+      return `Esta app no aceptó la llamada a ${name}. Prueba abrir ERA en claude.ai desde Safari.`;
+    case "cancelled":
+      return `Se canceló la llamada a ${name}.`;
+    case "user_changed":
+      return "Cambió la cuenta abierta en claude.ai. Vuelve a abrir ERA.";
     default:
       return `No pude hablar con ${name}. Intenta otra vez en un momento.`;
   }
+}
+
+// La línea chica bajo el mensaje: el código exacto, para saber qué pasó
+// (en una captura de pantalla basta). Un fallo del propio código de ERA se
+// distingue de un error del conector.
+function errorDetail(error) {
+  if (error?.code)
+    return `Código: ${String(error.code).slice(0, 40)}${error.retryable ? " · se puede reintentar" : ""}`;
+  if (error instanceof Error)
+    return `Error de ERA: ${error.name}: ${String(error.message).slice(0, 120)}`;
+  return `Error sin código: ${String(error).slice(0, 120)}`;
 }
 
 // Qué puede hacer Emilio ante cada error: "connect" (tocar para aprobar otra
@@ -7768,6 +7810,12 @@ function createConnectors() {
 
   let api = null;
 
+  async function call(server, tool, input = {}) {
+    const found = await mcp();
+    if (!found) throw { code: "capability_disabled" };
+    return found.callTool(server, tool, input, { cache: false });
+  }
+
   return {
     // true si esta vista puede usar conectores.
     async ready() {
@@ -7795,10 +7843,32 @@ function createConnectors() {
         return null;
       }
     },
-    async call(server, tool, input = {}) {
-      const found = await mcp();
-      if (!found) throw { code: "capability_disabled" };
-      return found.callTool(server, tool, input, { cache: false });
+    call,
+    // Para lecturas: si el error dice que se puede reintentar, una sola vez
+    // más, después de la espera que pide (contrato de `mcp`).
+    async read(server, tool, input = {}) {
+      try {
+        return await call(server, tool, input);
+      } catch (error) {
+        if (!error?.retryable) throw error;
+        const pause = Math.min(Math.max(Number(error.retryAfterMs) || 0, 800), 8000);
+        await new Promise((done) => setTimeout(done, pause + Math.random() * 400));
+        return call(server, tool, input);
+      }
+    },
+    // Pide el permiso de un conector con el diálogo de claude.ai (solo tras
+    // un toque). Devuelve el estado que quedó; si no se pudo saber, "prompt"
+    // y la llamada misma preguntará o dirá qué pasa.
+    async ask(server) {
+      const perms = await permissions();
+      if (!perms?.request) return "prompt";
+      const name = `mcp:${server}`;
+      const answer = Promise.resolve(perms.request([name])).then(
+        (states) => states?.[name] ?? "prompt",
+        () => "prompt",
+      );
+      const giveUp = new Promise((done) => setTimeout(() => done("prompt"), 45_000));
+      return Promise.race([answer, giveUp]);
     },
     // Síncrono: devuelve la función para dejar de mirar antes del primer evento.
     watch(server, tool, input, handler, refetchInterval) {
@@ -8341,17 +8411,31 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       : el(
           "form",
           { class: "cal-add", "data-cal-form": true, autocomplete: "off" },
-          el("label", { class: "sr-only", for: timeId, text: "Hora (opcional)" }),
-          el("input", { id: timeId, name: "time", type: "time" }),
-          el("label", { class: "sr-only", for: textId, text: "Nuevo evento" }),
-          el("input", {
-            id: textId,
-            name: "text",
-            type: "text",
-            maxlength: "200",
-            placeholder: "Nuevo evento",
-            enterkeyhint: "done",
-          }),
+          // Etiquetas visibles: en iPhone un campo de hora vacío es una caja en blanco.
+          el(
+            "div",
+            { class: "cal-field" },
+            el(
+              "label",
+              { class: "cal-label", for: timeId },
+              "Hora",
+              el("span", { class: "sr-only", text: " (opcional)" }),
+            ),
+            el("input", { id: timeId, name: "time", type: "time" }),
+          ),
+          el(
+            "div",
+            { class: "cal-field" },
+            el("label", { class: "cal-label", for: textId, text: "Evento" }),
+            el("input", {
+              id: textId,
+              name: "text",
+              type: "text",
+              maxlength: "200",
+              placeholder: "Nuevo evento",
+              enterkeyhint: "done",
+            }),
+          ),
           el("button", { type: "submit", class: "pomo-btn pomo-btn--main", text: "Agregar" }),
         );
     const selected = parseDateKey(cal.selected) ?? new Date();
@@ -8460,6 +8544,8 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
           : el("p", { class: "live-msg", text: "No hay sesiones recientes." }),
       );
       if (state.message) body.push(el("p", { class: "live-msg", text: state.message }));
+      if (state.message && state.detail)
+        body.push(el("small", { class: "live-detail", text: state.detail }));
     } else if (state.status === "loading") {
       body.push(el("p", { class: "live-msg", text: "Conectando con Claude Code…" }));
     } else {
@@ -8472,6 +8558,8 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
               : "Te aviso aquí, con sonido y en voz alta, cuando un chat de Claude Code termine o te necesite.",
         }),
       );
+      if (state.status === "error" && state.detail)
+        body.push(el("small", { class: "live-detail", text: state.detail }));
       const fix = state.status === "error" ? state.fix : "connect";
       if (fix)
         body.push(
@@ -8497,7 +8585,10 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     if (state.status === "loading")
       body.push(el("p", { class: "live-msg", text: "Preguntando a Spotify…" }));
     else if (state.status === "error")
-      body.push(el("p", { class: "live-msg", text: state.message }));
+      body.push(
+        el("p", { class: "live-msg", text: state.message }),
+        state.detail ? el("small", { class: "live-detail", text: state.detail }) : null,
+      );
     else if (now?.title)
       body.push(
         el("strong", { class: "music-title", text: now.title }),
@@ -8568,20 +8659,30 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       live.claude.seen = seen;
       return;
     }
-    setClaude({ status: "ok", sessions, message: "", seen, sign });
+    setClaude({ status: "ok", sessions, message: "", detail: "", seen, sign });
   }
 
   // Contrato de `mcp`: un fallo pasajero deja a la vista lo último que se vio
   // y la vigilancia sigue; una negativa (permiso, cuenta) borra lo mostrado.
   function claudeFailed(error) {
+    console.warn("[ERA] Claude Code:", error);
     const message = connectorMessage(error, CLAUDE_CODE);
+    const detail = errorDetail(error);
     if (!CONNECTOR_DENIED.has(error?.code)) {
-      if (live.claude.status === "ok") return setClaude({ message });
-      return setClaude({ status: "error", message, fix: stopClaude ? "" : "connect" });
+      if (live.claude.status === "ok") return setClaude({ message, detail });
+      return setClaude({ status: "error", message, detail, fix: stopClaude ? "" : "connect" });
     }
     stopClaude?.();
     stopClaude = null;
-    setClaude({ status: "error", sessions: [], seen: null, sign: "", message, fix: connectorFix(error) });
+    setClaude({
+      status: "error",
+      sessions: [],
+      seen: null,
+      sign: "",
+      message,
+      detail,
+      fix: connectorFix(error),
+    });
   }
 
   // Sin permiso todavía, espera a que Emilio toque «Conectar» (la primera
@@ -8610,6 +8711,7 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
             status: "error",
             sessions: [],
             message: "Le dijiste que no a Claude Code en esta página. Puedes activarlo en Permisos.",
+            detail: "",
             fix: "manage",
           });
         if (state !== "granted") return setClaude({ status: "connect" });
@@ -8620,8 +8722,19 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
             fix: "",
           });
       }
-      setClaude({ status: "loading" });
-      if (fromTap) onSessions(await connectors.call(CLAUDE_CODE, "list_sessions", { limit: 20 }));
+      setClaude({ status: "loading", detail: "" });
+      if (fromTap) {
+        // Primero el diálogo de permiso de claude.ai; luego la primera lectura.
+        if ((await connectors.ask(CLAUDE_CODE)) === "denied")
+          return setClaude({
+            status: "error",
+            sessions: [],
+            message: "Le dijiste que no a Claude Code en esta página. Puedes activarlo en Permisos.",
+            detail: "",
+            fix: "manage",
+          });
+        onSessions(await connectors.read(CLAUDE_CODE, "list_sessions", { limit: 20 }));
+      }
       if (!open || stopClaude) return;
       stopClaude = connectors.watch(
         CLAUDE_CODE,
@@ -8656,13 +8769,22 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
   }
 
   async function nowPlaying() {
+    if (live.music.status === "loading") return;
     live.music = { ...live.music, status: "loading" };
     renderPages();
     try {
-      const result = await connectors.call(SPOTIFY, "get_currently_playing", {});
-      live.music = { status: "ok", now: readNowPlaying(result), message: "" };
+      if ((await connectors.ask(SPOTIFY)) === "denied")
+        throw { code: "not_in_manifest", message: "denied" };
+      const result = await connectors.read(SPOTIFY, "get_currently_playing", {});
+      live.music = { status: "ok", now: readNowPlaying(result), message: "", detail: "" };
     } catch (error) {
-      live.music = { status: "error", now: null, message: connectorMessage(error, SPOTIFY) };
+      console.warn("[ERA] Spotify:", error);
+      live.music = {
+        status: "error",
+        now: null,
+        message: connectorMessage(error, SPOTIFY),
+        detail: errorDetail(error),
+      };
     }
     renderPages();
   }
@@ -8674,7 +8796,8 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       await connectors.call(SPOTIFY, "save_to_library", { uri });
       toast.show("Guardada en tu biblioteca de Spotify.");
     } catch (error) {
-      toast.show(connectorMessage(error, SPOTIFY));
+      console.warn("[ERA] Spotify:", error);
+      toast.show(`${connectorMessage(error, SPOTIFY)} (${errorDetail(error)})`);
     }
   }
 
