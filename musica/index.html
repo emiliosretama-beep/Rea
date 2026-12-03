@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ERA Música</title>
+    <meta name="description" content="La música de ERA: portada, pausa y saltos de tu Spotify." />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#080b1f" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ERA Música" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;600&display=swap"
+    />
+    <style>
+      /* ERA Música: la portada manda. Su color tiñe el fondo (desenfocada) y
+         todo lo demás es la marca de ERA: azul noche, naranja solo en lo vivo. */
+      :root {
+        --fondo: #ffffff;
+        --tinta: #0e1430;
+        --tenue: #5b6488;
+        --era: #f04e23;
+        --era-tinta: #c2410c;
+        --sobre-era: #0e1430;
+        --linea: rgba(14, 20, 48, 0.13);
+        --hundido: rgba(14, 20, 48, 0.05);
+        --vidrio: rgba(255, 255, 255, 0.7);
+        --sombra: 0 2px 6px rgba(20, 30, 80, 0.08), 0 30px 60px -30px rgba(20, 30, 80, 0.5);
+        --velo: 0.32;
+        --f-display: "Chakra Petch", "Trebuchet MS", "Segoe UI", sans-serif;
+        --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fondo: #080b1f;
+          --tinta: #eef0fa;
+          --tenue: #9aa3cc;
+          --era-tinta: #ffb089;
+          --sobre-era: #080b1f;
+          --linea: rgba(255, 255, 255, 0.15);
+          --hundido: rgba(255, 255, 255, 0.07);
+          --vidrio: rgba(8, 11, 31, 0.62);
+          --sombra: 0 2px 6px rgba(0, 0, 0, 0.4), 0 30px 60px -28px rgba(0, 0, 0, 0.9);
+          --velo: 0.42;
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--fondo);
+        color: var(--tinta);
+        font: 400 16px/1.5 var(--f-body);
+        -webkit-tap-highlight-color: transparent;
+      }
+      ::selection {
+        background: color-mix(in srgb, var(--era) 30%, transparent);
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--era);
+        outline-offset: 3px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      /* El color de la portada, muy desenfocado, detrás de todo. */
+      .velo {
+        position: fixed;
+        inset: -15%;
+        z-index: 0;
+        background: var(--cover, none) center / cover no-repeat;
+        filter: blur(70px) saturate(1.6);
+        opacity: var(--velo);
+        pointer-events: none;
+        transition: opacity 0.6s var(--ease);
+      }
+      body:not([style*="--cover"]) .velo {
+        opacity: 0;
+      }
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: calc(12px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px))
+          calc(40px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 56px;
+      }
+      .placa {
+        display: inline-flex;
+        padding: 4px 7px;
+        border-radius: 9px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(20, 30, 80, 0.12);
+      }
+      .placa img {
+        display: block;
+      }
+      .top h2 {
+        flex: 1;
+        margin: 0;
+        font: 600 19px/1 var(--f-display);
+        letter-spacing: 0.02em;
+      }
+      .btn {
+        min-height: 44px;
+        padding: 0 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid var(--linea);
+        border-radius: 999px;
+        background: var(--vidrio);
+        font: 600 15px/1 var(--f-display);
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: transform 0.12s var(--ease);
+      }
+      .btn--main {
+        border-color: var(--era);
+        background: var(--era);
+        color: var(--sobre-era);
+      }
+      .btn:active,
+      .ctl:active,
+      .result:active {
+        transform: scale(0.96);
+      }
+      .btn svg,
+      .ctl svg,
+      .result svg {
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .btn svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      /* ---- Preparar y conectar ---- */
+      .paso {
+        max-width: 640px;
+        padding-top: 24px;
+      }
+      .paso h1 {
+        margin: 0 0 8px;
+        font: 600 clamp(28px, 7vw, 40px) / 1.1 var(--f-display);
+        text-wrap: balance;
+      }
+      .paso > p {
+        margin: 0 0 20px;
+        color: var(--tenue);
+        font-size: 17px;
+        text-wrap: pretty;
+      }
+      .pasos {
+        margin: 0 0 24px;
+        padding-left: 22px;
+        display: grid;
+        gap: 12px;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      .pasos a {
+        color: var(--era-tinta);
+        font-weight: 600;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+      .uri {
+        margin: 8px 0 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      code {
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: var(--hundido);
+        font: 500 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+        overflow-wrap: anywhere;
+      }
+      .fila {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .campo {
+        flex: 1 1 220px;
+        min-width: 0;
+        min-height: 48px;
+        padding: 0 18px;
+        border: 1px solid var(--linea);
+        border-radius: 999px;
+        background: var(--vidrio);
+        font-size: 16px;
+      }
+
+      /* ---- Lo que suena ---- */
+      .player {
+        display: grid;
+        gap: 24px;
+        padding-top: 12px;
+      }
+      .portada {
+        width: min(100%, 440px);
+        aspect-ratio: 1;
+        justify-self: center;
+        border-radius: 20px;
+        box-shadow: var(--sombra);
+        overflow: hidden;
+        background: var(--hundido);
+      }
+      .portada img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+      }
+      .sin-portada {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        color: var(--tenue);
+      }
+      .sin-portada svg {
+        width: 30%;
+        height: 30%;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.4;
+      }
+      .info {
+        min-width: 0;
+        display: grid;
+        gap: 18px;
+        align-content: start;
+      }
+      .cancion {
+        display: grid;
+        gap: 4px;
+      }
+      .cancion h1 {
+        margin: 0;
+        font: 600 clamp(26px, 6.5vw, 38px) / 1.12 var(--f-display);
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      .artista {
+        margin: 0;
+        font-size: 19px;
+        color: var(--tenue);
+      }
+      .album {
+        margin: 0;
+        font-size: 15px;
+        color: var(--tenue);
+      }
+      .pill {
+        justify-self: start;
+        margin: 4px 0 0;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--era) 16%, transparent);
+        color: var(--era-tinta);
+        font: 600 12px/1.3 var(--f-display);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .avance {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        color: var(--tenue);
+        font: 500 13px/1 var(--f-display);
+        font-variant-numeric: tabular-nums;
+      }
+      .barra {
+        height: 6px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--linea);
+      }
+      .barra span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--tinta);
+        transform: scaleX(var(--avance, 0));
+        transform-origin: left;
+      }
+      .controles {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(20px, 7vw, 36px);
+      }
+      .ctl {
+        width: 64px;
+        height: 64px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--linea);
+        border-radius: 50%;
+        background: var(--vidrio);
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: transform 0.12s var(--ease);
+      }
+      .ctl svg {
+        width: 26px;
+        height: 26px;
+      }
+      .ctl svg .relleno {
+        fill: currentColor;
+        stroke: none;
+      }
+      .ctl--main {
+        width: 84px;
+        height: 84px;
+        border-color: var(--era);
+        background: var(--era);
+        color: var(--sobre-era);
+        box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--era) 80%, transparent);
+      }
+      .ctl--main svg {
+        width: 34px;
+        height: 34px;
+        stroke-width: 2.4;
+      }
+      .aparato {
+        margin: -6px 0 0;
+        text-align: center;
+        font-size: 14px;
+        color: var(--tenue);
+      }
+      .aviso {
+        margin: 0;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--era) 12%, transparent);
+        color: var(--tinta);
+        font-size: 15px;
+      }
+      .aviso:empty {
+        display: none;
+      }
+      .buscar {
+        display: grid;
+        gap: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--linea);
+      }
+      .buscar h2 {
+        margin: 12px 0 0;
+        font: 600 17px/1.2 var(--f-display);
+      }
+      .resultados {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 8px;
+      }
+      .result {
+        width: 100%;
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 14px;
+        border: 1px solid var(--linea);
+        border-radius: 14px;
+        background: var(--vidrio);
+        text-align: left;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: transform 0.12s var(--ease);
+      }
+      .result span {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .result strong,
+      .result small {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .result strong {
+        font: 600 15.5px/1.25 var(--f-display);
+      }
+      .result small {
+        font-size: 13px;
+        color: var(--tenue);
+      }
+      .result svg {
+        width: 20px;
+        height: 20px;
+        color: var(--era-tinta);
+      }
+      .result svg .relleno {
+        fill: currentColor;
+        stroke: none;
+      }
+      .nota {
+        margin: 0;
+        color: var(--tenue);
+        font-size: 15px;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        z-index: 5;
+        max-width: min(92vw, 520px);
+        padding: 12px 18px;
+        border: 1px solid var(--linea);
+        border-radius: 16px;
+        background: var(--fondo);
+        box-shadow: var(--sombra);
+        transform: translateX(-50%);
+        font-size: 15px;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .btn:not(.btn--main):hover,
+        .ctl:not(.ctl--main):hover,
+        .result:hover {
+          background: var(--hundido);
+        }
+      }
+      /* iPad horizontal o computadora: la portada a la izquierda. */
+      @media (min-width: 820px) {
+        .player {
+          grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+          align-items: start;
+          gap: 48px;
+          padding-top: 28px;
+        }
+        .portada {
+          position: sticky;
+          top: calc(24px + env(safe-area-inset-top, 0px));
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .portada img {
+          animation: entra 0.5s var(--ease);
+        }
+        @keyframes entra {
+          from {
+            opacity: 0;
+            transform: scale(0.97);
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="velo" aria-hidden="true"></div>
+    <div class="wrap">
+      <header class="top">
+        <span class="placa"><img src="data:image/png;base64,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" alt="ERA" width="50" height="24"></span>
+        <h2>Música</h2>
+        <button class="btn" id="forget" type="button" hidden>Desconectar</button>
+      </header>
+
+      <main>
+        <!-- 1. Una sola vez: la app de Spotify de Emilio. -->
+        <section class="paso" id="setup" hidden aria-labelledby="setupTitle">
+          <h1 id="setupTitle">Conecta tu Spotify</h1>
+          <p>Una sola vez, para que ERA pueda enseñarte la portada y controlar la música.</p>
+          <ol class="pasos">
+            <li>
+              Entra a
+              <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com</a>,
+              toca «Create app» y marca «Web API».
+            </li>
+            <li>
+              En «Redirect URIs» pega exactamente esta dirección:
+              <span class="uri"><code id="redirect"></code><button class="btn" id="copy" type="button">Copiar</button></span>
+            </li>
+            <li>Guarda, copia el Client ID de la app y pégalo aquí:</li>
+          </ol>
+          <form class="fila" id="setupForm" autocomplete="off">
+            <label class="sr-only" for="clientId">Client ID de tu app de Spotify</label>
+            <input
+              class="campo"
+              id="clientId"
+              type="text"
+              placeholder="Pega el Client ID"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="done"
+              maxlength="64"
+            />
+            <button class="btn btn--main" type="submit">Guardar</button>
+          </form>
+        </section>
+
+        <!-- 2. Entrar con la cuenta de Spotify. -->
+        <section class="paso" id="connect" hidden aria-labelledby="connectTitle">
+          <h1 id="connectTitle">Listo para conectar</h1>
+          <p>Spotify te va a pedir permiso para ver lo que suena y controlarlo. Luego regresas aquí solo.</p>
+          <div class="fila">
+            <button class="btn btn--main" id="connectBtn" type="button">Conectar Spotify</button>
+            <button class="btn" id="changeId" type="button">Cambiar Client ID</button>
+          </div>
+        </section>
+
+        <!-- 3. Lo que suena. -->
+        <section class="player" id="player" hidden aria-label="Lo que suena en tu Spotify">
+          <div class="portada">
+            <img id="cover" alt="" hidden />
+            <div class="sin-portada" id="coverEmpty">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="17.5" cy="16" r="2.5" /></svg>
+            </div>
+          </div>
+          <div class="info">
+            <div class="cancion">
+              <h1 id="title">Preguntando a Spotify…</h1>
+              <p class="artista" id="artist"></p>
+              <p class="album" id="album" hidden></p>
+              <p class="pill" id="paused" hidden>En pausa</p>
+            </div>
+            <div class="avance" id="progress" hidden>
+              <span id="elapsed">0:00</span>
+              <span class="barra" id="bar" role="progressbar" aria-label="Avance de la canción" aria-valuemin="0"><span id="fill"></span></span>
+              <span id="total">0:00</span>
+            </div>
+            <div class="controles">
+              <button class="ctl" type="button" data-act="prev" aria-label="Canción anterior">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5.5v13" /><path class="relleno" d="M18.5 6.2v11.6L9.8 12z" /></svg>
+              </button>
+              <button class="ctl ctl--main" id="toggle" type="button" data-act="play" aria-label="Seguir">
+                <svg viewBox="0 0 24 24" aria-hidden="true" id="iconPlay"><path class="relleno" d="M8 5.5v13l10.5-6.5z" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true" id="iconPause" hidden><path d="M8 5.5v13M16 5.5v13" /></svg>
+              </button>
+              <button class="ctl" type="button" data-act="next" aria-label="Canción siguiente">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5.5v13" /><path class="relleno" d="M5.5 6.2v11.6l8.7-5.8z" /></svg>
+              </button>
+            </div>
+            <p class="aparato" id="device" hidden></p>
+            <p class="aviso" id="message" role="status"></p>
+            <section class="buscar" aria-labelledby="searchTitle">
+              <h2 id="searchTitle">Poner otra canción</h2>
+              <form class="fila" id="searchForm" role="search" autocomplete="off">
+                <label class="sr-only" for="query">Buscar en Spotify</label>
+                <input class="campo" id="query" type="search" placeholder="Canción o artista" enterkeyhint="search" maxlength="120" />
+                <button class="btn" type="submit" aria-label="Buscar">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.3 15.3l5.2 5.2" /></svg>
+                </button>
+              </form>
+              <p class="nota" id="searchNote" hidden></p>
+              <ul class="resultados" id="results" aria-label="Resultados"></ul>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script type="module">
+// ---- public/spotify.js ----
+// Spotify en ERA, por dos caminos (ver README, «Música»):
+// 1. Dentro de Claude (artifact): el conector de Spotify de claude.ai dice qué
+//    suena, busca y guarda, pero no pausa ni salta, y la página no puede
+//    enseñar imágenes de otros sitios. Para eso, el mosaico abre ERA Música.
+// 2. Fuera de Claude (ERA Música en GitHub Pages, y la versión del Worker):
+//    la API de Spotify directo desde el navegador, con la app de Emilio en
+//    developer.spotify.com. Se entra con PKCE (solo el Client ID, sin
+//    secreto). Ahí sí hay portada, pausa, siguiente, anterior y poner una
+//    canción. Spotify pide Premium.
+
+// ---------- ERA Música (la página propia) ----------
+
+// Dentro de Claude no se puede pausar ni saltar (y los enlaces a Atajos no
+// abren desde la app de Claude): el mosaico manda a esta página, publicada en
+// GitHub Pages (scripts/build-musica.mjs).
+const MUSIC_PAGE = "https://emiliosretama-beep.github.io/rea/musica/";
+
+// ---------- Búsqueda con el conector ----------
+
+const KIND_LABELS = {
+  track: "Canción",
+  album: "Álbum",
+  artist: "Artista",
+  playlist: "Playlist",
+  episode: "Episodio",
+  show: "Podcast",
+  audiobook: "Audiolibro",
+};
+const SPOTIFY_WEB = /^https:\/\/open\.spotify\.com\//;
+const SEARCH_MAX = 6;
+
+const namesOf = (list) =>
+  (Array.isArray(list) ? list : [])
+    .map((item) => (typeof item === "string" ? item : item?.name))
+    .filter((name) => typeof name === "string" && name.trim())
+    .join(", ");
+
+// Resultado de la herramienta `search` → [{ title, artist, album, kind, url, uri }].
+// Forma vista (2026-12-03): { entities: [{ uri, entity_type, name,
+// creators: [{ name, uri }], url, parent: { name } }] }. Solo se enlaza la
+// dirección que da Spotify (https://open.spotify.com/…): abrirla pone la
+// canción en la app de Spotify.
+function readSearch(result) {
+  let payload = result?.payload ?? result;
+  if (typeof payload === "string") {
+    try {
+      payload = JSON.parse(payload);
+    } catch {
+      payload = null;
+    }
+  }
+  if (!payload?.entities && Array.isArray(result?.content))
+    for (const block of result.content) {
+      if (block?.type !== "text") continue;
+      try {
+        payload = JSON.parse(block.text);
+        if (payload?.entities) break;
+      } catch {
+        // No era JSON.
+      }
+    }
+  const entities = Array.isArray(payload?.entities) ? payload.entities : [];
+  return entities
+    .map((entity) => {
+      const kind = String(entity?.uri ?? "").split(":")[1] ?? "";
+      return {
+        title: String(entity?.name ?? "").trim().slice(0, 120),
+        artist: namesOf(entity?.creators).slice(0, 120),
+        album: kind === "track" ? String(entity?.parent?.name ?? "").slice(0, 120) : "",
+        kind: KIND_LABELS[kind] ?? "",
+        url: typeof entity?.url === "string" && SPOTIFY_WEB.test(entity.url) ? entity.url : "",
+        uri: String(entity?.uri ?? ""),
+      };
+    })
+    .filter((item) => item.title && item.url)
+    .slice(0, SEARCH_MAX);
+}
+
+// ---------- La API de Spotify (versión independiente) ----------
+
+const SPOTIFY_SCOPES = [
+  "user-read-currently-playing",
+  "user-read-playback-state",
+  "user-modify-playback-state",
+];
+const ACCOUNTS = "https://accounts.spotify.com";
+const API = "https://api.spotify.com/v1";
+const SPOTIFY_KEY = "jarvis:spotify:v1";
+const VERIFIER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+const COVER = /^https:\/\/i\.scdn\.co\//;
+
+// La dirección a la que Spotify regresa: la página misma, sin ?… ni #….
+const redirectUriFor = (place) => `${place.origin}${place.pathname}`;
+
+// Verificador PKCE: 64 caracteres al azar de los que permite el estándar.
+function randomVerifier(fill = (bytes) => crypto.getRandomValues(bytes)) {
+  const bytes = fill(new Uint8Array(64));
+  return [...bytes].map((byte) => VERIFIER_CHARS[byte % VERIFIER_CHARS.length]).join("");
+}
+
+// Reto PKCE: SHA-256 del verificador en base64url, sin «=».
+async function codeChallenge(verifier) {
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  let text = "";
+  for (const byte of hash) text += String.fromCharCode(byte);
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function authorizeUrl({ clientId, redirectUri, challenge, state }) {
+  const params = new URLSearchParams({
+    client_id: clientId,
+    response_type: "code",
+    redirect_uri: redirectUri,
+    code_challenge_method: "S256",
+    code_challenge: challenge,
+    scope: SPOTIFY_SCOPES.join(" "),
+    state,
+  });
+  return `${ACCOUNTS}/authorize?${params}`;
+}
+
+// Respuesta de GET /me/player → lo que enseña el mosaico, o null si no suena
+// nada. La portada: la imagen más chica que mida al menos 240 px.
+function readPlayback(json) {
+  const item = json?.item;
+  if (!item || typeof item !== "object") return null;
+  const images = [...(item.album?.images ?? item.images ?? item.show?.images ?? [])]
+    .filter((image) => COVER.test(image?.url ?? ""))
+    .sort((a, b) => (a.width ?? 0) - (b.width ?? 0));
+  const cover = images.find((image) => (image.width ?? 0) >= 240) ?? images.at(-1);
+  return {
+    title: String(item.name ?? "").slice(0, 120),
+    artist: namesOf(item.artists ?? (item.show ? [item.show] : [])).slice(0, 120),
+    album: String(item.album?.name ?? "").slice(0, 120),
+    cover: cover?.url ?? "",
+    url: SPOTIFY_WEB.test(item.external_urls?.spotify ?? "") ? item.external_urls.spotify : "",
+    uri: String(item.uri ?? ""),
+    playing: json.is_playing === true,
+    progressMs: Math.max(0, Number(json.progress_ms) || 0),
+    durationMs: Math.max(0, Number(item.duration_ms) || 0),
+    device: String(json.device?.name ?? "").slice(0, 60),
+  };
+}
+
+// «1:05» o «12:40».
+function playTime(ms) {
+  const seconds = Math.floor(Math.max(0, ms) / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+class SpotifyError extends Error {
+  constructor(message, { status = 0, reason = "", reconnect = false } = {}) {
+    super(message);
+    this.status = status;
+    this.reason = reason;
+    this.reconnect = reconnect;
+  }
+}
+
+// Qué decirle a Emilio según lo que contestó Spotify.
+function spotifyMessage(status, reason = "", text = "") {
+  if (status === 401) return "Spotify cerró la sesión. Toca «Conectar Spotify» otra vez.";
+  if (status === 403 && /PREMIUM/i.test(reason)) return "Spotify pide Premium para controlar la música.";
+  if (status === 403 && /not registered|developer dashboard/i.test(text))
+    return "Agrega tu correo de Spotify en tu app de developer.spotify.com (User Management).";
+  if (status === 403) return "Spotify no dejó hacer eso.";
+  if (status === 404 || /NO_ACTIVE_DEVICE/i.test(reason))
+    return "Abre Spotify en tu iPhone (o en otro aparato) y pon algo; luego intenta otra vez.";
+  if (status === 429) return "Spotify pide esperar un momento. Intenta en unos segundos.";
+  if (status >= 500) return "Spotify no está respondiendo. Intenta en un rato.";
+  return "No pude hablar con Spotify. Revisa tu internet.";
+}
+
+function loadSaved(storage) {
+  try {
+    const value = JSON.parse(storage.getItem(SPOTIFY_KEY) ?? "null");
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+// Sesión con la API. Todo lo del navegador (almacenamiento, fetch, la
+// dirección) entra por parámetro para poder probarlo.
+function createSpotifyWeb({
+  storage = globalThis.localStorage,
+  fetchImpl = (...args) => globalThis.fetch(...args),
+  now = () => Date.now(),
+  place = globalThis.location,
+  history = globalThis.history,
+  go = (url) => globalThis.location.assign(url),
+} = {}) {
+  let saved = loadSaved(storage);
+  const keep = () => {
+    try {
+      storage.setItem(SPOTIFY_KEY, JSON.stringify(saved));
+    } catch {
+      // Sin almacenamiento la conexión dura solo esta visita.
+    }
+  };
+
+  async function tokenRequest(body) {
+    let response;
+    try {
+      response = await fetchImpl(`${ACCOUNTS}/api/token`, {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(body).toString(),
+      });
+    } catch {
+      throw new SpotifyError(spotifyMessage(0));
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.access_token)
+      throw new SpotifyError(
+        data.error === "invalid_client"
+          ? "Spotify no reconoce ese Client ID. Revísalo en developer.spotify.com."
+          : "Spotify no aceptó la conexión. Toca «Conectar Spotify» otra vez.",
+        { status: response.status, reason: data.error ?? "", reconnect: true },
+      );
+    saved.token = {
+      access: data.access_token,
+      refresh: data.refresh_token ?? saved.token?.refresh ?? "",
+      expires: now() + (Number(data.expires_in) || 3600) * 1000,
+    };
+    keep();
+  }
+
+  async function accessToken() {
+    const token = saved.token;
+    if (!token?.access) throw new SpotifyError(spotifyMessage(401), { status: 401, reconnect: true });
+    // Un minuto de margen para no usar uno que vence en camino.
+    if (token.expires - now() > 60_000) return token.access;
+    if (!token.refresh) {
+      delete saved.token;
+      keep();
+      throw new SpotifyError(spotifyMessage(401), { status: 401, reconnect: true });
+    }
+    try {
+      await tokenRequest({ grant_type: "refresh_token", refresh_token: token.refresh, client_id: saved.clientId });
+    } catch (error) {
+      if (error.reconnect) {
+        delete saved.token;
+        keep();
+      }
+      throw error;
+    }
+    return saved.token.access;
+  }
+
+  async function request(method, path, body) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const token = await accessToken();
+      let response;
+      try {
+        response = await fetchImpl(`${API}${path}`, {
+          method,
+          headers: {
+            authorization: `Bearer ${token}`,
+            ...(body ? { "content-type": "application/json" } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+      } catch {
+        throw new SpotifyError(spotifyMessage(0));
+      }
+      // Token vencido antes de tiempo: se renueva una vez.
+      if (response.status === 401 && attempt === 0 && saved.token?.refresh) {
+        saved.token.expires = 0;
+        continue;
+      }
+      if (response.status === 204) return null;
+      const text = await response.text().catch(() => "");
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = null;
+      }
+      if (response.ok) return data;
+      const reason = data?.error?.reason ?? "";
+      if (response.status === 401) {
+        delete saved.token;
+        keep();
+      }
+      throw new SpotifyError(spotifyMessage(response.status, reason, data?.error?.message ?? text), {
+        status: response.status,
+        reason,
+        reconnect: response.status === 401,
+      });
+    }
+    throw new SpotifyError(spotifyMessage(401), { status: 401, reconnect: true });
+  }
+
+  const CONTROLS = {
+    prev: ["POST", "/me/player/previous"],
+    next: ["POST", "/me/player/next"],
+    play: ["PUT", "/me/player/play"],
+    pause: ["PUT", "/me/player/pause"],
+  };
+
+  return {
+    get clientId() {
+      return saved.clientId ?? "";
+    },
+    get connected() {
+      return Boolean(saved.clientId && saved.token?.access);
+    },
+    get redirectUri() {
+      return redirectUriFor(place);
+    },
+    setClientId(id) {
+      const clean = String(id ?? "").trim();
+      if (!/^[0-9a-f]{32}$/i.test(clean)) return false;
+      if (clean !== saved.clientId) delete saved.token;
+      saved.clientId = clean;
+      keep();
+      return true;
+    },
+    forget() {
+      saved = {};
+      keep();
+    },
+    // Lleva a Spotify a pedir permiso; regresa a esta página con ?code=….
+    async login() {
+      if (!saved.clientId) throw new SpotifyError("Primero pega el Client ID de tu app de Spotify.");
+      const verifier = randomVerifier();
+      const state = randomVerifier().slice(0, 24);
+      saved.pending = { verifier, state };
+      keep();
+      go(
+        authorizeUrl({
+          clientId: saved.clientId,
+          redirectUri: redirectUriFor(place),
+          challenge: await codeChallenge(verifier),
+          state,
+        }),
+      );
+    },
+    // Al volver de Spotify. Devuelve "connected", "denied" o null si la
+    // dirección no viene de Spotify. Quita ?code=… de la barra.
+    async finishLogin() {
+      const params = new URLSearchParams(place.search ?? "");
+      const code = params.get("code");
+      const error = params.get("error");
+      const state = params.get("state");
+      if (!code && !error) return null;
+      const pending = saved.pending;
+      if (!pending || state !== pending.state) return null;
+      delete saved.pending;
+      keep();
+      history?.replaceState?.(null, "", redirectUriFor(place));
+      if (error) return "denied";
+      await tokenRequest({
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: redirectUriFor(place),
+        client_id: saved.clientId,
+        code_verifier: pending.verifier,
+      });
+      return "connected";
+    },
+    async player() {
+      return readPlayback(await request("GET", "/me/player?additional_types=episode"));
+    },
+    async control(action) {
+      const [method, path] = CONTROLS[action] ?? [];
+      if (!method) throw new SpotifyError("Esa acción no existe.");
+      await request(method, path);
+    },
+    async playUri(uri) {
+      await request("PUT", "/me/player/play", { uris: [uri] });
+    },
+    async search(query) {
+      const params = new URLSearchParams({ q: query, type: "track", limit: "5" });
+      const data = await request("GET", `/search?${params}`);
+      return (data?.tracks?.items ?? [])
+        .map((item) => ({
+          title: String(item?.name ?? "").slice(0, 120),
+          artist: namesOf(item?.artists).slice(0, 120),
+          album: String(item?.album?.name ?? "").slice(0, 120),
+          kind: "Canción",
+          url: SPOTIFY_WEB.test(item?.external_urls?.spotify ?? "") ? item.external_urls.spotify : "",
+          uri: String(item?.uri ?? ""),
+        }))
+        .filter((item) => item.title && /^spotify:track:/.test(item.uri));
+    },
+  };
+}
+
+// ---- public/musica.js ----
+// ERA Música: página propia, fuera de Claude, para controlar Spotify con su
+// API (spotify.js): portada, avance, ⏮ ⏯ ⏭, buscar y poner. Dentro de Claude
+// eso no se puede (el conector no pausa ni da portadas, y una página de
+// Claude no carga imágenes de fuera); por eso ERA enlaza aquí. Se publica en
+// GitHub Pages (scripts/build-musica.mjs → musica/index.html).
+
+
+const web = createSpotifyWeb();
+const byId = (id) => document.getElementById(id);
+const live = {
+  now: null, // lo que suena (readPlayback) o null
+  at: 0, // cuándo se leyó, para mover el avance entre lecturas
+  busy: false,
+  results: [],
+};
+let toastTimer = null;
+
+function toast(text) {
+  const box = byId("toast");
+  box.textContent = text;
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    box.hidden = true;
+  }, 4000);
+}
+
+function show(section) {
+  for (const id of ["setup", "connect", "player"]) byId(id).hidden = id !== section;
+  byId("forget").hidden = section === "setup";
+}
+
+function render() {
+  if (!web.clientId) {
+    byId("redirect").textContent = web.redirectUri;
+    return show("setup");
+  }
+  if (!web.connected) return show("connect");
+  show("player");
+  paint();
+}
+
+// Cuánto lleva la canción, contando lo que pasó desde la última lectura.
+function elapsed() {
+  const now = live.now;
+  if (!now?.durationMs) return 0;
+  const run = now.playing ? Date.now() - live.at : 0;
+  return Math.min(now.durationMs, now.progressMs + run);
+}
+
+function paint() {
+  const now = live.now;
+  const cover = byId("cover");
+  if (now?.cover) {
+    if (cover.getAttribute("src") !== now.cover) cover.src = now.cover;
+    cover.alt = now.album ? `Portada de «${now.album}»` : "Portada de la canción";
+    // La portada ya viene validada (https://i.scdn.co/…); como texto de CSS.
+    document.body.style.setProperty("--cover", `url(${JSON.stringify(now.cover)})`);
+  } else document.body.style.removeProperty("--cover");
+  cover.hidden = !now?.cover;
+  byId("coverEmpty").hidden = Boolean(now?.cover);
+
+  byId("title").textContent = now?.title || "No está sonando nada";
+  byId("artist").textContent = now
+    ? now.artist
+    : "Abre Spotify en tu iPhone, iPad o compu y pon algo, o busca una canción aquí abajo.";
+  byId("album").textContent = now?.album ?? "";
+  byId("album").hidden = !now?.album;
+  byId("paused").hidden = !now || now.playing;
+  byId("device").textContent = now?.device ? `Sonando en ${now.device}` : "";
+  byId("device").hidden = !now?.device;
+
+  const playing = Boolean(now?.playing);
+  const toggle = byId("toggle");
+  toggle.dataset.act = playing ? "pause" : "play";
+  toggle.setAttribute("aria-label", playing ? "Pausar" : "Seguir");
+  // Un <svg> no tiene la propiedad «hidden»: se pone o quita el atributo.
+  byId("iconPlay").toggleAttribute("hidden", playing);
+  byId("iconPause").toggleAttribute("hidden", !playing);
+
+  byId("progress").hidden = !now?.durationMs;
+  if (now?.durationMs) {
+    byId("total").textContent = playTime(now.durationMs);
+    byId("bar").setAttribute("aria-valuemax", String(Math.round(now.durationMs / 1000)));
+  }
+  tick();
+}
+
+function tick() {
+  const now = live.now;
+  if (!now?.durationMs) return;
+  const done = elapsed();
+  byId("elapsed").textContent = playTime(done);
+  byId("fill").style.setProperty("--avance", (done / now.durationMs).toFixed(4));
+  byId("bar").setAttribute("aria-valuenow", String(Math.round(done / 1000)));
+}
+
+async function refresh() {
+  if (!web.connected || live.busy) return;
+  live.busy = true;
+  try {
+    live.now = await web.player();
+    live.at = Date.now();
+    byId("message").textContent = "";
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    byId("message").textContent = error.message;
+    if (error.reconnect) live.now = null;
+  } finally {
+    live.busy = false;
+    render();
+  }
+}
+
+async function control(action) {
+  try {
+    await web.control(action);
+    // Pausa y seguir se ven al momento; Spotify tarda un poco en reflejarlo.
+    if (live.now && (action === "play" || action === "pause")) {
+      live.now = { ...live.now, progressMs: elapsed(), playing: action === "play" };
+      live.at = Date.now();
+      paint();
+    }
+    setTimeout(refresh, 450);
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    toast(error.message);
+    if (error.reconnect) render();
+  }
+}
+
+function paintResults(query) {
+  const list = byId("results");
+  const note = byId("searchNote");
+  list.replaceChildren(
+    ...live.results.map((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "result";
+      button.dataset.uri = item.uri;
+      button.setAttribute("aria-label", `Poner «${item.title}»`);
+      const text = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const meta = document.createElement("small");
+      meta.textContent = [item.artist, item.album].filter(Boolean).join(" · ");
+      text.append(title, meta);
+      button.append(text);
+      button.insertAdjacentHTML(
+        "beforeend",
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="relleno" d="M8 5.5v13l10.5-6.5z"/></svg>',
+      );
+      const row = document.createElement("li");
+      row.append(button);
+      return row;
+    }),
+  );
+  note.hidden = live.results.length > 0;
+  note.textContent = `No encontré canciones con «${query}».`;
+}
+
+async function search(event) {
+  event.preventDefault();
+  const query = byId("query").value.trim();
+  if (!query) return;
+  const note = byId("searchNote");
+  note.hidden = false;
+  note.textContent = "Buscando…";
+  try {
+    live.results = await web.search(query);
+    paintResults(query);
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    note.textContent = error.message;
+  }
+}
+
+async function playFound(uri) {
+  const item = live.results.find((found) => found.uri === uri);
+  try {
+    await web.playUri(uri);
+    toast(item ? `Poniendo «${item.title}».` : "Poniendo la canción.");
+    setTimeout(refresh, 600);
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    toast(error.message);
+  }
+}
+
+function bind() {
+  byId("setupForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!web.setClientId(byId("clientId").value)) {
+      toast("Ese Client ID no se ve bien: son 32 letras y números, sin espacios.");
+      return;
+    }
+    render();
+  });
+  byId("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(web.redirectUri);
+      toast("Dirección copiada.");
+    } catch {
+      toast("Cópiala a mano: mantén presionada la dirección.");
+    }
+  });
+  byId("connectBtn").addEventListener("click", () => web.login().catch((error) => toast(error.message)));
+  const forget = () => {
+    web.forget();
+    live.now = null;
+    live.results = [];
+    byId("results").replaceChildren();
+    render();
+  };
+  byId("changeId").addEventListener("click", forget);
+  byId("forget").addEventListener("click", forget);
+  document.querySelector(".controles").addEventListener("click", (event) => {
+    const action = event.target.closest("[data-act]")?.dataset.act;
+    if (action) control(action);
+  });
+  byId("searchForm").addEventListener("submit", search);
+  byId("results").addEventListener("click", (event) => {
+    const uri = event.target.closest("[data-uri]")?.dataset.uri;
+    if (uri) playFound(uri);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refresh();
+  });
+}
+
+async function start() {
+  bind();
+  try {
+    const result = await web.finishLogin();
+    if (result === "connected") toast("Spotify conectado.");
+    else if (result === "denied") toast("No diste permiso en Spotify. Inténtalo otra vez.");
+  } catch (error) {
+    toast(error.message);
+  }
+  render();
+  refresh();
+  setInterval(tick, 1000);
+  // Cada 4 s mientras se ve la página: lo que cambie en Spotify llega solo.
+  setInterval(() => {
+    if (document.visibilityState === "visible") refresh();
+  }, 4000);
+}
+
+start();
+
+</script>
+  </body>
+</html>
