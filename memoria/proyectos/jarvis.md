@@ -14,34 +14,40 @@ con estética de HUD y marca ERA. Vive como artifact y usa la cuenta de Claude
 de quien lo abre, sin API key.
 
 ## Estado
-**Definitiva publicada el 2026-12-02 con el nombre ERA**: chat y voz, tareas,
-memoria, centro de mando (Mando) y modo escritorio (fase A).
-**En DEV desde el 2026-12-03 (sin pasar a la definitiva)**: página **Panel**
-del modo escritorio, inspirada en el reel de PhoneBox: calendario y agenda
-(ERA también agenda por chat), alertas de Claude Code (conector Claude Code
-Remote) y música (conector Spotify: qué suena y guardar). En el iPhone:
-- ✅ Spotify funciona.
-- ❌ El conector Claude Code Remote no funciona desde la página, ni en la
-  app ni en Safari, aun activado en el panel de permisos.
-- ✅ Plan C en DEV (versión 8): los chats de Claude Code escriben su aviso
-  en la base de ERA con la skill `avisar-era`, y ERA lo anuncia.
-  ❓ Falta probarlo en el iPhone.
-Hay además una **versión independiente manos libres** ("Jarvis, …") en un
-Worker de Cloudflare; ❓ por confirmar si está desplegada.
-Fase 2 (resumen matutino y conexión a OpenJarvis): no empezada.
+**Definitiva nueva desde el 2026-12-03** (la vieja apareció borrada; se
+perdieron sus tareas y recuerdos). Ya trae todo lo que estaba en DEV:
+- Chat y voz con 4 modos; **Escuela** mejorada para tareas: mate paso a paso
+  y comprobada, idiomas (corrige, traduce, pronuncia), resúmenes, exámenes
+  de práctica, fórmulas legibles (x², √9, π).
+- **Fotos** de la tarea (ERA las lee) y **PDF** de las respuestas con vista
+  previa.
+- Modo escritorio con la página **Panel**: agenda, **avisos de Claude Code**
+  (los chats escriben con la skill `avisar-era`) y música (qué suena,
+  buscar, guardar).
+- Rediseño Liquid Glass, tema claro con modo noche.
+**ERA Música** (página propia en GitHub Pages, fuera de Claude): portada,
+⏮ ⏯ ⏭, buscar y poner, y **letra sincronizada** (LRCLIB). ✅ Emilio la probó
+con su Spotify real y funciona todo.
+Límites (de las páginas de Claude): ERA no navega por internet, no lee
+archivos PDF/Word (solo fotos) y no controla la música dentro de Claude.
+Atajos «ERA Pausa/Siguiente/Anterior» funcionan con Siri.
+❓ Falta: probar la ERA nueva con una tarea real de Escuela.
+La versión del Worker (manos libres) sigue sin desplegar.
 
 ## Links
 - Definitiva (ERA): <https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor>
 - DEV (ERA DEV): <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>
+- ERA Música: <https://emiliosretama-beep.github.io/Rea/musica/> (rama
+  `gh-pages`, «Rea» con R mayúscula). App de Spotify «ERA Musica» en
+  developer.spotify.com.
 - Código: carpeta `jarvis/` en la rama `claude/beautiful-ptolemy-whcwyl` (fusionada
   desde `jarvis-v1`). El Worker de Cloudflare sigue desplegando desde `jarvis-v1`.
 
 ## Siguiente paso
-Abrir ERA DEV en el iPad o iPhone, entrar al modo escritorio y probar la
-página Panel: agregar un evento, pedirle a ERA «agéndame … el viernes»,
-tocar «Conectar con Claude Code» (aceptar el permiso) y «¿Qué suena?» con
-Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
-Después: fase B (notas a mano y pendientes por proyecto).
+Usar la ERA nueva en la escuela unos días: una foto de un ejercicio de mate
+en modo Escuela, algo de inglés y una guía de estudio en PDF. Con lo que
+falle o falte, pedir los arreglos (primero en DEV). Opcional: pasar las
+tareas y recuerdos de ERA DEV a la definitiva.
 
 ## Decisiones tomadas
 - 2026-12-03: letra en ERA Música (pedido de Emilio), de LRCLIB (abierta,
@@ -182,3 +188,7 @@ memoria y `relevo`.
   logo ERA en Mando y modo escritorio fase A (ver [[sesiones/2026-12-02-agentic-os]]).
 - 2026-12-03: página Panel en DEV: calendario y agenda, alertas de Claude Code
   y Spotify (ver [[sesiones/2026-12-03-era-panel]]).
+- 2026-12-03 (tarde): avisos de Claude Code (plan C), rediseño Liquid Glass,
+  tema claro y modo noche, fotos y PDF con vista previa, ERA Música (GitHub
+  Pages) con portada, controles y letra, Escuela mejorada y nueva ERA
+  definitiva con todo (ver [[sesiones/2026-12-03-era-panel]]).

@@ -17,7 +17,7 @@ nota y la del proyecto en cuestión, y termina actualizándolas (ver [[como-func
 | [[tycoon-city-3d]] | Juego (ERAGames) | En desarrollo (3D DEV, 2D estable) |
 | [[eragames-web]] | Web del estudio | Borrador en rama |
 | [[era-studio]] | Constructor de webs (negocio) | Activo, versión online publicada |
-| [[jarvis|ERA (asistente)]] | Asistente, centro de mando y escritorio | Definitiva publicada; Panel en DEV |
+| [[jarvis|ERA (asistente)]] | Asistente, centro de mando y escritorio | Definitiva nueva con todo; ERA Música con letra |
 | [[era-factory]] | Fábrica de canales de YouTube | Estable v1.1.0 |
 | [[lecciones-claude-101]] | Videos para aprender | Lección 1 terminada |
 | [[rea]] | Herramienta (copia de morluto/rea) | ❓ por confirmar uso |
@@ -38,6 +38,7 @@ Paraguas: [[eragames]] agrupa los juegos.
 - ERA Factory: <https://claude.ai/artifact/BsRfL98pX2iei5NMYQH5km>
 - **ERA (tu asistente)**: <https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor>
 - ERA DEV (pruebas): <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>
+- ERA Música: <https://emiliosretama-beep.github.io/Rea/musica/>
 
 ## Pendientes generales
 - [ ] Emilio: confirmar estado, link y siguiente paso de cada juego.
