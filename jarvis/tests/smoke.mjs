@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { crc32, deflateSync } from "node:zlib";
 import { launch, overflow, say, settled } from "./harness.mjs";
 
 const shots =
@@ -1165,6 +1166,107 @@ await scenario("modo-noche-390", { ...PHONE, fake: {} }, async (page, shot) => {
   await page.waitForSelector("#desk", { state: "hidden" });
   assert.deepEqual(await look(), { tema: "dia", fondo: "rgb(255, 255, 255)", luna: "false" });
 });
+
+// Un PNG de verdad (cuadros naranja y blanco), hecho aquí para no guardar
+// binarios en el repositorio.
+function pngBuffer(width, height) {
+  const chunk = (type, data) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const check = Buffer.alloc(4);
+    check.writeUInt32BE(crc32(body) >>> 0);
+    return Buffer.concat([length, body, check]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // bits por canal
+  header[9] = 2; // RGB
+  const rows = [];
+  for (let y = 0; y < height; y++) {
+    const row = Buffer.alloc(1 + width * 3);
+    for (let x = 0; x < width; x++) {
+      const on = ((x >> 3) + (y >> 3)) % 2;
+      row.set(on ? [240, 78, 35] : [255, 255, 255], 1 + x * 3);
+    }
+    rows.push(row);
+  }
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.concat(rows))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+const photoFile = (name) => ({ name, mimeType: "image/png", buffer: pngBuffer(96, 64) });
+
+// Fotos para ERA y PDF de la respuesta (con las fotos dentro).
+await scenario("fotos-pdf-390", { ...PHONE, fake: {} }, async (page, shot) => {
+  await online(page);
+  await page.waitForSelector("#attach:not([hidden])");
+  assert.equal(await count(page, "#attach svg.icon"), 1, "el botón de foto tiene su icono");
+  await page.setInputFiles("#attachInput", [photoFile("tarea.png")]);
+  await page.waitForSelector("#attachments li");
+  // Quitar una y elegir dos.
+  await page.click("#attachments .attachment-del");
+  await page.waitForSelector("#attachments", { state: "hidden" });
+  await page.setInputFiles("#attachInput", [photoFile("a.png"), photoFile("b.png")]);
+  await page.waitForFunction(() => document.querySelectorAll("#attachments li").length === 2);
+  assert.deepEqual(await smallTargets(page), []);
+  await calm(page);
+  await shot("39-fotos-390");
+  // Se puede mandar solo con fotos; viajan con el mensaje.
+  await page.click("#send");
+  await settled(page);
+  const call = await lastCall(page);
+  assert.equal(call.images, 2);
+  assert.equal(
+    call.turns.at(-1).content,
+    "Ayúdame con estas fotos.\n\n[Emilio te manda 2 fotos con este mensaje.]",
+  );
+  assert.equal(await count(page, ".msg--user .msg-photos img"), 2);
+  assert.ok(await page.isHidden("#attachments"));
+  // PDF de la respuesta, con las dos fotos dentro.
+  await page.click('.msg--assistant [data-act="pdf"]');
+  await page.waitForFunction(() => window.__fakeDownloads?.length === 1);
+  const file = await page.evaluate(() => window.__fakeDownloads[0]);
+  assert.equal(file.filename, "ERA - Ejercicio de la foto.pdf");
+  assert.ok(file.text.startsWith("%PDF-1.4"));
+  assert.equal(file.text.match(/\/Subtype \/Image/g).length, 2);
+  // El título no se repite: una vez como título del PDF y ya.
+  assert.equal(file.text.match(/\(Ejercicio de la foto\) Tj/g).length, 1);
+  await toastSays(page, /PDF listo/);
+  await calm(page);
+  await shot("40-pdf-390");
+  // La pregunta siguiente ya no manda fotos, pero ERA sabe que existieron.
+  await say(page, "y si fuera 1/4 + 1/3?");
+  await settled(page);
+  const next = await lastCall(page);
+  assert.equal(next.images, 0);
+  assert.match(
+    next.turns.find((turn) => turn.content.startsWith("Ayúdame con estas fotos")).content,
+    /ya no las puedes ver/,
+  );
+  // Al volver a abrir ERA queda la cuenta (las fotos no se guardan).
+  await page.reload();
+  await online(page);
+  assert.equal(await text(page, ".msg--user .msg-photos-note"), "Mandaste 2 fotos");
+});
+
+// Donde la vista no deja mandar fotos ni guardar archivos, no hay botones.
+await scenario(
+  "sin-fotos-ni-pdf-390",
+  { ...PHONE, fake: { images: false, downloads: false } },
+  async (page) => {
+    await online(page);
+    assert.ok(await page.isHidden("#attach"));
+    await say(page, "dame código para mover al jugador");
+    await settled(page);
+    assert.equal(await count(page, '[data-act="copy"]'), 1);
+    assert.equal(await count(page, '[data-act="pdf"]'), 0);
+  },
+);
 
 await scenario(
   "marcadores-390",

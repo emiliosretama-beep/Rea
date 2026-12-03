@@ -20,8 +20,30 @@ function buildRow(message) {
     class: `msg msg--${message.role}`,
     "data-id": message.id,
   });
-  if (message.role === "user")
+  if (message.role === "user") {
+    // Las fotos se ven mientras la conversación sigue abierta; al volver a
+    // abrir ERA solo queda la cuenta (no se guardan en el teléfono).
+    const photos = Array.isArray(message.images) ? message.images : [];
+    const count = photos.length || Number(message.images) || 0;
+    if (photos.length)
+      row.append(
+        el(
+          "div",
+          { class: "msg-photos" },
+          ...photos.map((photo, index) =>
+            el("img", { src: photo.url, alt: `Foto ${index + 1} que mandaste` }),
+          ),
+        ),
+      );
+    else if (count)
+      row.append(
+        el("span", {
+          class: "msg-photos-note",
+          text: count === 1 ? "Mandaste 1 foto" : `Mandaste ${count} fotos`,
+        }),
+      );
     row.append(el("div", { class: "bubble", text: message.content }));
+  }
   else if (message.role === "mode")
     row.append(el("span", { text: `Modo ${message.content}` }));
   else
@@ -59,6 +81,7 @@ export function createChatView({ scroller, log }) {
   const rows = new Map();
   const painted = new Map();
   let canSpeak = false;
+  let canPdf = false;
   let speakingId = null;
 
   const nearBottom = () =>
@@ -90,6 +113,10 @@ export function createChatView({ scroller, log }) {
           text: speaking ? "Detener voz" : "Escuchar",
         }),
       );
+    // PDF de la respuesta (con las fotos de la pregunta), si esta vista
+    // puede guardar archivos.
+    if (settled && long && canPdf && message.status !== "error")
+      buttons.push(el("button", { type: "button", "data-act": "pdf", text: "PDF" }));
     // Con acciones ya ejecutadas no se reintenta: se repetirían.
     const failed = message.status === "error" || message.status === "stopped";
     if (isLast && failed && !message.actions?.length)
@@ -156,6 +183,12 @@ export function createChatView({ scroller, log }) {
     toBottom,
     setCanSpeak(value) {
       canSpeak = value;
+    },
+    setCanPdf(value) {
+      canPdf = value;
+    },
+    get canPdf() {
+      return canPdf;
     },
     setSpeaking(id) {
       speakingId = id;

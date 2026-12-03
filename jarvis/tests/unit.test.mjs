@@ -24,6 +24,8 @@ const desk = await import("../public/desk.js");
 const agenda = await import("../public/agenda.js");
 const connectors = await import("../public/connectors.js");
 const avisos = await import("../public/avisos.js");
+const pdf = await import("../public/pdf.js");
+const { imageNote } = await import("../public/prompt.js");
 const { readDeskTile, readEvent, readPomodoro } = await import("../public/store.js");
 const { rankVoices, scoreVoice, speechChunks, speechText, voiceLabel } =
   await import("../public/voice.js");
@@ -1084,6 +1086,9 @@ test("backend: errores con mensaje para Emilio y detener conserva lo escrito", a
 test("backend: sin herramientas usa marcadores y no los enseña", async () => {
   globalThis.__JARVIS_FAKE__.tools = false;
   const previous = globalThis.claude;
+  // El segundo visor también cambia el registro de llamadas: se devuelven
+  // los dos al terminar, para que las pruebas siguientes lean el correcto.
+  const previousCalls = globalThis.__fakeCalls;
   await import("./fake-claude.js?sin-herramientas");
   try {
     const backend = await createBackend();
@@ -1102,6 +1107,8 @@ test("backend: sin herramientas usa marcadores y no los enseña", async () => {
     assert.equal(globalThis.__fakeCalls.sample.at(-1).tools, null);
   } finally {
     globalThis.claude = previous;
+    globalThis.__fakeCalls = previousCalls;
+    globalThis.__JARVIS_FAKE__.tools = true;
   }
 });
 
@@ -1363,4 +1370,101 @@ test("manos libres: solo cuenta lo que viene después de «Jarvis»", () => {
   assert.equal(afterWakeWord("Jarbis."), "");
   assert.equal(afterWakeWord("hola a todos"), null);
   assert.equal(afterWakeWord("jarvisito"), null);
+});
+
+// ---------- PDF y fotos ----------
+
+test("pdf: el texto pasa a WinAnsi con acentos; lo que no cabe, «?»; emoji fuera", () => {
+  assert.deepEqual(pdf.winAnsi("¿Año?"), [0xbf, 0x41, 0xf1, 0x6f, 0x3f]);
+  assert.deepEqual(pdf.winAnsi("“hola” — …"), [0x93, 104, 111, 108, 97, 0x94, 32, 0x97, 32, 0x85]);
+  assert.deepEqual(pdf.winAnsi("ok 🚀"), [111, 107, 32]);
+  assert.deepEqual(pdf.winAnsi("π"), [63]);
+  // Medidas de Helvetica: «M» = 833 milésimas.
+  assert.equal(pdf.textWidth(pdf.winAnsi("M"), "regular", 10), 8.33);
+});
+
+test("pdf: los renglones nunca pasan del ancho, ni con palabras larguísimas", () => {
+  const runs = pdf.inlineRuns(
+    "Para sumar **fracciones** con distinto denominador usa `mcm(2, 3)`; y unapalabraexageradamentelargaquenocabeenningunrenglonporquesigueysigue.",
+  );
+  assert.deepEqual(runs.map((run) => run.font), ["regular", "bold", "regular", "mono", "regular"]);
+  const lines = pdf.wrapRuns(runs, 11, 180);
+  assert.ok(lines.length > 3);
+  for (const line of lines) {
+    const width = line.reduce((sum, part) => sum + pdf.textWidth(part.codes, part.font, 11), 0);
+    assert.ok(width <= 180.01, `renglón de ${width}`);
+  }
+});
+
+test("pdf: entiende el Markdown de ERA", () => {
+  const blocks = pdf.markdownBlocks(
+    "# Título\n\nUn párrafo\nen dos líneas.\n\n- uno\n  - dos\n1. tres\n\n```js\nconst a = 1;\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n> cita\n\n---",
+  );
+  assert.deepEqual(
+    blocks.map((block) => block.type),
+    ["h", "p", "li", "li", "li", "code", "table", "quote", "hr"],
+  );
+  assert.equal(blocks[1].text, "Un párrafo en dos líneas.");
+  assert.deepEqual([blocks[3].depth, blocks[4].marker], [1, "1."]);
+  assert.deepEqual(blocks[6].rows, [["a", "b"], ["1", "2"]]);
+});
+
+// Lee el PDF como texto latino y comprueba que cada entrada de la tabla xref
+// apunta justo a su objeto.
+function checkPdf(bytes) {
+  let text = "";
+  for (const byte of bytes) text += String.fromCharCode(byte);
+  assert.ok(text.startsWith("%PDF-1.4\n"));
+  assert.ok(text.endsWith("%%EOF\n"));
+  const start = Number(text.match(/startxref\n(\d+)\n%%EOF\n$/)[1]);
+  assert.ok(text.slice(start).startsWith("xref\n"));
+  const entries = [...text.slice(start).matchAll(/^(\d{10}) 00000 n $/gm)].map((found) => Number(found[1]));
+  entries.forEach((offset, index) => assert.ok(text.slice(offset).startsWith(`${index + 1} 0 obj`), `objeto ${index + 1}`));
+  return text;
+}
+
+test("pdf: archivo válido, con varias páginas si hace falta y las fotos dentro", () => {
+  const long = Array.from({ length: 80 }, (_, i) => `${i + 1}. Paso número ${i + 1} de la explicación.`).join("\n");
+  // Un JPEG mínimo de mentira basta: el PDF solo lo copia.
+  const jpeg = { bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), width: 800, height: 600 };
+  const text = checkPdf(
+    pdf.buildPdf({ title: "Fracciones", question: "¿Cómo sumo?", markdown: long, images: [jpeg, jpeg], date: new Date(2026, 11, 3) }),
+  );
+  const pages = Number(text.match(/\/Type \/Pages \/Kids \[[^\]]+\] \/Count (\d+)/)[1]);
+  assert.ok(pages >= 2, `${pages} páginas`);
+  assert.equal(text.match(/\/Subtype \/Image/g).length, 2);
+  // «á» va en octal dentro del PDF (\\341 en WinAnsi).
+  assert.ok(text.includes(`p\\341gina 1 de ${pages}`));
+  assert.ok(text.includes("(Fracciones)"));
+  checkPdf(pdf.buildPdf({ title: "Sin nada", markdown: "" }));
+  // El primer título de la respuesta, si es el del PDF, no se repite.
+  const once = checkPdf(pdf.buildPdf({ title: "Suma", markdown: "# Suma\n\nTexto." }));
+  assert.equal(once.match(/\(Suma\) Tj/g).length, 1);
+});
+
+test("pdf: título y nombre de archivo salen de la respuesta o de la pregunta", () => {
+  assert.equal(pdf.pdfTitle("## Suma de *fracciones*\n\ntexto", "otra"), "Suma de fracciones");
+  assert.equal(pdf.pdfTitle("sin título", "  ¿Cómo  sumo 1/2 + 1/3? "), "¿Cómo sumo 1/2 + 1/3?");
+  assert.equal(pdf.pdfTitle("", ""), "Respuesta de ERA");
+  assert.equal(pdf.pdfFilename("Tarea: 1/2 + 1/3?"), "ERA - Tarea 1 2 + 1 3.pdf");
+  assert.equal(pdf.pdfFilename(""), "ERA - Respuesta.pdf");
+});
+
+test("fotos: la nota dice si van en este mensaje o fueron de antes", () => {
+  assert.equal(imageNote(0, true), "");
+  assert.equal(imageNote(1, true), "[Emilio te manda 1 foto con este mensaje.]");
+  assert.equal(imageNote(3, false), "[En este mensaje Emilio mandó 3 fotos; ya no las puedes ver.]");
+});
+
+test("backend: las fotos viajan en options.images y se avisa si se rechazan", async () => {
+  const backend = await createBackend();
+  const store = createSessionStore();
+  assert.deepEqual(backend.images.mediaTypes.includes("image/png"), true);
+  const photo = new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" });
+  const { promise } = ask(backend, store, "resuelve esto", { images: [photo] });
+  const { text } = await promise;
+  assert.match(text, /Veo tu foto/);
+  const call = globalThis.__fakeCalls.sample.at(-1);
+  assert.match(call.turns.at(-1).content, /resuelve esto/);
+  assert.deepEqual([call.images, call.imageTypes], [1, ["image/png"]]);
 });

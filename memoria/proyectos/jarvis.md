@@ -44,6 +44,14 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: fotos y PDF en DEV (versión 13), pedido de Emilio para sus
+  tareas.
+  - Botón de foto en el dock (`sample` con imágenes); las fotos van solo con
+    el mensaje que se contesta.
+  - «PDF» debajo de cada respuesta larga: la pregunta, las fotos y la
+    respuesta, guardado con `downloads`.
+  - El PDF se hace a mano (`public/pdf.js`, sin librerías). Se comprobó con
+    dos lectores (poppler y pypdf estricto).
 - 2026-12-03: tema claro (pedido de Emilio) en DEV versión 11.
   - Fondo blanco con luz de amanecer en las esquinas; tinta azul noche (el
     azul de la marca); vidrio blanco.

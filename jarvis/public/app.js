@@ -6,7 +6,8 @@ import { AVISO_STATES } from "./avisos.js";
 import { createChatView } from "./chat.js";
 import { coreMarkup, createCore, dockCore } from "./core.js";
 import { createPanels, storeHandlers } from "./panels.js";
-import { MODES, MODE_IDS } from "./prompt.js";
+import { MODES, MODE_IDS, imageNote } from "./prompt.js";
+import { buildPdf, pdfFilename, pdfTitle } from "./pdf.js";
 import { readChat, writeChat } from "./session.js";
 import { greeting, noticeFor, statusText, telemetry } from "./status.js";
 import { createMandoPanel } from "./mandopanel.js";
@@ -41,6 +42,9 @@ const state = {
   speakingId: null,
   dismissedNotice: "",
   nextId: 1,
+  attachments: [], // fotos para el próximo mensaje: { id, blob, url }
+  nextAttachment: 1,
+  downloads: null, // capability para guardar el PDF (null: no se puede aquí)
 };
 const ready = { backend: null, store: null };
 
@@ -113,12 +117,31 @@ function dropMessage(message) {
   if (last) repaint(last);
 }
 
+const imageCount = (message) =>
+  Array.isArray(message.images) ? message.images.length : Number(message.images) || 0;
+
+// La pregunta de una respuesta: el último mensaje de Emilio antes de ella.
+function questionFor(reply) {
+  const index = state.messages.indexOf(reply);
+  return state.messages
+    .slice(0, index < 0 ? state.messages.length : index)
+    .findLast((message) => message.role === "user");
+}
+
+// Las fotos solo viajan con la pregunta que se contesta ahora; en las demás
+// queda una nota para que ERA sepa que existieron.
 function historyTurns(before) {
   const turns = [];
+  const asking = questionFor(before);
   for (const message of state.messages) {
     if (message === before) break;
-    if (message.role !== "mode" && message.content)
-      turns.push({ role: message.role, content: message.content });
+    if (message.role === "mode" || !message.content) continue;
+    const live = message === asking && Array.isArray(message.images);
+    const note = imageNote(imageCount(message), live);
+    turns.push({
+      role: message.role,
+      content: note ? `${message.content}\n\n${note}` : message.content,
+    });
   }
   return turns;
 }
@@ -136,16 +159,14 @@ function syncCore() {
 // El botón naranja envía; mientras Jarvis contesta o habla, lo detiene.
 function renderSend() {
   const busy = state.phase !== "idle";
-  const talking = !busy && Boolean(state.speakingId) && !input.value.trim();
+  const empty = !input.value.trim() && !state.attachments.length;
+  const talking = !busy && Boolean(state.speakingId) && empty;
   sendButton.innerHTML = icon(busy || talking ? "stop" : "send");
   let label = "Enviar mensaje";
   if (busy) label = "Detener respuesta";
   else if (talking) label = "Detener voz";
   sendButton.setAttribute("aria-label", label);
-  sendButton.classList.toggle(
-    "is-empty",
-    !busy && !talking && !input.value.trim(),
-  );
+  sendButton.classList.toggle("is-empty", !busy && !talking && empty);
 }
 
 // Mientras Jarvis piensa o habla, el modo voz no escucha (se oiría a sí mismo).
@@ -319,9 +340,12 @@ async function runTurn() {
   try {
     const store = await ready.store;
     await ready.backend;
+    const photos = (questionFor(reply)?.images ?? []).filter?.((photo) => photo.blob) ?? [];
     const result = await state.backend.ask({
       mode: state.mode,
       turns: historyTurns(reply),
+      images: state.backend.images && photos.length ? photos.map((photo) => photo.blob) : undefined,
+      pdf: chat.canPdf,
       tasks: store.tasks,
       memories: store.memories,
       projects: store.projects ?? [],
@@ -364,10 +388,17 @@ async function runTurn() {
 // `spoken`: el mensaje llegó por voz, así que Jarvis también contesta hablando.
 function send(raw, { spoken = false } = {}) {
   const text = raw.trim();
-  if (!text || state.phase !== "idle") return;
+  const photos = state.attachments;
+  if ((!text && !photos.length) || state.phase !== "idle") return;
   state.spoken = spoken || talk.active;
   state.voice.speech?.stop();
-  pushMessage({ role: "user", content: text });
+  pushMessage({
+    role: "user",
+    content: text || (photos.length === 1 ? "Ayúdame con esta foto." : "Ayúdame con estas fotos."),
+    ...(photos.length && { images: photos.map(({ blob, url }) => ({ blob, url })) }),
+  });
+  state.attachments = [];
+  renderAttachments();
   enterChat(true);
   input.value = "";
   fitInput();
@@ -563,15 +594,157 @@ function onLogClick(event) {
   else if (button.dataset.act === "speak")
     state.voice.speech?.toggle(message.id, message.content);
   else if (button.dataset.act === "retry") retry(message);
+  else if (button.dataset.act === "pdf") savePdf(button, message);
+}
+
+// ---------- Fotos (para que ERA vea la tarea) y PDF ----------
+
+// Foto → JPEG con el navegador: para que pese menos, para formatos que Claude
+// no acepta (p. ej. HEIC) y para meterla en el PDF.
+async function toJpeg(blob, maxSide) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
+  } catch {
+    bitmap = await createImageBitmap(blob);
+  }
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff"; // el JPEG no tiene transparencia
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const jpeg = await new Promise((done, fail) =>
+    canvas.toBlob((out) => (out ? done(out) : fail(new Error("jpeg"))), "image/jpeg", 0.86),
+  );
+  return { blob: jpeg, width: canvas.width, height: canvas.height };
+}
+
+function renderAttachButton() {
+  const limits = state.backend?.images;
+  $("#attach").hidden = !limits;
+  if (limits?.mediaTypes?.length) $("#attachInput").accept = limits.mediaTypes.join(",");
+  if (!limits && state.attachments.length) clearAttachments();
+}
+
+function renderAttachments() {
+  const list = $("#attachments");
+  list.replaceChildren(
+    ...state.attachments.map((item, index) =>
+      el(
+        "li",
+        { class: "attachment" },
+        el("img", { src: item.url, alt: `Foto ${index + 1} para enviar` }),
+        el("button", {
+          type: "button",
+          class: "attachment-del",
+          "data-attachment": item.id,
+          "aria-label": `Quitar la foto ${index + 1}`,
+          html: icon("close"),
+        }),
+      ),
+    ),
+  );
+  list.hidden = state.attachments.length === 0;
+  renderSend();
+}
+
+function clearAttachments() {
+  for (const item of state.attachments) URL.revokeObjectURL(item.url);
+  state.attachments = [];
+  renderAttachments();
+}
+
+async function addPhotos(files) {
+  const limits = state.backend?.images;
+  if (!limits) return;
+  const max = limits.maxCount ?? 4;
+  const room = max - state.attachments.length;
+  const picked = [...files].slice(0, Math.max(0, room));
+  if (files.length > picked.length)
+    toast.show(max === 1 ? "Cabe 1 foto por mensaje." : `Caben ${max} fotos por mensaje.`);
+  for (const file of picked) {
+    let blob = file;
+    try {
+      const accepted = !limits.mediaTypes || limits.mediaTypes.includes(file.type);
+      if (!accepted || file.size > (limits.maxInputBytes ?? Infinity))
+        blob = (await toJpeg(file, 2048)).blob;
+    } catch {
+      toast.show("No pude abrir esa foto. Prueba con otra.");
+      continue;
+    }
+    state.attachments.push({ id: `f${state.nextAttachment++}`, blob, url: URL.createObjectURL(blob) });
+  }
+  renderAttachments();
+  input.focus();
+}
+
+const DOWNLOAD_ERRORS = {
+  rate_limited: "Hay otro archivo esperando tu respuesta. Intenta en un momento.",
+  host_unavailable: "Esta app no puede guardar archivos. Abre ERA en Safari o en la computadora.",
+  too_large: "El PDF quedó demasiado grande. Prueba con menos fotos.",
+};
+
+async function savePdf(button, message) {
+  const downloads = state.downloads;
+  if (!downloads || button.disabled) return;
+  const question = questionFor(message);
+  button.disabled = true;
+  button.textContent = "Armando PDF…";
+  try {
+    const photos = [];
+    for (const photo of Array.isArray(question?.images) ? question.images : [])
+      if (photo.blob) {
+        const jpeg = await toJpeg(photo.blob, 1600);
+        photos.push({ ...jpeg, bytes: new Uint8Array(await jpeg.blob.arrayBuffer()) });
+      }
+    const title = pdfTitle(message.content, question?.content);
+    const bytes = buildPdf({
+      title,
+      question: question?.content ?? "",
+      markdown: message.content,
+      images: photos,
+      date: new Date(),
+    });
+    await downloads.save({
+      filename: pdfFilename(title),
+      data: new Blob([bytes], { type: "application/pdf" }),
+    });
+    toast.show("PDF listo.");
+  } catch (error) {
+    if (error?.code !== "declined")
+      toast.show(DOWNLOAD_ERRORS[error?.code] ?? "No se pudo guardar el PDF. Intenta otra vez.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "PDF";
+  }
 }
 
 function bindEvents() {
   $("#composer").addEventListener("submit", (event) => {
     event.preventDefault();
     if (state.phase !== "idle") state.controller?.abort();
-    else if (state.speakingId && !input.value.trim())
+    else if (state.speakingId && !input.value.trim() && !state.attachments.length)
       state.voice.speech?.stop();
     else send(input.value);
+  });
+  // Fotos: el botón abre la cámara o la fototeca; la ✕ quita una.
+  $("#attach").addEventListener("click", () => $("#attachInput").click());
+  $("#attachInput").addEventListener("change", (event) => {
+    const files = [...event.target.files];
+    event.target.value = "";
+    addPhotos(files);
+  });
+  $("#attachments").addEventListener("click", (event) => {
+    const id = event.target.closest("[data-attachment]")?.dataset.attachment;
+    const item = state.attachments.find((photo) => photo.id === id);
+    if (!item) return;
+    URL.revokeObjectURL(item.url);
+    state.attachments = state.attachments.filter((photo) => photo !== item);
+    renderAttachments();
   });
   input.addEventListener("input", () => {
     fitInput();
@@ -645,6 +818,7 @@ function boot() {
   $("#deskPageBack").innerHTML = icon("left");
   $("#deskPageForward").innerHTML = icon("right");
   $("#newChat").innerHTML = icon("plus");
+  $("#attach").innerHTML = icon("photo");
   $("#closeSide").innerHTML = icon("close");
   micButton.innerHTML = icon("mic");
   $("#modes").replaceChildren(
@@ -681,8 +855,18 @@ function boot() {
         state.backend = demo;
         setPhase(state.phase);
         renderNotice();
+        renderAttachButton();
       },
     }).then(useBackend);
+    // Guardar archivos (el PDF de una respuesta), si esta vista puede.
+    globalThis.window?.claude
+      ?.use?.("downloads")
+      .then((downloads) => {
+        state.downloads = downloads;
+        chat.setCanPdf(Boolean(downloads));
+        repaintAll();
+      })
+      .catch(() => {});
     ready.store = createStore(renderStore).then(useStore);
   }
   createVoice(voiceHandlers, { site }).then((voice) => {
@@ -705,6 +889,7 @@ function useBackend(backend) {
   state.backend = backend;
   setPhase(state.phase);
   renderNotice();
+  renderAttachButton();
   return backend;
 }
 

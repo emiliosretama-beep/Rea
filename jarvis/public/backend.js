@@ -23,6 +23,9 @@ const ASK_ERRORS = {
   empty_completion: "No llegó respuesta. Pídelo de otra forma.",
   tools_unavailable:
     "Esta vista no deja usar herramientas. Vuelve a enviar tu mensaje.",
+  image_rejected:
+    "No pude usar esa foto (formato o tamaño). Prueba con otra o tómala de nuevo.",
+  images_unavailable: "Aquí no se pueden mandar fotos. Escríbelo con palabras.",
 };
 const ASK_FALLBACK = "Se cortó la conexión con Claude. Vuelve a intentarlo.";
 
@@ -481,6 +484,8 @@ function cloudBackend(sample, limits, onGone) {
     get acts() {
       return acts;
     },
+    // Cuántas fotos y de qué tipo acepta esta vista (null: ninguna).
+    images: limits?.images ?? null,
     async ask({
       mode,
       turns,
@@ -490,6 +495,8 @@ function cloudBackend(sample, limits, onGone) {
       ideas,
       agenda,
       avisos,
+      images,
+      pdf,
       persistent,
       spoken,
       actions,
@@ -514,6 +521,7 @@ function cloudBackend(sample, limits, onGone) {
         ideas,
         agenda,
         avisos,
+        pdf,
         persistent,
         spoken,
         now: new Date(),
@@ -526,6 +534,8 @@ function cloudBackend(sample, limits, onGone) {
         onText: ({ text }) => onText(shown(text)),
         ...(tier && (!tiers || tiers.includes(tier)) && { modelTier: tier }),
         ...(acts === "tools" && { tools: makeTools(runner) }),
+        // Las fotos van solo con el último mensaje (Claude no las vuelve a ver).
+        ...(images?.length && { images }),
       };
       try {
         const { text, truncated } = await sample(

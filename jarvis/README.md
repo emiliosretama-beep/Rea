@@ -196,6 +196,24 @@ teléfono viejo:
   lugar del logo, Tareas queda solo con icono y, bajo 380 px, el estado solo
   lo oye el lector de pantalla (con cinco botones no cabía todo).
 
+## Fotos para ERA y PDF
+
+- **Fotos** (capability `sample` con `{images: true}`): el botón de foto del
+  dock abre la cámara o la fototeca. Caben las que diga `sample.limits()`
+  (las demás se avisan); las que pesan de más o vienen en otro formato (p. ej.
+  HEIC) se pasan a JPEG con el navegador. Viajan solo con el mensaje que se
+  contesta; en los siguientes queda la nota «mandó N fotos; ya no las puedes
+  ver». No se guardan en el teléfono: al volver a abrir ERA queda la cuenta.
+- **PDF** (capability `downloads`): «PDF» debajo de cada respuesta larga arma
+  un A4 con la pregunta, las fotos y la respuesta (títulos, listas, negritas,
+  código y tablas) y lo ofrece con `downloads.save` (en la app del iPhone,
+  la hoja de Compartir). Si la vista no puede guardar archivos, el botón no
+  aparece y ERA no lo menciona.
+- **Código**: `public/pdf.js` escribe el PDF a mano, sin librerías (jsPDF
+  pesaría tanto como ERA): fuentes estándar Helvetica/Courier con WinAnsi
+  (acentos, ñ, ¿, ¡) y medidas de Helvetica medidas con Liberation Sans. Lo
+  que no cabe en WinAnsi sale como «?» y los emoji se quitan.
+
 ## Versión independiente: manos libres
 
 En una página de Claude el iPhone no deja usar el micrófono. Por eso hay una
@@ -292,8 +310,8 @@ jarvis/
    y `site/index.html`.
 3. Publica primero `online/jarvis-dev.html` en la URL DEV y pruébalo. Solo
    cuando Emilio lo apruebe, publica `online/jarvis.html` en la URL estable.
-   Las dos con estas capabilities: `sample`, `db`, `user`, `dictation` y
-   `mcp` con `{servers: [{server: "Claude Code Remote", tools:
+   Las dos con estas capabilities: `sample` con `{images: true}`, `db`,
+   `user`, `dictation`, `downloads: true` y `mcp` con `{servers: [{server: "Claude Code Remote", tools:
    ["list_sessions"]}, {server: "Spotify", tools: ["get_currently_playing",
    "save_to_library"]}]}` (la definitiva aún no lleva `mcp`: se agrega cuando
    Emilio apruebe el Panel).

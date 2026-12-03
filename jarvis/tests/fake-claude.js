@@ -22,6 +22,10 @@
     // "denied"), watchMs: cada cuánto se refresca una vigilancia, playing:
     // lo que suena en Spotify }. Las pruebas cambian window.__fakeMcp.
     mcp: false,
+    // images: la vista deja mandar fotos (sample.limits().images).
+    // downloads: la vista deja guardar archivos (window.__fakeDownloads).
+    images: true,
+    downloads: true,
     ...window.__JARVIS_FAKE__,
   };
   const calls = (window.__fakeCalls = { sample: [], dictation: [] });
@@ -136,11 +140,25 @@
       throw reject("invalid_request", "cache with tools");
     if (options.tools && !config.tools)
       throw reject("tools_unavailable", "no tools here");
+    if (options.images && [].concat(options.images).some((blob) => !(blob instanceof Blob)))
+      throw reject("invalid_request", "images must be Blobs");
     return turns;
   }
 
   // Respuesta de solo texto, según lo que se pida.
-  function plainReply(last, instructions) {
+  function plainReply(last, instructions, images = 0) {
+    if (images)
+      return [
+        `# Ejercicio de la foto`,
+        "",
+        `Veo ${images === 1 ? "tu foto" : `tus ${images} fotos`}: es una suma de fracciones con distinto denominador.`,
+        "",
+        "1. Busca el mínimo común múltiplo de los denominadores: **6**.",
+        "2. Convierte cada fracción: 1/2 = 3/6 y 1/3 = 2/6.",
+        "3. Suma los numeradores: 3/6 + 2/6 = **5/6**.",
+        "",
+        "Si quieres guardarlo, toca «PDF» debajo de esta respuesta.",
+      ].join("\n");
     if (/c[oó]digo/i.test(last)) return LONG_ANSWER;
     if (/tabla/i.test(last)) return TABLE_ANSWER;
     if (/pendientes/i.test(last)) {
@@ -175,11 +193,15 @@
     const turns = checkCall(input, options);
     const instructions = turns[0].content;
     const last = turns.at(-1).content;
+    const images = options.images ? [].concat(options.images).length : 0;
+    if (images && !config.images) throw reject("images_unavailable", "no images here");
     calls.sample.push({
       turns,
       modelTier: options.modelTier,
       tools: options.tools?.map((tool) => tool.name) ?? null,
       cache: options.cache,
+      images,
+      imageTypes: options.images ? [].concat(options.images).map((blob) => blob.type) : [],
     });
 
     let text = "";
@@ -214,7 +236,7 @@
       if (result === null) await emit("Aquí no puedo anotar nada.");
       else if (result.startsWith("Error")) await emit(`No pude: ${result}`);
       else await emit(action.done(found));
-    } else await emit(plainReply(last, instructions));
+    } else await emit(plainReply(last, instructions, images));
 
     return {
       text,
@@ -225,7 +247,30 @@
   sample.limits = async () => ({
     maxPromptBytes: 262144,
     ...(config.tools && { tools: { maxCount: 16 } }),
+    ...(config.images && {
+      images: {
+        maxCount: 4,
+        maxInputBytes: 20 * 1024 * 1024,
+        mediaTypes: ["image/jpeg", "image/png", "image/webp", "image/gif"],
+      },
+    }),
   });
+
+  // ---------- downloads (guarda lo recibido para revisarlo) ----------
+
+  function makeDownloads() {
+    const saved = (window.__fakeDownloads = []);
+    return Object.freeze({
+      async save({ filename, data }) {
+        await wait(config.useMs);
+        const bytes = new Uint8Array(await new Blob([data]).arrayBuffer());
+        let text = "";
+        for (const byte of bytes) text += String.fromCharCode(byte);
+        saved.push({ filename, size: bytes.length, text });
+        return { status: "saved" };
+      },
+    });
+  }
 
   // ---------- db (documentos en memoria, guardados en localStorage) ----------
 
@@ -573,6 +618,7 @@
     dictation: config.dictation ? makeDictation() : null,
     mcp: config.mcp ? makeMcp() : null,
     permissions: makePermissions(),
+    downloads: config.downloads ? makeDownloads() : null,
   };
 
   window.claude = {

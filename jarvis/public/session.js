@@ -22,6 +22,7 @@ export function readChat() {
         content: item.content,
         status: item.status === "stopped" ? "stopped" : "done",
         truncated: item.truncated === true,
+        images: Number.isInteger(item.images) && item.images > 0 ? Math.min(item.images, 20) : 0,
         actions: Array.isArray(item.actions)
           ? item.actions.filter((action) => typeof action?.label === "string")
           : [],
@@ -45,12 +46,14 @@ export function writeChat(mode, messages) {
       )
       .filter((message) => message.content)
       .slice(-KEEP_MESSAGES)
-      .map(({ role, content, status, truncated, actions }) => ({
+      .map(({ role, content, status, truncated, actions, images }) => ({
         role,
         content,
         status,
         truncated,
         actions,
+        // Las fotos no se guardan (pesan): solo cuántas eran.
+        ...(images && { images: Array.isArray(images) ? images.length : Number(images) || 0 }),
       }));
     localStorage.setItem(CHAT_KEY, JSON.stringify({ mode, messages: kept }));
   } catch {

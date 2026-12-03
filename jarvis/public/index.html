@@ -155,6 +155,16 @@
             <p id="voiceHintText" role="status"></p>
             <button type="button" id="voiceSettings">Cambiar voz</button>
           </div>
+          <!-- Fotos elegidas para el próximo mensaje (miniaturas con ✕). -->
+          <ul class="attachments" id="attachments" aria-label="Fotos para enviar" hidden></ul>
+          <button
+            class="round round--photo"
+            id="attach"
+            type="button"
+            aria-label="Mandar fotos (cámara o fototeca)"
+            hidden
+          ></button>
+          <input class="sr-only" id="attachInput" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true" />
           <label class="sr-only" for="input">Mensaje para ERA</label>
           <textarea
             id="input"

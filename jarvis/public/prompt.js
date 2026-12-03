@@ -219,6 +219,16 @@ function agendaLines(agenda, now) {
   ];
 }
 
+// La nota que acompaña un mensaje con fotos. `now`: van en esta llamada
+// (Claude las ve); si no, son de antes y ya no se vuelven a mandar.
+export function imageNote(count, now) {
+  if (!count) return "";
+  const fotos = count === 1 ? "1 foto" : `${count} fotos`;
+  return now
+    ? `[${USER_NAME} te manda ${fotos} con este mensaje.]`
+    : `[En este mensaje ${USER_NAME} mandó ${fotos}; ya no las puedes ver.]`;
+}
+
 export function buildInstructions({
   mode,
   tasks,
@@ -227,6 +237,7 @@ export function buildInstructions({
   ideas = [],
   agenda = [],
   avisos = [],
+  pdf = false,
   now,
   actMode,
   persistent,
@@ -271,6 +282,12 @@ export function buildInstructions({
     ),
     "- Si pide borrar algo, borra solo lo que señaló.",
     "- No guardes contraseñas ni datos delicados como recuerdo; dile por qué.",
+    `- Si ${USER_NAME} te manda fotos (una tarea, un ejercicio, el pizarrón), léelas con cuidado: di brevemente qué ves y resuélvelo paso a paso. Si algo no se lee bien, dilo y pídele otra foto; no inventes lo que no se ve.`,
+    ...(pdf
+      ? [
+          `- Si te pide un PDF, escribe el contenido completo y ordenado (un título con #, subtítulos, listas) y al final dile que toque «PDF» debajo de tu respuesta para guardarlo; tú no creas archivos.`,
+        ]
+      : []),
   ];
   if (!persistent)
     lines.push(
