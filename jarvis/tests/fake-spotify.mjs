@@ -54,8 +54,18 @@ export function coverPng(n, size = 120) {
   ]);
 }
 
+// Letra con tiempos (inventada) para la canción 1, que va en 1:05.
+export const LRC_PRUEBA = [
+  "[ar: Artista Uno]",
+  "[00:30.00] Primera línea de prueba",
+  "[01:00.00] Segunda línea de prueba",
+  "[01:15.00] Tercera línea de prueba",
+  "[01:30.00]",
+  "[01:45.50] Quinta línea de prueba",
+].join("\n");
+
 export function fakeSpotify() {
-  const fake = { calls: [], tokens: [], playing: true, track: 1, idle: false, fail: {} };
+  const fake = { calls: [], tokens: [], lyrics: [], playing: true, track: 1, progress: 65000, idle: false, fail: {} };
   const track = (n) => ({
     name: n === 1 ? "Canción de prueba" : n === 2 ? "Otra canción" : "Puesta desde ERA",
     uri: `spotify:track:t${n}`,
@@ -83,6 +93,34 @@ export function fakeSpotify() {
         body: JSON.stringify({ access_token: "tok-1", refresh_token: "ref-1", expires_in: 3600 }),
       });
     });
+    // LRCLIB simulado (letras inventadas): la canción 1 tiene letra con
+    // tiempos; «Otra canción» solo sale al buscar, sin tiempos; la 3, nada.
+    await context.route("https://lrclib.net/api/**", (route) => {
+      const request = route.request();
+      const cors = {
+        "access-control-allow-origin": "*",
+        "access-control-allow-headers": "lrclib-client",
+        "access-control-allow-methods": "GET",
+      };
+      if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+      const url = new URL(request.url());
+      fake.lyrics.push({ path: url.pathname, params: Object.fromEntries(url.searchParams), client: request.headers()["lrclib-client"] });
+      const json = (body, status = 200) =>
+        route.fulfill({ status, headers: cors, contentType: "application/json", body: JSON.stringify(body) });
+      const name = url.searchParams.get("track_name");
+      const record = { artistName: "Artista Uno", albumName: "Álbum de prueba", instrumental: false };
+      if (url.pathname === "/api/get")
+        return name === "Canción de prueba"
+          ? json({ ...record, id: 1, trackName: name, duration: 200, plainLyrics: "x", syncedLyrics: LRC_PRUEBA })
+          : json({ code: 404, name: "TrackNotFound", message: "Failed to find specified track" }, 404);
+      if (url.pathname === "/api/search")
+        return json(
+          name === "Otra canción"
+            ? [{ ...record, id: 2, trackName: name, duration: 201, plainLyrics: "Letra sin tiempos\nSegunda línea suelta", syncedLyrics: null }]
+            : [],
+        );
+      return json({}, 404);
+    });
     await context.route("https://i.scdn.co/**", (route) => {
       const n = Number(route.request().url().match(/\/c(\d+)-/)?.[1] ?? 1);
       return route.fulfill({ contentType: "image/png", body: coverPng(n) });
@@ -104,7 +142,7 @@ export function fakeSpotify() {
         return route.fulfill({
           headers: cors,
           contentType: "application/json",
-          body: JSON.stringify({ is_playing: fake.playing, progress_ms: 65000, device: { name: "iPhone" }, item: track(fake.track) }),
+          body: JSON.stringify({ is_playing: fake.playing, progress_ms: fake.progress, device: { name: "iPhone" }, item: track(fake.track) }),
         });
       if (key === "PUT /v1/me/player/pause") {
         fake.playing = false;
@@ -113,6 +151,10 @@ export function fakeSpotify() {
       if (key === "PUT /v1/me/player/play") {
         fake.playing = true;
         if (request.postData()) fake.track = 3;
+        return empty();
+      }
+      if (key === "PUT /v1/me/player/seek") {
+        fake.progress = Number(url.searchParams.get("position_ms"));
         return empty();
       }
       if (key === "POST /v1/me/player/next") {

@@ -1,4 +1,4 @@
-// Arma ERA Música (public/musica.html + spotify.js + musica.js) en un solo
+// Arma ERA Música (public/musica.html + spotify.js + letras.js + musica.js) en un solo
 // archivo, musica/index.html, listo para GitHub Pages. El ícono para la
 // pantalla de inicio (musica/icon-180.png) ya está en la carpeta.
 //   node scripts/build-musica.mjs
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (file) => readFile(join(root, file), "utf8");
-const MODULES = ["public/spotify.js", "public/musica.js"];
+const MODULES = ["public/spotify.js", "public/letras.js", "public/musica.js"];
 
 function stripModuleSyntax(code, file) {
   const out = code

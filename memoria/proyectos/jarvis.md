@@ -44,6 +44,10 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: letra en ERA Música (pedido de Emilio), de LRCLIB (abierta,
+  gratis, comunitaria; Spotify no da letras por su API). Sincronizada: la
+  línea que suena se ilumina y tocarla salta ahí. ❓ Sin probar con la red
+  real (desde la nube no se llega a lrclib.net): falta que Emilio confirme.
 - 2026-12-03: la ERA definitiva vieja (…/YXeo6agJJraQ6Ch1hwiiQP) apareció
   borrada (no está en la lista de artifacts de Emilio; sus tareas y recuerdos
   se perdieron con ella). Emilio eligió crear una nueva: …/4GyWYdNgpvJHMSHF59nhor,

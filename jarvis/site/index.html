@@ -9249,6 +9249,10 @@ function createSpotifyWeb({
       if (!method) throw new SpotifyError("Esa acción no existe.");
       await request(method, path);
     },
+    // Saltar a un momento de la canción (tocar una línea de la letra).
+    async seek(ms) {
+      await request("PUT", `/me/player/seek?position_ms=${Math.max(0, Math.round(ms))}`);
+    },
     async playUri(uri) {
       await request("PUT", "/me/player/play", { uris: [uri] });
     },

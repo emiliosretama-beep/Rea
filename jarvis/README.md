@@ -255,8 +255,16 @@ El mosaico de Spotify del Panel funciona distinto según dónde se abra ERA
   - Publicar cambios: `npm run build:musica`, copiar `musica/index.html` (y el
     ícono) a la rama `gh-pages`, carpeta `musica/`, y subirla. Pages se activa
     en Settings → Pages → «Deploy from a branch» → `gh-pages` / root.
-  - Pruebas: `npm run test:musica` (Spotify simulado, iPhone claro y noche,
-    iPad).
+  - **Letra** (`public/letras.js`): de LRCLIB (<https://lrclib.net>), base
+    abierta y gratis hecha por la comunidad (la API de Spotify no da letras).
+    Busca exacto (`/api/get`: canción, artista, álbum, duración) y si no,
+    `/api/search` con el título limpio. Con tiempos: la línea que suena se
+    ilumina y se centra sola (deja de seguir 4 s si Emilio recorre con el
+    dedo); tocar una línea salta ahí (`PUT /me/player/seek`). Sin tiempos: el
+    texto. Solo viajan canción, artista y álbum. Solo en ERA Música: una
+    página de Claude no puede conectarse a LRCLIB.
+  - Pruebas: `npm run test:musica` (Spotify y LRCLIB simulados, con letras
+    inventadas; iPhone claro y noche, iPad).
 - **Versión del Worker:** el mismo mosaico usa la API de Spotify con
   portada y controles dentro del Panel (pide desplegar el Worker; ver abajo).
 

@@ -453,6 +453,149 @@
         color: var(--tenue);
         font-size: 15px;
       }
+      .letra-abrir {
+        justify-self: center;
+        margin-top: -4px;
+      }
+      .letra-abrir svg .relleno {
+        fill: currentColor;
+        stroke: none;
+      }
+      /* ---- La letra ---- */
+      /* Con la letra abierta la página se oculta: detrás queda solo el color
+         de la portada (el velo), sin fantasmas y sin desenfoque que gaste. */
+      body.con-letra {
+        overflow: hidden;
+      }
+      body.con-letra .wrap {
+        visibility: hidden;
+      }
+      body.con-letra .velo {
+        opacity: calc(var(--velo) + 0.18);
+      }
+      .letra {
+        position: fixed;
+        inset: 0;
+        z-index: 4;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        background: color-mix(in srgb, var(--fondo) 40%, transparent);
+      }
+      .letra-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: calc(12px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 12px
+          max(20px, env(safe-area-inset-left, 0px));
+      }
+      .letra-cancion {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .letra-cancion strong,
+      .letra-cancion span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .letra-cancion strong {
+        font: 600 17px/1.2 var(--f-display);
+      }
+      .letra-cancion span {
+        color: var(--tenue);
+        font-size: 14px;
+      }
+      .letra-cuerpo {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 28vh max(24px, env(safe-area-inset-right, 0px)) 38vh max(24px, env(safe-area-inset-left, 0px));
+        -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
+        mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
+      }
+      .lineas {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 4px;
+      }
+      .lineas button {
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        font: 600 clamp(24px, 6.4vw, 36px) / 1.22 var(--f-display);
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+        opacity: 0.32;
+        cursor: pointer;
+        touch-action: manipulation;
+        transform-origin: left center;
+        transition:
+          opacity 0.35s var(--ease),
+          transform 0.35s var(--ease);
+      }
+      .lineas .ya button {
+        opacity: 0.5;
+      }
+      .lineas .ahora button {
+        opacity: 1;
+        transform: scale(1.03);
+      }
+      .letra-texto {
+        max-width: 760px;
+        margin: 0 auto;
+        white-space: pre-line;
+        font: 500 clamp(21px, 5.4vw, 28px) / 1.5 var(--f-display);
+      }
+      .letra-nota {
+        max-width: 520px;
+        margin: 0 auto;
+        text-align: center;
+        color: var(--tenue);
+        font-size: 18px;
+        text-wrap: balance;
+      }
+      .letra-bottom {
+        display: grid;
+        gap: 6px;
+        padding: 8px max(20px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px))
+          max(20px, env(safe-area-inset-left, 0px));
+      }
+      .controles--mini {
+        gap: clamp(18px, 6vw, 30px);
+      }
+      .controles--mini .ctl {
+        width: 52px;
+        height: 52px;
+      }
+      .controles--mini .ctl--main {
+        width: 64px;
+        height: 64px;
+      }
+      .credito {
+        margin: 0;
+        text-align: center;
+        color: var(--tenue);
+        font-size: 12px;
+      }
+      .credito a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lineas button {
+          transition: none;
+        }
+        .lineas .ahora button {
+          transform: none;
+        }
+      }
       .toast {
         position: fixed;
         left: 50%;
@@ -576,14 +719,18 @@
               <button class="ctl" type="button" data-act="prev" aria-label="Canción anterior">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5.5v13" /><path class="relleno" d="M18.5 6.2v11.6L9.8 12z" /></svg>
               </button>
-              <button class="ctl ctl--main" id="toggle" type="button" data-act="play" aria-label="Seguir">
-                <svg viewBox="0 0 24 24" aria-hidden="true" id="iconPlay"><path class="relleno" d="M8 5.5v13l10.5-6.5z" /></svg>
-                <svg viewBox="0 0 24 24" aria-hidden="true" id="iconPause" hidden><path d="M8 5.5v13M16 5.5v13" /></svg>
+              <button class="ctl ctl--main js-toggle" id="toggle" type="button" data-act="play" aria-label="Seguir">
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path class="relleno" d="M8 5.5v13l10.5-6.5z" /></svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5.5v13M16 5.5v13" /></svg>
               </button>
               <button class="ctl" type="button" data-act="next" aria-label="Canción siguiente">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5.5v13" /><path class="relleno" d="M5.5 6.2v11.6l8.7-5.8z" /></svg>
               </button>
             </div>
+            <button class="btn letra-abrir" id="lyricsOpen" type="button" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 11.5h16M4 16.5h9" /><circle class="relleno" cx="18.5" cy="17.5" r="2" /></svg>
+              Letra
+            </button>
             <p class="aparato" id="device" hidden></p>
             <p class="aviso" id="message" role="status"></p>
             <section class="buscar" aria-labelledby="searchTitle">
@@ -602,6 +749,36 @@
         </section>
       </main>
     </div>
+    <!-- La letra: la línea que suena se ilumina; tocar una línea salta ahí. -->
+    <section class="letra" id="lyrics" hidden role="dialog" aria-modal="true" aria-labelledby="lyricsTitle">
+      <header class="letra-top">
+        <div class="letra-cancion">
+          <strong id="lyricsTitle"></strong>
+          <span id="lyricsArtist"></span>
+        </div>
+        <button class="btn" id="lyricsClose" type="button">Cerrar</button>
+      </header>
+      <div class="letra-cuerpo" id="lyricsBody">
+        <p class="letra-nota" id="lyricsNote">Buscando la letra…</p>
+        <ol class="lineas" id="lines" hidden></ol>
+        <div class="letra-texto" id="lyricsText" hidden></div>
+      </div>
+      <footer class="letra-bottom">
+        <div class="controles controles--mini">
+              <button class="ctl" type="button" data-act="prev" aria-label="Canción anterior">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5.5v13" /><path class="relleno" d="M18.5 6.2v11.6L9.8 12z" /></svg>
+              </button>
+              <button class="ctl ctl--main js-toggle" type="button" data-act="play" aria-label="Seguir">
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path class="relleno" d="M8 5.5v13l10.5-6.5z" /></svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5.5v13M16 5.5v13" /></svg>
+              </button>
+              <button class="ctl" type="button" data-act="next" aria-label="Canción siguiente">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5.5v13" /><path class="relleno" d="M5.5 6.2v11.6l8.7-5.8z" /></svg>
+              </button>
+        </div>
+        <p class="credito">Letra de <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, hecha por la comunidad.</p>
+      </footer>
+    </section>
     <div class="toast" id="toast" role="status" hidden></div>
     <script type="module">
 // ---- public/spotify.js ----
@@ -976,6 +1153,10 @@ function createSpotifyWeb({
       if (!method) throw new SpotifyError("Esa acción no existe.");
       await request(method, path);
     },
+    // Saltar a un momento de la canción (tocar una línea de la letra).
+    async seek(ms) {
+      await request("PUT", `/me/player/seek?position_ms=${Math.max(0, Math.round(ms))}`);
+    },
     async playUri(uri) {
       await request("PUT", "/me/player/play", { uris: [uri] });
     },
@@ -996,6 +1177,115 @@ function createSpotifyWeb({
   };
 }
 
+// ---- public/letras.js ----
+// Letras para ERA Música, de LRCLIB (lrclib.net): base abierta y gratis,
+// hecha por la comunidad, sin clave. La API de Spotify no da letras.
+//   GET /api/get?track_name&artist_name&album_name&duration(s) → un registro o 404
+//   GET /api/search?track_name&artist_name → lista de registros
+//   registro: { trackName, artistName, albumName, duration (s), instrumental,
+//               plainLyrics, syncedLyrics } (syncedLyrics en formato LRC)
+// Solo viaja el nombre de la canción, el artista y el álbum.
+
+const LRCLIB = "https://lrclib.net/api";
+// LRCLIB pide que cada app se identifique; en el navegador, con esta cabecera.
+const LRCLIB_CLIENT = "ERA Musica (https://github.com/emiliosretama-beep/Rea)";
+const STAMP = /\[(\d+):([0-5]\d)(?:[.:](\d{1,3}))?\]/g;
+const LRC_META = /^\[[a-z][a-z0-9_-]*:.*\]$/i;
+
+// LRC → [{ at (ms), text }] en orden. Una línea puede traer varias marcas.
+function parseLrc(lrc) {
+  const lines = [];
+  for (const raw of String(lrc ?? "").replace(/\r\n?/g, "\n").split("\n")) {
+    const line = raw.trim();
+    if (!line || LRC_META.test(line)) continue;
+    const stamps = [...line.matchAll(STAMP)];
+    if (!stamps.length) continue;
+    const text = line.replace(STAMP, "").trim();
+    for (const [, min, sec, frac = ""] of stamps)
+      lines.push({ at: (Number(min) * 60 + Number(sec)) * 1000 + (frac ? Math.round((Number(frac) / 10 ** frac.length) * 1000) : 0), text });
+  }
+  return lines.sort((a, b) => a.at - b.at);
+}
+
+// La línea que suena en `ms` (-1 si aún no empieza la primera).
+function lineAt(lines, ms) {
+  let found = -1;
+  for (let i = 0; i < lines.length && lines[i].at <= ms; i++) found = i;
+  return found;
+}
+
+// «Canción - Remastered 2011 (feat. X)» → «Canción»: así se escribe en LRCLIB.
+function cleanTitle(title) {
+  return String(title ?? "")
+    .replace(/\s+-\s+.*$/, "")
+    .replace(/\s*[([](?:feat\.?|ft\.?|with|con)\s[^)\]]*[)\]]/gi, "")
+    .trim();
+}
+
+const firstArtist = (artist) => String(artist ?? "").split(",")[0].trim();
+
+// De una lista de LRCLIB, la que mejor cuadra: duración parecida (±5 s) y,
+// entre esas, la sincronizada.
+function pickLyrics(results, durationMs) {
+  const seconds = durationMs / 1000;
+  const near = (Array.isArray(results) ? results : []).filter(
+    (item) => item && (!durationMs || Math.abs((item.duration ?? 0) - seconds) <= 5),
+  );
+  return near.find((item) => item.syncedLyrics) ?? near.find((item) => item.plainLyrics || item.instrumental) ?? null;
+}
+
+// Registro de LRCLIB → lo que enseña la página.
+function readLyrics(item) {
+  if (!item) return { status: "missing" };
+  if (item.instrumental) return { status: "instrumental" };
+  const lines = parseLrc(item.syncedLyrics);
+  if (lines.length) return { status: "synced", lines };
+  const text = String(item.plainLyrics ?? "").trim();
+  return text ? { status: "plain", text } : { status: "missing" };
+}
+
+// Busca la letra de lo que suena (readPlayback de spotify.js), con caché
+// por canción. Nunca rechaza: { status: "synced" | "plain" | "instrumental"
+// | "missing" | "error" }.
+function createLyrics({ fetchImpl = (...args) => globalThis.fetch(...args) } = {}) {
+  const cache = new Map();
+  const get = async (path, params) => {
+    const response = await fetchImpl(`${LRCLIB}${path}?${new URLSearchParams(params)}`, {
+      headers: { "Lrclib-Client": LRCLIB_CLIENT },
+    });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`LRCLIB ${response.status}`);
+    return response.json();
+  };
+  async function look(now) {
+    const artist = firstArtist(now.artist);
+    const params = { track_name: now.title, artist_name: artist };
+    if (now.album) params.album_name = now.album;
+    if (now.durationMs) params.duration = String(Math.round(now.durationMs / 1000));
+    const exact = await get("/get", params);
+    const found = readLyrics(exact);
+    if (found.status !== "missing") return found;
+    const list = await get("/search", { track_name: cleanTitle(now.title), artist_name: artist });
+    return readLyrics(pickLyrics(list, now.durationMs));
+  }
+  return {
+    async find(now) {
+      if (!now?.title) return { status: "missing" };
+      const key = now.uri || `${now.title}\u0001${now.artist}`;
+      if (!cache.has(key))
+        cache.set(
+          key,
+          look(now).catch((error) => {
+            cache.delete(key); // un fallo de red se puede reintentar
+            console.warn("[ERA Música] letra:", error);
+            return { status: "error" };
+          }),
+        );
+      return cache.get(key);
+    },
+  };
+}
+
 // ---- public/musica.js ----
 // ERA Música: página propia, fuera de Claude, para controlar Spotify con su
 // API (spotify.js): portada, avance, ⏮ ⏯ ⏭, buscar y poner. Dentro de Claude
@@ -1004,7 +1294,16 @@ function createSpotifyWeb({
 // GitHub Pages (scripts/build-musica.mjs → musica/index.html).
 
 
+
 const web = createSpotifyWeb();
+const lyrics = createLyrics();
+// La vista de la letra: qué canción enseña, sus líneas y si sigue sola.
+const letra = { open: false, key: null, lines: null, index: -2, timer: null, touched: 0, opener: null };
+const LYRICS_NOTES = {
+  missing: "No encontré la letra de esta canción. LRCLIB la hace la comunidad y no tiene todas.",
+  instrumental: "Esta canción es instrumental: no tiene letra.",
+  error: "No pude buscar la letra. Revisa tu internet y toca «Letra» otra vez.",
+};
 const byId = (id) => document.getElementById(id);
 const live = {
   now: null, // lo que suena (readPlayback) o null
@@ -1069,13 +1368,17 @@ function paint() {
   byId("device").textContent = now?.device ? `Sonando en ${now.device}` : "";
   byId("device").hidden = !now?.device;
 
+  // Los dos botones de pausa (el del reproductor y el de la letra).
   const playing = Boolean(now?.playing);
-  const toggle = byId("toggle");
-  toggle.dataset.act = playing ? "pause" : "play";
-  toggle.setAttribute("aria-label", playing ? "Pausar" : "Seguir");
-  // Un <svg> no tiene la propiedad «hidden»: se pone o quita el atributo.
-  byId("iconPlay").toggleAttribute("hidden", playing);
-  byId("iconPause").toggleAttribute("hidden", !playing);
+  for (const toggle of document.querySelectorAll(".js-toggle")) {
+    toggle.dataset.act = playing ? "pause" : "play";
+    toggle.setAttribute("aria-label", playing ? "Pausar" : "Seguir");
+    // Un <svg> no tiene la propiedad «hidden»: se pone o quita el atributo.
+    toggle.querySelector(".icon-play").toggleAttribute("hidden", playing);
+    toggle.querySelector(".icon-pause").toggleAttribute("hidden", !playing);
+  }
+  // Si cambió la canción con la letra abierta, se busca la nueva.
+  if (letra.open && (now?.uri ?? "") !== letra.key) loadLyrics();
 
   byId("progress").hidden = !now?.durationMs;
   if (now?.durationMs) {
@@ -1186,6 +1489,107 @@ async function playFound(uri) {
   }
 }
 
+// ---------- La letra ----------
+
+function lyricsNote(text) {
+  byId("lyricsNote").textContent = text;
+  byId("lyricsNote").hidden = false;
+  byId("lines").hidden = true;
+  byId("lyricsText").hidden = true;
+}
+
+async function loadLyrics() {
+  const now = live.now;
+  const key = now?.uri ?? "";
+  letra.key = key;
+  letra.lines = null;
+  letra.index = -2;
+  byId("lyricsTitle").textContent = now?.title || "No está sonando nada";
+  byId("lyricsArtist").textContent = now?.artist ?? "";
+  if (!now) return lyricsNote("Pon algo en Spotify y aquí sale la letra.");
+  lyricsNote("Buscando la letra…");
+  const found = await lyrics.find(now);
+  if (letra.key !== key || !letra.open) return; // cambió la canción o se cerró
+  if (found.status === "synced") {
+    letra.lines = found.lines;
+    byId("lines").replaceChildren(
+      ...found.lines.map((line) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.at = String(line.at);
+        button.textContent = line.text || "♪";
+        const row = document.createElement("li");
+        row.append(button);
+        return row;
+      }),
+    );
+    byId("lyricsNote").hidden = true;
+    byId("lines").hidden = false;
+    letra.touched = 0;
+    tickLyrics();
+  } else if (found.status === "plain") {
+    byId("lyricsText").textContent = found.text;
+    byId("lyricsNote").hidden = true;
+    byId("lyricsText").hidden = false;
+    byId("lyricsBody").scrollTo(0, 0);
+  } else lyricsNote(LYRICS_NOTES[found.status] ?? LYRICS_NOTES.missing);
+}
+
+// Ilumina la línea que suena y la deja al centro, salvo que Emilio esté
+// recorriendo la letra con el dedo (unos segundos sin seguir sola).
+function tickLyrics() {
+  if (!letra.open || !letra.lines) return;
+  const index = lineAt(letra.lines, elapsed());
+  if (index === letra.index) return;
+  letra.index = index;
+  const rows = byId("lines").children;
+  for (let i = 0; i < rows.length; i++) {
+    rows[i].classList.toggle("ahora", i === index);
+    rows[i].classList.toggle("ya", i < index);
+  }
+  if (index >= 0 && Date.now() - letra.touched > 4000) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rows[index].scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  }
+}
+
+function openLyrics() {
+  letra.open = true;
+  letra.opener = document.activeElement;
+  byId("lyrics").hidden = false;
+  document.body.classList.add("con-letra");
+  loadLyrics();
+  byId("lyricsClose").focus();
+  clearInterval(letra.timer);
+  letra.timer = setInterval(tickLyrics, 250);
+}
+
+function closeLyrics() {
+  if (!letra.open) return;
+  letra.open = false;
+  clearInterval(letra.timer);
+  byId("lyrics").hidden = true;
+  document.body.classList.remove("con-letra");
+  letra.opener?.focus?.();
+}
+
+// Tocar una línea: la canción salta a ese momento.
+async function seekTo(at) {
+  try {
+    await web.seek(at);
+    if (live.now) {
+      live.now = { ...live.now, progressMs: at };
+      live.at = Date.now();
+    }
+    letra.touched = 0;
+    letra.index = -2;
+    tickLyrics();
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    toast(error.message);
+  }
+}
+
 function bind() {
   byId("setupForm").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -1213,9 +1617,21 @@ function bind() {
   };
   byId("changeId").addEventListener("click", forget);
   byId("forget").addEventListener("click", forget);
-  document.querySelector(".controles").addEventListener("click", (event) => {
-    const action = event.target.closest("[data-act]")?.dataset.act;
+  document.addEventListener("click", (event) => {
+    const action = event.target.closest(".controles [data-act]")?.dataset.act;
     if (action) control(action);
+  });
+  byId("lyricsOpen").addEventListener("click", openLyrics);
+  byId("lyricsClose").addEventListener("click", closeLyrics);
+  byId("lines").addEventListener("click", (event) => {
+    const at = event.target.closest("[data-at]")?.dataset.at;
+    if (at !== undefined) seekTo(Number(at));
+  });
+  // Si Emilio recorre la letra con el dedo, deja de seguir sola un rato.
+  for (const type of ["touchmove", "wheel"])
+    byId("lyricsBody").addEventListener(type, () => (letra.touched = Date.now()), { passive: true });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && letra.open) closeLyrics();
   });
   byId("searchForm").addEventListener("submit", search);
   byId("results").addEventListener("click", (event) => {

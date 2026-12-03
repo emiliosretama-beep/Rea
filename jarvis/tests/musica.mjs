@@ -36,9 +36,10 @@ const PAGE = `http://127.0.0.1:${server.address().port}/Rea/musica/`;
 const browser = await chromium.launch();
 const results = [];
 
-async function scenario(name, { width = 390, height = 844, dark = false, connected = false, idle = false } = {}, run) {
+async function scenario(name, { width = 390, height = 844, dark = false, connected = false, idle = false, track = 1 } = {}, run) {
   const spotify = fakeSpotify();
   spotify.idle = idle;
+  spotify.track = track;
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 2,
@@ -64,8 +65,12 @@ async function scenario(name, { width = 390, height = 844, dark = false, connect
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => {
-    // 403: el aviso de Premium, a propósito.
-    if (message.type() === "error" && !/status of 403/.test(message.text())) errors.push(message.text());
+    // 403: el aviso de Premium, a propósito. 404 de LRCLIB: no tiene la
+    // canción exacta y ERA la busca de otra forma (así contesta LRCLIB).
+    const expected =
+      /status of 403/.test(message.text()) ||
+      (/status of 404/.test(message.text()) && message.location().url.startsWith("https://lrclib.net/api/get"));
+    if (message.type() === "error" && !expected) errors.push(message.text());
   });
   const shot = (file) => page.screenshot({ path: join(shots, `${file}.png`) });
   try {
@@ -127,7 +132,7 @@ await scenario("musica-iphone", {}, async (page, shot, spotify) => {
   assert.equal(await page.getAttribute("#toggle", "aria-label"), "Pausar");
   // Se ve el ícono que corresponde (no solo la etiqueta).
   const icons = () =>
-    page.evaluate(() => ["#iconPlay", "#iconPause"].map((sel) => getComputedStyle(document.querySelector(sel)).display !== "none"));
+    page.evaluate(() => ["#toggle .icon-play", "#toggle .icon-pause"].map((sel) => getComputedStyle(document.querySelector(sel)).display !== "none"));
   assert.deepEqual(await icons(), [false, true], "sonando: se ve pausa");
   assert.match(await page.textContent("#progress"), /1:0\d\s*3:20/);
   assert.ok(await page.evaluate(() => document.body.style.getPropertyValue("--cover").includes("i.scdn.co")));
@@ -181,6 +186,56 @@ await scenario("musica-sin-nada", { connected: true, idle: true }, async (page) 
   assert.ok(await page.isVisible("#coverEmpty"));
   assert.ok(await page.isHidden("#progress"));
   assert.equal(await page.getAttribute("#toggle", "aria-label"), "Seguir");
+});
+
+await scenario("musica-letra", { connected: true }, async (page, shot, spotify) => {
+  await page.waitForSelector("#cover:not([hidden])");
+  await page.click("#lyricsOpen");
+  await page.waitForSelector("#lines:not([hidden]) li");
+  // Se pidió a LRCLIB con lo que suena, identificándose como ERA Música.
+  const [first] = spotify.lyrics;
+  assert.equal(first.path, "/api/get");
+  assert.deepEqual(first.params, { track_name: "Canción de prueba", artist_name: "Artista Uno", album_name: "Álbum de prueba", duration: "200" });
+  assert.match(first.client, /^ERA Musica/);
+  assert.equal(await page.textContent("#lyricsTitle"), "Canción de prueba");
+  // Va en 1:05: la segunda línea brilla, la primera ya pasó; el silencio es «♪».
+  await page.waitForFunction(() => document.querySelector("#lines .ahora")?.textContent === "Segunda línea de prueba");
+  assert.equal(await page.$$eval("#lines .ya", (rows) => rows.length), 1);
+  assert.deepEqual(await page.$$eval("#lines button", (rows) => rows.map((row) => row.textContent)), [
+    "Primera línea de prueba",
+    "Segunda línea de prueba",
+    "Tercera línea de prueba",
+    "♪",
+    "Quinta línea de prueba",
+  ]);
+  assert.equal(await page.evaluate(() => document.activeElement.id), "lyricsClose");
+  await page.waitForTimeout(700); // que termine de centrarse
+  await shot("52-letra-390");
+  // Tocar una línea salta ahí en Spotify.
+  await page.click("#lines li:nth-child(3) button");
+  await page.waitForFunction(() => document.querySelector("#lines .ahora")?.textContent === "Tercera línea de prueba");
+  assert.equal(spotify.calls.findLast((call) => call.key === "PUT /v1/me/player/seek") !== undefined, true);
+  assert.equal(spotify.progress, 75000);
+  // Siguiente desde la letra: la nueva solo existe sin tiempos (se encuentra al buscar).
+  await page.click('.controles--mini [data-act="next"]');
+  await page.waitForSelector("#lyricsText:not([hidden])");
+  assert.equal(await page.textContent("#lyricsTitle"), "Otra canción");
+  assert.match(await page.textContent("#lyricsText"), /Letra sin tiempos/);
+  assert.deepEqual(spotify.lyrics.slice(-2).map((call) => call.path), ["/api/get", "/api/search"]);
+  // La pausa de la letra también cambia la del reproductor.
+  await page.click(".controles--mini .js-toggle");
+  await page.waitForFunction(() => document.querySelector("#toggle").getAttribute("aria-label") === "Seguir");
+  // Escape cierra y regresa el foco al botón «Letra».
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#lyrics", { state: "hidden" });
+  assert.equal(await page.evaluate(() => document.activeElement.id), "lyricsOpen");
+});
+
+await scenario("musica-sin-letra", { connected: true, track: 3, dark: true }, async (page, shot) => {
+  await page.waitForSelector("#cover:not([hidden])");
+  await page.click("#lyricsOpen");
+  await page.waitForFunction(() => /No encontré la letra/.test(document.querySelector("#lyricsNote").textContent));
+  await shot("53-sin-letra-noche-390");
 });
 
 await scenario("musica-ipad", { width: 1180, height: 820, connected: true }, async (page, shot) => {

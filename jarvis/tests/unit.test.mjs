@@ -26,6 +26,7 @@ const connectors = await import("../public/connectors.js");
 const avisos = await import("../public/avisos.js");
 const pdf = await import("../public/pdf.js");
 const spotify = await import("../public/spotify.js");
+const letras = await import("../public/letras.js");
 const { imageNote } = await import("../public/prompt.js");
 const { readDeskTile, readEvent, readPomodoro } = await import("../public/store.js");
 const { rankVoices, scoreVoice, speechChunks, speechText, voiceLabel } =
@@ -1758,4 +1759,73 @@ test("spotify: conectar con PKCE, renovar el token y repetir una vez si vence", 
   await put.web.playUri("spotify:track:t9");
   assert.equal(put.calls[0].method, "PUT");
   assert.deepEqual(JSON.parse(put.calls[0].body), { uris: ["spotify:track:t9"] });
+});
+
+// ---------- Letras (letras.js, LRCLIB) ----------
+
+test("letras: LRC a líneas con tiempo (varias marcas, metadatos fuera)", () => {
+  const lines = letras.parseLrc("[ar: Alguien]\n[00:12.50] Uno\n[01:02.3][00:05.00] Coro\n[01:10]\nsin marca\n[02:00.123] Fin");
+  assert.deepEqual(lines, [
+    { at: 5000, text: "Coro" },
+    { at: 12500, text: "Uno" },
+    { at: 62300, text: "Coro" },
+    { at: 70000, text: "" },
+    { at: 120123, text: "Fin" },
+  ]);
+  assert.equal(letras.lineAt(lines, 0), -1, "antes de la primera");
+  assert.equal(letras.lineAt(lines, 12500), 1);
+  assert.equal(letras.lineAt(lines, 65000), 2);
+  assert.equal(letras.lineAt(lines, 999999), 4);
+  assert.deepEqual(letras.parseLrc(null), []);
+});
+
+test("letras: el título limpio y la letra que mejor cuadra", () => {
+  assert.equal(letras.cleanTitle("Canción - Remastered 2011"), "Canción");
+  assert.equal(letras.cleanTitle("BESOS (with Kidd Keo & Neelo)"), "BESOS");
+  assert.equal(letras.cleanTitle("Algo (feat. Otro) [Live]"), "Algo [Live]");
+  const plain = { duration: 201, plainLyrics: "a", syncedLyrics: null };
+  const synced = { duration: 199, plainLyrics: "a", syncedLyrics: "[00:01.00] a" };
+  const far = { duration: 260, plainLyrics: "x", syncedLyrics: "[00:01.00] x" };
+  assert.equal(letras.pickLyrics([plain, far, synced], 200_000), synced, "la sincronizada con duración parecida");
+  assert.equal(letras.pickLyrics([plain, far], 200_000), plain);
+  assert.equal(letras.pickLyrics([far], 200_000), null, "otra versión (otra duración) no sirve");
+  assert.deepEqual(letras.readLyrics({ instrumental: true }), { status: "instrumental" });
+  assert.deepEqual(letras.readLyrics({ plainLyrics: " Hola\nAdiós ", syncedLyrics: null }), { status: "plain", text: "Hola\nAdiós" });
+  assert.deepEqual(letras.readLyrics(null), { status: "missing" });
+});
+
+test("letras: busca exacto, luego por búsqueda, con caché y sin romperse", async () => {
+  const calls = [];
+  const replies = [
+    { status: 404, body: { name: "TrackNotFound" } },
+    { status: 200, body: [{ duration: 200, plainLyrics: "Letra", syncedLyrics: "[00:02.00] Letra" }] },
+  ];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url: new URL(url), client: init.headers["Lrclib-Client"] });
+    const next = replies.shift() ?? { status: 500 };
+    return { status: next.status, ok: next.status < 300, json: async () => next.body };
+  };
+  const finder = letras.createLyrics({ fetchImpl });
+  const now = { title: "Canción - Remastered", artist: "Uno, Dos", album: "Disco", durationMs: 200_400, uri: "spotify:track:a" };
+  assert.deepEqual(await finder.find(now), { status: "synced", lines: [{ at: 2000, text: "Letra" }] });
+  assert.deepEqual(
+    calls.map((call) => [call.url.pathname, Object.fromEntries(call.url.searchParams)]),
+    [
+      ["/api/get", { track_name: "Canción - Remastered", artist_name: "Uno", album_name: "Disco", duration: "200" }],
+      ["/api/search", { track_name: "Canción", artist_name: "Uno" }],
+    ],
+  );
+  assert.match(calls[0].client, /^ERA Musica/);
+  await finder.find(now);
+  assert.equal(calls.length, 2, "la segunda vez sale de la caché");
+  // Un error de red no rompe nada y se puede reintentar.
+  const broken = letras.createLyrics({ fetchImpl: async () => { throw new TypeError("offline"); } });
+  const original = console.warn;
+  console.warn = () => {};
+  try {
+    assert.deepEqual(await broken.find(now), { status: "error" });
+  } finally {
+    console.warn = original;
+  }
+  assert.deepEqual(await finder.find({}), { status: "missing" });
 });

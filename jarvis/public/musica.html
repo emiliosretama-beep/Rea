@@ -453,6 +453,149 @@
         color: var(--tenue);
         font-size: 15px;
       }
+      .letra-abrir {
+        justify-self: center;
+        margin-top: -4px;
+      }
+      .letra-abrir svg .relleno {
+        fill: currentColor;
+        stroke: none;
+      }
+      /* ---- La letra ---- */
+      /* Con la letra abierta la página se oculta: detrás queda solo el color
+         de la portada (el velo), sin fantasmas y sin desenfoque que gaste. */
+      body.con-letra {
+        overflow: hidden;
+      }
+      body.con-letra .wrap {
+        visibility: hidden;
+      }
+      body.con-letra .velo {
+        opacity: calc(var(--velo) + 0.18);
+      }
+      .letra {
+        position: fixed;
+        inset: 0;
+        z-index: 4;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        background: color-mix(in srgb, var(--fondo) 40%, transparent);
+      }
+      .letra-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: calc(12px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 12px
+          max(20px, env(safe-area-inset-left, 0px));
+      }
+      .letra-cancion {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .letra-cancion strong,
+      .letra-cancion span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .letra-cancion strong {
+        font: 600 17px/1.2 var(--f-display);
+      }
+      .letra-cancion span {
+        color: var(--tenue);
+        font-size: 14px;
+      }
+      .letra-cuerpo {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 28vh max(24px, env(safe-area-inset-right, 0px)) 38vh max(24px, env(safe-area-inset-left, 0px));
+        -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
+        mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
+      }
+      .lineas {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 4px;
+      }
+      .lineas button {
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        font: 600 clamp(24px, 6.4vw, 36px) / 1.22 var(--f-display);
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+        opacity: 0.32;
+        cursor: pointer;
+        touch-action: manipulation;
+        transform-origin: left center;
+        transition:
+          opacity 0.35s var(--ease),
+          transform 0.35s var(--ease);
+      }
+      .lineas .ya button {
+        opacity: 0.5;
+      }
+      .lineas .ahora button {
+        opacity: 1;
+        transform: scale(1.03);
+      }
+      .letra-texto {
+        max-width: 760px;
+        margin: 0 auto;
+        white-space: pre-line;
+        font: 500 clamp(21px, 5.4vw, 28px) / 1.5 var(--f-display);
+      }
+      .letra-nota {
+        max-width: 520px;
+        margin: 0 auto;
+        text-align: center;
+        color: var(--tenue);
+        font-size: 18px;
+        text-wrap: balance;
+      }
+      .letra-bottom {
+        display: grid;
+        gap: 6px;
+        padding: 8px max(20px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px))
+          max(20px, env(safe-area-inset-left, 0px));
+      }
+      .controles--mini {
+        gap: clamp(18px, 6vw, 30px);
+      }
+      .controles--mini .ctl {
+        width: 52px;
+        height: 52px;
+      }
+      .controles--mini .ctl--main {
+        width: 64px;
+        height: 64px;
+      }
+      .credito {
+        margin: 0;
+        text-align: center;
+        color: var(--tenue);
+        font-size: 12px;
+      }
+      .credito a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lineas button {
+          transition: none;
+        }
+        .lineas .ahora button {
+          transform: none;
+        }
+      }
       .toast {
         position: fixed;
         left: 50%;
@@ -576,14 +719,18 @@
               <button class="ctl" type="button" data-act="prev" aria-label="Canción anterior">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5.5v13" /><path class="relleno" d="M18.5 6.2v11.6L9.8 12z" /></svg>
               </button>
-              <button class="ctl ctl--main" id="toggle" type="button" data-act="play" aria-label="Seguir">
-                <svg viewBox="0 0 24 24" aria-hidden="true" id="iconPlay"><path class="relleno" d="M8 5.5v13l10.5-6.5z" /></svg>
-                <svg viewBox="0 0 24 24" aria-hidden="true" id="iconPause" hidden><path d="M8 5.5v13M16 5.5v13" /></svg>
+              <button class="ctl ctl--main js-toggle" id="toggle" type="button" data-act="play" aria-label="Seguir">
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path class="relleno" d="M8 5.5v13l10.5-6.5z" /></svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5.5v13M16 5.5v13" /></svg>
               </button>
               <button class="ctl" type="button" data-act="next" aria-label="Canción siguiente">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5.5v13" /><path class="relleno" d="M5.5 6.2v11.6l8.7-5.8z" /></svg>
               </button>
             </div>
+            <button class="btn letra-abrir" id="lyricsOpen" type="button" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 11.5h16M4 16.5h9" /><circle class="relleno" cx="18.5" cy="17.5" r="2" /></svg>
+              Letra
+            </button>
             <p class="aparato" id="device" hidden></p>
             <p class="aviso" id="message" role="status"></p>
             <section class="buscar" aria-labelledby="searchTitle">
@@ -602,6 +749,36 @@
         </section>
       </main>
     </div>
+    <!-- La letra: la línea que suena se ilumina; tocar una línea salta ahí. -->
+    <section class="letra" id="lyrics" hidden role="dialog" aria-modal="true" aria-labelledby="lyricsTitle">
+      <header class="letra-top">
+        <div class="letra-cancion">
+          <strong id="lyricsTitle"></strong>
+          <span id="lyricsArtist"></span>
+        </div>
+        <button class="btn" id="lyricsClose" type="button">Cerrar</button>
+      </header>
+      <div class="letra-cuerpo" id="lyricsBody">
+        <p class="letra-nota" id="lyricsNote">Buscando la letra…</p>
+        <ol class="lineas" id="lines" hidden></ol>
+        <div class="letra-texto" id="lyricsText" hidden></div>
+      </div>
+      <footer class="letra-bottom">
+        <div class="controles controles--mini">
+              <button class="ctl" type="button" data-act="prev" aria-label="Canción anterior">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5.5v13" /><path class="relleno" d="M18.5 6.2v11.6L9.8 12z" /></svg>
+              </button>
+              <button class="ctl ctl--main js-toggle" type="button" data-act="play" aria-label="Seguir">
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path class="relleno" d="M8 5.5v13l10.5-6.5z" /></svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5.5v13M16 5.5v13" /></svg>
+              </button>
+              <button class="ctl" type="button" data-act="next" aria-label="Canción siguiente">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5.5v13" /><path class="relleno" d="M5.5 6.2v11.6l8.7-5.8z" /></svg>
+              </button>
+        </div>
+        <p class="credito">Letra de <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, hecha por la comunidad.</p>
+      </footer>
+    </section>
     <div class="toast" id="toast" role="status" hidden></div>
     {{SCRIPT}}
   </body>

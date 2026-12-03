@@ -4,9 +4,18 @@
 // Claude no carga imágenes de fuera); por eso ERA enlaza aquí. Se publica en
 // GitHub Pages (scripts/build-musica.mjs → musica/index.html).
 
+import { createLyrics, lineAt } from "./letras.js";
 import { createSpotifyWeb, playTime } from "./spotify.js";
 
 const web = createSpotifyWeb();
+const lyrics = createLyrics();
+// La vista de la letra: qué canción enseña, sus líneas y si sigue sola.
+const letra = { open: false, key: null, lines: null, index: -2, timer: null, touched: 0, opener: null };
+const LYRICS_NOTES = {
+  missing: "No encontré la letra de esta canción. LRCLIB la hace la comunidad y no tiene todas.",
+  instrumental: "Esta canción es instrumental: no tiene letra.",
+  error: "No pude buscar la letra. Revisa tu internet y toca «Letra» otra vez.",
+};
 const byId = (id) => document.getElementById(id);
 const live = {
   now: null, // lo que suena (readPlayback) o null
@@ -71,13 +80,17 @@ function paint() {
   byId("device").textContent = now?.device ? `Sonando en ${now.device}` : "";
   byId("device").hidden = !now?.device;
 
+  // Los dos botones de pausa (el del reproductor y el de la letra).
   const playing = Boolean(now?.playing);
-  const toggle = byId("toggle");
-  toggle.dataset.act = playing ? "pause" : "play";
-  toggle.setAttribute("aria-label", playing ? "Pausar" : "Seguir");
-  // Un <svg> no tiene la propiedad «hidden»: se pone o quita el atributo.
-  byId("iconPlay").toggleAttribute("hidden", playing);
-  byId("iconPause").toggleAttribute("hidden", !playing);
+  for (const toggle of document.querySelectorAll(".js-toggle")) {
+    toggle.dataset.act = playing ? "pause" : "play";
+    toggle.setAttribute("aria-label", playing ? "Pausar" : "Seguir");
+    // Un <svg> no tiene la propiedad «hidden»: se pone o quita el atributo.
+    toggle.querySelector(".icon-play").toggleAttribute("hidden", playing);
+    toggle.querySelector(".icon-pause").toggleAttribute("hidden", !playing);
+  }
+  // Si cambió la canción con la letra abierta, se busca la nueva.
+  if (letra.open && (now?.uri ?? "") !== letra.key) loadLyrics();
 
   byId("progress").hidden = !now?.durationMs;
   if (now?.durationMs) {
@@ -188,6 +201,107 @@ async function playFound(uri) {
   }
 }
 
+// ---------- La letra ----------
+
+function lyricsNote(text) {
+  byId("lyricsNote").textContent = text;
+  byId("lyricsNote").hidden = false;
+  byId("lines").hidden = true;
+  byId("lyricsText").hidden = true;
+}
+
+async function loadLyrics() {
+  const now = live.now;
+  const key = now?.uri ?? "";
+  letra.key = key;
+  letra.lines = null;
+  letra.index = -2;
+  byId("lyricsTitle").textContent = now?.title || "No está sonando nada";
+  byId("lyricsArtist").textContent = now?.artist ?? "";
+  if (!now) return lyricsNote("Pon algo en Spotify y aquí sale la letra.");
+  lyricsNote("Buscando la letra…");
+  const found = await lyrics.find(now);
+  if (letra.key !== key || !letra.open) return; // cambió la canción o se cerró
+  if (found.status === "synced") {
+    letra.lines = found.lines;
+    byId("lines").replaceChildren(
+      ...found.lines.map((line) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.at = String(line.at);
+        button.textContent = line.text || "♪";
+        const row = document.createElement("li");
+        row.append(button);
+        return row;
+      }),
+    );
+    byId("lyricsNote").hidden = true;
+    byId("lines").hidden = false;
+    letra.touched = 0;
+    tickLyrics();
+  } else if (found.status === "plain") {
+    byId("lyricsText").textContent = found.text;
+    byId("lyricsNote").hidden = true;
+    byId("lyricsText").hidden = false;
+    byId("lyricsBody").scrollTo(0, 0);
+  } else lyricsNote(LYRICS_NOTES[found.status] ?? LYRICS_NOTES.missing);
+}
+
+// Ilumina la línea que suena y la deja al centro, salvo que Emilio esté
+// recorriendo la letra con el dedo (unos segundos sin seguir sola).
+function tickLyrics() {
+  if (!letra.open || !letra.lines) return;
+  const index = lineAt(letra.lines, elapsed());
+  if (index === letra.index) return;
+  letra.index = index;
+  const rows = byId("lines").children;
+  for (let i = 0; i < rows.length; i++) {
+    rows[i].classList.toggle("ahora", i === index);
+    rows[i].classList.toggle("ya", i < index);
+  }
+  if (index >= 0 && Date.now() - letra.touched > 4000) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rows[index].scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  }
+}
+
+function openLyrics() {
+  letra.open = true;
+  letra.opener = document.activeElement;
+  byId("lyrics").hidden = false;
+  document.body.classList.add("con-letra");
+  loadLyrics();
+  byId("lyricsClose").focus();
+  clearInterval(letra.timer);
+  letra.timer = setInterval(tickLyrics, 250);
+}
+
+function closeLyrics() {
+  if (!letra.open) return;
+  letra.open = false;
+  clearInterval(letra.timer);
+  byId("lyrics").hidden = true;
+  document.body.classList.remove("con-letra");
+  letra.opener?.focus?.();
+}
+
+// Tocar una línea: la canción salta a ese momento.
+async function seekTo(at) {
+  try {
+    await web.seek(at);
+    if (live.now) {
+      live.now = { ...live.now, progressMs: at };
+      live.at = Date.now();
+    }
+    letra.touched = 0;
+    letra.index = -2;
+    tickLyrics();
+  } catch (error) {
+    console.warn("[ERA Música]", error);
+    toast(error.message);
+  }
+}
+
 function bind() {
   byId("setupForm").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -215,9 +329,21 @@ function bind() {
   };
   byId("changeId").addEventListener("click", forget);
   byId("forget").addEventListener("click", forget);
-  document.querySelector(".controles").addEventListener("click", (event) => {
-    const action = event.target.closest("[data-act]")?.dataset.act;
+  document.addEventListener("click", (event) => {
+    const action = event.target.closest(".controles [data-act]")?.dataset.act;
     if (action) control(action);
+  });
+  byId("lyricsOpen").addEventListener("click", openLyrics);
+  byId("lyricsClose").addEventListener("click", closeLyrics);
+  byId("lines").addEventListener("click", (event) => {
+    const at = event.target.closest("[data-at]")?.dataset.at;
+    if (at !== undefined) seekTo(Number(at));
+  });
+  // Si Emilio recorre la letra con el dedo, deja de seguir sola un rato.
+  for (const type of ["touchmove", "wheel"])
+    byId("lyricsBody").addEventListener(type, () => (letra.touched = Date.now()), { passive: true });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && letra.open) closeLyrics();
   });
   byId("searchForm").addEventListener("submit", search);
   byId("results").addEventListener("click", (event) => {
