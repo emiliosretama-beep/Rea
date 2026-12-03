@@ -48,8 +48,9 @@ Después: fase B (notas a mano y pendientes por proyecto).
   el iPad: «no pasa nada»). Se cambió a **ERA Música**, página propia en
   GitHub Pages (repo público, gratis, sin la API de Claude) con la API de
   Spotify: portada, ⏮ ⏯ ⏭, avance, buscar y poner. ERA DEV la abre con el
-  botón «Pausa, saltos y portada». Rama `gh-pages` creada; ❓ falta que Emilio
-  active Pages (esta sesión no tiene permiso para cambiar la configuración).
+  botón «Pausa, saltos y portada». Rama `gh-pages`; Emilio activó Pages.
+  Dirección: https://emiliosretama-beep.github.io/Rea/musica/ (con «Rea» en
+  mayúscula: la primera versión usó /rea/ y daba 404).
 - 2026-12-03: música en ERA (pedido de Emilio: cambiar canciones, pausar y
   ver la portada). Emilio eligió los tres caminos y tiene Spotify Premium.
   - El conector de Spotify de claude.ai NO tiene pausa/siguiente ni da

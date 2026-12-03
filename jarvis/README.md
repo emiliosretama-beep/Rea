@@ -240,7 +240,7 @@ El mosaico de Spotify del Panel funciona distinto según dónde se abra ERA
     Pausa», «ERA Siguiente», «ERA Anterior») sí sirven con Siri.
 - **ERA Música** (`public/musica.html` + `public/musica.js`, se arma con
   `npm run build:musica` en `musica/`): página propia en GitHub Pages,
-  <https://emiliosretama-beep.github.io/rea/musica/>, con la API de Spotify
+  <https://emiliosretama-beep.github.io/Rea/musica/>, con la API de Spotify
   directo desde el navegador: portada (también tiñe el fondo), avance, ⏮ ⏯ ⏭,
   buscar y poner. Se puede agregar a la pantalla de inicio (ícono
   `musica/icon-180.png`). No usa la API de Claude: es gratis.
@@ -250,7 +250,7 @@ El mosaico de Spotify del Panel funciona distinto según dónde se abra ERA
     modo de desarrollo a 5 usuarios.
   - Preparar (una vez): en <https://developer.spotify.com/dashboard>, «Create
     app», marcar «Web API» y en «Redirect URIs» pegar
-    `https://emiliosretama-beep.github.io/rea/musica/`; copiar el Client ID y
+    `https://emiliosretama-beep.github.io/Rea/musica/`; copiar el Client ID y
     pegarlo en la página.
   - Publicar cambios: `npm run build:musica`, copiar `musica/index.html` (y el
     ícono) a la rama `gh-pages`, carpeta `musica/`, y subirla. Pages se activa

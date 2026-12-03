@@ -12,8 +12,9 @@
 
 // Dentro de Claude no se puede pausar ni saltar (y los enlaces a Atajos no
 // abren desde la app de Claude): el mosaico manda a esta página, publicada en
-// GitHub Pages (scripts/build-musica.mjs).
-export const MUSIC_PAGE = "https://emiliosretama-beep.github.io/rea/musica/";
+// GitHub Pages (scripts/build-musica.mjs). Ojo: el repositorio es «Rea» con R
+// mayúscula y en Pages la dirección distingue mayúsculas (/rea/ da 404).
+export const MUSIC_PAGE = "https://emiliosretama-beep.github.io/Rea/musica/";
 
 // ---------- Búsqueda con el conector ----------
 

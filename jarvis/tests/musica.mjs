@@ -19,10 +19,10 @@ const root = fileURLToPath(new URL("../musica/", import.meta.url));
 const shots = process.env.JARVIS_SHOTS ?? fileURLToPath(new URL("./.shots/", import.meta.url));
 await mkdir(shots, { recursive: true });
 
-// Como en GitHub Pages: la página vive en /rea/musica/.
+// Como en GitHub Pages: la página vive en /Rea/musica/ (con R mayúscula, como el repositorio).
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, "http://x").pathname;
-  const file = path === "/rea/musica/" ? "index.html" : path === "/rea/musica/icon-180.png" ? "icon-180.png" : "";
+  const file = path === "/Rea/musica/" ? "index.html" : path === "/Rea/musica/icon-180.png" ? "icon-180.png" : "";
   if (!file) {
     response.writeHead(404).end();
     return;
@@ -31,7 +31,7 @@ const server = createServer(async (request, response) => {
   response.end(await readFile(join(root, file)));
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const PAGE = `http://127.0.0.1:${server.address().port}/rea/musica/`;
+const PAGE = `http://127.0.0.1:${server.address().port}/Rea/musica/`;
 
 const browser = await chromium.launch();
 const results = [];

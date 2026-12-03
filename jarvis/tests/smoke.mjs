@@ -831,7 +831,7 @@ await scenario("panel-390", { ...PHONE, fake: { mcp: PANEL_MCP } }, async (page,
   // Pausa, saltos y portada: dentro de Claude no se puede; abre ERA Música.
   assert.deepEqual(
     await page.$eval(`${PANEL} .tile--music a.music-full`, (link) => [link.getAttribute("href"), link.target, link.textContent]),
-    ["https://emiliosretama-beep.github.io/rea/musica/", "_blank", "Pausa, saltos y portada"],
+    ["https://emiliosretama-beep.github.io/Rea/musica/", "_blank", "Pausa, saltos y portada"],
   );
   assert.equal(await count(page, `${PANEL} .tile--music .music-cover--empty svg`), 1, "sin portada: la nota");
   assert.match(await text(page, `${PANEL} .tile--music .live-foot`), /Oye Siri, ERA Pausa/);

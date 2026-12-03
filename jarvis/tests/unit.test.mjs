@@ -1539,7 +1539,7 @@ test("backend: las fotos viajan en options.images y se avisa si se rechazan", as
 // ---------- Spotify (spotify.js) ----------
 
 test("spotify: ERA Música vive en GitHub Pages (la dirección que va en Spotify)", () => {
-  assert.equal(spotify.MUSIC_PAGE, "https://emiliosretama-beep.github.io/rea/musica/");
+  assert.equal(spotify.MUSIC_PAGE, "https://emiliosretama-beep.github.io/Rea/musica/");
   assert.equal(spotify.redirectUriFor(new URL(spotify.MUSIC_PAGE)), spotify.MUSIC_PAGE);
 });
 
