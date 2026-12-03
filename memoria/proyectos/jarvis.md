@@ -44,6 +44,15 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: tema claro (pedido de Emilio) en DEV versión 11.
+  - Fondo blanco con luz de amanecer en las esquinas; tinta azul noche (el
+    azul de la marca); vidrio blanco.
+  - Colores más vivos: mosaicos con el icono en blanco sobre su color y una
+    etiqueta de color por instrumento.
+  - Contraste medido: todos los textos ≥ 4.5:1. El texto sobre naranja va
+    en azul noche porque el blanco da 3.6:1.
+  - ❓ Propuesto, sin decidir: un modo oscuro automático de noche para el
+    escritorio.
 - 2026-12-03: Liquid Glass en DEV (versión 10), pedido por Emilio.
   - Como en iOS 26, el contenido ocupa toda la pantalla y pasa por debajo
     del encabezado y del dock, que son vidrio con desenfoque.

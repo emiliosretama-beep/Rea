@@ -22,15 +22,17 @@ export const DESK_KINDS = {
   ask: { label: "Preguntar a ERA" },
 };
 
-// Paleta cerrada para que nada desentone con el HUD.
+// Paleta cerrada y viva (tema claro): cada color lleva el icono en blanco
+// encima, así que todos son lo bastante intensos para eso. Las claves no
+// cambian: son las que guarda la base.
 export const DESK_COLORS = {
   era: { label: "Naranja ERA", hex: "#f04e23" },
-  amanecer: { label: "Amanecer", hex: "#ffb089" },
-  azul: { label: "Azul", hex: "#5b84ff" },
-  violeta: { label: "Violeta", hex: "#a184ff" },
-  verde: { label: "Verde", hex: "#4cc98a" },
-  ambar: { label: "Ámbar", hex: "#f5b850" },
-  gris: { label: "Gris", hex: "#8a93bd" },
+  amanecer: { label: "Amanecer", hex: "#ff7a2f" },
+  azul: { label: "Azul", hex: "#2f6bff" },
+  violeta: { label: "Violeta", hex: "#7c4dff" },
+  verde: { label: "Verde", hex: "#12a867" },
+  ambar: { label: "Ámbar", hex: "#f08c00" },
+  gris: { label: "Gris", hex: "#5b6488" },
 };
 
 // Nombres de iconos de ui.js que se pueden elegir.

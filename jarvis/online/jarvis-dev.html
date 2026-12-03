@@ -7,23 +7,28 @@
 /* Layout: una sola pantalla tipo instrumento de cabina. Columna de chat con el
    núcleo (el sol de ERA) como único protagonista; Tareas y Memoria van en una
    hoja sobre el chat (teléfono) o en una columna fija a la derecha (≥ 960 px).
-   Tema oscuro único a propósito: es un HUD. */
+   Tema claro (pedido de Emilio, 2026-12-03): fondo blanco, tinta azul noche
+   (el azul de la marca) y colores vivos. Los nombres de las variables se
+   quedaron de la versión oscura (--noche es el fondo, ahora blanco). */
 :root {
-  --noche: #080b1f; /* fondo (60 %) */
-  --panel: #12183a; /* burbujas, campos, hojas (30 %) */
-  --panel-alto: #1a2250;
-  --linea: #2b3570; /* trazos del HUD */
-  --texto: #eef0fa;
-  --tenue: #9aa3cc;
+  --noche: #ffffff; /* fondo blanco (60 %) */
+  --panel: #f2f4fa; /* campos, bloques de código, hojas (30 %) */
+  --panel-alto: #e6eaf5;
+  --linea: #d6dcec; /* trazos del HUD */
+  --texto: #0e1430; /* tinta: el azul noche de la marca */
+  --tenue: #5b6488; /* 6:1 sobre blanco */
   --era: #f04e23; /* naranja ERA: solo lo que está vivo (10 %) */
-  --amanecer: #ffb089; /* luz del núcleo, del degradado del logo */
-  --sobre-era: #080b1f; /* texto sobre naranja: blanco no da contraste */
-  --mal: #ff8a8a;
-  --bien: #6fdc9b; /* estado de proyecto: publicado, activo, estable */
-  --aviso: #f5b850; /* estado de proyecto: en desarrollo */
-  --placa: #ffffff; /* fondo del logo oficial de ERA: su R azul no se ve sobre la noche */
-  --brillo: rgba(240, 78, 35, 0.46);
-  --sombra: rgba(0, 0, 0, 0.45);
+  --amanecer: #ff9a5c; /* luz del sol (degradado del logo): nunca en texto */
+  --acento-tinta: #c2410c; /* naranja para texto chico: 5.2:1 sobre blanco */
+  --azul-vivo: #2563eb; /* acentos de lectura: 5.2:1 */
+  --violeta-vivo: #6d3df5;
+  --sobre-era: #0e1430; /* texto sobre naranja: el blanco no da contraste */
+  --mal: #d92d20;
+  --bien: #0a7d45; /* estado de proyecto: publicado, activo, estable (5.3:1) */
+  --aviso: #b45309; /* estado de proyecto: en desarrollo */
+  --placa: #ffffff; /* fondo del logo oficial de ERA */
+  --brillo: rgba(255, 110, 50, 0.45);
+  --sombra: rgba(20, 30, 80, 0.18);
   --f-display: "Chakra Petch", "Trebuchet MS", "Segoe UI", sans-serif;
   --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -37,28 +42,31 @@
      dirección (la luz viene de arriba), nunca halos. */
   /* Liquid Glass: vidrio translúcido. El filo de luz es más fuerte arriba
      (donde pega el sol) y un brillo suave baja por la cara del vidrio. */
-  --cristal: rgba(36, 44, 96, 0.36);
-  --cristal-alto: rgba(56, 66, 130, 0.5);
-  --borde: rgba(255, 255, 255, 0.13);
-  --luz-borde: inset 0 1px 0.5px rgba(255, 255, 255, 0.34), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.1);
-  --brillo-vidrio: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0) 72%);
+  --cristal: rgba(255, 255, 255, 0.56);
+  --cristal-alto: rgba(255, 255, 255, 0.82);
+  --borde: rgba(14, 20, 48, 0.09);
+  --luz-borde: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(14, 20, 48, 0.05);
+  --brillo-vidrio: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0) 76%);
   --vidrio: var(--brillo-vidrio), var(--cristal);
   --vidrio-alto: var(--brillo-vidrio), var(--cristal-alto);
   /* Desenfoque solo en lo que flota fijo (encabezado, dock, hojas, avisos). */
-  --vidrio-filtro: blur(20px) saturate(185%);
+  --vidrio-filtro: blur(20px) saturate(190%);
   /* Rebote al soltar: el vidrio se siente líquido. */
   --ease-liquido: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --sombra-1: 0 1px 2px rgba(3, 5, 18, 0.45), 0 12px 28px -16px rgba(3, 5, 18, 0.9);
-  --sombra-2: 0 2px 6px rgba(3, 5, 18, 0.5), 0 28px 56px -24px rgba(3, 5, 18, 1);
+  --sombra-1: 0 1px 2px rgba(20, 30, 80, 0.06), 0 10px 26px -14px rgba(20, 30, 80, 0.28);
+  --sombra-2: 0 2px 6px rgba(20, 30, 80, 0.07), 0 24px 48px -22px rgba(20, 30, 80, 0.36);
   /* Botón naranja: filo de luz arriba y su sombra (su mismo tono, oscurecido)
      cae hacia abajo. Nada de halo alrededor. */
-  --luz-era: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 16px -10px rgba(110, 28, 8, 0.85);
-  /* La escena: horizonte cálido abajo (el amanecer) y cielo azul arriba. */
+  --luz-era: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 18px -10px rgba(200, 60, 20, 0.55);
+  /* La escena: blanco, con la luz del amanecer en las esquinas de abajo
+     (naranja y ámbar, los del sol) y cielo azul arriba. Dan color vivo al
+     vidrio sin dejar de ser un fondo blanco. */
   --atmosfera:
-    radial-gradient(130% 55% at 50% 118%, rgba(240, 78, 35, 0.13), transparent 62%),
-    radial-gradient(110% 55% at 50% -12%, rgba(91, 120, 255, 0.1), transparent 60%),
+    radial-gradient(70% 42% at 92% 104%, rgba(255, 106, 51, 0.26), transparent 70%),
+    radial-gradient(60% 38% at 0% 100%, rgba(255, 184, 77, 0.24), transparent 70%),
+    radial-gradient(75% 40% at 100% -6%, rgba(47, 107, 255, 0.14), transparent 70%),
     var(--noche);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 *,
@@ -75,7 +83,7 @@ html {
   accent-color: var(--era);
 }
 ::selection {
-  background: rgba(240, 78, 35, 0.38);
+  background: rgba(240, 78, 35, 0.22);
   color: var(--texto);
 }
 @supports (height: 100dvh) {
@@ -105,7 +113,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible {
-  outline: 2px solid var(--amanecer);
+  outline: 2px solid var(--era);
   outline-offset: 2px;
 }
 .sr-only {
@@ -231,7 +239,7 @@ button {
   padding: 0;
 }
 .tool-count {
-  color: var(--amanecer);
+  color: var(--acento-tinta);
   font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) {
@@ -386,8 +394,8 @@ button {
   z-index: -1;
   background: radial-gradient(
     ellipse 46% 38% at 50% 36%,
-    rgba(255, 140, 90, 0.16),
-    rgba(240, 78, 35, 0.05) 45%,
+    rgba(255, 128, 64, 0.24),
+    rgba(255, 154, 92, 0.08) 45%,
     transparent 72%
   );
   pointer-events: none;
@@ -546,7 +554,7 @@ button {
   opacity: 0.7;
 }
 .sun-top {
-  stop-color: var(--amanecer);
+  stop-color: var(--acento-tinta);
 }
 .sun-bottom {
   stop-color: var(--era);
@@ -788,7 +796,7 @@ button {
   font-weight: 600;
 }
 .md a {
-  color: var(--amanecer);
+  color: var(--acento-tinta);
   text-underline-offset: 2px;
 }
 .md code {
@@ -942,7 +950,7 @@ button {
   color: var(--texto);
 }
 .msg-tools button[aria-pressed="true"] {
-  color: var(--amanecer);
+  color: var(--acento-tinta);
 }
 
 /* ---------- Caja de texto ---------- */
@@ -963,7 +971,7 @@ button {
   transition: border-color 0.2s var(--ease-out);
 }
 .composer:focus-within {
-  border-color: rgba(255, 176, 137, 0.45);
+  border-color: rgba(240, 78, 35, 0.45);
 }
 /* Modo voz: qué hacer para hablarle, encima de la caja. */
 .voice-hint {
@@ -974,7 +982,7 @@ button {
   padding: 2px 4px 0 12px;
   font-size: 13px;
   line-height: 1.35;
-  color: var(--amanecer);
+  color: var(--acento-tinta);
 }
 .voice-hint p {
   flex: 1;
@@ -1014,7 +1022,7 @@ button {
 }
 .add input:focus-visible {
   outline: none;
-  border-color: var(--amanecer);
+  border-color: var(--acento-tinta);
 }
 .round {
   flex: none;
@@ -1024,7 +1032,7 @@ button {
   place-items: center;
   border: 1px solid var(--borde);
   border-radius: 50%;
-  background: rgba(196, 206, 255, 0.06);
+  background: rgba(14, 20, 48, 0.04);
   transition:
     transform 0.15s var(--ease-out),
     opacity 0.15s;
@@ -1087,7 +1095,7 @@ button {
   box-shadow: none;
 }
 .round--mic[aria-pressed="true"] {
-  border-color: var(--amanecer);
+  border-color: var(--acento-tinta);
   background: var(--amanecer);
   color: var(--sobre-era);
 }
@@ -1345,7 +1353,7 @@ label.row-main {
   font: 600 11px/1 var(--f-display);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--amanecer);
+  color: var(--acento-tinta);
 }
 .focus-name {
   font: 600 20px/1.2 var(--f-display);
@@ -1699,15 +1707,22 @@ label.row-main {
 .instrument:active {
   transform: scale(0.97);
 }
-/* El foco del día es lo único con el filo naranja: es lo que toca hacer. */
+/* El foco del día es lo único con el filo naranja: es lo que toca hacer.
+   Cada instrumento tiene su color en la etiqueta. */
 .instrument--foco {
   border-color: rgba(240, 78, 35, 0.45);
+}
+.instrument--agenda .instrument-label {
+  color: var(--azul-vivo);
+}
+.instrument--avisos .instrument-label {
+  color: var(--violeta-vivo);
 }
 .instrument-label {
   font: 600 11px/1 var(--f-display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--amanecer);
+  color: var(--acento-tinta);
 }
 .instrument-value {
   max-width: 100%;
@@ -1811,7 +1826,7 @@ label.row-main {
   margin-left: auto;
 }
 #deskAwake.is-on {
-  color: var(--amanecer);
+  color: var(--acento-tinta);
   border-color: color-mix(in srgb, var(--amanecer) 55%, var(--linea));
 }
 #deskEdit[aria-pressed="true"] {
@@ -2012,8 +2027,10 @@ label.row-main {
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--tile) 20%, transparent);
-  color: var(--tile);
+  /* Pastilla de color sólido con el icono en blanco, como un ícono de app. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 60%), var(--tile);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px -8px var(--tile);
+  color: #ffffff;
 }
 .tile-icon .icon {
   width: 24px;
@@ -2032,7 +2049,7 @@ label.row-main {
   font: 600 11px/1 var(--f-display);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--amanecer);
+  color: var(--acento-tinta);
 }
 /* Reloj: cifras grandes de ancho fijo, legibles a 2 metros. */
 .tile--clock {
@@ -2084,10 +2101,11 @@ label.row-main {
   stroke-width: 7;
 }
 .pomo-track {
-  stroke: var(--linea);
+  stroke: #eef1f8;
 }
+/* Quieto: naranja suave (no un aro gris pesado sobre blanco); corriendo, ERA. */
 .pomo-arc {
-  stroke: var(--tenue);
+  stroke: color-mix(in srgb, var(--era) 42%, #ffffff);
   stroke-linecap: round;
   transition: stroke-dashoffset 0.9s linear;
 }
@@ -2115,7 +2133,7 @@ label.row-main {
   color: var(--tenue);
 }
 .is-done .pomo-phase {
-  color: var(--amanecer);
+  color: var(--acento-tinta);
 }
 .pomo-left {
   font: 600 clamp(36px, 11vw, 56px) / 1 var(--f-display);
@@ -2234,7 +2252,7 @@ label.row-main {
 }
 .cal-day.is-today {
   border-color: var(--era);
-  color: var(--amanecer);
+  color: var(--acento-tinta);
   font-weight: 700;
 }
 .cal-day[aria-pressed="true"] {
@@ -2259,7 +2277,7 @@ label.row-main {
   margin: 4px 0 0;
   font: 600 13px/1.3 var(--f-display);
   letter-spacing: 0.04em;
-  color: var(--amanecer);
+  color: var(--acento-tinta);
 }
 .cal-events {
   margin: 0;
@@ -2287,7 +2305,7 @@ label.row-main {
   flex: none;
   font: 600 13px/1 var(--f-display);
   font-variant-numeric: tabular-nums;
-  color: var(--amanecer);
+  color: var(--acento-tinta);
 }
 .cal-text {
   flex: 1;
@@ -2348,7 +2366,7 @@ label.row-main {
   appearance: none;
   display: block;
   max-width: 100%;
-  color-scheme: dark;
+  color-scheme: light;
 }
 .cal-add input[type="time"]::-webkit-date-and-time-value {
   text-align: left;
@@ -2594,7 +2612,7 @@ label.row-main {
   border-top: 1px solid var(--linea);
   border-radius: 22px 22px 0 0;
   background: var(--panel);
-  box-shadow: 0 -24px 60px -24px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 -24px 60px -24px rgba(20, 30, 80, 0.3);
 }
 .desk-sheet[hidden] {
   display: none;
@@ -2676,7 +2694,7 @@ label.row-main {
   box-shadow: 0 0 0 2px var(--era);
 }
 .pick:has(input:focus-visible) {
-  outline: 2px solid var(--amanecer);
+  outline: 2px solid var(--era);
   outline-offset: 2px;
 }
 .swatch {
@@ -2768,7 +2786,7 @@ label.row-main {
 }
 .gate-card input:focus-visible {
   outline: none;
-  border-color: var(--amanecer);
+  border-color: var(--acento-tinta);
 }
 .gate-card .gate-error {
   min-height: 1.4em;
@@ -2895,12 +2913,12 @@ label.row-main {
 [data-view="chat"] .shell::before {
   grid-row: 1 / 4;
   margin-bottom: -18px;
-  background: linear-gradient(rgba(8, 11, 31, 0.95), rgba(8, 11, 31, 0.78) 55%, rgba(8, 11, 31, 0));
+  background: linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.75) 55%, rgba(255, 255, 255, 0));
 }
 [data-view="chat"] .shell::after {
   grid-row: 5;
   margin-top: -22px;
-  background: linear-gradient(rgba(8, 11, 31, 0), rgba(8, 11, 31, 0.75) 45%, rgba(8, 11, 31, 0.92));
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.92));
 }
 /* El vidrio que flota fijo desenfoca y satura lo que tiene detrás. */
 .tool,
@@ -2920,13 +2938,13 @@ label.row-main {
 }
 .toast {
   border-color: var(--borde);
-  background: var(--brillo-vidrio), rgba(40, 50, 108, 0.62);
+  background: var(--brillo-vidrio), rgba(255, 255, 255, 0.82);
   box-shadow: var(--luz-borde), var(--sombra-2);
 }
 /* Tareas, Memoria, Mando y Voz: una lámina de vidrio oscuro sobre la
    conversación (se adivina detrás, no estorba la lectura). */
 .side {
-  background: rgba(8, 11, 31, 0.74);
+  background: rgba(255, 255, 255, 0.72);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   backdrop-filter: blur(28px) saturate(160%);
 }
@@ -2935,12 +2953,12 @@ label.row-main {
 .tile {
   background:
     var(--brillo-vidrio),
-    linear-gradient(165deg, color-mix(in srgb, var(--tile) 24%, transparent), rgba(36, 44, 96, 0.3) 72%);
-  border-color: color-mix(in srgb, var(--tile) 26%, rgba(255, 255, 255, 0.12));
+    linear-gradient(165deg, color-mix(in srgb, var(--tile) 18%, transparent), rgba(255, 255, 255, 0.55) 72%);
+  border-color: color-mix(in srgb, var(--tile) 28%, rgba(14, 20, 48, 0.08));
 }
 .proj,
 .focus-card {
-  background: var(--brillo-vidrio), rgba(30, 38, 86, 0.55);
+  background: var(--brillo-vidrio), rgba(255, 255, 255, 0.7);
 }
 /* El naranja también es vidrio: teñido, con su filo de luz. */
 .mode[aria-pressed="true"],
@@ -2969,8 +2987,8 @@ label.row-main {
 /* Quien pide menos transparencia (Accesibilidad de iOS): vidrio opaco. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --cristal: rgba(24, 31, 72, 0.97);
-    --cristal-alto: rgba(36, 45, 100, 0.98);
+    --cristal: rgba(255, 255, 255, 0.97);
+    --cristal-alto: rgba(246, 247, 252, 0.98);
   }
   .tool,
   .modes,
@@ -2989,7 +3007,7 @@ label.row-main {
 /* Navegadores sin desenfoque: más opaco para que se lea igual. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --cristal: rgba(28, 36, 82, 0.9);
+    --cristal: rgba(255, 255, 255, 0.92);
   }
   .side {
     background: var(--noche);
@@ -3077,12 +3095,12 @@ label.row-main {
                 <span class="instrument-value" id="focusLineText"></span>
                 <span class="instrument-sub" id="focusLineNext"></span>
               </button>
-              <button type="button" class="instrument" id="agendaLine">
+              <button type="button" class="instrument instrument--agenda" id="agendaLine">
                 <span class="instrument-label">Agenda</span>
                 <span class="instrument-value" id="agendaValue"></span>
                 <span class="instrument-sub" id="agendaSub"></span>
               </button>
-              <button type="button" class="instrument" id="avisosLine">
+              <button type="button" class="instrument instrument--avisos" id="avisosLine">
                 <span class="instrument-label">Claude Code</span>
                 <span class="instrument-value" id="avisosValue"></span>
                 <span class="instrument-sub" id="avisosSub"></span>
@@ -3890,15 +3908,17 @@ const DESK_KINDS = {
   ask: { label: "Preguntar a ERA" },
 };
 
-// Paleta cerrada para que nada desentone con el HUD.
+// Paleta cerrada y viva (tema claro): cada color lleva el icono en blanco
+// encima, así que todos son lo bastante intensos para eso. Las claves no
+// cambian: son las que guarda la base.
 const DESK_COLORS = {
   era: { label: "Naranja ERA", hex: "#f04e23" },
-  amanecer: { label: "Amanecer", hex: "#ffb089" },
-  azul: { label: "Azul", hex: "#5b84ff" },
-  violeta: { label: "Violeta", hex: "#a184ff" },
-  verde: { label: "Verde", hex: "#4cc98a" },
-  ambar: { label: "Ámbar", hex: "#f5b850" },
-  gris: { label: "Gris", hex: "#8a93bd" },
+  amanecer: { label: "Amanecer", hex: "#ff7a2f" },
+  azul: { label: "Azul", hex: "#2f6bff" },
+  violeta: { label: "Violeta", hex: "#7c4dff" },
+  verde: { label: "Verde", hex: "#12a867" },
+  ambar: { label: "Ámbar", hex: "#f08c00" },
+  gris: { label: "Gris", hex: "#5b6488" },
 };
 
 // Nombres de iconos de ui.js que se pueden elegir.
