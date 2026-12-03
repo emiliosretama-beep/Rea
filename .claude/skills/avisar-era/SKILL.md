@@ -30,7 +30,7 @@ cuando Emilio está conversando contigo en ese momento sobre algo rápido.
 Herramienta `ArtifactData` (si aparece como diferida, cárgala con ToolSearch):
 
 - `action`: `"set"`
-- `url`: `https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9` (ERA DEV, ver «URL» abajo)
+- `url`: `https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor` (ERA definitiva, ver «URL» abajo)
 - `collection`: `"data/users/me/jarvis/avisos"`
 - `doc_id`: único, solo letras, números y guiones; por ejemplo
   `01XUDEkb9eNBMQtj1F9Mmyyf-20261203T1340` (id de la sesión sin `session_` +
@@ -69,8 +69,8 @@ Herramienta `ArtifactData` (si aparece como diferida, cárgala con ToolSearch):
 
 ## URL
 
-Mientras la página Panel solo esté en ERA DEV, los avisos van a DEV. Cuando
-Emilio pase el Panel a la definitiva
-(`https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP`), cambia la URL de esta
-skill (y de `memoria/proyectos/jarvis.md`). Cada artifact tiene su propia base:
-un aviso escrito en DEV no aparece en la definitiva.
+Desde el 2026-12-03 el Panel está en la ERA definitiva
+(`https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor`), así que los avisos van
+ahí. Cada artifact tiene su propia base: un aviso escrito en ERA DEV
+(`https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9`) no aparece en la
+definitiva. Usa DEV solo si Emilio pide probar algo de avisos ahí.

@@ -36,7 +36,7 @@ Paraguas: [[eragames]] agrupa los juegos.
 - Panel Centro de mando: <https://claude.ai/artifact/TopPoZ65n6zvPYW8LdCuBN> (código en `centro-de-mando/`)
 - itch.io de ERAGames: <https://eragames.itch.io> (sale del borrador de la web; ❓ confirmar)
 - ERA Factory: <https://claude.ai/artifact/BsRfL98pX2iei5NMYQH5km>
-- **ERA (tu asistente)**: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>
+- **ERA (tu asistente)**: <https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor>
 - ERA DEV (pruebas): <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>
 
 ## Pendientes generales

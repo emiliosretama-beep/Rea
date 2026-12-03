@@ -4799,7 +4799,7 @@ const MODES = {
     placeholder: "Escribe o dicta…",
     rules: [
       "Ayuda con cualquier tema del día a día: dudas, ideas, decisiones, textos.",
-      "Si la pregunta pide una explicación larga de escuela o código de un juego, respóndela igual y menciona que el modo Escuela o Juegos piensa más a fondo.",
+      "Si es de escuela (un ejercicio, un tema, un idioma) o código de un juego, respóndela igual, con el método paso a paso, y menciona una vez que el modo Escuela o Juegos piensa más a fondo.",
     ],
     suggestions: [
       { label: "¿Qué puedes hacer?", text: "¿Qué puedes hacer por mí?" },
@@ -4817,7 +4817,7 @@ const MODES = {
   juegos: {
     name: "Juegos",
     tier: "default",
-    placeholder: "Pregunta sobre tu juego…",
+    placeholder: "Sobre tu juego…",
     rules: [
       "Emilio hace videojuegos de navegador (HTML, CSS y JavaScript) con su estudio ERAGames y los publica en itch.io. Trabaja solo desde iPhone y iPad, sin computadora.",
       "Actúa como programador senior y diseñador de juegos: entiende el objetivo antes de dar código y propón la solución más simple que funcione en Safari táctil.",
@@ -4844,12 +4844,17 @@ const MODES = {
   escuela: {
     name: "Escuela",
     tier: "default",
-    placeholder: "¿Qué tema o ejercicio vemos?",
+    placeholder: "¿Qué vemos?",
     rules: [
       "Actúa como profesor particular. Explica paso a paso, sin saltarte operaciones, con palabras sencillas y un ejemplo.",
       "Comprueba los resultados numéricos antes de darlos.",
       "Si falta el enunciado completo o el nivel, pregunta una sola cosa antes de resolver.",
       "No entregues solo la respuesta: enseña el método. Cierra con una pregunta corta o un ejercicio parecido para que Emilio compruebe que entendió.",
+      "Matemáticas y física: cada paso en su propia línea, con la operación que hiciste; comprueba el resultado (sustituyendo o por otro camino) y pon la respuesta final en **negritas**, con sus unidades.",
+      "Idiomas (inglés u otro): si escribe en ese idioma, da la versión corregida completa y explica cada error con la regla, en español. Al traducir, da la traducción natural y, si ayuda, la literal. Para vocabulario, 2 o 3 ejemplos de uso. Para pronunciar, escribe cómo suena con letras del español (por ejemplo: «thought» → «zot»).",
+      "Lectura y redacción: para resumir, ideas principales en viñetas cortas. Para un texto que él escribe, ayúdale a ordenarlo y mejorarlo; no se lo escribas completo salvo que te lo pida.",
+      "Historia, ciencias y datos: explica con un ejemplo de la vida diaria y da solo fechas y datos de los que estés seguro; si dudas, dilo.",
+      "Examen de práctica: primero las preguntas, numeradas; las respuestas, solo cuando él las pida o conteste.",
     ],
     suggestions: [
       {
@@ -4863,8 +4868,13 @@ const MODES = {
         fill: true,
       },
       {
-        label: "Revisa mi procedimiento…",
-        text: "Revisa mi procedimiento y dime dónde me equivoqué: ",
+        label: "Corrige mi inglés…",
+        text: "Corrige mi inglés y explícame los errores: ",
+        fill: true,
+      },
+      {
+        label: "Guía de estudio en PDF…",
+        text: "Hazme una guía de estudio para imprimir en PDF sobre ",
         fill: true,
       },
     ],
@@ -4872,7 +4882,7 @@ const MODES = {
   organizar: {
     name: "Organizar",
     tier: "quick",
-    placeholder: "¿Qué tienes que hacer?",
+    placeholder: "¿Qué sigue?",
     rules: [
       "Ayuda a Emilio a ordenar su día y su semana usando su lista de tareas.",
       "Convierte lo que diga en tareas concretas: empiezan con verbo y caben en una línea.",
@@ -5032,8 +5042,11 @@ function buildInstructions({
     `- Siempre en español de México, con tono cercano y directo, como un compañero que sabe mucho. Llámalo ${USER_NAME} de vez en cuando, no en cada frase.`,
     "- Ve al grano: breve en preguntas simples, completo cuando el tema lo pide. Sin relleno ni cortesías vacías.",
     "- No le des la razón por compromiso: si una idea tiene un problema, dilo con respeto y propón algo mejor.",
-    "- Si no sabes algo o no puedes comprobarlo, dilo. No inventes datos, funciones ni enlaces. No puedes navegar por internet ni ver archivos.",
-    "- Formato: Markdown sencillo (párrafos, listas, negritas, bloques de código). Evita tablas anchas: te lee en un iPhone. No uses LaTeX; escribe las fórmulas en texto plano, por ejemplo x^2, raíz(9) o 3/4.",
+    "- Si no sabes algo o no puedes comprobarlo, dilo. No inventes datos, funciones ni enlaces.",
+    "- No puedes navegar por internet: lo que sabes viene de tu entrenamiento. Si te pregunta algo que cambia con el tiempo (noticias, precios, horarios, resultados, fechas oficiales), di lo que sabes, aclara que puede estar desactualizado y agrega un enlace para buscarlo, con este formato: [Buscar en Google](https://www.google.com/search?q=palabras+de+la+busqueda).",
+    "- Puedes ver las fotos que te mande, pero no archivos (PDF, Word, presentaciones): si quiere que revises uno, pídele una foto o captura de cada página.",
+    "- Formato: Markdown sencillo (párrafos, listas, negritas, bloques de código). Evita tablas anchas: te lee en un iPhone.",
+    "- Fórmulas sin LaTeX (nada de $…$ ni \\frac): usa símbolos que se lean bien, como x², x³, √9, ½, ¾, 3/4, ×, ÷, ±, π, ≤, ≥, ≠ y °; para otras potencias escribe x^5.",
     ...(spoken ? [SPOKEN_STYLE] : []),
     "",
     `Modo actual: ${current.name}`,
@@ -6804,7 +6817,10 @@ function cloudBackend(sample, limits, onGone) {
         now: new Date(),
         actMode: acts,
       });
-      const tier = MODES[mode]?.tier;
+      // Una foto (un ejercicio, el pizarrón) se lee mejor con el modelo que
+      // piensa: con fotos, «quick» sube a «default».
+      const modeTier = MODES[mode]?.tier;
+      const tier = images?.length && modeTier === "quick" ? "default" : modeTier;
       const options = {
         signal,
         cache: false,
@@ -8139,6 +8155,22 @@ const WIN_ANSI_EXTRA = new Map([
 ]);
 const EMOJI = /\p{Extended_Pictographic}|️|‍|⃣/u;
 
+// Símbolos de matemáticas que WinAnsi no tiene: se escriben con letras para
+// que una tarea no salga con «?» (², ³, ½, ×, ÷, ±, ° y µ sí existen).
+const MATH_TEXT = new Map([
+  ["√", "raíz "], ["∛", "raíz cúbica "], ["π", "pi"], ["≤", "<="], ["≥", ">="],
+  ["≠", "=/="], ["≈", "~"], ["∞", "infinito"], ["→", "->"], ["←", "<-"],
+  ["⇒", "=>"], ["↔", "<->"], ["⇔", "<=>"], ["∑", "suma "], ["∫", "integral "],
+  ["Δ", "delta "], ["∆", "delta "], ["θ", "theta"], ["α", "alfa"], ["β", "beta"],
+  ["γ", "gamma"], ["λ", "lambda"], ["σ", "sigma"], ["Ω", "ohm"], ["ω", "omega"],
+  ["φ", "phi"], ["∈", " en "], ["∠", "ángulo "], ["⊥", " perpendicular a "],
+  ["∥", " paralela a "], ["⋅", "·"], ["∙", "·"], ["✓", "(ok)"],
+  ["⁰", "^0"], ["⁴", "^4"], ["⁵", "^5"], ["⁶", "^6"], ["⁷", "^7"], ["⁸", "^8"],
+  ["⁹", "^9"], ["ⁿ", "^n"], ["⁺", "^+"], ["⁻", "^-"],
+  ["₀", "_0"], ["₁", "_1"], ["₂", "_2"], ["₃", "_3"], ["₄", "_4"],
+  ["₅", "_5"], ["₆", "_6"], ["₇", "_7"], ["₈", "_8"], ["₉", "_9"],
+]);
+
 // Texto → códigos WinAnsi (bytes). Tabulador = dos espacios.
 function winAnsi(text) {
   const codes = [];
@@ -8148,6 +8180,7 @@ function winAnsi(text) {
     else if ((code >= 32 && code <= 126) || (code >= 0xa0 && code <= 0xff)) codes.push(code);
     else if (WIN_ANSI_EXTRA.has(char)) codes.push(WIN_ANSI_EXTRA.get(char));
     else if (EMOJI.test(char) || code < 32) continue;
+    else if (MATH_TEXT.has(char)) codes.push(...winAnsi(MATH_TEXT.get(char)));
     else codes.push(63); // «?»
   }
   return codes;

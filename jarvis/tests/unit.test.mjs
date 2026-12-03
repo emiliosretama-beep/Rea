@@ -1379,7 +1379,12 @@ test("pdf: el texto pasa a WinAnsi con acentos; lo que no cabe, «?»; emoji fue
   assert.deepEqual(pdf.winAnsi("¿Año?"), [0xbf, 0x41, 0xf1, 0x6f, 0x3f]);
   assert.deepEqual(pdf.winAnsi("“hola” — …"), [0x93, 104, 111, 108, 97, 0x94, 32, 0x97, 32, 0x85]);
   assert.deepEqual(pdf.winAnsi("ok 🚀"), [111, 107, 32]);
-  assert.deepEqual(pdf.winAnsi("π"), [63]);
+  assert.deepEqual(pdf.winAnsi("ж"), [63]);
+  // Matemáticas: lo que WinAnsi no tiene se escribe con letras.
+  const text = (value) => String.fromCharCode(...pdf.winAnsi(value));
+  assert.equal(text("√9 = 3"), "raíz 9 = 3");
+  assert.equal(text("2πr, x ≤ 5, a ≠ b, x⁴, H₂O"), "2pir, x <= 5, a =/= b, x^4, H_2O");
+  assert.deepEqual(pdf.winAnsi("²½×÷±°"), [0xb2, 0xbd, 0xd7, 0xf7, 0xb1, 0xb0], "estos sí existen");
   // Medidas de Helvetica: «M» = 833 milésimas.
   assert.equal(pdf.textWidth(pdf.winAnsi("M"), "regular", 10), 8.33);
 });
@@ -1534,6 +1539,25 @@ test("backend: las fotos viajan en options.images y se avisa si se rechazan", as
   const call = globalThis.__fakeCalls.sample.at(-1);
   assert.match(call.turns.at(-1).content, /resuelve esto/);
   assert.deepEqual([call.images, call.imageTypes], [1, ["image/png"]]);
+  // En General (modelo rápido) una foto sube al modelo que piensa; sin foto, no.
+  assert.equal(call.modelTier, "default");
+  await ask(backend, store, "hola").promise;
+  assert.equal(globalThis.__fakeCalls.sample.at(-1).modelTier, "quick");
+});
+
+test("instrucciones: tareas de escuela (mate, idiomas), buscar y archivos", () => {
+  const text = buildInstructions({ mode: "escuela", tasks: [], memories: [], now: NOW, actMode: "tools", persistent: true });
+  assert.match(text, /Matemáticas y física: cada paso en su propia línea/);
+  assert.match(text, /Idiomas \(inglés u otro\)/);
+  assert.match(text, /Examen de práctica: primero las preguntas/);
+  // Fórmulas legibles (sin LaTeX) y lo que no puede hacer, dicho con honestidad.
+  assert.match(text, /Fórmulas sin LaTeX \(nada de \$…\$ ni \\frac\)/);
+  assert.match(text, /\[Buscar en Google\]\(https:\/\/www\.google\.com\/search\?q=/);
+  assert.match(text, /no archivos \(PDF, Word, presentaciones\)/);
+  assert.deepEqual(
+    MODES.escuela.suggestions.map((item) => item.label),
+    ["Explícame un tema…", "Hazme un examen de práctica…", "Corrige mi inglés…", "Guía de estudio en PDF…"],
+  );
 });
 
 // ---------- Spotify (spotify.js) ----------

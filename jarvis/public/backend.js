@@ -527,7 +527,10 @@ function cloudBackend(sample, limits, onGone) {
         now: new Date(),
         actMode: acts,
       });
-      const tier = MODES[mode]?.tier;
+      // Una foto (un ejercicio, el pizarrón) se lee mejor con el modelo que
+      // piensa: con fotos, «quick» sube a «default».
+      const modeTier = MODES[mode]?.tier;
+      const tier = images?.length && modeTier === "quick" ? "default" : modeTier;
       const options = {
         signal,
         cache: false,

@@ -31,7 +31,7 @@ Worker de Cloudflare; ❓ por confirmar si está desplegada.
 Fase 2 (resumen matutino y conexión a OpenJarvis): no empezada.
 
 ## Links
-- Definitiva (ERA): <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>
+- Definitiva (ERA): <https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor>
 - DEV (ERA DEV): <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>
 - Código: carpeta `jarvis/` en la rama `claude/beautiful-ptolemy-whcwyl` (fusionada
   desde `jarvis-v1`). El Worker de Cloudflare sigue desplegando desde `jarvis-v1`.
@@ -44,6 +44,21 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: la ERA definitiva vieja (…/YXeo6agJJraQ6Ch1hwiiQP) apareció
+  borrada (no está en la lista de artifacts de Emilio; sus tareas y recuerdos
+  se perdieron con ella). Emilio eligió crear una nueva: …/4GyWYdNgpvJHMSHF59nhor,
+  ya con Panel, avisos, rediseño, fotos/PDF, música y Escuela mejorada. Sin
+  el conector de Claude Code en su manifiesto (ya no se usa). Los avisos de
+  Claude Code ahora van a la definitiva (skill avisar-era).
+- 2026-12-03: ERA para tareas (pedido de Emilio). Escuela con reglas de
+  matemáticas (pasos en líneas, comprobar, respuesta en negritas), idiomas
+  (corregir explicando, traducir, pronunciar con letras del español),
+  lectura, ciencias y exámenes de práctica. Fórmulas con símbolos legibles
+  (x², √9, π) y el PDF los escribe con letras si no caben. Buscar: ERA no
+  navega (límite de las páginas de Claude); en temas que cambian da lo que
+  sabe y un enlace de búsqueda de Google. Con fotos, el modo rápido sube al
+  modelo que piensa. Textos de ayuda de la caja acortados (cabían mal desde
+  el botón de foto).
 - 2026-12-03: se evaluó cambiar a Apple Music y se descartó. No hay conector
   de Apple Music en Claude; Apple no deja que una página controle la app
   Música; MusicKit JS cuesta $99 USD/año y reproduce dentro de la página.

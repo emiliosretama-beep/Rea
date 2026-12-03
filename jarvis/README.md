@@ -7,7 +7,7 @@ Asistente personal de Emilio: un chat con cuatro modos, tareas, memoria y voz,
 con estética de HUD y la marca ERA. Vive como página de Claude (artifact) y usa
 la cuenta de Claude de quien la abre, sin API key.
 
-- **Página publicada (estable)**: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>
+- **Página publicada (estable)**: <https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor>
   (privada; para actualizarla, publica `online/jarvis.html` sobre esa misma URL).
   Publicada el 2026-12-02 como ERA, con Mando y modo escritorio.
 - **Versión DEV**: <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>

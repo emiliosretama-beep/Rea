@@ -170,6 +170,8 @@ await scenario("chat-390", { ...PHONE, fake: {} }, async (page, shot) => {
   // Modos: cambia el modelo y deja una marca en la conversación.
   await page.click('#modes [data-mode="escuela"]');
   assert.match(await text(page, ".msg--mode"), /Modo Escuela/);
+  await page.waitForTimeout(400); // que termine la animación de las sugerencias
+  await shot("50-escuela-390");
   await say(page, "explícame fracciones");
   await settled(page);
   assert.equal((await lastCall(page)).modelTier, "default");
@@ -1401,6 +1403,28 @@ for (const [name, size] of [
     await shot(name);
   });
 }
+
+// El texto de ayuda de la caja cabe en un renglón en cada modo, aun con el
+// botón de foto, en el teléfono más chico.
+await scenario("caja-360", { ...SMALL, fake: {} }, async (page) => {
+  await online(page);
+  await page.waitForSelector("#attach:not([hidden])");
+  for (const mode of ["general", "juegos", "escuela", "organizar"]) {
+    await page.click(`#modes [data-mode="${mode}"]`);
+    const { room, text: wide, placeholder } = await page.evaluate(() => {
+      const input = document.querySelector("#input");
+      const style = getComputedStyle(input);
+      const context = document.createElement("canvas").getContext("2d");
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      return {
+        placeholder: input.placeholder,
+        room: input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+        text: context.measureText(input.placeholder).width,
+      };
+    });
+    assert.ok(wide <= room, `«${placeholder}» mide ${Math.round(wide)} y caben ${Math.round(room)}`);
+  }
+});
 
 // Donde la vista no deja mandar fotos ni guardar archivos, no hay botones.
 await scenario(

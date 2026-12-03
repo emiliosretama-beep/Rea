@@ -32,7 +32,7 @@ propia ERA Studio.
 ## ERA, el asistente (antes Jarvis)
 
 - La app de chat, voz, tareas, centro de mando y modo escritorio se llama
-  **ERA** (antes Jarvis). Definitiva: <https://claude.ai/artifact/YXeo6agJJraQ6Ch1hwiiQP>;
+  **ERA** (antes Jarvis). Definitiva: <https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor>;
   pruebas: <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9> (ERA DEV).
 - La carpeta sigue siendo `jarvis/`, las claves `jarvis:…` y los datos
   `data/users/<id>/jarvis/`: no los cambies sin migrar lo guardado.

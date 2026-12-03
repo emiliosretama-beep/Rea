@@ -58,6 +58,22 @@ const WIN_ANSI_EXTRA = new Map([
 ]);
 const EMOJI = /\p{Extended_Pictographic}|️|‍|⃣/u;
 
+// Símbolos de matemáticas que WinAnsi no tiene: se escriben con letras para
+// que una tarea no salga con «?» (², ³, ½, ×, ÷, ±, ° y µ sí existen).
+const MATH_TEXT = new Map([
+  ["√", "raíz "], ["∛", "raíz cúbica "], ["π", "pi"], ["≤", "<="], ["≥", ">="],
+  ["≠", "=/="], ["≈", "~"], ["∞", "infinito"], ["→", "->"], ["←", "<-"],
+  ["⇒", "=>"], ["↔", "<->"], ["⇔", "<=>"], ["∑", "suma "], ["∫", "integral "],
+  ["Δ", "delta "], ["∆", "delta "], ["θ", "theta"], ["α", "alfa"], ["β", "beta"],
+  ["γ", "gamma"], ["λ", "lambda"], ["σ", "sigma"], ["Ω", "ohm"], ["ω", "omega"],
+  ["φ", "phi"], ["∈", " en "], ["∠", "ángulo "], ["⊥", " perpendicular a "],
+  ["∥", " paralela a "], ["⋅", "·"], ["∙", "·"], ["✓", "(ok)"],
+  ["⁰", "^0"], ["⁴", "^4"], ["⁵", "^5"], ["⁶", "^6"], ["⁷", "^7"], ["⁸", "^8"],
+  ["⁹", "^9"], ["ⁿ", "^n"], ["⁺", "^+"], ["⁻", "^-"],
+  ["₀", "_0"], ["₁", "_1"], ["₂", "_2"], ["₃", "_3"], ["₄", "_4"],
+  ["₅", "_5"], ["₆", "_6"], ["₇", "_7"], ["₈", "_8"], ["₉", "_9"],
+]);
+
 // Texto → códigos WinAnsi (bytes). Tabulador = dos espacios.
 export function winAnsi(text) {
   const codes = [];
@@ -67,6 +83,7 @@ export function winAnsi(text) {
     else if ((code >= 32 && code <= 126) || (code >= 0xa0 && code <= 0xff)) codes.push(code);
     else if (WIN_ANSI_EXTRA.has(char)) codes.push(WIN_ANSI_EXTRA.get(char));
     else if (EMOJI.test(char) || code < 32) continue;
+    else if (MATH_TEXT.has(char)) codes.push(...winAnsi(MATH_TEXT.get(char)));
     else codes.push(63); // «?»
   }
   return codes;
