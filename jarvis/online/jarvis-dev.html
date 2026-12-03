@@ -2527,6 +2527,245 @@ label.row-main {
 .music-actions {
   justify-content: flex-start;
 }
+/* Música: portada, avance, controles grandes al centro y buscador. */
+.music-now {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.music-cover {
+  width: 88px;
+  height: 88px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: var(--sombra-1);
+}
+.music-cover--empty {
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--tile) 30%, var(--borde));
+  background: color-mix(in srgb, var(--tile) 16%, var(--panel));
+  color: var(--tile);
+  box-shadow: none;
+}
+.music-cover--empty .icon {
+  width: 34px;
+  height: 34px;
+}
+.music-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.music-album {
+  font-size: 13px;
+  color: var(--tenue);
+  overflow-wrap: anywhere;
+}
+.music-progress {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: var(--tenue);
+  font: 500 12px/1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+}
+.music-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tile) 18%, var(--hundido));
+}
+.music-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tile);
+  transform: scaleX(var(--avance, 0));
+  transform-origin: left;
+}
+.music-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.music-ctl {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--texto);
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform 0.12s var(--ease-out);
+}
+.music-ctl .icon {
+  width: 22px;
+  height: 22px;
+}
+.music-ctl--main {
+  width: 60px;
+  height: 60px;
+  border-color: var(--era);
+  background: var(--era);
+  color: var(--sobre-era);
+  box-shadow: var(--luz-era);
+}
+.music-ctl--main .icon {
+  width: 26px;
+  height: 26px;
+}
+.music-ctl:active {
+  transform: scale(0.94);
+}
+.music-search {
+  display: flex;
+  gap: 8px;
+}
+.music-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--hundido);
+  color: var(--texto);
+  font: 16px/1.2 var(--f-body, inherit);
+}
+.music-go {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+.music-results {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+.music-result {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform 0.12s var(--ease-out);
+}
+.music-result:active {
+  transform: scale(0.98);
+}
+.music-result-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.music-result-text strong,
+.music-result-text span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.music-result-text strong {
+  font: 600 14.5px/1.25 var(--f-display);
+}
+.music-result-text span {
+  font-size: 12.5px;
+  color: var(--tenue);
+}
+.music-result-go {
+  flex: none;
+  color: var(--tile);
+}
+.music-result-go .icon {
+  width: 18px;
+  height: 18px;
+}
+.music-help {
+  color: var(--tenue);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.music-help summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto);
+  font: 600 13.5px/1.3 var(--f-display);
+  list-style: none;
+  cursor: pointer;
+}
+.music-help summary::-webkit-details-marker {
+  display: none;
+}
+.music-help summary .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--tile);
+  transition: transform 0.2s var(--ease-out);
+}
+.music-help[open] summary .icon {
+  transform: rotate(90deg);
+}
+.music-help ol,
+.music-steps {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.music-help p {
+  margin: 0;
+}
+.music-steps {
+  color: var(--texto);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.music-steps a {
+  color: var(--acento-tinta);
+  font-weight: 600;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.music-uri {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--hundido);
+  font: 500 12.5px/1.5 var(--f-mono);
+  overflow-wrap: anywhere;
+}
+.music-copy {
+  min-height: 44px;
+  margin-top: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .music-ctl:not(.music-ctl--main):hover,
+  .music-result:hover {
+    background: var(--panel-alto);
+  }
+}
 @media (hover: hover) {
   .cal-day:hover:not([aria-pressed="true"]),
   .cal-nav:hover,
@@ -2541,7 +2780,7 @@ label.row-main {
 /* Mientras se edita, los widgets no responden (solo sus controles de edición). */
 .is-editing .tile--calendar :is(button, input, a):not(.tile-edit *),
 .is-editing .tile--claude :is(button, a):not(.tile-edit *),
-.is-editing .tile--music :is(button, a):not(.tile-edit *) {
+.is-editing .tile--music :is(button, a, input, summary):not(.tile-edit *) {
   pointer-events: none;
 }
 .desk-empty {
@@ -7742,6 +7981,10 @@ const ICONS = {
   heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
   swap: '<path d="M7 7.5h12l-3-3M17 16.5H5l3 3"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  prev: '<path d="M6.5 5.5v13"/><path d="M18.5 6.2v11.6L9.8 12z" fill="currentColor"/>',
+  next: '<path d="M17.5 5.5v13"/><path d="M5.5 6.2v11.6l8.7-5.8z" fill="currentColor"/>',
+  playPause: '<path d="M3.5 6.5v11l8-5.5z" fill="currentColor"/><path d="M15.5 6.5v11M20 6.5v11"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2"/>',
   zoomIn: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2M10.5 7.8v5.4M7.8 10.5h5.4"/>',
   zoomOut: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3l5.2 5.2M7.8 10.5h5.4"/>',
   share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H7A2.5 2.5 0 0 0 4.5 13v5A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-5A2.5 2.5 0 0 0 17 10.5h-1.5"/>',
@@ -8608,6 +8851,401 @@ function createPdfView({ save, onOpenChange }) {
     close,
     get isOpen() {
       return Boolean(current);
+    },
+  };
+}
+
+// ---- public/spotify.js ----
+// Spotify en ERA, por dos caminos (ver README, «Música»):
+// 1. Dentro de Claude (artifact): el conector de Spotify de claude.ai dice qué
+//    suena, busca y guarda, pero no pausa ni salta, y la página no puede
+//    enseñar imágenes de otros sitios. Para pausar y saltar, los botones abren
+//    Atajos de iPhone que Emilio crea una vez (MUSIC_SHORTCUTS).
+// 2. En la versión independiente (el Worker): la API de Spotify directo desde
+//    el navegador, con la app de Emilio en developer.spotify.com. Se entra con
+//    PKCE (solo el Client ID, sin secreto). Ahí sí hay portada, pausa,
+//    siguiente, anterior y poner una canción. Spotify pide Premium.
+
+// ---------- Atajos de iPhone (dentro de Claude) ----------
+
+// Los nombres deben coincidir con los atajos que crea Emilio.
+const MUSIC_SHORTCUTS = [
+  { action: "prev", name: "ERA Anterior", label: "Canción anterior", icon: "prev" },
+  { action: "toggle", name: "ERA Pausa", label: "Pausar o seguir", icon: "playPause" },
+  { action: "next", name: "ERA Siguiente", label: "Canción siguiente", icon: "next" },
+];
+
+const shortcutUrl = (name) => `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+
+// ---------- Búsqueda con el conector ----------
+
+const KIND_LABELS = {
+  track: "Canción",
+  album: "Álbum",
+  artist: "Artista",
+  playlist: "Playlist",
+  episode: "Episodio",
+  show: "Podcast",
+  audiobook: "Audiolibro",
+};
+const SPOTIFY_WEB = /^https:\/\/open\.spotify\.com\//;
+const SEARCH_MAX = 6;
+
+const namesOf = (list) =>
+  (Array.isArray(list) ? list : [])
+    .map((item) => (typeof item === "string" ? item : item?.name))
+    .filter((name) => typeof name === "string" && name.trim())
+    .join(", ");
+
+// Resultado de la herramienta `search` → [{ title, artist, album, kind, url, uri }].
+// Forma vista (2026-12-03): { entities: [{ uri, entity_type, name,
+// creators: [{ name, uri }], url, parent: { name } }] }. Solo se enlaza la
+// dirección que da Spotify (https://open.spotify.com/…): abrirla pone la
+// canción en la app de Spotify.
+function readSearch(result) {
+  let payload = result?.payload ?? result;
+  if (typeof payload === "string") {
+    try {
+      payload = JSON.parse(payload);
+    } catch {
+      payload = null;
+    }
+  }
+  if (!payload?.entities && Array.isArray(result?.content))
+    for (const block of result.content) {
+      if (block?.type !== "text") continue;
+      try {
+        payload = JSON.parse(block.text);
+        if (payload?.entities) break;
+      } catch {
+        // No era JSON.
+      }
+    }
+  const entities = Array.isArray(payload?.entities) ? payload.entities : [];
+  return entities
+    .map((entity) => {
+      const kind = String(entity?.uri ?? "").split(":")[1] ?? "";
+      return {
+        title: String(entity?.name ?? "").trim().slice(0, 120),
+        artist: namesOf(entity?.creators).slice(0, 120),
+        album: kind === "track" ? String(entity?.parent?.name ?? "").slice(0, 120) : "",
+        kind: KIND_LABELS[kind] ?? "",
+        url: typeof entity?.url === "string" && SPOTIFY_WEB.test(entity.url) ? entity.url : "",
+        uri: String(entity?.uri ?? ""),
+      };
+    })
+    .filter((item) => item.title && item.url)
+    .slice(0, SEARCH_MAX);
+}
+
+// ---------- La API de Spotify (versión independiente) ----------
+
+const SPOTIFY_SCOPES = [
+  "user-read-currently-playing",
+  "user-read-playback-state",
+  "user-modify-playback-state",
+];
+const ACCOUNTS = "https://accounts.spotify.com";
+const API = "https://api.spotify.com/v1";
+const SPOTIFY_KEY = "jarvis:spotify:v1";
+const VERIFIER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+const COVER = /^https:\/\/i\.scdn\.co\//;
+
+// La dirección a la que Spotify regresa: la página misma, sin ?… ni #….
+const redirectUriFor = (place) => `${place.origin}${place.pathname}`;
+
+// Verificador PKCE: 64 caracteres al azar de los que permite el estándar.
+function randomVerifier(fill = (bytes) => crypto.getRandomValues(bytes)) {
+  const bytes = fill(new Uint8Array(64));
+  return [...bytes].map((byte) => VERIFIER_CHARS[byte % VERIFIER_CHARS.length]).join("");
+}
+
+// Reto PKCE: SHA-256 del verificador en base64url, sin «=».
+async function codeChallenge(verifier) {
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  let text = "";
+  for (const byte of hash) text += String.fromCharCode(byte);
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function authorizeUrl({ clientId, redirectUri, challenge, state }) {
+  const params = new URLSearchParams({
+    client_id: clientId,
+    response_type: "code",
+    redirect_uri: redirectUri,
+    code_challenge_method: "S256",
+    code_challenge: challenge,
+    scope: SPOTIFY_SCOPES.join(" "),
+    state,
+  });
+  return `${ACCOUNTS}/authorize?${params}`;
+}
+
+// Respuesta de GET /me/player → lo que enseña el mosaico, o null si no suena
+// nada. La portada: la imagen más chica que mida al menos 240 px.
+function readPlayback(json) {
+  const item = json?.item;
+  if (!item || typeof item !== "object") return null;
+  const images = [...(item.album?.images ?? item.images ?? item.show?.images ?? [])]
+    .filter((image) => COVER.test(image?.url ?? ""))
+    .sort((a, b) => (a.width ?? 0) - (b.width ?? 0));
+  const cover = images.find((image) => (image.width ?? 0) >= 240) ?? images.at(-1);
+  return {
+    title: String(item.name ?? "").slice(0, 120),
+    artist: namesOf(item.artists ?? (item.show ? [item.show] : [])).slice(0, 120),
+    album: String(item.album?.name ?? "").slice(0, 120),
+    cover: cover?.url ?? "",
+    url: SPOTIFY_WEB.test(item.external_urls?.spotify ?? "") ? item.external_urls.spotify : "",
+    uri: String(item.uri ?? ""),
+    playing: json.is_playing === true,
+    progressMs: Math.max(0, Number(json.progress_ms) || 0),
+    durationMs: Math.max(0, Number(item.duration_ms) || 0),
+    device: String(json.device?.name ?? "").slice(0, 60),
+  };
+}
+
+// «1:05» o «12:40».
+function playTime(ms) {
+  const seconds = Math.floor(Math.max(0, ms) / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+class SpotifyError extends Error {
+  constructor(message, { status = 0, reason = "", reconnect = false } = {}) {
+    super(message);
+    this.status = status;
+    this.reason = reason;
+    this.reconnect = reconnect;
+  }
+}
+
+// Qué decirle a Emilio según lo que contestó Spotify.
+function spotifyMessage(status, reason = "", text = "") {
+  if (status === 401) return "Spotify cerró la sesión. Toca «Conectar Spotify» otra vez.";
+  if (status === 403 && /PREMIUM/i.test(reason)) return "Spotify pide Premium para controlar la música.";
+  if (status === 403 && /not registered|developer dashboard/i.test(text))
+    return "Agrega tu correo de Spotify en tu app de developer.spotify.com (User Management).";
+  if (status === 403) return "Spotify no dejó hacer eso.";
+  if (status === 404 || /NO_ACTIVE_DEVICE/i.test(reason))
+    return "Abre Spotify en tu iPhone (o en otro aparato) y pon algo; luego intenta otra vez.";
+  if (status === 429) return "Spotify pide esperar un momento. Intenta en unos segundos.";
+  if (status >= 500) return "Spotify no está respondiendo. Intenta en un rato.";
+  return "No pude hablar con Spotify. Revisa tu internet.";
+}
+
+function loadSaved(storage) {
+  try {
+    const value = JSON.parse(storage.getItem(SPOTIFY_KEY) ?? "null");
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+// Sesión con la API. Todo lo del navegador (almacenamiento, fetch, la
+// dirección) entra por parámetro para poder probarlo.
+function createSpotifyWeb({
+  storage = globalThis.localStorage,
+  fetchImpl = (...args) => globalThis.fetch(...args),
+  now = () => Date.now(),
+  place = globalThis.location,
+  history = globalThis.history,
+  go = (url) => globalThis.location.assign(url),
+} = {}) {
+  let saved = loadSaved(storage);
+  const keep = () => {
+    try {
+      storage.setItem(SPOTIFY_KEY, JSON.stringify(saved));
+    } catch {
+      // Sin almacenamiento la conexión dura solo esta visita.
+    }
+  };
+
+  async function tokenRequest(body) {
+    let response;
+    try {
+      response = await fetchImpl(`${ACCOUNTS}/api/token`, {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(body).toString(),
+      });
+    } catch {
+      throw new SpotifyError(spotifyMessage(0));
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.access_token)
+      throw new SpotifyError(
+        data.error === "invalid_client"
+          ? "Spotify no reconoce ese Client ID. Revísalo en developer.spotify.com."
+          : "Spotify no aceptó la conexión. Toca «Conectar Spotify» otra vez.",
+        { status: response.status, reason: data.error ?? "", reconnect: true },
+      );
+    saved.token = {
+      access: data.access_token,
+      refresh: data.refresh_token ?? saved.token?.refresh ?? "",
+      expires: now() + (Number(data.expires_in) || 3600) * 1000,
+    };
+    keep();
+  }
+
+  async function accessToken() {
+    const token = saved.token;
+    if (!token?.access) throw new SpotifyError(spotifyMessage(401), { status: 401, reconnect: true });
+    // Un minuto de margen para no usar uno que vence en camino.
+    if (token.expires - now() > 60_000) return token.access;
+    if (!token.refresh) {
+      delete saved.token;
+      keep();
+      throw new SpotifyError(spotifyMessage(401), { status: 401, reconnect: true });
+    }
+    try {
+      await tokenRequest({ grant_type: "refresh_token", refresh_token: token.refresh, client_id: saved.clientId });
+    } catch (error) {
+      if (error.reconnect) {
+        delete saved.token;
+        keep();
+      }
+      throw error;
+    }
+    return saved.token.access;
+  }
+
+  async function request(method, path, body) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const token = await accessToken();
+      let response;
+      try {
+        response = await fetchImpl(`${API}${path}`, {
+          method,
+          headers: {
+            authorization: `Bearer ${token}`,
+            ...(body ? { "content-type": "application/json" } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+      } catch {
+        throw new SpotifyError(spotifyMessage(0));
+      }
+      // Token vencido antes de tiempo: se renueva una vez.
+      if (response.status === 401 && attempt === 0 && saved.token?.refresh) {
+        saved.token.expires = 0;
+        continue;
+      }
+      if (response.status === 204) return null;
+      const text = await response.text().catch(() => "");
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = null;
+      }
+      if (response.ok) return data;
+      const reason = data?.error?.reason ?? "";
+      if (response.status === 401) {
+        delete saved.token;
+        keep();
+      }
+      throw new SpotifyError(spotifyMessage(response.status, reason, data?.error?.message ?? text), {
+        status: response.status,
+        reason,
+        reconnect: response.status === 401,
+      });
+    }
+    throw new SpotifyError(spotifyMessage(401), { status: 401, reconnect: true });
+  }
+
+  const CONTROLS = {
+    prev: ["POST", "/me/player/previous"],
+    next: ["POST", "/me/player/next"],
+    play: ["PUT", "/me/player/play"],
+    pause: ["PUT", "/me/player/pause"],
+  };
+
+  return {
+    get clientId() {
+      return saved.clientId ?? "";
+    },
+    get connected() {
+      return Boolean(saved.clientId && saved.token?.access);
+    },
+    get redirectUri() {
+      return redirectUriFor(place);
+    },
+    setClientId(id) {
+      const clean = String(id ?? "").trim();
+      if (!/^[0-9a-f]{32}$/i.test(clean)) return false;
+      if (clean !== saved.clientId) delete saved.token;
+      saved.clientId = clean;
+      keep();
+      return true;
+    },
+    forget() {
+      saved = {};
+      keep();
+    },
+    // Lleva a Spotify a pedir permiso; regresa a esta página con ?code=….
+    async login() {
+      if (!saved.clientId) throw new SpotifyError("Primero pega el Client ID de tu app de Spotify.");
+      const verifier = randomVerifier();
+      const state = randomVerifier().slice(0, 24);
+      saved.pending = { verifier, state };
+      keep();
+      go(
+        authorizeUrl({
+          clientId: saved.clientId,
+          redirectUri: redirectUriFor(place),
+          challenge: await codeChallenge(verifier),
+          state,
+        }),
+      );
+    },
+    // Al volver de Spotify. Devuelve "connected", "denied" o null si la
+    // dirección no viene de Spotify. Quita ?code=… de la barra.
+    async finishLogin() {
+      const params = new URLSearchParams(place.search ?? "");
+      const code = params.get("code");
+      const error = params.get("error");
+      const state = params.get("state");
+      if (!code && !error) return null;
+      const pending = saved.pending;
+      if (!pending || state !== pending.state) return null;
+      delete saved.pending;
+      keep();
+      history?.replaceState?.(null, "", redirectUriFor(place));
+      if (error) return "denied";
+      await tokenRequest({
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: redirectUriFor(place),
+        client_id: saved.clientId,
+        code_verifier: pending.verifier,
+      });
+      return "connected";
+    },
+    async player() {
+      return readPlayback(await request("GET", "/me/player?additional_types=episode"));
+    },
+    async control(action) {
+      const [method, path] = CONTROLS[action] ?? [];
+      if (!method) throw new SpotifyError("Esa acción no existe.");
+      await request(method, path);
+    },
+    async playUri(uri) {
+      await request("PUT", "/me/player/play", { uris: [uri] });
+    },
+    async search(query) {
+      const params = new URLSearchParams({ q: query, type: "track", limit: "5" });
+      const data = await request("GET", `/search?${params}`);
+      return (data?.tracks?.items ?? [])
+        .map((item) => ({
+          title: String(item?.name ?? "").slice(0, 120),
+          artist: namesOf(item?.artists).slice(0, 120),
+          album: String(item?.album?.name ?? "").slice(0, 120),
+          kind: "Canción",
+          url: SPOTIFY_WEB.test(item?.external_urls?.spotify ?? "") ? item.external_urls.spotify : "",
+          uri: String(item?.uri ?? ""),
+        }))
+        .filter((item) => item.title && /^spotify:track:/.test(item.uri));
     },
   };
 }
@@ -9848,6 +10486,7 @@ function createConnectors() {
 
 
 
+
 const DESK_PREFS = { page: "jarvis:desk:page", awake: "jarvis:desk:awake" };
 const DESK_GUIDE_ID = "guia";
 
@@ -9941,7 +10580,9 @@ function deskGuide() {
 
 // `save(change)`: cambio sobre el almacén; null si falló (ya avisó).
 // `ask(text)`: manda un mensaje a Jarvis. `speech()`: la voz, o null.
-function createDeskView({ save, toast, ask, speech, onOpenChange }) {
+// `spotifyWeb`: la API de Spotify (spotify.js) en la versión independiente;
+// null dentro de Claude, donde la música va por el conector.
+function createDeskView({ save, toast, ask, speech, onOpenChange, spotifyWeb = null }) {
   const desk = $("#desk");
   const pagesBox = $("#deskPages");
   const tabs = $("#deskTabs");
@@ -9963,7 +10604,12 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
   const live = {
     claude: { status: "idle", sessions: [], message: "", seen: null },
     music: { status: "idle", now: null, message: "" },
+    // Lo que se buscó en el mosaico de música.
+    search: { status: "idle", items: [], query: "", message: "" },
   };
+  let musicTimer = null;
+  let musicBusy = false;
+  let musicHelpOpen = false; // la ayuda de los Atajos sigue abierta al repintar
   let stopClaude = null;
   // Ids de avisos ya vistos; null hasta la primera lectura buena de la base.
   let avisosSeen = null;
@@ -10092,6 +10738,13 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
 
   function tick() {
     const now = Date.now();
+    const song = live.music.now;
+    if (song?.durationMs) {
+      const elapsed = musicElapsed();
+      for (const node of desk.querySelectorAll("[data-music-elapsed]")) node.textContent = playTime(elapsed);
+      for (const node of desk.querySelectorAll("[data-music-fill]"))
+        node.style.setProperty("--avance", (elapsed / song.durationMs).toFixed(4));
+    }
     for (const node of desk.querySelectorAll("[data-clock-time]"))
       node.textContent = CLOCK_TIME.format(now);
     for (const node of desk.querySelectorAll("[data-clock-date]"))
@@ -10536,55 +11189,73 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     );
   }
 
+  // ---------- Música (spotify.js) ----------
+  // Dentro de Claude: el conector dice qué suena, busca y guarda; pausar y
+  // saltar van con Atajos de iPhone. En la versión independiente: la API de
+  // Spotify, con portada, avance y controles de verdad.
+
   function musicTile(tile) {
+    const web = spotifyWeb;
+    const head = liveHead(tile, "Spotify");
+    if (web && !web.clientId) return tileFrame(tile, head, ...musicSetup(tile));
+    if (web && !web.connected)
+      return tileFrame(
+        tile,
+        head,
+        el("p", {
+          class: "live-msg",
+          text: "Conecta tu Spotify para ver la portada y controlar la música desde ERA.",
+        }),
+        el(
+          "div",
+          { class: "pomo-actions music-actions" },
+          el("button", { type: "button", class: "pomo-btn pomo-btn--main", "data-music": "connect", text: "Conectar Spotify" }),
+          el("button", { type: "button", class: "pomo-btn", "data-music": "forget", text: "Cambiar Client ID" }),
+        ),
+      );
     const state = live.music;
     const now = state.now;
     const body = [];
-    if (state.status === "loading")
-      body.push(el("p", { class: "live-msg", text: "Preguntando a Spotify…" }));
-    else if (state.status === "error")
+    if (state.status === "error")
       body.push(
         el("p", { class: "live-msg", text: state.message }),
         state.detail ? el("small", { class: "live-detail", text: state.detail }) : null,
       );
-    else if (now?.title)
-      body.push(
-        el("strong", { class: "music-title", text: now.title }),
-        now.artist ? el("span", { class: "music-artist", text: now.artist }) : null,
-        now.paused ? el("span", { class: "live-note music-paused", text: "En pausa" }) : null,
-      );
+    if (now?.title) body.push(musicNow(now));
+    else if (state.status === "loading" || (web && state.status === "idle"))
+      body.push(el("p", { class: "live-msg", text: "Preguntando a Spotify…" }));
     else if (now?.text) body.push(el("p", { class: "live-msg", text: now.text }));
-    else if (now)
+    else if (state.status === "ok")
       body.push(
         el("p", {
           class: "live-msg",
-          text: "No está sonando nada en tu Spotify ahora. Pon algo y toca «¿Qué suena?».",
+          text: web
+            ? "No está sonando nada. Abre Spotify y pon algo, o busca una canción aquí abajo."
+            : "No está sonando nada en tu Spotify ahora. Pon algo y toca «¿Qué suena?».",
         }),
-        // Lo que respondió, por si sí estaba sonando (forma no reconocida).
-        el("small", { class: "live-detail", text: `Respuesta de Spotify: ${now.raw}` }),
+        // Lo que respondió el conector, por si sí sonaba (forma no reconocida).
+        now?.raw ? el("small", { class: "live-detail", text: `Respuesta de Spotify: ${now.raw}` }) : null,
       );
-    else
-      body.push(
-        el("p", { class: "live-msg", text: "Toca «¿Qué suena?» para ver la canción de Spotify." }),
+    else if (state.status === "idle")
+      body.push(el("p", { class: "live-msg", text: "Toca «¿Qué suena?» para ver la canción de Spotify." }));
+    if (web && now?.durationMs) body.push(musicProgress(now));
+    body.push(musicControls(now));
+    const actions = el("div", { class: "pomo-actions music-actions" });
+    if (!web)
+      actions.append(
+        el("button", { type: "button", class: "pomo-btn", "data-music": "now", text: "¿Qué suena?" }),
       );
-    const actions = el(
-      "div",
-      { class: "pomo-actions music-actions" },
-      el("button", {
-        type: "button",
-        class: "pomo-btn pomo-btn--main",
-        "data-music": "now",
-        text: "¿Qué suena?",
-      }),
-      now?.uri
-        ? el("button", {
-            type: "button",
-            class: "pomo-btn",
-            "data-music": "save",
-            "aria-label": "Guardar en tu biblioteca de Spotify",
-            html: `${icon("heart")}<span>Guardar</span>`,
-          })
-        : null,
+    if (!web && now?.uri)
+      actions.append(
+        el("button", {
+          type: "button",
+          class: "pomo-btn",
+          "data-music": "save",
+          "aria-label": "Guardar en tu biblioteca de Spotify",
+          html: `${icon("heart")}<span>Guardar</span>`,
+        }),
+      );
+    actions.append(
       el("a", {
         class: "pomo-btn",
         href: now?.url || "https://open.spotify.com",
@@ -10593,16 +11264,229 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
         text: "Abrir Spotify",
       }),
     );
-    return tileFrame(
-      tile,
-      liveHead(tile, "Spotify"),
-      ...body,
-      actions,
-      el("small", {
-        class: "live-foot",
-        text: "Spotify no deja pausar ni saltar canciones desde aquí.",
+    if (web)
+      actions.append(
+        el("button", { type: "button", class: "pomo-btn", "data-music": "forget", text: "Desconectar" }),
+      );
+    return tileFrame(tile, head, ...body, actions, ...musicSearch(tile), web ? null : musicHelp());
+  }
+
+  function musicNow(now) {
+    // Dentro de Claude no hay portada (la página no puede cargar imágenes de
+    // Spotify): en su lugar, un cuadro con la nota.
+    const cover = now.cover
+      ? el("img", {
+          class: "music-cover",
+          src: now.cover,
+          alt: now.album ? `Portada de «${now.album}»` : "Portada de la canción",
+          width: 96,
+          height: 96,
+          decoding: "async",
+        })
+      : el("span", { class: "music-cover music-cover--empty", html: icon("music") });
+    return el(
+      "div",
+      { class: "music-now" },
+      cover,
+      el(
+        "div",
+        { class: "music-text" },
+        el("strong", { class: "music-title", text: now.title }),
+        now.artist ? el("span", { class: "music-artist", text: now.artist }) : null,
+        now.album ? el("span", { class: "music-album", text: now.album }) : null,
+        now.paused ? el("span", { class: "live-note music-paused", text: "En pausa" }) : null,
+      ),
+    );
+  }
+
+  // Cuánto lleva la canción, contando lo que pasó desde la última lectura.
+  function musicElapsed() {
+    const now = live.music.now;
+    if (!now?.durationMs) return 0;
+    const run = now.paused ? 0 : Date.now() - (live.music.at ?? Date.now());
+    return Math.min(now.durationMs, now.progressMs + run);
+  }
+
+  function musicProgress(now) {
+    const elapsed = musicElapsed();
+    return el(
+      "div",
+      { class: "music-progress" },
+      el("span", { "data-music-elapsed": "", text: playTime(elapsed) }),
+      el(
+        "span",
+        {
+          class: "music-bar",
+          role: "progressbar",
+          "aria-label": "Avance de la canción",
+          "aria-valuemin": "0",
+          "aria-valuemax": String(Math.round(now.durationMs / 1000)),
+          "aria-valuenow": String(Math.round(elapsed / 1000)),
+        },
+        el("span", {
+          class: "music-bar-fill",
+          "data-music-fill": "",
+          style: `--avance: ${(elapsed / now.durationMs).toFixed(4)}`,
+        }),
+      ),
+      el("span", { text: playTime(now.durationMs) }),
+    );
+  }
+
+  // Con la API, botones. Dentro de Claude, enlaces a los Atajos de iPhone.
+  function musicControls(now) {
+    if (spotifyWeb) {
+      const playing = Boolean(now?.title) && !now.paused;
+      return el(
+        "div",
+        { class: "music-controls" },
+        el("button", { type: "button", class: "music-ctl", "data-music": "prev", "aria-label": "Canción anterior", html: icon("prev") }),
+        el("button", {
+          type: "button",
+          class: "music-ctl music-ctl--main",
+          "data-music": playing ? "pause" : "play",
+          "aria-label": playing ? "Pausar" : "Seguir",
+          html: icon(playing ? "pause" : "play"),
+        }),
+        el("button", { type: "button", class: "music-ctl", "data-music": "next", "aria-label": "Canción siguiente", html: icon("next") }),
+      );
+    }
+    return el(
+      "div",
+      { class: "music-controls" },
+      ...MUSIC_SHORTCUTS.map((shortcut) =>
+        el("a", {
+          class: `music-ctl${shortcut.action === "toggle" ? " music-ctl--main" : ""}`,
+          href: shortcutUrl(shortcut.name),
+          target: "_blank",
+          rel: "noopener",
+          "data-shortcut": shortcut.action,
+          "aria-label": `${shortcut.label} (atajo «${shortcut.name}»)`,
+          html: icon(shortcut.icon),
+        }),
+      ),
+    );
+  }
+
+  function musicSearch(tile) {
+    const search = live.search;
+    const id = `music-q-${tile.id}`;
+    const form = el(
+      "form",
+      { class: "music-search", "data-music-search": "", role: "search", autocomplete: "off" },
+      el("label", { class: "sr-only", for: id, text: "Buscar en Spotify" }),
+      el("input", {
+        id,
+        type: "search",
+        name: "q",
+        placeholder: "Busca una canción o artista",
+        enterkeyhint: "search",
+        maxlength: "120",
+      }),
+      el("button", { type: "submit", class: "pomo-btn music-go", "aria-label": "Buscar en Spotify", html: icon("search") }),
+    );
+    const out = [form];
+    if (search.status === "loading") out.push(el("p", { class: "live-msg", text: "Buscando…" }));
+    else if (search.status === "error") out.push(el("p", { class: "live-msg", text: search.message }));
+    else if (search.status === "ok" && !search.items.length)
+      out.push(el("p", { class: "live-msg", text: `No encontré nada con «${search.query}».` }));
+    else if (search.items.length)
+      out.push(
+        el(
+          "ul",
+          { class: "music-results", "aria-label": `Resultados de «${search.query}»` },
+          ...search.items.map((item) => {
+            const text = [
+              el("strong", { text: item.title }),
+              el("span", { text: [item.artist, item.kind].filter(Boolean).join(" · ") }),
+            ];
+            // Con la API se pone aquí mismo; con el conector se abre en Spotify.
+            const action = spotifyWeb
+              ? el(
+                  "button",
+                  { type: "button", class: "music-result", "data-music-play": item.uri, "aria-label": `Poner «${item.title}»` },
+                  el("span", { class: "music-result-text" }, ...text),
+                  el("span", { class: "music-result-go", html: icon("play") }),
+                )
+              : el(
+                  "a",
+                  { class: "music-result", href: item.url, target: "_blank", rel: "noopener", "aria-label": `Poner «${item.title}» en Spotify` },
+                  el("span", { class: "music-result-text" }, ...text),
+                  el("span", { class: "music-result-go", html: icon("play") }),
+                );
+            return el("li", {}, action);
+          }),
+        ),
+      );
+    return out;
+  }
+
+  function musicHelp() {
+    return el(
+      "details",
+      { class: "music-help", open: musicHelpOpen },
+      el("summary", { html: `${icon("right")}<span>Activar pausa y saltos (Atajos de iPhone)</span>` }),
+      el(
+        "ol",
+        {},
+        el("li", { text: "Abre la app Atajos y toca «+» para crear un atajo." }),
+        el("li", { text: "Agrega la acción «Reproducir/pausar» (búscala escribiendo «pausa»)." }),
+        el("li", { text: "Agrega «Abrir app» y elige Claude, para que te regrese a ERA." }),
+        el("li", { text: "Nómbralo exactamente «ERA Pausa»." }),
+        el("li", {
+          text: "Repite con la acción que salta a la siguiente canción (busca «saltar») → «ERA Siguiente», y con la que regresa a la anterior → «ERA Anterior».",
+        }),
+      ),
+      el("p", {
+        text: "La primera vez el iPhone pregunta si Claude puede abrir Atajos: toca «Permitir». Spotify no deja pausar ni saltar desde Claude; por eso van con Atajos.",
       }),
     );
+  }
+
+  function musicSetup(tile) {
+    const id = `music-client-${tile.id}`;
+    return [
+      el("p", {
+        class: "live-msg",
+        text: "Para ver la portada y controlar la música, conecta tu app de Spotify (una sola vez):",
+      }),
+      el(
+        "ol",
+        { class: "music-steps" },
+        el(
+          "li",
+          {},
+          "En ",
+          el("a", { href: "https://developer.spotify.com/dashboard", target: "_blank", rel: "noopener", text: "developer.spotify.com" }),
+          " toca «Create app» y marca «Web API».",
+        ),
+        el(
+          "li",
+          {},
+          "En «Redirect URIs» pega esta dirección: ",
+          el("code", { class: "music-uri", text: spotifyWeb.redirectUri }),
+          " ",
+          el("button", { type: "button", class: "pomo-btn music-copy", "data-music": "copy-uri", text: "Copiar" }),
+        ),
+        el("li", { text: "Guarda, copia el Client ID de la app y pégalo aquí:" }),
+      ),
+      el(
+        "form",
+        { class: "music-search", "data-music-setup": "", autocomplete: "off" },
+        el("label", { class: "sr-only", for: id, text: "Client ID de tu app de Spotify" }),
+        el("input", {
+          id,
+          type: "text",
+          name: "client",
+          placeholder: "Pega el Client ID",
+          autocapitalize: "off",
+          spellcheck: "false",
+          enterkeyhint: "done",
+          maxlength: "64",
+        }),
+        el("button", { type: "submit", class: "pomo-btn pomo-btn--main", text: "Guardar" }),
+      ),
+    ];
   }
 
   function setClaude(patch) {
@@ -10737,17 +11621,26 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
   function startLive() {
     if (open && (store?.deskTiles ?? []).some((tile) => tile.kind === "claude"))
       startClaude(false);
+    if (open && spotifyWeb?.connected && hasMusicTile() && !musicTimer) startMusic();
   }
 
   function stopLive() {
     stopClaude?.();
     stopClaude = null;
+    stopMusic();
   }
 
-  async function nowPlaying() {
+  const hasMusicTile = () => (store?.deskTiles ?? []).some((tile) => tile.kind === "music");
+
+  // `quiet`: al volver a ERA (p. ej. después de un atajo) se actualiza sin
+  // enseñar «Preguntando…».
+  async function nowPlaying({ quiet = false } = {}) {
+    if (spotifyWeb) return refreshWeb();
     if (live.music.status === "loading") return;
-    live.music = { ...live.music, status: "loading" };
-    renderPages();
+    if (!quiet) {
+      live.music = { ...live.music, status: "loading" };
+      renderPages();
+    }
     try {
       const result = await connectors.exclusive(async () => {
         if ((await connectors.ask(SPOTIFY)) === "denied")
@@ -10777,6 +11670,134 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       console.warn("[ERA] Spotify:", error);
       toast.show(`${connectorMessage(error, SPOTIFY)} (${errorDetail(error)})`);
     }
+  }
+
+  // Con la API: qué suena. Solo se repinta si cambió algo (el avance lo
+  // mueve tick()), para no mover lo que Emilio escribe en el buscador.
+  async function refreshWeb() {
+    if (!spotifyWeb?.connected || musicBusy) return;
+    musicBusy = true;
+    try {
+      const found = await spotifyWeb.player();
+      const now = found ? { ...found, paused: !found.playing } : null;
+      const sign = now ? [now.uri, now.paused, now.title, now.cover, now.durationMs].join("\u0001") : "-";
+      const changed = live.music.status !== "ok" || live.music.sign !== sign;
+      live.music = { status: "ok", now, at: Date.now(), message: "", detail: "", sign };
+      if (changed) renderPages();
+    } catch (error) {
+      console.warn("[ERA] Spotify:", error);
+      live.music = {
+        ...live.music,
+        status: "error",
+        message: error.message,
+        detail: error.status ? `Código ${error.status}${error.reason ? ` · ${error.reason}` : ""}` : "",
+        sign: "",
+      };
+      renderPages();
+    } finally {
+      musicBusy = false;
+    }
+  }
+
+  function startMusic() {
+    stopMusic();
+    if (!open || !spotifyWeb?.connected || !hasMusicTile()) return;
+    refreshWeb();
+    musicTimer = setInterval(() => {
+      if (document.visibilityState === "visible") refreshWeb();
+    }, 5000);
+  }
+
+  function stopMusic() {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+
+  async function musicControl(action) {
+    try {
+      await spotifyWeb.control(action);
+      const now = live.music.now;
+      // Pausa y seguir se ven al momento; Spotify tarda un poco en reflejarlo.
+      if (now && (action === "play" || action === "pause")) {
+        live.music = { ...live.music, now: { ...now, progressMs: musicElapsed(), paused: action === "pause" }, at: Date.now() };
+        renderPages();
+      }
+      setTimeout(refreshWeb, 500);
+    } catch (error) {
+      console.warn("[ERA] Spotify:", error);
+      toast.show(error.message);
+      if (error.reconnect) renderPages();
+    }
+  }
+
+  async function playFound(uri) {
+    const item = live.search.items.find((found) => found.uri === uri);
+    try {
+      await spotifyWeb.playUri(uri);
+      toast.show(item ? `Poniendo «${item.title}».` : "Poniendo la canción.");
+      setTimeout(refreshWeb, 600);
+    } catch (error) {
+      console.warn("[ERA] Spotify:", error);
+      toast.show(error.message);
+    }
+  }
+
+  async function searchMusic(form) {
+    const query = form.querySelector("input")?.value.trim() ?? "";
+    if (!query || live.search.status === "loading") return;
+    live.search = { status: "loading", items: [], query, message: "" };
+    renderPages();
+    try {
+      const items = spotifyWeb
+        ? await spotifyWeb.search(query)
+        : readSearch(
+            await connectors.exclusive(async () => {
+              if ((await connectors.ask(SPOTIFY)) === "denied")
+                throw { code: "not_in_manifest", message: "denied" };
+              return connectors.call(SPOTIFY, "search", { prompt: query, language: "es-MX", limit: 6 });
+            }),
+          );
+      live.search = { status: "ok", items, query, message: "" };
+    } catch (error) {
+      console.warn("[ERA] Spotify:", error);
+      live.search = {
+        status: "error",
+        items: [],
+        query,
+        message: spotifyWeb ? error.message : `${connectorMessage(error, SPOTIFY)} (${errorDetail(error)})`,
+      };
+    }
+    renderPages();
+  }
+
+  function setupSpotify(form) {
+    const value = form.querySelector("input")?.value ?? "";
+    if (!spotifyWeb.setClientId(value)) {
+      toast.show("Ese Client ID no se ve bien: son 32 letras y números, sin espacios.");
+      return;
+    }
+    toast.show("Client ID guardado. Ahora toca «Conectar Spotify».");
+    renderPages();
+  }
+
+  async function musicAction(action) {
+    if (action === "now") return nowPlaying();
+    if (action === "save") return saveSong();
+    if (!spotifyWeb) return;
+    if (action === "connect")
+      return spotifyWeb.login().catch((error) => toast.show(error.message));
+    if (action === "forget") {
+      spotifyWeb.forget();
+      stopMusic();
+      live.music = { status: "idle", now: null, message: "" };
+      live.search = { status: "idle", items: [], query: "", message: "" };
+      return renderPages();
+    }
+    if (action === "copy-uri") {
+      const copied = await copyText(spotifyWeb.redirectUri);
+      return toast.show(copied ? "Dirección copiada." : spotifyWeb.redirectUri);
+    }
+    return musicControl(action);
   }
 
   // ---------- Avisos de Claude Code (plan C, ver avisos.js) ----------
@@ -11139,8 +12160,9 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     if (cc === "manage") return managePermissions();
     if (cc) return startClaude(true);
     const music = target.closest("[data-music]")?.dataset.music;
-    if (music === "now") return nowPlaying();
-    if (music === "save") return saveSong();
+    if (music) return musicAction(music);
+    const playUri = target.closest("[data-music-play]")?.dataset.musicPlay;
+    if (playUri) return playFound(playUri);
     const pomo = target.closest("[data-pomo]")?.dataset.pomo;
     if (pomo) return changePomodoro(pomo);
     const focusId = target.closest("[data-copy-focus]")?.dataset.copyFocus;
@@ -11480,11 +12502,21 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
   pagesBox.addEventListener("input", (event) => {
     if (event.target.matches?.('.cal-add input[type="time"]')) markTimeFields(pagesBox);
   });
+  // «toggle» no burbujea: se escucha en la fase de captura.
+  pagesBox.addEventListener(
+    "toggle",
+    (event) => {
+      if (event.target.matches?.(".music-help")) musicHelpOpen = event.target.open;
+    },
+    true,
+  );
   pagesBox.addEventListener("submit", (event) => {
-    const form = event.target.closest("[data-cal-form]");
+    const form = event.target.closest("[data-cal-form], [data-music-search], [data-music-setup]");
     if (!form) return;
     event.preventDefault();
-    addEvent(form);
+    if (form.matches("[data-music-search]")) searchMusic(form);
+    else if (form.matches("[data-music-setup]")) setupSpotify(form);
+    else addEvent(form);
   });
   tabs.addEventListener("click", (event) => {
     const id = event.target.closest("[data-goto]")?.dataset.goto;
@@ -11527,6 +12559,9 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     if (document.visibilityState === "visible") {
       keepAwake();
       startTicking();
+      // De regreso (p. ej. de un atajo o de Spotify): qué suena ahora.
+      if (spotifyWeb) refreshWeb();
+      else if (live.music.status === "ok" && hasMusicTile()) nowPlaying({ quiet: true });
     } else clearInterval(ticker);
   });
   document.addEventListener(
@@ -12106,6 +13141,7 @@ function setupHandsFree({ talk, speech, toast, skip }) {
 
 
 
+
 const INPUT_MAX_HEIGHT = 132;
 // Tras callar, Jarvis espera un instante antes de volver a escuchar: así no
 // toma como mensaje el final de su propia voz.
@@ -12594,8 +13630,12 @@ const mando = createMandoPanel({
   close: () => panels.close(),
 });
 
+// Spotify con su propia API, solo en la versión independiente (spotify.js).
+const spotifyWeb = isSite() ? createSpotifyWeb() : null;
+
 // Modo escritorio (deskview.js): tapa la app entera mientras está abierto.
 const desk = createDeskView({
+  spotifyWeb,
   save: saving,
   toast,
   ask: (text) => send(text),
@@ -12960,6 +14000,19 @@ function boot() {
     enterChat(false);
     chat.toBottom();
   }
+
+  // De regreso de Spotify (?code=…): se termina de conectar.
+  spotifyWeb
+    ?.finishLogin()
+    .then((result) => {
+      if (result === "connected")
+        toast.show("Spotify conectado.", {
+          action: "Abrir Panel",
+          onAction: () => desk.open(null, "p-panel"),
+        });
+      else if (result === "denied") toast.show("No diste permiso en Spotify. Puedes intentarlo otra vez desde el Panel.");
+    })
+    .catch((error) => toast.show(error.message));
 
   // La página se pinta ya; cada capability se enciende cuando la vista responde.
   const site = isSite();

@@ -44,6 +44,17 @@ Spotify sonando. Si todo va bien, pedir que pase a la definitiva.
 Después: fase B (notas a mano y pendientes por proyecto).
 
 ## Decisiones tomadas
+- 2026-12-03: música en ERA (pedido de Emilio: cambiar canciones, pausar y
+  ver la portada). Emilio eligió los tres caminos y tiene Spotify Premium.
+  - El conector de Spotify de claude.ai NO tiene pausa/siguiente ni da
+    portadas, y una página de Claude no puede cargar imágenes de fuera.
+  - ERA DEV (versión 15): ⏮ ⏯ ⏭ con Atajos de iPhone y buscador con el
+    conector (`search` agregado al permiso).
+  - Versión completa (portada y controles): solo en la versión del Worker,
+    con la API de Spotify (PKCE). Probada con Spotify simulado.
+  - ❓ Sin confirmar en la página oficial de Spotify (no abrió desde aquí):
+    que pausa/siguiente/portada sigan en las apps nuevas en modo desarrollo
+    tras el cambio de febrero de 2026. La app avisa si Spotify los niega.
 - 2026-12-03: vista previa del PDF en DEV (versión 14), pedido de Emilio.
   - «PDF» abre una hoja con las páginas tal cual; desde ahí «Guardar PDF».
   - La vista previa usa el mismo acomodo que el archivo (`layoutPdf`), así

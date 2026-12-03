@@ -828,6 +828,50 @@ await scenario("panel-390", { ...PHONE, fake: { mcp: PANEL_MCP } }, async (page,
   await calm(page);
   await shot("31-panel-390");
 
+  // Pausa y saltos: enlaces a los Atajos de iPhone, con su nombre exacto.
+  assert.deepEqual(
+    await page.$$eval(`${PANEL} .tile--music a.music-ctl`, (links) =>
+      links.map((link) => [link.dataset.shortcut, link.getAttribute("href"), link.getAttribute("aria-label")]),
+    ),
+    [
+      ["prev", "shortcuts://run-shortcut?name=ERA%20Anterior", "Canción anterior (atajo «ERA Anterior»)"],
+      ["toggle", "shortcuts://run-shortcut?name=ERA%20Pausa", "Pausar o seguir (atajo «ERA Pausa»)"],
+      ["next", "shortcuts://run-shortcut?name=ERA%20Siguiente", "Canción siguiente (atajo «ERA Siguiente»)"],
+    ],
+  );
+  assert.equal(await count(page, `${PANEL} .tile--music .music-cover--empty svg`), 1, "sin portada: la nota");
+  // Cómo crear los atajos: plegado hasta que se pide.
+  assert.ok(!(await page.isVisible(`${PANEL} .music-help ol`)));
+  await page.click(`${PANEL} .music-help summary`);
+  assert.match(await text(page, `${PANEL} .music-help ol`), /«ERA Pausa».*«ERA Siguiente».*«ERA Anterior»/s);
+  // Buscar y poner otra canción: abre en Spotify la dirección que da el conector.
+  await page.fill(`${PANEL} .music-search input`, "Kidd Keo");
+  await page.press(`${PANEL} .music-search input`, "Enter");
+  await page.waitForSelector(`${PANEL} .music-results li`);
+  const search = await page.evaluate(() => window.__fakeMcp.calls.filter((call) => call.tool === "search").at(-1));
+  assert.deepEqual(search.input, { prompt: "Kidd Keo", language: "es-MX", limit: 6 });
+  assert.deepEqual(
+    await page.$$eval(`${PANEL} .music-results a`, (links) =>
+      links.map((link) => [link.querySelector("strong").textContent, link.querySelector("span span").textContent, link.getAttribute("href"), link.target]),
+    ),
+    [
+      ["Kidd Keo 1", "Artista Uno · Canción", "https://open.spotify.com/track/fakeT1?go=1", "_blank"],
+      ["Kidd Keo 2", "Artista Uno · Canción", "https://open.spotify.com/track/fakeT2?go=1", "_blank"],
+    ],
+  );
+  assert.equal(await page.inputValue(`${PANEL} .music-search input`), "Kidd Keo", "lo escrito se queda");
+  assert.deepEqual(await smallTargets(page), []);
+  await page.$eval(`${PANEL} .tile--music`, (node) => node.scrollIntoView({ block: "start" }));
+  await calm(page);
+  await shot("42-musica-atajos-390");
+  // Sin resultados lo dice.
+  await page.fill(`${PANEL} .music-search input`, "zzz");
+  await page.press(`${PANEL} .music-search input`, "Enter");
+  await page.waitForFunction(
+    (sel) => document.querySelector(sel).textContent.includes("No encontré nada con «zzz»."),
+    `${PANEL} .tile--music`,
+  );
+
   // Al cerrar el escritorio deja de vigilar Claude Code.
   await page.keyboard.press("Escape");
   await page.waitForSelector("#desk", { state: "hidden" });

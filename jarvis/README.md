@@ -223,6 +223,33 @@ teléfono viejo:
   de Helvetica, cada trozo de texto se ajusta a su ancho del PDF para que la
   negrita de al lado no se encime.
 
+## Música (Spotify)
+
+El mosaico de Spotify del Panel funciona distinto según dónde se abra ERA
+(`public/spotify.js`):
+
+- **Dentro de Claude (ERA DEV):** el conector de Spotify de claude.ai solo
+  dice qué suena, busca y guarda; no pausa ni salta, y una página de Claude no
+  puede enseñar imágenes de otros sitios (no hay portada).
+  - ⏮ ⏯ ⏭ abren **Atajos de iPhone** por nombre (`shortcuts://run-shortcut`):
+    «ERA Anterior», «ERA Pausa» y «ERA Siguiente». Emilio los crea una vez
+    (acción «Reproducir/pausar» o la de saltar, más «Abrir app → Claude» para
+    regresar). Los pasos están en el mosaico.
+  - Buscador: usa la herramienta `search` del conector; tocar un resultado
+    abre la dirección que da Spotify (`open.spotify.com/…`), y la app de
+    Spotify la pone.
+  - Al regresar a ERA (de un atajo o de Spotify) se vuelve a leer qué suena.
+- **Versión independiente (Worker, en Safari):** la API de Spotify directo
+  desde el navegador, con portada, avance, pausa, siguiente, anterior y
+  buscar y poner. Se entra con PKCE (solo el Client ID, sin secreto); el
+  token se guarda en el dispositivo (`jarvis:spotify:v1`) y se renueva solo.
+  Desde febrero de 2026 Spotify pide que el dueño de la app tenga Premium y
+  limita las apps en modo de desarrollo a 5 usuarios.
+  1. En <https://developer.spotify.com/dashboard>: «Create app», marcar «Web
+     API» y en «Redirect URIs» pegar la dirección del Worker
+     (`https://…workers.dev/`; el mosaico la enseña con botón de copiar).
+  2. Copiar el Client ID y pegarlo en el mosaico; «Conectar Spotify».
+
 ## Versión independiente: manos libres
 
 En una página de Claude el iPhone no deja usar el micrófono. Por eso hay una

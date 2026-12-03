@@ -25,6 +25,7 @@ const agenda = await import("../public/agenda.js");
 const connectors = await import("../public/connectors.js");
 const avisos = await import("../public/avisos.js");
 const pdf = await import("../public/pdf.js");
+const spotify = await import("../public/spotify.js");
 const { imageNote } = await import("../public/prompt.js");
 const { readDeskTile, readEvent, readPomodoro } = await import("../public/store.js");
 const { rankVoices, scoreVoice, speechChunks, speechText, voiceLabel } =
@@ -1533,4 +1534,210 @@ test("backend: las fotos viajan en options.images y se avisa si se rechazan", as
   const call = globalThis.__fakeCalls.sample.at(-1);
   assert.match(call.turns.at(-1).content, /resuelve esto/);
   assert.deepEqual([call.images, call.imageTypes], [1, ["image/png"]]);
+});
+
+// ---------- Spotify (spotify.js) ----------
+
+test("spotify: los atajos de iPhone se abren por su nombre exacto", () => {
+  assert.deepEqual(
+    spotify.MUSIC_SHORTCUTS.map((item) => spotify.shortcutUrl(item.name)),
+    [
+      "shortcuts://run-shortcut?name=ERA%20Anterior",
+      "shortcuts://run-shortcut?name=ERA%20Pausa",
+      "shortcuts://run-shortcut?name=ERA%20Siguiente",
+    ],
+  );
+});
+
+test("spotify: la búsqueda del conector se lee y solo enlaza open.spotify.com", () => {
+  const payload = {
+    entities: [
+      {
+        uri: "spotify:track:a1",
+        name: "Canción A",
+        creators: [{ name: "Uno" }, { name: "Dos" }],
+        url: "https://open.spotify.com/track/a1?go=1",
+        parent: { name: "Disco A" },
+      },
+      { uri: "spotify:artist:b2", name: "Artista B", url: "https://open.spotify.com/artist/b2" },
+      { uri: "spotify:track:c3", name: "Sin enlace" },
+      { uri: "spotify:track:d4", name: "Enlace raro", url: "javascript:alert(1)" },
+    ],
+  };
+  const expected = [
+    { title: "Canción A", artist: "Uno, Dos", album: "Disco A", kind: "Canción", url: "https://open.spotify.com/track/a1?go=1", uri: "spotify:track:a1" },
+    { title: "Artista B", artist: "", album: "", kind: "Artista", url: "https://open.spotify.com/artist/b2", uri: "spotify:artist:b2" },
+  ];
+  assert.deepEqual(spotify.readSearch({ payload }), expected);
+  // También si llega solo como texto.
+  assert.deepEqual(spotify.readSearch({ content: [{ type: "text", text: JSON.stringify(payload) }] }), expected);
+  assert.deepEqual(spotify.readSearch({ payload: "No results" }), []);
+});
+
+test("spotify: PKCE (verificador, reto del RFC 7636 y dirección de permiso)", async () => {
+  const verifier = spotify.randomVerifier((bytes) => bytes.map((_, i) => i * 7));
+  assert.equal(verifier.length, 64);
+  assert.match(verifier, /^[A-Za-z0-9._~-]+$/);
+  // Ejemplo oficial del RFC 7636 (apéndice B).
+  assert.equal(
+    await spotify.codeChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),
+    "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+  );
+  const url = new URL(spotify.authorizeUrl({ clientId: "abc", redirectUri: "https://era.example/", challenge: "xyz", state: "s1" }));
+  assert.equal(url.origin + url.pathname, "https://accounts.spotify.com/authorize");
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    client_id: "abc",
+    response_type: "code",
+    redirect_uri: "https://era.example/",
+    code_challenge_method: "S256",
+    code_challenge: "xyz",
+    scope: "user-read-currently-playing user-read-playback-state user-modify-playback-state",
+    state: "s1",
+  });
+  assert.equal(spotify.redirectUriFor(new URL("https://era.example/app?code=1#x")), "https://era.example/app");
+});
+
+test("spotify: lo que suena, con la portada justa y el avance", () => {
+  const playback = {
+    is_playing: false,
+    progress_ms: 65400,
+    device: { name: "iPhone" },
+    item: {
+      name: "Canción",
+      uri: "spotify:track:t1",
+      duration_ms: 200000,
+      artists: [{ name: "Uno" }],
+      album: {
+        name: "Disco",
+        images: [
+          { url: "https://i.scdn.co/image/640", width: 640 },
+          { url: "https://i.scdn.co/image/300", width: 300 },
+          { url: "https://i.scdn.co/image/64", width: 64 },
+          { url: "https://otro.sitio/x", width: 280 },
+        ],
+      },
+      external_urls: { spotify: "https://open.spotify.com/track/t1" },
+    },
+  };
+  assert.deepEqual(spotify.readPlayback(playback), {
+    title: "Canción",
+    artist: "Uno",
+    album: "Disco",
+    cover: "https://i.scdn.co/image/300",
+    url: "https://open.spotify.com/track/t1",
+    uri: "spotify:track:t1",
+    playing: false,
+    progressMs: 65400,
+    durationMs: 200000,
+    device: "iPhone",
+  });
+  assert.equal(spotify.readPlayback(null), null);
+  assert.equal(spotify.readPlayback({ is_playing: false }), null);
+  assert.equal(spotify.playTime(65400), "1:05");
+  assert.equal(spotify.playTime(760000), "12:40");
+});
+
+test("spotify: cada respuesta de Spotify trae su explicación", () => {
+  assert.match(spotify.spotifyMessage(403, "PREMIUM_REQUIRED"), /Premium/);
+  assert.match(spotify.spotifyMessage(403, "", "User not registered in the Developer Dashboard"), /User Management/);
+  assert.match(spotify.spotifyMessage(404, "NO_ACTIVE_DEVICE"), /Abre Spotify/);
+  assert.match(spotify.spotifyMessage(429), /esperar/);
+  assert.match(spotify.spotifyMessage(401), /Conectar Spotify/);
+});
+
+// Un navegador de mentira para la sesión con la API.
+function spotifySession({ search = "", saved = null, clock = 1_000_000, responses = [] } = {}) {
+  const store = new Map(saved ? [["jarvis:spotify:v1", JSON.stringify(saved)]] : []);
+  const calls = [];
+  const queue = [...responses];
+  const web = spotify.createSpotifyWeb({
+    storage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) },
+    fetchImpl: async (url, init = {}) => {
+      calls.push({ url, ...init });
+      const next = queue.shift() ?? { status: 204 };
+      return {
+        status: next.status ?? 200,
+        ok: (next.status ?? 200) < 300,
+        json: async () => next.body,
+        text: async () => (next.body === undefined ? "" : JSON.stringify(next.body)),
+      };
+    },
+    now: () => clock,
+    place: { origin: "https://era.example", pathname: "/", search },
+    history: { replaceState: (...args) => calls.push({ replaced: args[2] }) },
+    go: (url) => calls.push({ went: url }),
+  });
+  return { web, calls, store: () => JSON.parse(store.get("jarvis:spotify:v1") ?? "null") };
+}
+
+test("spotify: conectar con PKCE, renovar el token y repetir una vez si vence", async () => {
+  // Client ID: 32 letras y números; otro valor no se guarda.
+  const first = spotifySession();
+  assert.equal(first.web.setClientId("no"), false);
+  assert.equal(first.web.setClientId(" 0123456789abcdef0123456789ABCDEF "), true);
+  await first.web.login();
+  const pending = first.store().pending;
+  const went = new URL(first.calls.find((call) => call.went).went);
+  assert.equal(went.searchParams.get("state"), pending.state);
+  assert.equal(went.searchParams.get("code_challenge"), await spotify.codeChallenge(pending.verifier));
+
+  // De regreso: con otro «state» no se hace nada; con el bueno, token.
+  const saved = first.store();
+  const wrong = spotifySession({ saved, search: "?code=c1&state=otro" });
+  assert.equal(await wrong.web.finishLogin(), null);
+  const back = spotifySession({
+    saved,
+    search: `?code=c1&state=${pending.state}`,
+    responses: [{ body: { access_token: "a1", refresh_token: "r1", expires_in: 3600 } }],
+  });
+  assert.equal(await back.web.finishLogin(), "connected");
+  assert.equal(back.calls[0].replaced, "https://era.example/");
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(back.calls[1].body)), {
+    grant_type: "authorization_code",
+    code: "c1",
+    redirect_uri: "https://era.example/",
+    client_id: "0123456789abcdef0123456789ABCDEF", // tal cual se pegó, sin espacios
+    code_verifier: pending.verifier,
+  });
+  assert.ok(back.web.connected);
+  assert.equal(back.store().pending, undefined);
+
+  // Token por vencer (menos de un minuto): se renueva antes de llamar.
+  const later = spotifySession({
+    saved: back.store(),
+    clock: 1_000_000 + 3600_000 - 30_000,
+    responses: [{ body: { access_token: "a2", expires_in: 3600 } }, { status: 204 }],
+  });
+  assert.equal(await later.web.player(), null, "204: no suena nada");
+  assert.equal(new URLSearchParams(later.calls[0].body).get("grant_type"), "refresh_token");
+  assert.equal(later.calls[1].headers.authorization, "Bearer a2");
+  assert.equal(later.store().token.refresh, "r1", "se queda el refresh anterior");
+
+  // 401 a media sesión: renueva y repite una sola vez.
+  const retry = spotifySession({
+    saved: back.store(),
+    responses: [{ status: 401, body: { error: { status: 401 } } }, { body: { access_token: "a3", expires_in: 3600 } }, { status: 204 }],
+  });
+  await retry.web.control("next");
+  assert.deepEqual(
+    retry.calls.map((call) => `${call.method} ${call.url.replace(/\?.*/, "")}`),
+    [
+      "POST https://api.spotify.com/v1/me/player/next",
+      "POST https://accounts.spotify.com/api/token",
+      "POST https://api.spotify.com/v1/me/player/next",
+    ],
+  );
+
+  // Premium: el error trae la explicación y no desconecta.
+  const premium = spotifySession({
+    saved: back.store(),
+    responses: [{ status: 403, body: { error: { status: 403, message: "Premium required", reason: "PREMIUM_REQUIRED" } } }],
+  });
+  await assert.rejects(premium.web.control("pause"), (error) => /Premium/.test(error.message) && !error.reconnect);
+  assert.ok(premium.web.connected);
+  // Poner una canción manda su uri.
+  const put = spotifySession({ saved: back.store(), responses: [{ status: 204 }] });
+  await put.web.playUri("spotify:track:t9");
+  assert.equal(put.calls[0].method, "PUT");
+  assert.deepEqual(JSON.parse(put.calls[0].body), { uris: ["spotify:track:t9"] });
 });

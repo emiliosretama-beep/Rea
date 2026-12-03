@@ -9,6 +9,7 @@ import { createPanels, storeHandlers } from "./panels.js";
 import { MODES, MODE_IDS, imageNote } from "./prompt.js";
 import { layoutPdf, pdfBytes, pdfFilename, pdfTitle } from "./pdf.js";
 import { createPdfView } from "./pdfview.js";
+import { createSpotifyWeb } from "./spotify.js";
 import { readChat, writeChat } from "./session.js";
 import { greeting, noticeFor, statusText, telemetry } from "./status.js";
 import { createMandoPanel } from "./mandopanel.js";
@@ -511,8 +512,12 @@ const mando = createMandoPanel({
   close: () => panels.close(),
 });
 
+// Spotify con su propia API, solo en la versión independiente (spotify.js).
+const spotifyWeb = isSite() ? createSpotifyWeb() : null;
+
 // Modo escritorio (deskview.js): tapa la app entera mientras está abierto.
 const desk = createDeskView({
+  spotifyWeb,
   save: saving,
   toast,
   ask: (text) => send(text),
@@ -877,6 +882,19 @@ function boot() {
     enterChat(false);
     chat.toBottom();
   }
+
+  // De regreso de Spotify (?code=…): se termina de conectar.
+  spotifyWeb
+    ?.finishLogin()
+    .then((result) => {
+      if (result === "connected")
+        toast.show("Spotify conectado.", {
+          action: "Abrir Panel",
+          onAction: () => desk.open(null, "p-panel"),
+        });
+      else if (result === "denied") toast.show("No diste permiso en Spotify. Puedes intentarlo otra vez desde el Panel.");
+    })
+    .catch((error) => toast.show(error.message));
 
   // La página se pinta ya; cada capability se enciende cuando la vista responde.
   const site = isSite();

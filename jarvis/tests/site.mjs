@@ -23,7 +23,7 @@ const local = await startLocalWorker({ mockPort: 8793, port: 8794 });
 const browser = await chromium.launch();
 const results = [];
 
-async function scenario(name, { recognition = {} } = {}, run) {
+async function scenario(name, { recognition = {}, setup } = {}, run) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
@@ -38,11 +38,13 @@ async function scenario(name, { recognition = {} } = {}, run) {
   );
   await context.addInitScript({ path: join(here, "fake-recognition.js") });
   await context.addInitScript({ path: join(here, "fake-speech.js") });
+  if (setup) await setup(context);
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => {
-    if (message.type() === "error" && !/401/.test(message.text()))
+    // 401: la clave equivocada; 403: el aviso de Premium (los dos a propósito).
+    if (message.type() === "error" && !/status of 40[13]/.test(message.text()))
       errors.push(message.text());
   });
   const shot = (file) => page.screenshot({ path: join(shots, `${file}.png`) });
@@ -213,6 +215,178 @@ await scenario("apagar-el-microfono", {}, async (page) => {
   // El micrófono lo vuelve a encender, ya despierto.
   await page.click("#mic");
   await status(page, "escuchando…");
+});
+
+
+// Spotify con su propia API (spotify.js): Spotify simulado con las rutas de
+// Playwright. Recorre conectar (PKCE), portada, pausa, siguiente, buscar y
+// poner, y el aviso de Premium.
+const SPOTIFY_CLIENT = "0123456789abcdef0123456789abcdef";
+// PNG de 1×1 naranja: la «portada».
+const COVER_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4b8QAAAQAAZD+DLUAAAAASUVORK5CYII=",
+  "base64",
+);
+function fakeSpotify() {
+  const fake = { calls: [], tokens: [], playing: true, track: 1, fail: {} };
+  const track = (n) => ({
+    name: n === 1 ? "Canción de prueba" : n === 2 ? "Otra canción" : "Puesta desde ERA",
+    uri: `spotify:track:t${n}`,
+    duration_ms: 200000,
+    artists: [{ name: "Artista Uno" }],
+    album: {
+      name: "Álbum de prueba",
+      images: [640, 300, 64].map((size) => ({ url: `https://i.scdn.co/image/c${n}-${size}`, width: size, height: size })),
+    },
+    external_urls: { spotify: `https://open.spotify.com/track/t${n}` },
+  });
+  fake.route = async (context) => {
+    // Spotify pide permiso y regresa con ?code=…&state=… a la página.
+    await context.route("https://accounts.spotify.com/authorize?**", (route) => {
+      const url = new URL(route.request().url());
+      fake.authorize = Object.fromEntries(url.searchParams);
+      const back = `${url.searchParams.get("redirect_uri")}?code=codigo-1&state=${url.searchParams.get("state")}`;
+      return route.fulfill({ contentType: "text/html", body: `<script>location.replace(${JSON.stringify(back)})</script>` });
+    });
+    await context.route("https://accounts.spotify.com/api/token", (route) => {
+      fake.tokens.push(Object.fromEntries(new URLSearchParams(route.request().postData())));
+      return route.fulfill({
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        body: JSON.stringify({ access_token: "tok-1", refresh_token: "ref-1", expires_in: 3600 }),
+      });
+    });
+    await context.route("https://i.scdn.co/**", (route) => route.fulfill({ contentType: "image/png", body: COVER_PNG }));
+    await context.route("https://api.spotify.com/**", (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type", "access-control-allow-methods": "GET, PUT, POST" };
+      if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+      const key = `${request.method()} ${url.pathname}`;
+      fake.calls.push({ key, auth: request.headers().authorization, body: request.postData() });
+      const failure = fake.fail[key]?.shift();
+      if (failure)
+        return route.fulfill({ status: failure.status, headers: cors, contentType: "application/json", body: JSON.stringify({ error: failure }) });
+      const empty = () => route.fulfill({ status: 204, headers: cors });
+      if (key === "GET /v1/me/player")
+        return route.fulfill({
+          headers: cors,
+          contentType: "application/json",
+          body: JSON.stringify({ is_playing: fake.playing, progress_ms: 65000, device: { name: "iPhone" }, item: track(fake.track) }),
+        });
+      if (key === "PUT /v1/me/player/pause") {
+        fake.playing = false;
+        return empty();
+      }
+      if (key === "PUT /v1/me/player/play") {
+        fake.playing = true;
+        if (request.postData()) fake.track = 3;
+        return empty();
+      }
+      if (key === "POST /v1/me/player/next") {
+        fake.track = 2;
+        return empty();
+      }
+      if (key === "GET /v1/search")
+        return route.fulfill({
+          headers: cors,
+          contentType: "application/json",
+          body: JSON.stringify({ tracks: { items: [track(3)] } }),
+        });
+      return route.fulfill({ status: 404, headers: cors, body: "{}" });
+    });
+  };
+  return fake;
+}
+
+const spotify = fakeSpotify();
+await scenario("spotify-completo", { setup: spotify.route }, async (page, shot) => {
+  const MUSIC = '[data-page="p-panel"] .tile--music';
+  await unlock(page);
+  await page.click("#openDesk");
+  await page.click('.desk-tab[data-goto="p-panel"]');
+  await page.waitForSelector(`${MUSIC} [data-music-setup]`);
+  // Primero los pasos: la dirección exacta para pegar en Spotify.
+  assert.equal(await text(page, `${MUSIC} .music-uri`), `${local.base}/`);
+  await page.$eval(MUSIC, (node) => node.scrollIntoView({ block: "start" }));
+  await shot("43-spotify-preparar-390");
+  await page.fill(`${MUSIC} [data-music-setup] input`, "no-es-un-id");
+  await page.press(`${MUSIC} [data-music-setup] input`, "Enter");
+  await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("32 letras"));
+  await page.fill(`${MUSIC} [data-music-setup] input`, SPOTIFY_CLIENT);
+  await page.press(`${MUSIC} [data-music-setup] input`, "Enter");
+  await page.waitForSelector(`${MUSIC} [data-music="connect"]`);
+
+  // Conectar: va a Spotify y regresa con el código; se cambia por el token.
+  await page.click(`${MUSIC} [data-music="connect"]`);
+  await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("Spotify conectado"));
+  const [token] = spotify.tokens;
+  assert.equal(token.grant_type, "authorization_code");
+  assert.equal(token.code, "codigo-1");
+  assert.equal(token.client_id, SPOTIFY_CLIENT);
+  assert.equal(token.redirect_uri, `${local.base}/`);
+  assert.equal(token.code_verifier.length, 64);
+  const { createHash } = await import("node:crypto");
+  assert.equal(
+    spotify.authorize.code_challenge,
+    createHash("sha256").update(token.code_verifier).digest("base64url"),
+    "el reto PKCE es el SHA-256 del verificador",
+  );
+  assert.equal(spotify.authorize.code_challenge_method, "S256");
+  assert.equal(
+    spotify.authorize.scope,
+    "user-read-currently-playing user-read-playback-state user-modify-playback-state",
+  );
+  assert.equal(await page.evaluate(() => location.search), "", "la barra queda sin ?code");
+
+  // Abrir Panel desde el aviso: portada, canción y avance.
+  await page.click("#toast button");
+  await page.waitForSelector(`${MUSIC} img.music-cover`);
+  assert.equal(await page.getAttribute(`${MUSIC} img.music-cover`, "src"), "https://i.scdn.co/image/c1-300");
+  assert.equal(await text(page, `${MUSIC} .music-title`), "Canción de prueba");
+  assert.equal(await text(page, `${MUSIC} .music-album`), "Álbum de prueba");
+  assert.equal(await page.getAttribute(`${MUSIC} .music-bar`, "aria-valuemax"), "200");
+  assert.match(await text(page, `${MUSIC} .music-progress`), /^1:0\d.*3:20$/);
+  assert.equal(spotify.calls.find((call) => call.key === "GET /v1/me/player").auth, "Bearer tok-1");
+
+  // Pausa: se ve al momento y Spotify recibe la orden.
+  await page.click(`${MUSIC} [data-music="pause"]`);
+  await page.waitForSelector(`${MUSIC} [data-music="play"]`);
+  assert.ok(spotify.calls.some((call) => call.key === "PUT /v1/me/player/pause"));
+  assert.equal(await text(page, `${MUSIC} .music-paused`), "En pausa");
+  // Siguiente: llega la otra canción con su portada.
+  await page.click(`${MUSIC} [data-music="next"]`);
+  await page.waitForFunction(
+    (sel) => document.querySelector(sel)?.textContent === "Otra canción",
+    `${MUSIC} .music-title`,
+  );
+  assert.equal(await page.getAttribute(`${MUSIC} img.music-cover`, "src"), "https://i.scdn.co/image/c2-300");
+
+  // Buscar y poner una canción aquí mismo.
+  await page.fill(`${MUSIC} .music-search input`, "Kidd Keo");
+  await page.press(`${MUSIC} .music-search input`, "Enter");
+  await page.waitForSelector(`${MUSIC} [data-music-play]`);
+  assert.equal(await page.getAttribute(`${MUSIC} [data-music-play]`, "data-music-play"), "spotify:track:t3");
+  await page.click(`${MUSIC} [data-music-play]`);
+  await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("Poniendo «Puesta desde ERA»"));
+  const play = spotify.calls.findLast((call) => call.key === "PUT /v1/me/player/play");
+  assert.deepEqual(JSON.parse(play.body), { uris: ["spotify:track:t3"] });
+  await page.waitForFunction(
+    (sel) => document.querySelector(sel)?.textContent === "Puesta desde ERA",
+    `${MUSIC} .music-title`,
+  );
+  await page.$eval(MUSIC, (node) => node.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(300);
+  await shot("44-spotify-completo-390");
+
+  // Sin Premium, Spotify dice 403: se explica.
+  spotify.fail["POST /v1/me/player/next"] = [{ status: 403, message: "Player command failed: Premium required", reason: "PREMIUM_REQUIRED" }];
+  await page.click(`${MUSIC} [data-music="next"]`);
+  await page.waitForFunction(() => document.querySelector("#toast").textContent.includes("Spotify pide Premium"));
+
+  // Desconectar: vuelve a los pasos.
+  await page.click(`${MUSIC} [data-music="forget"]`);
+  await page.waitForSelector(`${MUSIC} [data-music-setup]`);
 });
 
 await browser.close();

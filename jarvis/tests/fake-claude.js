@@ -518,7 +518,7 @@
     });
     const TOOLS = {
       "Claude Code Remote": ["list_sessions"],
-      Spotify: ["get_currently_playing", "save_to_library"],
+      Spotify: ["get_currently_playing", "save_to_library", "search"],
     };
     const fail = (code, message = code) => Promise.reject({ code, message });
     const result = (payload) => ({
@@ -532,6 +532,21 @@
         return state.playing === null
           ? { content: [{ type: "text", text: "No active playback" }], payload: "No active playback" }
           : result(state.playing);
+      // Búsqueda: dos canciones inventadas con lo buscado en el nombre; con
+      // «zzz», nada.
+      if (server === "Spotify" && tool === "search")
+        return result({
+          entities: /zzz/.test(input.prompt)
+            ? []
+            : [1, 2].map((n) => ({
+                uri: `spotify:track:fakeT${n}`,
+                entity_type: "MUSIC",
+                name: `${input.prompt} ${n}`,
+                creators: [{ name: "Artista Uno", uri: "spotify:artist:fakeA1" }],
+                url: `https://open.spotify.com/track/fakeT${n}?go=1`,
+                parent: { uri: "spotify:album:fakeAl", entity_type: "COLLECTION", name: "Álbum de prueba" },
+              })),
+        });
       if (server === "Spotify" && tool === "save_to_library") {
         state.saved.push(input.uri);
         return result({ success: true });
