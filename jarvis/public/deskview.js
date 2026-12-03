@@ -458,6 +458,12 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
 
   // ---------- Calendario ----------
 
+  // La pista «--:--» se ve solo mientras el campo de hora está vacío.
+  function markTimeFields(root) {
+    for (const input of root.querySelectorAll('.cal-add input[type="time"]'))
+      input.parentElement.classList.toggle("has-value", Boolean(input.value));
+  }
+
   function calendarTile(tile) {
     const today = dateKey(new Date());
     const events = store?.agenda ?? [];
@@ -558,6 +564,8 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
               el("span", { class: "sr-only", text: " (opcional)" }),
             ),
             el("input", { id: timeId, name: "time", type: "time" }),
+            // En iPhone un campo de hora vacío no muestra nada: esta pista sí.
+            el("span", { class: "cal-hint", "aria-hidden": "true", text: "--:--" }),
           ),
           el(
             "div",
@@ -613,6 +621,7 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     // Se vacía ya; si no se guarda, el texto vuelve.
     form.elements.text.value = "";
     form.elements.time.value = "";
+    markTimeFields(form);
     const saved = await save((current) =>
       current.addEvent({ date: cal.selected, time, text }),
     );
@@ -697,8 +706,9 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       if (state.status === "error" && state.detail)
         body.push(el("small", { class: "live-detail", text: state.detail }));
       const fix = state.status === "error" ? state.fix : "connect";
+      const actions = el("div", { class: "pomo-actions live-actions" });
       if (fix)
-        body.push(
+        actions.append(
           el("button", {
             type: "button",
             class: "pomo-btn pomo-btn--main",
@@ -706,6 +716,12 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
             text: fix === "manage" ? "Abrir permisos" : "Conectar con Claude Code",
           }),
         );
+      // Plan B si el permiso no se pudo pedir: activarlo a mano en el panel.
+      if (state.status === "error" && fix === "connect")
+        actions.append(
+          el("button", { type: "button", class: "pomo-btn", "data-cc": "manage", text: "Permisos" }),
+        );
+      if (actions.children.length) body.push(actions);
     }
     return tileFrame(
       tile,
@@ -729,10 +745,17 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       body.push(
         el("strong", { class: "music-title", text: now.title }),
         now.artist ? el("span", { class: "music-artist", text: now.artist }) : null,
+        now.paused ? el("span", { class: "live-note music-paused", text: "En pausa" }) : null,
       );
+    else if (now?.text) body.push(el("p", { class: "live-msg", text: now.text }));
     else if (now)
       body.push(
-        el("p", { class: "live-msg", text: now.text || "No está sonando nada en Spotify." }),
+        el("p", {
+          class: "live-msg",
+          text: "No está sonando nada en tu Spotify ahora. Pon algo y toca «¿Qué suena?».",
+        }),
+        // Lo que respondió, por si sí estaba sonando (forma no reconocida).
+        el("small", { class: "live-detail", text: `Respuesta de Spotify: ${now.raw}` }),
       );
     else
       body.push(
@@ -806,7 +829,13 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     const detail = errorDetail(error);
     if (!CONNECTOR_DENIED.has(error?.code)) {
       if (live.claude.status === "ok") return setClaude({ message, detail });
-      return setClaude({ status: "error", message, detail, fix: stopClaude ? "" : "connect" });
+      setClaude({ status: "error", message, detail, fix: stopClaude ? "" : "connect" });
+      // Se completa con el permiso y lo que claude.ai dice del conector.
+      connectors.diagnose(CLAUDE_CODE, "list_sessions").then((extra) => {
+        if (live.claude.status === "error" && live.claude.detail === detail)
+          setClaude({ detail: `${detail} · ${extra}` });
+      });
+      return;
     }
     stopClaude?.();
     stopClaude = null;
@@ -861,7 +890,12 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       setClaude({ status: "loading", detail: "" });
       if (fromTap) {
         // Primero el diálogo de permiso de claude.ai; luego la primera lectura.
-        if ((await connectors.ask(CLAUDE_CODE)) === "denied")
+        // En fila con Spotify: dos preguntas a la vez chocan.
+        const first = await connectors.exclusive(async () => {
+          if ((await connectors.ask(CLAUDE_CODE)) === "denied") return null;
+          return connectors.read(CLAUDE_CODE, "list_sessions", { limit: 20 });
+        });
+        if (!first)
           return setClaude({
             status: "error",
             sessions: [],
@@ -869,7 +903,7 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
             detail: "",
             fix: "manage",
           });
-        onSessions(await connectors.read(CLAUDE_CODE, "list_sessions", { limit: 20 }));
+        onSessions(first);
       }
       if (!open || stopClaude) return;
       stopClaude = connectors.watch(
@@ -909,9 +943,11 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     live.music = { ...live.music, status: "loading" };
     renderPages();
     try {
-      if ((await connectors.ask(SPOTIFY)) === "denied")
-        throw { code: "not_in_manifest", message: "denied" };
-      const result = await connectors.read(SPOTIFY, "get_currently_playing", {});
+      const result = await connectors.exclusive(async () => {
+        if ((await connectors.ask(SPOTIFY)) === "denied")
+          throw { code: "not_in_manifest", message: "denied" };
+        return connectors.read(SPOTIFY, "get_currently_playing", {});
+      });
       live.music = { status: "ok", now: readNowPlaying(result), message: "", detail: "" };
     } catch (error) {
       console.warn("[ERA] Spotify:", error);
@@ -1010,6 +1046,7 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       if (node) node.value = value;
     }
     if (focusedId) grid.querySelector(`#${CSS.escape(focusedId)}`)?.focus();
+    markTimeFields(grid);
     section.setAttribute("aria-label", page.name);
   }
 
@@ -1512,6 +1549,9 @@ export function createDeskView({ save, toast, ask, speech, onOpenChange }) {
   // ---------- Eventos ----------
 
   pagesBox.addEventListener("click", onPagesClick);
+  pagesBox.addEventListener("input", (event) => {
+    if (event.target.matches?.('.cal-add input[type="time"]')) markTimeFields(pagesBox);
+  });
   pagesBox.addEventListener("submit", (event) => {
     const form = event.target.closest("[data-cal-form]");
     if (!form) return;

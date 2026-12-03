@@ -19,9 +19,11 @@ memoria, centro de mando (Mando) y modo escritorio (fase A).
 **En DEV desde el 2026-12-03 (sin pasar a la definitiva)**: página **Panel**
 del modo escritorio, inspirada en el reel de PhoneBox: calendario y agenda
 (ERA también agenda por chat), alertas de Claude Code (conector Claude Code
-Remote) y música (conector Spotify: qué suena y guardar). Primera prueba en
-iPhone (app de Claude): los dos conectores fallaron con un mensaje genérico;
-la versión 5 de DEV ya muestra el código exacto. ❓ Falta la segunda prueba.
+Remote) y música (conector Spotify: qué suena y guardar). En el iPhone:
+- Spotify ya conecta.
+- Claude Code dio `upstream_error`: claude.ai no alcanzó a pedir el permiso.
+- La versión 6 de DEV pide los permisos en fila y tiene «Permisos» como plan B.
+- ❓ Falta la tercera prueba.
 Hay además una **versión independiente manos libres** ("Jarvis, …") en un
 Worker de Cloudflare; ❓ por confirmar si está desplegada.
 Fase 2 (resumen matutino y conexión a OpenJarvis): no empezada.

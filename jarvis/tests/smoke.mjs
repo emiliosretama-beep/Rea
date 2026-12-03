@@ -829,11 +829,42 @@ await scenario(
     await page.click(`${PANEL} [data-cc="connect"]`);
     await page.waitForSelector(`${PANEL} .tile--claude .live-detail`);
     assert.deepEqual(await page.evaluate(() => window.__fakeMcp.requested), ["mcp:Claude Code Remote"]);
-    assert.equal(await text(page, `${PANEL} .tile--claude .live-detail`), "Código: codigo_nuevo");
+    // La línea dice el código y lo que claude.ai sabe del conector.
+    await page.waitForFunction(
+      (sel) => document.querySelector(sel).textContent.includes("permiso:"),
+      `${PANEL} .tile--claude .live-detail`,
+    );
+    assert.equal(
+      await text(page, `${PANEL} .tile--claude .live-detail`),
+      "Código: codigo_nuevo · permiso: granted · conector: connected, list_sessions: sí",
+    );
+    // Plan B a la vista: abrir el panel de Permisos.
+    assert.equal(await count(page, `${PANEL} .tile--claude [data-cc="manage"]`), 1);
     // Y se puede volver a intentar.
     await page.click(`${PANEL} [data-cc="connect"]`);
     await page.waitForSelector(`${PANEL} .cc-item`);
     assert.equal(await count(page, `${PANEL} .tile--claude .live-detail`), 0);
+    // Spotify sin nada sonando responde {}: se dice así, no «{}».
+    await page.evaluate(() => {
+      window.__fakeMcp.playing = {};
+    });
+    await page.click(`${PANEL} [data-music="now"]`);
+    await page.waitForFunction(
+      (sel) => document.querySelector(sel).textContent.includes("No está sonando nada"),
+      `${PANEL} .tile--music`,
+    );
+    assert.equal(await text(page, `${PANEL} .tile--music .live-detail`), "Respuesta de Spotify: {}");
+    // Las dos preguntas de permiso van en fila, nunca juntas.
+    await page.evaluate(() => {
+      window.__fakeMcp.perms.Spotify = "prompt";
+      window.__fakeMcp.playing = { item: { name: "En fila", uri: "spotify:track:fila1" } };
+    });
+    await page.click(`${PANEL} [data-music="now"]`);
+    await page.waitForSelector(`${PANEL} .music-title`);
+    assert.deepEqual(await page.evaluate(() => window.__fakeMcp.requested), [
+      "mcp:Claude Code Remote",
+      "mcp:Spotify",
+    ]);
     await calm(page);
     await shot("33-panel-errores");
   },

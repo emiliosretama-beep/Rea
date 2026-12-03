@@ -2150,10 +2150,41 @@ label.row-main {
   font-size: 16px; /* 16 px: iOS no hace zoom al escribir */
 }
 .cal-add .cal-field:first-child {
+  position: relative;
   width: 112px;
 }
+/* iOS le da al campo de hora un ancho mínimo propio y se encimaba con el
+   de al lado: sin apariencia nativa obedece al ancho (y abre igual la rueda). */
 .cal-add input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  max-width: 100%;
   color-scheme: dark;
+}
+.cal-add input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+/* Solo en iPhone/iPad (Safari de iOS): ahí el campo vacío no muestra nada;
+   los demás navegadores ya enseñan su propio «--:--». */
+.cal-hint {
+  display: none;
+  position: absolute;
+  left: 13px;
+  bottom: 0;
+  height: 44px;
+  align-items: center;
+  font-size: 16px;
+  color: var(--tenue);
+  pointer-events: none;
+}
+@supports (-webkit-touch-callout: none) {
+  .cal-hint {
+    display: flex;
+  }
+  .has-value > .cal-hint {
+    display: none;
+  }
 }
 .cal-add .pomo-btn {
   grid-column: 1 / -1;
@@ -2192,6 +2223,16 @@ label.row-main {
   line-height: 1.45;
   color: var(--tenue);
 }
+.live-actions {
+  margin-top: auto;
+  justify-content: flex-start;
+}
+.music-paused {
+  justify-self: start;
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--aviso) 16%, transparent);
+  color: var(--aviso);
+}
 .live-detail {
   font: 500 12px/1.4 var(--f-mono);
   color: var(--tenue);
@@ -2202,7 +2243,6 @@ label.row-main {
   font-size: 12px;
   color: var(--tenue);
 }
-.tile--claude > .pomo-btn,
 .tile--music .music-actions {
   margin-top: auto;
 }
@@ -7685,33 +7725,51 @@ function names(value) {
   return typeof value?.name === "string" ? value.name : "";
 }
 
-// La respuesta de get_currently_playing → { title, artist, uri, url, text }.
-// `text` es lo que respondió el conector, por si no se reconoce su forma.
+const EMPTY_TEXT = /^(\{\s*\}|\[\s*\]|null|)$/;
+
+function trackOf(value) {
+  const item = value?.item ?? value?.track ?? value?.episode ?? value;
+  const title =
+    typeof item?.name === "string" ? item.name : typeof item?.title === "string" ? item.title : "";
+  if (!title) return null;
+  return {
+    title,
+    artist: names(item?.artists) || names(item?.artist) || names(item?.show) || "",
+    paused: value?.is_playing === false,
+  };
+}
+
+// La respuesta de get_currently_playing → { title, artist, paused, uri, url,
+// text, raw }. `text`: lo que dijo el conector si no es una canción; `raw`:
+// un trozo de la respuesta tal cual, para diagnosticar si no se reconoce.
+// Spotify responde {} cuando no hay nada sonando.
 function readNowPlaying(result) {
   const payload = result?.payload ?? result;
+  const texts = (Array.isArray(result?.content) ? result.content : [])
+    .filter((block) => block?.type === "text" && typeof block.text === "string")
+    .map((block) => block.text.trim())
+    .filter((text) => !EMPTY_TEXT.test(text));
+  let track = typeof payload === "object" ? trackOf(payload) : null;
+  // Si el dato viene en otro bloque de texto, también se busca ahí.
+  for (const text of texts) {
+    if (track) break;
+    try {
+      track = trackOf(JSON.parse(text));
+    } catch {
+      // No era JSON: se queda como texto.
+    }
+  }
   const raw =
-    typeof payload === "string"
-      ? payload
-      : JSON.stringify(payload ?? "") || "";
-  const item = payload?.item ?? payload?.track ?? payload?.episode ?? payload;
-  const title =
-    typeof item?.name === "string"
-      ? item.name
-      : typeof item?.title === "string"
-        ? item.title
-        : "";
-  const artist =
-    names(item?.artists) || names(item?.artist) || names(item?.show) || "";
-  const firstText = result?.content?.find?.((block) => block?.type === "text")?.text;
+    typeof payload === "string" ? payload : (JSON.stringify(payload ?? null) ?? "");
+  const said = typeof payload === "string" ? payload : track ? "" : texts.join(" ");
   return {
-    title: title.slice(0, 120),
-    artist: artist.slice(0, 120),
-    uri: raw.match(SPOTIFY_URI)?.[0] ?? "",
-    url: raw.match(SPOTIFY_URL)?.[0] ?? "",
-    text: String(typeof payload === "string" ? payload : (firstText ?? ""))
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 180),
+    title: (track?.title ?? "").slice(0, 120),
+    artist: (track?.artist ?? "").slice(0, 120),
+    paused: Boolean(track?.paused),
+    uri: raw.match(SPOTIFY_URI)?.[0] ?? texts.join(" ").match(SPOTIFY_URI)?.[0] ?? "",
+    url: raw.match(SPOTIFY_URL)?.[0] ?? texts.join(" ").match(SPOTIFY_URL)?.[0] ?? "",
+    text: (EMPTY_TEXT.test(said.trim()) ? "" : said).replace(/\s+/g, " ").trim().slice(0, 180),
+    raw: raw.replace(/\s+/g, " ").slice(0, 80),
   };
 }
 
@@ -7809,6 +7867,9 @@ function createConnectors() {
       : Promise.resolve(null));
 
   let api = null;
+  // Una sola pregunta de permiso a la vez: si dos mosaicos preguntan juntos,
+  // claude.ai no alcanza a mostrar la segunda (upstream_error).
+  let queue = Promise.resolve();
 
   async function call(server, tool, input = {}) {
     const found = await mcp();
@@ -7844,6 +7905,35 @@ function createConnectors() {
       }
     },
     call,
+    // Corre `job` cuando termine el anterior (pedir permiso + primera llamada).
+    exclusive(job) {
+      const run = queue.then(job);
+      queue = run.catch(() => {});
+      return run;
+    },
+    // Lo que se sabe del conector, para la línea de diagnóstico.
+    async diagnose(server, tool) {
+      const perms = await permissions();
+      const state = perms
+        ? await Promise.resolve(perms.state(`mcp:${server}`)).catch(() => "?")
+        : "sin dato";
+      const parts = [`permiso: ${state}`];
+      const found = await mcp();
+      if (found?.listTools) {
+        try {
+          const { servers } = await found.listTools(server);
+          const entry = servers?.find((item) => item.server === server);
+          parts.push(
+            entry
+              ? `conector: ${entry.authStatus}, ${tool}: ${entry.tools.some((item) => item.name === tool) ? "sí" : "no"}`
+              : "conector: no aparece",
+          );
+        } catch (error) {
+          parts.push(`lista: ${error?.code ?? "falló"}`);
+        }
+      }
+      return parts.join(" · ");
+    },
     // Para lecturas: si el error dice que se puede reintentar, una sola vez
     // más, después de la espera que pide (contrato de `mcp`).
     async read(server, tool, input = {}) {
@@ -8322,6 +8412,12 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
 
   // ---------- Calendario ----------
 
+  // La pista «--:--» se ve solo mientras el campo de hora está vacío.
+  function markTimeFields(root) {
+    for (const input of root.querySelectorAll('.cal-add input[type="time"]'))
+      input.parentElement.classList.toggle("has-value", Boolean(input.value));
+  }
+
   function calendarTile(tile) {
     const today = dateKey(new Date());
     const events = store?.agenda ?? [];
@@ -8422,6 +8518,8 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
               el("span", { class: "sr-only", text: " (opcional)" }),
             ),
             el("input", { id: timeId, name: "time", type: "time" }),
+            // En iPhone un campo de hora vacío no muestra nada: esta pista sí.
+            el("span", { class: "cal-hint", "aria-hidden": "true", text: "--:--" }),
           ),
           el(
             "div",
@@ -8477,6 +8575,7 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     // Se vacía ya; si no se guarda, el texto vuelve.
     form.elements.text.value = "";
     form.elements.time.value = "";
+    markTimeFields(form);
     const saved = await save((current) =>
       current.addEvent({ date: cal.selected, time, text }),
     );
@@ -8561,8 +8660,9 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       if (state.status === "error" && state.detail)
         body.push(el("small", { class: "live-detail", text: state.detail }));
       const fix = state.status === "error" ? state.fix : "connect";
+      const actions = el("div", { class: "pomo-actions live-actions" });
       if (fix)
-        body.push(
+        actions.append(
           el("button", {
             type: "button",
             class: "pomo-btn pomo-btn--main",
@@ -8570,6 +8670,12 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
             text: fix === "manage" ? "Abrir permisos" : "Conectar con Claude Code",
           }),
         );
+      // Plan B si el permiso no se pudo pedir: activarlo a mano en el panel.
+      if (state.status === "error" && fix === "connect")
+        actions.append(
+          el("button", { type: "button", class: "pomo-btn", "data-cc": "manage", text: "Permisos" }),
+        );
+      if (actions.children.length) body.push(actions);
     }
     return tileFrame(
       tile,
@@ -8593,10 +8699,17 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       body.push(
         el("strong", { class: "music-title", text: now.title }),
         now.artist ? el("span", { class: "music-artist", text: now.artist }) : null,
+        now.paused ? el("span", { class: "live-note music-paused", text: "En pausa" }) : null,
       );
+    else if (now?.text) body.push(el("p", { class: "live-msg", text: now.text }));
     else if (now)
       body.push(
-        el("p", { class: "live-msg", text: now.text || "No está sonando nada en Spotify." }),
+        el("p", {
+          class: "live-msg",
+          text: "No está sonando nada en tu Spotify ahora. Pon algo y toca «¿Qué suena?».",
+        }),
+        // Lo que respondió, por si sí estaba sonando (forma no reconocida).
+        el("small", { class: "live-detail", text: `Respuesta de Spotify: ${now.raw}` }),
       );
     else
       body.push(
@@ -8670,7 +8783,13 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     const detail = errorDetail(error);
     if (!CONNECTOR_DENIED.has(error?.code)) {
       if (live.claude.status === "ok") return setClaude({ message, detail });
-      return setClaude({ status: "error", message, detail, fix: stopClaude ? "" : "connect" });
+      setClaude({ status: "error", message, detail, fix: stopClaude ? "" : "connect" });
+      // Se completa con el permiso y lo que claude.ai dice del conector.
+      connectors.diagnose(CLAUDE_CODE, "list_sessions").then((extra) => {
+        if (live.claude.status === "error" && live.claude.detail === detail)
+          setClaude({ detail: `${detail} · ${extra}` });
+      });
+      return;
     }
     stopClaude?.();
     stopClaude = null;
@@ -8725,7 +8844,12 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       setClaude({ status: "loading", detail: "" });
       if (fromTap) {
         // Primero el diálogo de permiso de claude.ai; luego la primera lectura.
-        if ((await connectors.ask(CLAUDE_CODE)) === "denied")
+        // En fila con Spotify: dos preguntas a la vez chocan.
+        const first = await connectors.exclusive(async () => {
+          if ((await connectors.ask(CLAUDE_CODE)) === "denied") return null;
+          return connectors.read(CLAUDE_CODE, "list_sessions", { limit: 20 });
+        });
+        if (!first)
           return setClaude({
             status: "error",
             sessions: [],
@@ -8733,7 +8857,7 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
             detail: "",
             fix: "manage",
           });
-        onSessions(await connectors.read(CLAUDE_CODE, "list_sessions", { limit: 20 }));
+        onSessions(first);
       }
       if (!open || stopClaude) return;
       stopClaude = connectors.watch(
@@ -8773,9 +8897,11 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
     live.music = { ...live.music, status: "loading" };
     renderPages();
     try {
-      if ((await connectors.ask(SPOTIFY)) === "denied")
-        throw { code: "not_in_manifest", message: "denied" };
-      const result = await connectors.read(SPOTIFY, "get_currently_playing", {});
+      const result = await connectors.exclusive(async () => {
+        if ((await connectors.ask(SPOTIFY)) === "denied")
+          throw { code: "not_in_manifest", message: "denied" };
+        return connectors.read(SPOTIFY, "get_currently_playing", {});
+      });
       live.music = { status: "ok", now: readNowPlaying(result), message: "", detail: "" };
     } catch (error) {
       console.warn("[ERA] Spotify:", error);
@@ -8874,6 +9000,7 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
       if (node) node.value = value;
     }
     if (focusedId) grid.querySelector(`#${CSS.escape(focusedId)}`)?.focus();
+    markTimeFields(grid);
     section.setAttribute("aria-label", page.name);
   }
 
@@ -9376,6 +9503,9 @@ function createDeskView({ save, toast, ask, speech, onOpenChange }) {
   // ---------- Eventos ----------
 
   pagesBox.addEventListener("click", onPagesClick);
+  pagesBox.addEventListener("input", (event) => {
+    if (event.target.matches?.('.cal-add input[type="time"]')) markTimeFields(pagesBox);
+  });
   pagesBox.addEventListener("submit", (event) => {
     const form = event.target.closest("[data-cal-form]");
     if (!form) return;

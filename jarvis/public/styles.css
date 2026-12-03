@@ -2135,10 +2135,41 @@ label.row-main {
   font-size: 16px; /* 16 px: iOS no hace zoom al escribir */
 }
 .cal-add .cal-field:first-child {
+  position: relative;
   width: 112px;
 }
+/* iOS le da al campo de hora un ancho mínimo propio y se encimaba con el
+   de al lado: sin apariencia nativa obedece al ancho (y abre igual la rueda). */
 .cal-add input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  max-width: 100%;
   color-scheme: dark;
+}
+.cal-add input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+/* Solo en iPhone/iPad (Safari de iOS): ahí el campo vacío no muestra nada;
+   los demás navegadores ya enseñan su propio «--:--». */
+.cal-hint {
+  display: none;
+  position: absolute;
+  left: 13px;
+  bottom: 0;
+  height: 44px;
+  align-items: center;
+  font-size: 16px;
+  color: var(--tenue);
+  pointer-events: none;
+}
+@supports (-webkit-touch-callout: none) {
+  .cal-hint {
+    display: flex;
+  }
+  .has-value > .cal-hint {
+    display: none;
+  }
 }
 .cal-add .pomo-btn {
   grid-column: 1 / -1;
@@ -2177,6 +2208,16 @@ label.row-main {
   line-height: 1.45;
   color: var(--tenue);
 }
+.live-actions {
+  margin-top: auto;
+  justify-content: flex-start;
+}
+.music-paused {
+  justify-self: start;
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--aviso) 16%, transparent);
+  color: var(--aviso);
+}
 .live-detail {
   font: 500 12px/1.4 var(--f-mono);
   color: var(--tenue);
@@ -2187,7 +2228,6 @@ label.row-main {
   font-size: 12px;
   color: var(--tenue);
 }
-.tile--claude > .pomo-btn,
 .tile--music .music-actions {
   margin-top: auto;
 }

@@ -831,6 +831,22 @@ test("conectores: qué suena en Spotify y mensajes de error en español", () => 
     content: [{ type: "text", text: "Nothing   is playing" }],
   });
   assert.deepEqual([text.title, text.uri, text.text], ["", "", "Nothing is playing"]);
+  // Lo que respondió de verdad en el iPhone sin nada sonando: {}.
+  const empty = connectors.readNowPlaying({ content: [{ type: "text", text: "{}" }], payload: {} });
+  assert.deepEqual([empty.title, empty.text, empty.raw], ["", "", "{}"]);
+  const paused = connectors.readNowPlaying({
+    payload: { is_playing: false, item: { name: "Pausada", artists: [{ name: "X" }] } },
+  });
+  assert.deepEqual([paused.title, paused.paused], ["Pausada", true]);
+  // Si el dato viene en otro bloque de texto, también se encuentra.
+  const second = connectors.readNowPlaying({
+    payload: {},
+    content: [
+      { type: "text", text: "{}" },
+      { type: "text", text: '{"item":{"name":"Otra","uri":"spotify:track:zz9"}}' },
+    ],
+  });
+  assert.deepEqual([second.title, second.uri, second.text], ["Otra", "spotify:track:zz9", ""]);
   assert.match(connectors.connectorMessage({ code: "needs_reauth" }, "Spotify"), /Vuelve a conectar Spotify/);
   assert.match(
     connectors.connectorMessage({ code: "server_not_connected" }, connectors.CLAUDE_CODE),

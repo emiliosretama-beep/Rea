@@ -88,33 +88,51 @@ function names(value) {
   return typeof value?.name === "string" ? value.name : "";
 }
 
-// La respuesta de get_currently_playing → { title, artist, uri, url, text }.
-// `text` es lo que respondió el conector, por si no se reconoce su forma.
+const EMPTY_TEXT = /^(\{\s*\}|\[\s*\]|null|)$/;
+
+function trackOf(value) {
+  const item = value?.item ?? value?.track ?? value?.episode ?? value;
+  const title =
+    typeof item?.name === "string" ? item.name : typeof item?.title === "string" ? item.title : "";
+  if (!title) return null;
+  return {
+    title,
+    artist: names(item?.artists) || names(item?.artist) || names(item?.show) || "",
+    paused: value?.is_playing === false,
+  };
+}
+
+// La respuesta de get_currently_playing → { title, artist, paused, uri, url,
+// text, raw }. `text`: lo que dijo el conector si no es una canción; `raw`:
+// un trozo de la respuesta tal cual, para diagnosticar si no se reconoce.
+// Spotify responde {} cuando no hay nada sonando.
 export function readNowPlaying(result) {
   const payload = result?.payload ?? result;
+  const texts = (Array.isArray(result?.content) ? result.content : [])
+    .filter((block) => block?.type === "text" && typeof block.text === "string")
+    .map((block) => block.text.trim())
+    .filter((text) => !EMPTY_TEXT.test(text));
+  let track = typeof payload === "object" ? trackOf(payload) : null;
+  // Si el dato viene en otro bloque de texto, también se busca ahí.
+  for (const text of texts) {
+    if (track) break;
+    try {
+      track = trackOf(JSON.parse(text));
+    } catch {
+      // No era JSON: se queda como texto.
+    }
+  }
   const raw =
-    typeof payload === "string"
-      ? payload
-      : JSON.stringify(payload ?? "") || "";
-  const item = payload?.item ?? payload?.track ?? payload?.episode ?? payload;
-  const title =
-    typeof item?.name === "string"
-      ? item.name
-      : typeof item?.title === "string"
-        ? item.title
-        : "";
-  const artist =
-    names(item?.artists) || names(item?.artist) || names(item?.show) || "";
-  const firstText = result?.content?.find?.((block) => block?.type === "text")?.text;
+    typeof payload === "string" ? payload : (JSON.stringify(payload ?? null) ?? "");
+  const said = typeof payload === "string" ? payload : track ? "" : texts.join(" ");
   return {
-    title: title.slice(0, 120),
-    artist: artist.slice(0, 120),
-    uri: raw.match(SPOTIFY_URI)?.[0] ?? "",
-    url: raw.match(SPOTIFY_URL)?.[0] ?? "",
-    text: String(typeof payload === "string" ? payload : (firstText ?? ""))
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 180),
+    title: (track?.title ?? "").slice(0, 120),
+    artist: (track?.artist ?? "").slice(0, 120),
+    paused: Boolean(track?.paused),
+    uri: raw.match(SPOTIFY_URI)?.[0] ?? texts.join(" ").match(SPOTIFY_URI)?.[0] ?? "",
+    url: raw.match(SPOTIFY_URL)?.[0] ?? texts.join(" ").match(SPOTIFY_URL)?.[0] ?? "",
+    text: (EMPTY_TEXT.test(said.trim()) ? "" : said).replace(/\s+/g, " ").trim().slice(0, 180),
+    raw: raw.replace(/\s+/g, " ").slice(0, 80),
   };
 }
 
@@ -212,6 +230,9 @@ export function createConnectors() {
       : Promise.resolve(null));
 
   let api = null;
+  // Una sola pregunta de permiso a la vez: si dos mosaicos preguntan juntos,
+  // claude.ai no alcanza a mostrar la segunda (upstream_error).
+  let queue = Promise.resolve();
 
   async function call(server, tool, input = {}) {
     const found = await mcp();
@@ -247,6 +268,35 @@ export function createConnectors() {
       }
     },
     call,
+    // Corre `job` cuando termine el anterior (pedir permiso + primera llamada).
+    exclusive(job) {
+      const run = queue.then(job);
+      queue = run.catch(() => {});
+      return run;
+    },
+    // Lo que se sabe del conector, para la línea de diagnóstico.
+    async diagnose(server, tool) {
+      const perms = await permissions();
+      const state = perms
+        ? await Promise.resolve(perms.state(`mcp:${server}`)).catch(() => "?")
+        : "sin dato";
+      const parts = [`permiso: ${state}`];
+      const found = await mcp();
+      if (found?.listTools) {
+        try {
+          const { servers } = await found.listTools(server);
+          const entry = servers?.find((item) => item.server === server);
+          parts.push(
+            entry
+              ? `conector: ${entry.authStatus}, ${tool}: ${entry.tools.some((item) => item.name === tool) ? "sí" : "no"}`
+              : "conector: no aparece",
+          );
+        } catch (error) {
+          parts.push(`lista: ${error?.code ?? "falló"}`);
+        }
+      }
+      return parts.join(" · ");
+    },
     // Para lecturas: si el error dice que se puede reintentar, una sola vez
     // más, después de la espera que pide (contrato de `mcp`).
     async read(server, tool, input = {}) {
