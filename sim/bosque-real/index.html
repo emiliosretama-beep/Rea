@@ -1,0 +1,974 @@
+<title>Bosque Real trazado</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Simulador de neuroevolución: 150 karts aprenden el trazado del KBR Kartódromo Internacional de Bosque Real (Huixquilucan) con datos de OpenStreetMap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: herramienta para aprender a manejar, con rigor de ingeniero de pista
+   IDEA la hoja de análisis de un data-logger de kart (mapa de pista + traza de velocidad + tabla por curva)
+   PICTURE el mapa vivo del circuito: 150 karts aprendiendo; luego la mejor línea pintada por gas y freno
+   COLOUR fondo blanco, tinta casi negra, asfalto grafito; verde gas, rojo freno, ámbar transición, azul referencia, naranja ERA para karts
+   TYPE Barlow Condensed (números de cronómetro, títulos) + Barlow (texto)
+   LAYOUT laptop: mapa 2/3 a la izquierda, tablero de tiempos y mandos a la derecha; teléfono: título, mapa, barra de tiempos fija, mandos */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1013);--panel:light-dark(#f3f4f6,#171a1f);--line:light-dark(#d9dce1,#2b3038);
+--ink:light-dark(#121417,#eef0f3);--mute:light-dark(#5a616b,#a3aab4);
+--asph:light-dark(#3a3e45,#3b4049);--grass:light-dark(#e4efe2,#14201a);
+--gas:light-dark(#0f9a55,#2fd07f);--brake:light-dark(#d8261c,#ff5a4f);--amb:light-dark(#d99a00,#f4c430);
+--ref:light-dark(#2457d6,#6f9bff);--kart:#f04e23;--focus:light-dark(#2457d6,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,48px);margin:0 0 6px}
+h2{font-size:clamp(26px,3.2vw,34px);margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{color:var(--mute);margin:0}
+a{color:var(--ref)}
+.top{padding-bottom:14px}
+.lab{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.lab{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}}
+.map{position:relative;background:var(--grass);border-radius:14px;overflow:hidden;aspect-ratio:4/3;touch-action:manipulation}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hud div{background:var(--bg);padding:8px 10px}
+.hud b{display:block;font:700 clamp(22px,3vw,30px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud span{font-size:13px;color:var(--mute)}
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.side{display:grid;gap:14px}
+.box{background:var(--panel);border-radius:12px;padding:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=number]{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .15s}
+button:active{transform:scale(.97)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;min-width:118px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:48px;padding:0 10px}
+@media (hover:hover) and (pointer:fine){button:hover{background:var(--panel)}button.pri:hover,button[aria-pressed=true]:hover{background:var(--ink);opacity:.9}}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+select,input[type=number]{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;width:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+.fig{position:relative;height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.two{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sel td{background:var(--panel)}
+tbody tr{cursor:pointer}
+.star{color:var(--kart);font-weight:700}
+.ok{color:var(--gas);font-weight:600}.no{color:var(--brake);font-weight:600}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:10px}
+.sl label{font-size:15px}
+.sl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.sl small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.4}
+.sl input{grid-column:1/-1;width:100%;height:44px;accent-color:var(--kart)}
+.phys{display:grid;gap:4px 28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.phys{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tips{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.tips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tip{border-top:4px solid var(--kart);padding-top:10px}
+.tip h3{margin-top:0;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.alt{background:var(--panel)}
+footer{font-size:14px;color:var(--mute)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+@media(max-width:600px){.hud b{font-size:20px!important}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 2px}.stack td::before{content:attr(data-l);color:var(--mute)}.hud b{font-size:22px}.hud div{padding:6px 8px}}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>Bosque Real, vuelta a vuelta</h1>
+    <p class="lead">KBR Kartódromo Internacional (Huixquilucan). Una población de karts con una red neuronal pequeña aprende el circuito por selección y mutación, sin gradientes. Trazado real de OpenStreetMap.</p>
+  </div>
+</header>
+
+<main>
+<section class="band" style="padding-top:0">
+  <div class="wrap lab">
+    <div>
+      <div class="sticky">
+        <div class="hud" aria-live="polite">
+          <div><span>Generación</span><b id="hGen">1</b></div>
+          <div><span>Mejor IA</span><b id="hBest">—</b></div>
+          <div><span>Referencia</span><b id="hRef">—</b></div>
+          <div><span>En pista</span><b id="hAlive">—</b></div>
+        </div>
+      </div>
+      <div class="map" id="map"><canvas id="cv" aria-label="Mapa del circuito con los karts y la mejor línea"></canvas></div>
+      <div class="box" style="margin-top:10px">
+        <div class="row">
+          <button class="pri" id="bRun">Iniciar</button>
+          <div class="seg" role="group" aria-label="Velocidad de simulación">
+            <button data-sp="1" aria-pressed="false">×1</button><button data-sp="4" aria-pressed="false">×4</button><button data-sp="16" aria-pressed="false">×16</button><button data-sp="0" aria-pressed="true">Máx</button>
+          </div>
+        </div>
+        <p class="note" id="status" style="margin:10px 0 0">Listo. Pulsa Iniciar.</p>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--gas)"></i>Acelerando</span>
+        <span><i style="background:var(--amb)"></i>Soltando / en apoyo</span>
+        <span><i style="background:var(--brake)"></i>Frenando</span>
+        <span><i style="background:var(--ref)"></i>Mínima curvatura</span>
+        <span><i style="background:var(--kart)"></i>Karts de esta generación</span>
+      </div>
+      <p class="note" id="trackNote" style="margin-top:6px"></p>
+    </div>
+
+    <aside class="side">
+      <div class="box grid2">
+        <label class="f">Pista<select id="sTrack"><option value="pro">Profesional completa</option><option value="corta">Profesional corta</option><option value="renta">Pista de renta</option></select></label>
+        <label class="f">Sentido<select id="sDir"><option value="0">Sentido A</option><option value="1">Sentido B (inverso)</option></select></label>
+        <label class="f">Kart<select id="sKart"><option value="renta">Renta (4T)</option><option value="k125">125 cc (2T)</option></select></label>
+        <label class="f">Población<select id="sPop"><option>100</option><option selected>150</option><option>200</option></select></label>
+        <label class="f">Semilla<input type="number" id="sSeed" value="1" min="1" max="99999" inputmode="numeric"></label>
+        <label class="f">&nbsp;<button id="bReset">Reiniciar</button></label>
+      </div>
+      <div class="box">
+        <label class="chk"><input type="checkbox" id="lBest" checked>Mejor línea de la IA (gas / freno)</label>
+        <label class="chk"><input type="checkbox" id="lRef" checked>Línea de mínima curvatura</label>
+        <label class="chk"><input type="checkbox" id="lMarks" checked>Frenado, vértice y salida</label>
+        <label class="chk"><input type="checkbox" id="lCars" checked>Karts en vivo</label>
+        <label class="chk"><input type="checkbox" id="lGhost" checked>Líneas de semillas anteriores</label>
+        <p class="note" id="ghostNote" style="margin:4px 0 0"></p>
+      </div>
+      <div class="box">
+        <h3 style="margin-top:0">Cómo aprende</h3>
+        <p class="note">Mejor vuelta por generación (puntos) y récord acumulado (línea). Antes de la primera vuelta completa se grafica cuánto avanza el mejor kart.</p>
+        <div class="fig" id="figLearn" style="height:200px"><svg id="svgLearn" role="img" aria-label="Mejor tiempo por generación"></svg></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="spTitle">Velocidad en la vuelta</h2>
+    <p class="note">Naranja: mejor kart de la IA. Azul: línea de mínima curvatura con el mismo kart. Franjas grises: curvas. Las caídas son las frenadas; los techos planos, el tope del kart.</p>
+    <div class="fig" id="figSpeed"><svg id="svgSpeed" role="img" aria-label="Velocidad contra distancia"></svg></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="tipTitle">Las tres curvas que más pesan</h2>
+    <p class="note">Son las que abren las rectas más largas: salir 2 km/h más rápido se arrastra hasta la siguiente frenada. Consejos sacados de la mejor línea de la IA y contrastados con la de mínima curvatura.</p>
+    <div class="tips" id="tips"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Curva por curva</h2>
+    <p class="note">Toca una fila para resaltar sus puntos en el mapa. F = empieza a frenar (o a soltar), V = vértice, S = salida (el kart toca el borde exterior). Distancias en metros antes del vértice.</p>
+    <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Curva</th><th>Tipo</th><th>Radio</th><th>IA: frena</th><th>IA: vértice</th><th>Ref.: vértice</th><th>Diferencia de línea</th><th>Lectura</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Física del kart</h2>
+    <p>Modelo de masa puntual con elipse de fricción: el agarre total se reparte entre girar y acelerar o frenar. Solo frenan y empujan las llantas traseras, y el eje rígido (sin diferencial) obliga a una llanta a arrastrar en cada curva. Cambia valores y pulsa <b>Aplicar y reiniciar</b>.</p>
+    <div class="row" style="margin-bottom:14px"><button data-preset="renta">Kart de renta</button><button data-preset="k125">125 cc</button><button class="pri" id="bApply">Aplicar y reiniciar</button></div>
+    <div class="phys" id="phys"></div>
+    <p class="note" id="derived"></p>
+    <h3>Qué tan confiable es</h3>
+    <p><b>Trazado:</b> dibujado a mano en OpenStreetMap sobre satélite; error típico de 1 a 3 m, sin desniveles y con ancho supuesto igual en toda la pista.<br>
+    <b>Física:</b> sin transferencia de peso dinámica, sin temperatura de llanta ni chasis que flexa; los tiempos pueden fallar ±5 a 10 %, pero la comparación entre líneas y el orden frenar → vértice → salida son más fiables que el número.<br>
+    <b>IA:</b> encuentra una buena línea para este modelo, no la verdad; úsala como mapa de puntos de referencia y confírmala con tu instructor y tu cronómetro.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Datos del circuito</h2>
+      <div class="scroll"><table id="facts" class="stack"><thead><tr><th>Dato</th><th>Fuentes oficiales y prensa</th><th>Lo que sale de OSM</th></tr></thead><tbody>
+        <tr><td data-l="Dato">Longitud pista profesional</td><td data-l="Fuentes" class="n">1,350 m (IAME, MyPaddock) · 1,400 m (sitio KBR) · 1.3 km (prensa 2022)</td><td data-l="OSM" class="n">1,325 m (nodos) · 1,315 m suavizada</td></tr>
+        <tr><td data-l="Dato">Pista corta (lazo sin el tramo interior)</td><td data-l="Fuentes">No publicada como tal</td><td data-l="OSM" class="n">813 m</td></tr>
+        <tr><td data-l="Dato">Pista de renta</td><td data-l="Fuentes" class="n">400 m (sitio KBR) · 450 m (otras guías)</td><td data-l="OSM" class="n">435 m</td></tr>
+        <tr><td data-l="Dato">Ancho</td><td data-l="Fuentes">10 m en la recta principal, 9 m en el resto (Undici Kart)</td><td data-l="OSM">No viene en OSM; se usa 9 m (renta: 7 m, supuesto)</td></tr>
+        <tr><td data-l="Dato">Curvas</td><td data-l="Fuentes">Sin cifra oficial encontrada</td><td data-l="OSM" id="factCurves">—</td></tr>
+        <tr><td data-l="Dato">Configuraciones</td><td data-l="Fuentes">Más de 10 trazos y se corre en ambos sentidos (KBR)</td><td data-l="OSM">OSM tiene 2 de la profesional; el simulador ofrece ambos sentidos</td></tr>
+        <tr><td data-l="Dato">Altitud</td><td data-l="Fuentes">No encontrada; Huixquilucan está entre 2,500 y 2,800 m</td><td data-l="OSM">Se usa 2,600 m (ajustable)</td></tr>
+      </tbody></table></div>
+      <p class="note">El sentido de carrera habitual no está en OSM: "Sentido A" es el orden en que se dibujó la vía, no necesariamente el oficial.</p>
+    </div>
+    <div>
+      <h2>¿Memoriza o aprende?</h2>
+      <p id="seedText"></p>
+      <div class="scroll"><table id="seedTbl"><thead><tr><th>Semilla</th><th>Vuelta</th><th>Desvío medio vs. semilla 1</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Prueba tú: cambia la semilla, pulsa Reiniciar y deja correr. La línea anterior queda en gris para comparar.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band alt">
+  <div class="wrap">
+    <p>Trazado: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, datos bajo licencia ODbL. Vías 768597170, 768597163 y 768597876 (sport=karting), descargadas el 4 de diciembre de 2026.</p>
+    <p>Para practicar en circuito con equipo de seguridad y bajo las reglas de la pista; nunca en la calle. Prototipo DEV de ERAGames.</p>
+  </div>
+</footer>
+
+<script id="tracks-data" type="application/json">{"origin":[19.407783,-99.30922],"pro":[[-90.0,82.9],[-113.4,97.1],[-129.0,104.8],[-136.3,105.2],[-148.5,104.1],[-184.7,99.2],[-198.9,97.0],[-203.9,94.3],[-205.4,90.9],[-205.7,85.2],[-205.0,80.9],[-202.0,77.6],[-197.0,76.1],[-191.8,75.3],[-133.1,77.5],[-127.5,75.2],[-82.8,49.8],[-81.9,44.5],[-82.9,41.2],[-143.6,-26.6],[-148.8,-30.3],[-153.7,-31.3],[-158.8,-29.4],[-167.3,-23.1],[-168.8,-18.0],[-168.7,-13.9],[-165.1,-9.9],[-125.0,22.7],[-121.9,27.3],[-120.6,33.0],[-122.2,37.4],[-127.1,41.1],[-171.5,55.7],[-175.0,54.8],[-178.5,52.9],[-181.1,47.8],[-195.1,-19.4],[-195.9,-25.5],[-194.5,-30.3],[-192.0,-34.4],[-187.6,-37.7],[-156.8,-57.3],[-151.3,-59.7],[-144.8,-58.6],[-140.5,-55.3],[-69.2,24.4],[-63.5,30.1],[-59.3,32.4],[-54.9,32.2],[-49.8,31.0],[-16.8,12.2],[-13.8,9.2],[-12.6,4.3],[-14.5,-0.7],[-18.1,-2.6],[-23.7,-3.6],[-51.5,-1.7],[-55.5,-2.8],[-60.1,-5.1],[-64.4,-9.2],[-111.2,-52.1],[-115.1,-56.2],[-115.1,-63.6],[-113.3,-68.1],[-107.5,-69.3],[-101.9,-68.7],[-95.6,-66.0],[-58.2,-30.8],[-51.9,-27.8],[-46.3,-26.1],[-41.1,-25.3],[-33.7,-25.0],[-26.3,-25.9],[-5.2,-34.3],[0.2,-34.5],[5.9,-33.2],[24.2,-3.5],[26.0,0.8],[26.4,4.8],[25.8,8.8],[24.6,10.8],[20.6,13.9]],"corta":[[-90.0,82.9],[-113.4,97.1],[-129.0,104.8],[-136.3,105.2],[-148.5,104.1],[-184.7,99.2],[-198.9,97.0],[-203.9,94.3],[-205.4,90.9],[-205.7,85.2],[-205.0,80.9],[-202.0,77.6],[-197.0,76.1],[-191.8,75.3],[-133.1,77.5],[-127.5,75.2],[-82.8,49.8],[-49.8,31.0],[-16.8,12.2],[-13.8,9.2],[-12.6,4.3],[-14.5,-0.7],[-18.1,-2.6],[-23.7,-3.6],[-51.5,-1.7],[-55.5,-2.8],[-60.1,-5.1],[-64.4,-9.2],[-111.2,-52.1],[-115.1,-56.2],[-115.1,-63.6],[-113.3,-68.1],[-107.5,-69.3],[-101.9,-68.7],[-95.6,-66.0],[-58.2,-30.8],[-51.9,-27.8],[-46.3,-26.1],[-41.1,-25.3],[-33.7,-25.0],[-26.3,-25.9],[-5.2,-34.3],[0.2,-34.5],[5.9,-33.2],[24.2,-3.5],[26.0,0.8],[26.4,4.8],[25.8,8.8],[24.6,10.8],[20.6,13.9]],"renta":[[52.5,-55.5],[50.5,-56.8],[48.8,-58.3],[47.7,-60.3],[47.3,-62.6],[47.6,-64.9],[48.5,-67.0],[50.1,-68.6],[52.0,-69.6],[54.2,-70.0],[56.8,-69.2],[66.9,-62.2],[115.6,-24.0],[117.0,-20.3],[116.8,-16.0],[115.7,-13.1],[114.2,-11.6],[111.3,-10.1],[108.0,-9.8],[105.3,-11.1],[103.8,-12.8],[97.8,-24.9],[96.4,-27.2],[94.7,-28.6],[92.4,-29.3],[90.5,-28.7],[89.7,-27.7],[88.7,-25.8],[89.1,-23.0],[90.2,-20.0],[104.0,3.6],[107.5,4.1],[110.0,3.8],[112.4,3.1],[114.8,1.6],[122.3,-7.1],[124.3,-8.3],[127.0,-9.1],[129.6,-9.2],[132.4,-8.7],[134.6,-7.5],[149.9,5.3],[151.7,7.5],[152.5,9.8],[152.2,12.3],[151.4,14.5],[150.5,15.7],[141.4,27.7],[139.6,29.1],[137.3,29.9],[135.4,29.6],[133.5,28.4],[131.3,26.2],[131.0,24.4],[131.7,22.0],[132.6,20.1],[136.9,13.6],[137.5,11.2],[137.3,8.6],[136.5,6.3],[135.1,4.8],[132.7,3.5],[130.8,3.4],[128.6,3.2],[127.3,3.7],[126.0,5.1],[117.6,18.3],[116.3,19.4],[114.1,20.0],[112.5,19.9],[110.9,19.3],[108.7,18.2],[94.7,7.3],[92.4,4.0],[80.5,-17.9],[79.5,-23.1],[79.6,-27.5],[79.6,-33.0],[79.0,-37.8],[77.4,-39.9]]}</script>
+<script id="seed-data" type="application/json">{}</script>
+<script id="sim-core">
+/* ==== Núcleo de simulación (sin DOM: también corre en Node para probar semillas) ==== */
+var SIM = (function () {
+  'use strict';
+  var G = 9.81;
+
+  /* ---------- azar con semilla (mulberry32) ---------- */
+  function rng(seed) {
+    var a = seed >>> 0 || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(r) { var u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  /* ---------- pista ---------- */
+  // raw: nodos OSM en metros (x este, y norte), lazo cerrado sin repetir el primero
+  function buildTrack(raw, opts) {
+    var width = opts.width, reverse = !!opts.reverse;
+    var P = raw.map(function (p) { return [p[0], p[1]]; });
+    if (reverse) P.reverse();
+    var n = P.length, dense = [];
+    // Catmull-Rom centrípeta cerrada
+    for (var i = 0; i < n; i++) {
+      var p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+      var seg = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), steps = Math.max(2, Math.ceil(seg / 0.25));
+      var t0 = 0, t1 = t0 + Math.pow(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), 0.5) + 1e-6;
+      var t2 = t1 + Math.pow(seg, 0.5) + 1e-6, t3 = t2 + Math.pow(Math.hypot(p3[0] - p2[0], p3[1] - p2[1]), 0.5) + 1e-6;
+      for (var k = 0; k < steps; k++) {
+        var t = t1 + (t2 - t1) * k / steps, q = [0, 0];
+        for (var c = 0; c < 2; c++) {
+          var A1 = (t1 - t) / (t1 - t0) * p0[c] + (t - t0) / (t1 - t0) * p1[c];
+          var A2 = (t2 - t) / (t2 - t1) * p1[c] + (t - t1) / (t2 - t1) * p2[c];
+          var A3 = (t3 - t) / (t3 - t2) * p2[c] + (t - t2) / (t3 - t2) * p3[c];
+          var B1 = (t2 - t) / (t2 - t0) * A1 + (t - t0) / (t2 - t0) * A2;
+          var B2 = (t3 - t) / (t3 - t1) * A2 + (t - t1) / (t3 - t1) * A3;
+          q[c] = (t2 - t) / (t2 - t1) * B1 + (t - t1) / (t2 - t1) * B2;
+        }
+        dense.push(q);
+      }
+    }
+    var C = resample(dense, 1.0);
+    // suavizado ligero (quita quiebres de nodos OSM sin cerrar las horquillas)
+    for (var it = 0; it < 6; it++) C = smoothClosed(C, 2);
+    C = resample(C, 1.0);
+    var N = C.length;
+    var geo = geometry(C);
+    // línea de meta: 30 % dentro de la recta más larga
+    var straight = longestStraight(geo.k);
+    var startIdx = (straight.start + Math.round(straight.len * 0.3)) % N;
+    C = C.slice(startIdx).concat(C.slice(0, startIdx));
+    geo = geometry(C);
+    var L = 0; for (i = 0; i < N; i++) L += Math.hypot(C[(i + 1) % N][0] - C[i][0], C[(i + 1) % N][1] - C[i][1]);
+    var tr = { C: C, N: N, L: L, nx: geo.nx, ny: geo.ny, tx: geo.tx, ty: geo.ty, k: geo.k, width: width, half: width / 2, rawLen: polyLen(P), rawNodes: n };
+    tr.ks = smoothArr(geo.k, 6);
+    buildSDF(tr);
+    tr.corners = findCorners(tr);
+    tr.minGap = minGap(tr);
+    return tr;
+  }
+  function polyLen(P) { var s = 0; for (var i = 0; i < P.length; i++) { var a = P[i], b = P[(i + 1) % P.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; }
+  function resample(P, ds) {
+    var n = P.length, cum = [0];
+    for (var i = 0; i < n; i++) { var a = P[i], b = P[(i + 1) % n]; cum.push(cum[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    var L = cum[n], m = Math.round(L / ds), out = [], j = 0;
+    for (var k = 0; k < m; k++) {
+      var s = k * L / m; while (cum[j + 1] < s) j++;
+      var a2 = P[j], b2 = P[(j + 1) % n], f = (s - cum[j]) / (cum[j + 1] - cum[j] || 1);
+      out.push([a2[0] + (b2[0] - a2[0]) * f, a2[1] + (b2[1] - a2[1]) * f]);
+    }
+    return out;
+  }
+  function smoothClosed(P, w) {
+    var n = P.length, out = [];
+    for (var i = 0; i < n; i++) { var sx = 0, sy = 0; for (var k = -w; k <= w; k++) { var q = P[(i + k + n) % n]; sx += q[0]; sy += q[1]; } out.push([sx / (2 * w + 1), sy / (2 * w + 1)]); }
+    return out;
+  }
+  function smoothArr(a, w) {
+    var n = a.length, out = new Float64Array(n);
+    for (var i = 0; i < n; i++) { var s = 0; for (var k = -w; k <= w; k++) s += a[(i + k + n) % n]; out[i] = s / (2 * w + 1); }
+    return out;
+  }
+  function geometry(C) {
+    var N = C.length, tx = new Float64Array(N), ty = new Float64Array(N), nx = new Float64Array(N), ny = new Float64Array(N), k = new Float64Array(N);
+    for (var i = 0; i < N; i++) {
+      var a = C[(i - 1 + N) % N], b = C[(i + 1) % N], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      tx[i] = dx / l; ty[i] = dy / l; nx[i] = -ty[i]; ny[i] = tx[i];
+      k[i] = curv3(a, C[i], b);
+    }
+    return { tx: tx, ty: ty, nx: nx, ny: ny, k: k };
+  }
+  // curvatura con signo (positiva = gira a la izquierda) por tres puntos
+  function curv3(a, b, c) {
+    var abx = b[0] - a[0], aby = b[1] - a[1], bcx = c[0] - b[0], bcy = c[1] - b[1], acx = c[0] - a[0], acy = c[1] - a[1];
+    var cr = abx * bcy - aby * bcx, d = Math.hypot(abx, aby) * Math.hypot(bcx, bcy) * Math.hypot(acx, acy);
+    return d > 1e-9 ? 2 * cr / d : 0;
+  }
+  function longestStraight(k) {
+    var N = k.length, ks = smoothArr(k, 5), best = { start: 0, len: 0 }, i0 = 0;
+    while (Math.abs(ks[i0]) < 1 / 70 && i0 < N) i0++; // empezar dentro de una curva
+    var run = 0, rs = 0;
+    for (var j = 1; j <= N; j++) {
+      var i = (i0 + j) % N;
+      if (Math.abs(ks[i]) < 1 / 70) { if (!run) rs = i; run++; if (run > best.len) best = { start: rs, len: run }; } else run = 0;
+    }
+    return best;
+  }
+  // campo de distancia con signo en rejilla de 0.5 m (positivo = dentro de la pista)
+  function buildSDF(tr) {
+    var C = tr.C, N = tr.N, h = 0.5, pad = tr.half + 6;
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    C.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+    x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+    var W = Math.ceil((x1 - x0) / h) + 1, H = Math.ceil((y1 - y0) / h) + 1, D = new Float32Array(W * H).fill(99);
+    var R = tr.half + 4;
+    for (var i = 0; i < N; i++) {
+      var a = C[i], b = C[(i + 1) % N];
+      var gx0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - R - x0) / h)), gx1 = Math.min(W - 1, Math.ceil((Math.max(a[0], b[0]) + R - x0) / h));
+      var gy0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - R - y0) / h)), gy1 = Math.min(H - 1, Math.ceil((Math.max(a[1], b[1]) + R - y0) / h));
+      var dx = b[0] - a[0], dy = b[1] - a[1], ll = dx * dx + dy * dy || 1;
+      for (var gy = gy0; gy <= gy1; gy++) for (var gx = gx0; gx <= gx1; gx++) {
+        var px = x0 + gx * h, py = y0 + gy * h, t = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / ll, 0, 1);
+        var d = Math.hypot(a[0] + t * dx - px, a[1] + t * dy - py), id = gy * W + gx;
+        if (d < D[id]) D[id] = d;
+      }
+    }
+    for (var j = 0; j < D.length; j++) D[j] = Math.max(-4, tr.half - D[j]);
+    tr.sdf = { D: D, W: W, H: H, x0: x0, y0: y0, h: h, x1: x1, y1: y1 };
+  }
+  function sdfAt(s, x, y) {
+    var gx = Math.round((x - s.x0) / s.h), gy = Math.round((y - s.y0) / s.h);
+    if (gx < 0 || gy < 0 || gx >= s.W || gy >= s.H) return -4;
+    return s.D[gy * s.W + gx];
+  }
+  function ray(s, x, y, ang, maxL) {
+    var c = Math.cos(ang), sn = Math.sin(ang), t = 0.2;
+    for (var it = 0; it < 80; it++) {
+      var d = sdfAt(s, x + c * t, y + sn * t) - 0.36;
+      if (d <= 0.05) return t;
+      t += Math.max(d, 0.3);
+      if (t >= maxL) return maxL;
+    }
+    return t > maxL ? maxL : t;
+  }
+  // tramos que pasan cerca de otros (si el pasto entre ellos es menor a 1 m, avisamos)
+  function minGap(tr) {
+    var C = tr.C, N = tr.N, best = Infinity, at = 0;
+    for (var i = 0; i < N; i += 2) for (var j = 0; j < N; j += 2) {
+      var ds = Math.abs(i - j); ds = Math.min(ds, N - ds); if (ds < 40) continue;
+      var d = Math.hypot(C[i][0] - C[j][0], C[i][1] - C[j][1]);
+      if (d < best) { best = d; at = i; }
+    }
+    return { centers: best, grass: best - tr.width, at: at };
+  }
+  function findCorners(tr) {
+    var ks = tr.ks, N = tr.N, th = 1 / 45, list = [], i = 0;
+    // empieza fuera de curva (el índice 0 está en la recta principal)
+    var inC = false, s0 = 0;
+    for (i = 0; i <= N; i++) {
+      var on = Math.abs(ks[i % N]) > th;
+      if (on && !inC) { inC = true; s0 = i; }
+      if (!on && inC) { inC = false; list.push([s0, i - 1]); }
+    }
+    // une curvas separadas por menos de 10 m con el mismo sentido
+    var merged = [];
+    list.forEach(function (c) {
+      var last = merged[merged.length - 1];
+      if (last && c[0] - last[1] < 10 && Math.sign(ks[c[0] % N]) === Math.sign(ks[last[0] % N])) last[1] = c[1]; else merged.push(c.slice());
+    });
+    return merged.filter(function (c) { return c[1] - c[0] >= 6; }).map(function (c, j) {
+      var kmax = 0, im = c[0], turn = 0;
+      for (var q = c[0]; q <= c[1]; q++) { var kk = ks[q % N]; turn += kk; if (Math.abs(kk) > Math.abs(kmax)) { kmax = kk; im = q % N; } }
+      return { id: j + 1, s0: c[0] % N, s1: c[1] % N, len: c[1] - c[0], mid: im, dir: kmax > 0 ? 'izq' : 'der', rmin: 1 / Math.abs(kmax), angle: Math.abs(turn) * 180 / Math.PI };
+    }).map(function (c, j, arr) {
+      var nx = arr[(j + 1) % arr.length], gap = (nx.s0 - c.s1 + N) % N;
+      c.after = gap; return c;
+    });
+  }
+
+  /* ---------- física del kart ---------- */
+  var PRESETS = {
+    renta: { mass: 190, powerKW: 6.6, vmaxKmh: 65, mu: 1.10, brakeG: 0.65, tracG: 0.60, cda: 0.60, crr: 0.025, nodiff: 0.05, alt: 2600 },
+    k125: { mass: 160, powerKW: 21, vmaxKmh: 118, mu: 1.60, brakeG: 1.00, tracG: 0.95, cda: 0.50, crr: 0.020, nodiff: 0.05, alt: 2600 }
+  };
+  function derive(ph) {
+    var rho = 1.225 * Math.exp(-ph.alt / 8500);
+    return {
+      m: ph.mass, P: ph.powerKW * 1000 * (rho / 1.225), vmax: ph.vmaxKmh / 3.6, mu: ph.mu, aB: ph.brakeG * G, aT: ph.tracG * G,
+      dragK: 0.5 * rho * ph.cda / ph.mass, rr: ph.crr * G, nd: ph.nodiff, rho: rho, kmax: 1 / 3.2, krate: 1.6
+    };
+  }
+  // un paso de física: devuelve aceleración longitudinal aplicada; actualiza el estado del coche
+  function physStep(car, steer, thr, D, dt) {
+    var kt = steer * D.kmax, dk = kt - car.k, lim = D.krate * dt;
+    car.k += dk > lim ? lim : dk < -lim ? -lim : dk;
+    var v = car.v, amax = D.mu * G, ayReq = v * v * car.k;
+    // dentro del círculo de fricción: gira lo que pide. Fuera: derrapa, el agarre cae al 90 % (se abre)
+    // y el arrastre del derrape frena un poco; la suma nunca supera el agarre máximo.
+    var slide = 0, ay = ayReq;
+    if (ayReq > amax || ayReq < -amax) { slide = Math.abs(ayReq) - amax; ay = (ayReq > 0 ? 0.9 : -0.9) * amax; }
+    var e = slide ? 0 : Math.sqrt(Math.max(0, 1 - (ay * ay) / (amax * amax))); // fracción que queda del círculo de fricción
+    var ax = 0;
+    if (thr > 0) {
+      if (v < D.vmax) ax = Math.min(thr * D.P / (D.m * Math.max(v, 2)), D.aT * e);
+    } else ax = thr * D.aB * e;
+    ax -= D.dragK * v * v + (v > 0.05 ? D.rr : 0) + D.nd * Math.abs(ay) + (slide ? 0.25 * amax : 0);
+    var v2 = v + ax * dt; if (v2 < 0) v2 = 0;
+    var vm = 0.5 * (v + v2), keff = v2 > 0.8 ? ay / (v2 * v2) : car.k;
+    car.h += keff * vm * dt;
+    car.x += Math.cos(car.h) * vm * dt; car.y += Math.sin(car.h) * vm * dt;
+    car.v = v2; car.ax = ax; car.ay = ay; car.slide = slide;
+  }
+
+  /* ---------- red neuronal pequeña ---------- */
+  var RAYS = [-90, -55, -30, -12, 0, 12, 30, 55, 90].map(function (d) { return d * Math.PI / 180; });
+  var NI = RAYS.length + 2, NH = 12, NO = 2, GL = (NI + 1) * NH + (NH + 1) * NO, RAYMAX = 80;
+  function forward(w, inp, out, hid) {
+    var o = 0, i, j, s;
+    for (j = 0; j < NH; j++) { s = w[o++]; for (i = 0; i < NI; i++) s += w[o++] * inp[i]; hid[j] = Math.tanh(s); }
+    for (j = 0; j < NO; j++) { s = w[o++]; for (i = 0; i < NH; i++) s += w[o++] * hid[i]; out[j] = Math.tanh(s); }
+  }
+
+  /* ---------- carrera de una población ---------- */
+  var LEAD = 80; // metros de lanzamiento antes de la meta
+  function newCar(tr, vref) {
+    var i0 = (tr.N - LEAD) % tr.N, c = tr.C[i0];
+    return { x: c[0], y: c[1], h: Math.atan2(tr.ty[i0], tr.tx[i0]), v: vref ? vref[i0] * 0.8 : 0, k: 0, idx: i0, lap: -1, s: -LEAD, d: 0,
+      alive: true, done: false, t: 0, tStart: -1, lapTime: 0, best: -LEAD, bestT: 0, steer: 0, thr: 0, fit: 0, ax: 0, ay: 0, slide: 0, why: '' };
+  }
+  var _inp = new Float64Array(NI), _out = new Float64Array(NO), _hid = new Float64Array(NH);
+  function sense(car, tr, inp) {
+    for (var r = 0; r < RAYS.length; r++) inp[r] = ray(tr.sdf, car.x, car.y, car.h + RAYS[r], RAYMAX) / RAYMAX;
+    inp[RAYS.length] = car.v / 30; inp[RAYS.length + 1] = car.k / 0.3;
+  }
+  function track(car, tr) {
+    // busca el punto de la línea central más cercano en una ventana local (evita "atajos" entre tramos vecinos)
+    var N = tr.N, C = tr.C, bi = car.idx, bd = Infinity;
+    for (var o = -6; o <= 24; o++) {
+      var i = (car.idx + o + N) % N, dx = car.x - C[i][0], dy = car.y - C[i][1], d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; bi = i; }
+    }
+    if (bi < car.idx - N / 2) car.lap++; else if (bi > car.idx + N / 2) car.lap--;
+    car.idx = bi;
+    var dx2 = car.x - C[bi][0], dy2 = car.y - C[bi][1];
+    var along = dx2 * tr.tx[bi] + dy2 * tr.ty[bi];
+    car.d = dx2 * tr.nx[bi] + dy2 * tr.ny[bi];
+    return car.lap * N + bi + along;
+  }
+  function stepCar(car, w, tr, D, dt, rec) {
+    sense(car, tr, _inp); forward(w, _inp, _out, _hid);
+    car.steer = _out[0]; car.thr = _out[1];
+    physStep(car, _out[0], _out[1], D, dt);
+    car.t += dt;
+    var sOld = car.s, s = track(car, tr);
+    car.s = s;
+    if (sOld < 0 && s >= 0) car.tStart = car.t - dt * (s / Math.max(1e-6, s - sOld));
+    if (sOld < tr.L && s >= tr.L) { car.done = true; car.alive = false; car.lapTime = car.t - dt * ((s - tr.L) / Math.max(1e-6, s - sOld)) - car.tStart; car.why = 'vuelta'; }
+    if (Math.abs(car.d) > tr.half - 0.65) { car.alive = false; car.why = 'fuera'; }
+    if (s > car.best + 1.5) { car.best = s; car.bestT = car.t; }
+    else if (car.t - car.bestT > 2.5) { car.alive = false; car.why = 'parado'; }
+    if (rec) rec.push([car.x, car.y, car.v, car.thr, car.s, car.d, car.ax, car.slide]);
+  }
+  function fitness(car, tr, tRef) {
+    if (car.done) return tr.L + LEAD + tr.L * (tRef / car.lapTime);
+    return Math.max(0, car.best + LEAD);
+  }
+
+  /* ---------- evolución ---------- */
+  function Evo(opts) {
+    this.tr = opts.track; this.ph = opts.physics; this.D = derive(this.ph); this.pop = opts.pop || 150;
+    this.seed = opts.seed || 1; this.r = rng(this.seed); this.dt = 1 / 30;
+    this.ref = refLine(this.tr, this.D);
+    this.tLim = this.ref.time * 2.2 + 8;
+    this.gen = 1; this.history = []; this.bestLap = Infinity; this.bestGenome = null; this.bestFit = 0; this.bestRec = null; this.bestLapGen = 0;
+    this.genomes = [];
+    for (var p = 0; p < this.pop; p++) { var g = new Float64Array(GL); for (var i = 0; i < GL; i++) g[i] = gauss(this.r) * 0.6; this.genomes.push(g); }
+    this.startGen();
+  }
+  Evo.prototype.startGen = function () {
+    var self = this; this.t = 0;
+    this.cars = this.genomes.map(function () { return newCar(self.tr, self.ref.v); });
+    this.alive = this.pop;
+  };
+  Evo.prototype.step = function () { // avanza un dt a toda la población; devuelve true si terminó la generación
+    var tr = this.tr, D = this.D, dt = this.dt, n = 0;
+    for (var p = 0; p < this.pop; p++) { var c = this.cars[p]; if (!c.alive) continue; stepCar(c, this.genomes[p], tr, D, dt, null); if (c.alive) n++; }
+    this.t += dt; this.alive = n;
+    if (n === 0 || this.t > this.tLim) { this.endGen(); return true; }
+    return false;
+  };
+  Evo.prototype.endGen = function () {
+    var self = this, tr = this.tr, tRef = this.ref.time;
+    var idx = this.cars.map(function (c, i) { c.fit = fitness(c, tr, tRef); return i; });
+    idx.sort(function (a, b) { return self.cars[b].fit - self.cars[a].fit; });
+    var top = this.cars[idx[0]], fin = 0, genLap = Infinity;
+    this.cars.forEach(function (c) { if (c.done) { fin++; if (c.lapTime < genLap) genLap = c.lapTime; } });
+    if (top.fit > this.bestFit) {
+      this.bestFit = top.fit; this.bestGenome = Float64Array.from(this.genomes[idx[0]]);
+      this.bestRec = record(this.bestGenome, tr, this.D, this.ref.v, dt0(this));
+      if (top.done) { this.bestLap = top.lapTime; this.bestLapGen = this.gen; }
+    }
+    this.history.push({ gen: this.gen, fit: top.fit, prog: Math.min(1, Math.max(0, top.best) / tr.L), lap: top.done ? top.lapTime : null, fin: fin, genLap: isFinite(genLap) ? genLap : null });
+    // nueva población: élite + hijos mutados de los mejores (sin cruce)
+    var next = [], E = 4, poolN = Math.max(8, Math.round(this.pop * 0.2));
+    for (var e = 0; e < E; e++) next.push(Float64Array.from(this.genomes[idx[e]]));
+    var stuck = this.history.length > 30 && this.history[this.history.length - 1].fit <= this.history[this.history.length - 30].fit * 1.001;
+    var sigma = stuck ? 0.25 : 0.12;
+    while (next.length < this.pop) {
+      var a = idx[Math.floor(this.r() * poolN)], b = idx[Math.floor(this.r() * poolN)];
+      var par = this.cars[a].fit > this.cars[b].fit ? a : b, g = Float64Array.from(this.genomes[par]);
+      var rate = this.r() < 0.5 ? 0.06 : 0.2;
+      for (var i = 0; i < GL; i++) if (this.r() < rate) g[i] += gauss(this.r) * sigma * (this.r() < 0.03 ? 6 : 1);
+      next.push(g);
+    }
+    this.genomes = next; this.gen++; this.startGen();
+  };
+  function dt0(e) { return e.dt; }
+  function record(w, tr, D, vref, dt) {
+    var car = newCar(tr, vref), rec = [];
+    for (var it = 0; it < 20000 && car.alive; it++) stepCar(car, w, tr, D, dt, rec);
+    return { pts: rec, lap: car.done ? car.lapTime : null, why: car.why };
+  }
+
+  /* ---------- línea de referencia: mínima curvatura + perfil de velocidad cuasi-estático ---------- */
+  function refLine(tr, D, margin) {
+    margin = margin == null ? 0.65 : margin;
+    var step = 3, M = Math.floor(tr.N / step), lim = tr.half - margin;
+    var cx = new Float64Array(M), cy = new Float64Array(M), nx = new Float64Array(M), ny = new Float64Array(M);
+    for (var i = 0; i < M; i++) { var j = i * step; cx[i] = tr.C[j][0]; cy[i] = tr.C[j][1]; nx[i] = tr.nx[j]; ny[i] = tr.ny[j]; }
+    var a = new Float64Array(M), y = new Float64Array(M), prev = new Float64Array(M), gx = new Float64Array(M), gy = new Float64Array(M), px = new Float64Array(M), py = new Float64Array(M), dX = new Float64Array(M), dY = new Float64Array(M);
+    // minimiza la suma de curvaturas al cuadrado: segunda diferencia pesada por (paso / largo real)^4,
+    // así recortar por dentro no "ahorra" curvatura falsa
+    var w = new Float64Array(M).fill(1), lr = 1 / 40, tk = 1;
+    for (var it = 0; it < 8000; it++) {
+      for (i = 0; i < M; i++) { px[i] = cx[i] + y[i] * nx[i]; py[i] = cy[i] + y[i] * ny[i]; }
+      if (it % 100 === 0) {
+        var wm = 0;
+        for (i = 0; i < M; i++) { var i_ = (i - 1 + M) % M, i2 = (i + 1) % M, sl = 0.5 * (Math.hypot(px[i2] - px[i], py[i2] - py[i]) + Math.hypot(px[i] - px[i_], py[i] - py[i_])); w[i] = Math.pow(step / Math.max(0.5, sl), 4); if (w[i] > wm) wm = w[i]; }
+        lr = 1 / (40 * wm);
+      }
+      for (i = 0; i < M; i++) { var im = (i - 1 + M) % M, ip = (i + 1) % M; dX[i] = w[i] * (px[im] - 2 * px[i] + px[ip]); dY[i] = w[i] * (py[im] - 2 * py[i] + py[ip]); }
+      for (i = 0; i < M; i++) {
+        var im2 = (i - 1 + M) % M, ip2 = (i + 1) % M;
+        var g = 2 * (nx[i] * (dX[im2] - 2 * dX[i] + dX[ip2]) + ny[i] * (dY[im2] - 2 * dY[i] + dY[ip2]));
+        prev[i] = a[i]; a[i] = clamp(y[i] - lr * g, -lim, lim);
+      }
+      var tk1 = (1 + Math.sqrt(1 + 4 * tk * tk)) / 2, mom = (tk - 1) / tk1; tk = tk1;
+      for (i = 0; i < M; i++) y[i] = a[i] + mom * (a[i] - prev[i]);
+    }
+    // vuelve a 1 m de resolución
+    var off = new Float64Array(tr.N);
+    for (var q = 0; q < tr.N; q++) { var f = q / step, i0 = Math.floor(f) % M, i1 = (i0 + 1) % M, fr = f - Math.floor(f); off[q] = a[i0] * (1 - fr) + a[i1] * fr; }
+    var pts = [];
+    for (q = 0; q < tr.N; q++) pts.push([tr.C[q][0] + off[q] * tr.nx[q], tr.C[q][1] + off[q] * tr.ny[q]]);
+    var prof = speedProfile(pts, D);
+    var center = speedProfile(tr.C, D);
+    return { pts: pts, off: off, v: prof.v, ax: prof.ax, time: prof.time, centerTime: center.time, vCenter: center.v };
+  }
+  function speedProfile(pts, D) {
+    var N = pts.length, k = new Float64Array(N), ds = new Float64Array(N), v = new Float64Array(N), amax = D.mu * G, i;
+    for (i = 0; i < N; i++) { k[i] = curv3(pts[(i - 2 + N) % N], pts[i], pts[(i + 2) % N]); ds[i] = Math.hypot(pts[(i + 1) % N][0] - pts[i][0], pts[(i + 1) % N][1] - pts[i][1]); }
+    k = smoothArr(k, 3);
+    var vlim = new Float64Array(N);
+    for (i = 0; i < N; i++) vlim[i] = Math.min(D.vmax, Math.sqrt(amax / (Math.abs(k[i]) + 1e-6)));
+    for (i = 0; i < N; i++) v[i] = vlim[i];
+    for (var pass = 0; pass < 3; pass++) {
+      for (var j = 0; j < 2 * N; j++) { // hacia adelante: acelerar
+        var a = j % N, b = (j + 1) % N, va = v[a], ay = va * va * k[a], e = Math.sqrt(Math.max(0, 1 - Math.min(1, (ay / amax) * (ay / amax))));
+        var acc = Math.min(D.P / (D.m * Math.max(va, 2)), D.aT * e) - D.dragK * va * va - D.rr - D.nd * Math.abs(ay);
+        v[b] = Math.min(v[b], Math.sqrt(Math.max(0, va * va + 2 * acc * ds[a])));
+      }
+      for (j = 2 * N; j > 0; j--) { // hacia atrás: frenar
+        var b2 = j % N, a2 = (j - 1) % N, vb = v[b2], ay2 = vb * vb * k[b2], e2 = Math.sqrt(Math.max(0, 1 - Math.min(1, (ay2 / amax) * (ay2 / amax))));
+        var dec = D.aB * e2 + D.dragK * vb * vb + D.rr + D.nd * Math.abs(ay2);
+        v[a2] = Math.min(v[a2], Math.sqrt(vb * vb + 2 * dec * ds[a2]));
+      }
+    }
+    var t = 0, ax = new Float64Array(N);
+    for (i = 0; i < N; i++) { var n2 = (i + 1) % N; t += ds[i] / Math.max(0.5, 0.5 * (v[i] + v[n2])); ax[i] = (v[n2] * v[n2] - v[i] * v[i]) / (2 * (ds[i] || 1)); }
+    return { v: v, ax: ax, time: t, k: k };
+  }
+
+  /* ---------- pasar una grabación a valores por metro de pista ---------- */
+  function byIndex(rec, tr) {
+    var N = tr.N, out = new Array(N), i;
+    for (i = 0; i < rec.length; i++) {
+      var r = rec[i], s = r[4]; if (s < 0 || s >= tr.L) continue;
+      var q = Math.floor(s) % N;
+      if (!out[q]) out[q] = { x: r[0], y: r[1], v: r[2], thr: r[3], d: r[5], ax: r[6], slide: r[7], brake: r[3] < -0.15, lift: r[3] < 0.5 };
+    }
+    var last = null; // rellena huecos con el valor anterior
+    for (i = 0; i < 2 * N; i++) { var o = out[i % N]; if (o) last = o; else if (last) out[i % N] = last; }
+    return out;
+  }
+  function refByIndex(ref) {
+    return Array.prototype.map.call(ref.v, function (v, i) { return { v: v, d: ref.off[i], ax: ref.ax[i], brake: ref.ax[i] < -1.0, lift: ref.ax[i] < 0.3 }; });
+  }
+
+  /* ---------- puntos de frenado, vértice y salida ---------- */
+  // line: array por índice de pista de {d, thr|ax, v}; devuelve marcas por curva
+  function marks(tr, get) {
+    var N = tr.N;
+    return tr.corners.map(function (c, j) {
+      var sign = c.dir === 'izq' ? 1 : -1, prev = tr.corners[(j - 1 + tr.corners.length) % tr.corners.length];
+      var a0 = c.s0 - 8, a1 = c.s0 + c.len + 8, apex = c.mid, best = -Infinity;
+      for (var s = a0; s <= a1; s++) { var q = get((s + N) % N); if (q && q.d * sign > best + 0.05) { best = q.d * sign; apex = (s + N) % N; } }
+      // frenado: primer punto de la zona de freno antes del vértice
+      var brake = null, lift = null, back = Math.min(140, ((apex - prev.mid + N) % N) - 5);
+      for (var b = 1; b < back; b++) {
+        var qi = get((apex - b + N) % N); if (!qi) break;
+        if (qi.brake) brake = (apex - b + N) % N; else if (brake !== null) break;
+      }
+      if (brake === null) for (b = 1; b < back; b++) { var ql = get((apex - b + N) % N); if (!ql) break; if (ql.lift) lift = (apex - b + N) % N; else if (lift !== null) break; }
+      // salida: punto más pegado al exterior después del vértice, antes de la siguiente curva
+      var nxt = tr.corners[(j + 1) % tr.corners.length], span = Math.min(70, ((nxt.s0 - apex + N) % N) + 4), exit = apex, worst = Infinity;
+      for (s = 2; s < span; s++) { var qe = get((apex + s) % N); if (qe && qe.d * sign < worst - 0.05) { worst = qe.d * sign; exit = (apex + s) % N; } }
+      var qa = get(apex);
+      return { id: c.id, apex: apex, brake: brake, lift: lift, exit: exit, vApex: qa ? qa.v : null, dApex: qa ? qa.d : null };
+    });
+  }
+
+  return { rng: rng, buildTrack: buildTrack, PRESETS: PRESETS, derive: derive, Evo: Evo, refLine: refLine, speedProfile: speedProfile, marks: marks, byIndex: byIndex, refByIndex: refByIndex, record: record, RAYS: RAYS, RAYMAX: RAYMAX, LEAD: LEAD, GL: GL, sdfAt: sdfAt };
+})();
+if (typeof module !== 'undefined') module.exports = SIM;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const TRACKS = JSON.parse($('tracks-data').textContent);
+let SEEDS = null; try { SEEDS = JSON.parse($('seed-data').textContent); } catch (e) { SEEDS = null; }
+const WIDTH = { pro: 9, corta: 9, renta: 7 };
+const NAMES = { pro: 'Profesional completa', corta: 'Profesional corta', renta: 'Pista de renta' };
+const S = { track: 'pro', rev: false, kart: 'renta', pop: 150, seed: 1, speed: 0, running: false, ph: Object.assign({}, SIM.PRESETS.renta), sel: null, ghosts: [], pre: false };
+let tr, evo, view, bg, bestRec = null, aiIdx = null, aiMarks = null, refIdx = null, refMarks = null, lastHist = 0, colors = {};
+
+/* ---------- colores resueltos (canvas no entiende var()) ---------- */
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
+function readColors() {
+  ['--bg', '--ink', '--mute', '--asph', '--grass', '--gas', '--brake', '--amb', '--ref', '--kart', '--line'].forEach(n => { probe.style.color = `var(${n})`; colors[n] = getComputedStyle(probe).color; });
+}
+const fmtT = t => t == null || !isFinite(t) ? '—' : t.toFixed(2) + ' s';
+const kmh = v => Math.round(v * 3.6);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- arranque / reinicio ---------- */
+function setup(keepGhost) {
+  const sameCfg = tr && tr.key === S.track + S.rev;
+  if (keepGhost && sameCfg && bestRec && aiIdx) {
+    S.ghosts.unshift({ label: bestRec.label, lap: bestRec.lap, pts: bestRec.pts, d: aiIdx.map(o => o ? o.d : 0) });
+    S.ghosts = S.ghosts.slice(0, 4);
+  } else if (!sameCfg) S.ghosts = [];
+  tr = SIM.buildTrack(TRACKS[S.track], { width: WIDTH[S.track], reverse: S.rev });
+  tr.key = S.track + S.rev;
+  evo = new SIM.Evo({ track: tr, physics: S.ph, pop: S.pop, seed: S.seed });
+  refIdx = SIM.refByIndex(evo.ref); refMarks = SIM.marks(tr, i => refIdx[i]);
+  bestRec = null; aiIdx = null; aiMarks = null; lastHist = 0; S.sel = null; S.pre = false;
+  // resultado precalculado (semilla 1, 150 generaciones) para abrir con algo que enseñar
+  if (!keepGhost && SEEDS && SEEDS.pre && SEEDS.pre.track === S.track && SEEDS.pre.rev === S.rev && SEEDS.pre.kart === S.kart && samePhys()) {
+    const r = SIM.record(Float64Array.from(SEEDS.pre.genome), tr, evo.D, evo.ref.v, evo.dt);
+    if (r.lap) { setBest(r, `Precalculado: semilla ${SEEDS.pre.seed}, ${SEEDS.pre.gens} generaciones`); S.pre = true; }
+  }
+  layout(); refreshAll();
+  $('hRef').textContent = fmtT(evo.ref.time);
+  $('trackNote').textContent = `${NAMES[S.track]}: ${Math.round(tr.L)} m de línea central, ${tr.corners.length} curvas detectadas, ancho supuesto ${tr.width} m. Centro de la pista con el mismo kart: ${fmtT(evo.ref.centerTime)}.` + (tr.minGap.grass < 1.5 ? ` Ojo: dos tramos quedan a solo ${tr.minGap.grass.toFixed(1)} m de pasto entre sí.` : '');
+  $('factCurves').textContent = `${tr.corners.length} en la vista elegida (umbral: radio menor de 45 m)`;
+  setStatus(S.pre ? 'Mostrando un resultado ya entrenado. Pulsa Iniciar para ver aprender a una población nueva desde cero.' : 'Población nueva lista. Pulsa Iniciar.');
+}
+function samePhys() { const p = SIM.PRESETS[S.kart]; return Object.keys(p).every(k => Math.abs(p[k] - S.ph[k]) < 1e-9); }
+function setBest(rec, label) {
+  bestRec = { pts: rec.pts, lap: rec.lap, label };
+  aiIdx = SIM.byIndex(rec.pts, tr); aiMarks = SIM.marks(tr, i => aiIdx[i]);
+}
+function setStatus(t) { $('status').textContent = t; }
+
+/* ---------- mapa ---------- */
+function layout() {
+  const P = tr.C, pad = tr.half + 16;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  P.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+  x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+  $('map').style.aspectRatio = `${(x1 - x0).toFixed(1)} / ${(y1 - y0).toFixed(1)}`;
+  const cv = $('cv'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+  const sc = Math.min(cv.width / (x1 - x0), cv.height / (y1 - y0));
+  view = { x0, y0, sc, dpr, ox: (cv.width - (x1 - x0) * sc) / 2, oy: (cv.height - (y1 - y0) * sc) / 2, H: cv.height };
+  drawBg();
+}
+const X = x => view.ox + (x - view.x0) * view.sc, Y = y => view.H - view.oy - (y - view.y0) * view.sc;
+function path(ctx, pts, closed) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); if (closed) ctx.closePath(); }
+function drawBg() {
+  const cv = $('cv'); bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
+  const c = bg.getContext('2d'), sc = view.sc, d = view.dpr;
+  c.fillStyle = colors['--grass']; c.fillRect(0, 0, bg.width, bg.height);
+  c.lineJoin = c.lineCap = 'round';
+  path(c, tr.C, true); c.strokeStyle = '#ffffff'; c.lineWidth = (tr.width + 0.8) * sc; c.stroke();
+  path(c, tr.C, true); c.strokeStyle = colors['--asph']; c.lineWidth = tr.width * sc; c.stroke();
+  // línea de meta a cuadros
+  const q = 6, n = [tr.nx[0], tr.ny[0]], t = [tr.tx[0], tr.ty[0]], s = tr.width / q;
+  for (let i = 0; i < q; i++) for (let j = 0; j < 2; j++) {
+    const o = -tr.half + i * s, a = j * s;
+    c.fillStyle = (i + j) % 2 ? '#111' : '#fff'; c.beginPath();
+    [[o, a], [o + s, a], [o + s, a + s], [o, a + s]].forEach((v, k) => { const x = tr.C[0][0] + n[0] * v[0] + t[0] * v[1], y = tr.C[0][1] + n[1] * v[0] + t[1] * v[1]; k ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)); });
+    c.fill();
+  }
+  // nombres de curva por fuera
+  c.font = `600 ${Math.round(12 * d)}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  tr.corners.forEach(k => {
+    const sg = k.dir === 'izq' ? -1 : 1, i = k.mid, off = tr.half + 5.5 / Math.max(0.6, sc / d / 3);
+    const x = tr.C[i][0] + sg * tr.nx[i] * off, y = tr.C[i][1] + sg * tr.ny[i] * off;
+    c.lineWidth = 3 * d; c.strokeStyle = colors['--grass']; c.strokeText('T' + k.id, X(x), Y(y));
+    c.fillStyle = colors['--ink']; c.fillText('T' + k.id, X(x), Y(y));
+  });
+}
+function lineColor(thr) { return thr < -0.15 ? colors['--brake'] : thr > 0.6 ? colors['--gas'] : colors['--amb']; }
+function draw() {
+  const cv = $('cv'), c = cv.getContext('2d'), d = view.dpr;
+  c.drawImage(bg, 0, 0); c.lineJoin = c.lineCap = 'round';
+  if ($('lGhost').checked) S.ghosts.forEach((g, i) => { path(c, g.pts.filter((p, j) => j % 2 === 0)); c.strokeStyle = colors['--mute']; c.globalAlpha = 0.75 - i * 0.12; c.lineWidth = 1.4 * d; c.setLineDash([4 * d, 3 * d]); c.stroke(); });
+  c.globalAlpha = 1; c.setLineDash([]);
+  if ($('lRef').checked) { path(c, evo.ref.pts, true); c.strokeStyle = colors['--ref']; c.lineWidth = 1.6 * d; c.setLineDash([6 * d, 4 * d]); c.stroke(); c.setLineDash([]); }
+  if ($('lBest').checked && bestRec) {
+    const p = bestRec.pts; c.lineWidth = 3.2 * d;
+    for (let i = 1; i < p.length; i++) { if (p[i][4] < -6 || p[i][4] > tr.L + 4) continue; c.beginPath(); c.moveTo(X(p[i - 1][0]), Y(p[i - 1][1])); c.lineTo(X(p[i][0]), Y(p[i][1])); c.strokeStyle = lineColor(p[i][3]); c.stroke(); }
+  }
+  if ($('lMarks').checked && aiMarks) drawMarks(c, d);
+  if ($('lCars').checked && S.running) {
+    c.fillStyle = colors['--kart']; const L = Math.max(5 * d, 2.4 * view.sc), W = L * 0.55;
+    for (const k of evo.cars) {
+      if (!k.alive) continue; const x = X(k.x), y = Y(k.y), ch = Math.cos(-k.h), sh = Math.sin(-k.h);
+      c.beginPath(); c.moveTo(x + ch * L * 0.6, y + sh * L * 0.6); c.lineTo(x - ch * L * 0.4 - sh * W / 2, y - sh * L * 0.4 + ch * W / 2); c.lineTo(x - ch * L * 0.4 + sh * W / 2, y - sh * L * 0.4 - ch * W / 2); c.fill();
+    }
+  }
+}
+function dot(c, i, line, fill, stroke, r, letter, d) {
+  const o = line[i]; if (!o) return; const x = X(o.x != null ? o.x : 0), y = Y(o.y != null ? o.y : 0);
+  c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); c.lineWidth = 1.5 * d; c.strokeStyle = stroke; c.stroke();
+  if (letter) { c.fillStyle = fill === '#ffffff' ? '#111' : '#fff'; c.font = `700 ${Math.round(r * 1.25)}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(letter, x, y + 0.5); }
+}
+function drawMarks(c, d) {
+  aiMarks.forEach(m => {
+    const big = S.sel === m.id, r = (big ? 9 : 4) * d, L = big ? 1 : 0;
+    const b = m.brake != null ? m.brake : m.lift;
+    if (b != null) dot(c, b, aiIdx, m.brake != null ? colors['--brake'] : colors['--amb'], '#fff', r, L && 'F', d);
+    dot(c, m.apex, aiIdx, '#111111', '#fff', r, L && 'V', d);
+    dot(c, m.exit, aiIdx, colors['--gas'], '#fff', r, L && 'S', d);
+    if (big && refMarks) { const rm = refMarks.find(q => q.id === m.id), i = rm.apex; c.beginPath(); c.arc(X(evo.ref.pts[i][0]), Y(evo.ref.pts[i][1]), 7 * d, 0, 7); c.strokeStyle = colors['--ref']; c.lineWidth = 2.5 * d; c.stroke(); }
+  });
+}
+
+/* ---------- gráficas ---------- */
+function svgSize(svg) { const r = svg.parentNode.getBoundingClientRect(); return [Math.max(200, r.width), Math.max(160, r.height)]; }
+function drawSpeed() {
+  const svg = $('svgSpeed'), [W, H] = svgSize(svg), m = { l: 40, r: 10, t: 22, b: 26 };
+  const vmax = Math.ceil(Math.max(S.ph.vmaxKmh, ...Array.from(evo.ref.v, kmh)) / 10) * 10;
+  const x = s => m.l + s / tr.L * (W - m.l - m.r), y = v => H - m.b - v / vmax * (H - m.t - m.b);
+  let h = '';
+  tr.corners.forEach((k, j) => { const a = x(k.s0), b = x(k.s0 + k.len); h += `<rect x="${a}" y="${m.t}" width="${Math.max(1, b - a)}" height="${H - m.t - m.b}" fill="var(--line)" opacity=".55"/>`; if (W > 520 || j % 2 === 0) h += `<text x="${(a + b) / 2}" y="${m.t - 6}" text-anchor="middle">T${k.id}</text>`; });
+  for (let v = 0; v <= vmax; v += vmax > 80 ? 20 : 10) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  const step = Math.max(200, Math.round(tr.L / 6 / 100) * 100);
+  for (let s = 0; s <= tr.L; s += step) h += `<text x="${x(s)}" y="${H - 6}" text-anchor="middle">${s} m</text>`;
+  const pl = (arr, col, w) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" points="${Array.from(arr, (v, i) => v == null ? '' : `${x(i).toFixed(1)},${y(kmh(v)).toFixed(1)}`).join(' ')}"/>`;
+  h += pl(evo.ref.v, 'var(--ref)', 1.8);
+  if (aiIdx) h += pl(aiIdx.map(o => o ? o.v : null), 'var(--kart)', 2.4);
+  h += `<text x="${m.l + 4}" y="${m.t + 14}" text-anchor="start">km/h</text>`;
+  svg.innerHTML = h;
+  $('spTitle').textContent = aiIdx ? `Velocidad en la vuelta: IA ${fmtT(bestRec.lap)} contra ${fmtT(evo.ref.time)}` : 'Velocidad en la vuelta';
+}
+function drawLearn() {
+  const svg = $('svgLearn'), [W, H] = svgSize(svg), m = { l: 46, r: 12, t: 14, b: 26 };
+  const hs = evo.history, laps = hs.filter(q => q.lap);
+  if (!laps.length) {
+    const prog = hs.map(q => q.prog * 100), n = Math.max(10, hs.length);
+    const x = g => m.l + (g - 1) / (n - 1) * (W - m.l - m.r), y = p => H - m.b - p / 100 * (H - m.t - m.b);
+    let h = [0, 50, 100].map(p => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(p) + 4}" text-anchor="end">${p}%</text>`).join('');
+    h += `<polyline fill="none" stroke="var(--kart)" stroke-width="2.4" points="${prog.map((p, i) => `${x(i + 1)},${y(p)}`).join(' ')}"/>`;
+    h += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle">${hs.length ? 'avance del mejor kart por generación' : 'aún sin generaciones'}</text>`;
+    svg.innerHTML = h; return;
+  }
+  const g0 = hs[0].gen, g1 = Math.max(hs[hs.length - 1].gen, g0 + 9);
+  const lo = Math.min(evo.ref.time, ...laps.map(q => q.lap)) * 0.98, hi = Math.max(...laps.map(q => q.lap)) * 1.01;
+  const x = g => m.l + (g - g0) / (g1 - g0) * (W - m.l - m.r), y = t => H - m.b - (t - lo) / (hi - lo) * (H - m.t - m.b);
+  let h = '', tk = (hi - lo) > 20 ? 10 : (hi - lo) > 6 ? 2 : 1;
+  for (let t = Math.ceil(lo / tk) * tk; t <= hi; t += tk) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t} s</text>`;
+  h += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(evo.ref.time)}" y2="${y(evo.ref.time)}" stroke="var(--ref)" stroke-dasharray="5 4"/><text x="${W - m.r}" y="${y(evo.ref.time) - 6}" text-anchor="end">referencia</text>`;
+  let best = Infinity; const pts = [];
+  hs.forEach(q => { if (q.lap && q.lap < best) best = q.lap; if (isFinite(best)) pts.push(`${x(q.gen).toFixed(1)},${y(best).toFixed(1)}`); });
+  h += laps.map(q => `<circle cx="${x(q.gen)}" cy="${y(q.lap)}" r="2" fill="var(--mute)"/>`).join('');
+  h += `<polyline fill="none" stroke="var(--kart)" stroke-width="2.4" points="${pts.join(' ')}"/>`;
+  h += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle">generación ${g0} a ${hs[hs.length - 1].gen}</text>`;
+  svg.innerHTML = h;
+}
+
+/* ---------- tabla, consejos y semillas ---------- */
+function cornerInfo() {
+  if (!aiMarks) return [];
+  const N = tr.N, top = tr.corners.slice().sort((a, b) => b.after - a.after).slice(0, 3).map(k => k.id);
+  return tr.corners.map((k, j) => {
+    const a = aiMarks[j], r = refMarks[j], ai = aiIdx[a.apex], ri = refIdx[r.apex];
+    let ds = a.apex - r.apex; if (ds > N / 2) ds -= N; if (ds < -N / 2) ds += N;
+    const sg = k.dir === 'izq' ? 1 : -1, inA = tr.half - ai.d * sg, inR = tr.half - ri.d * sg, lat = Math.abs(ai.d - ri.d);
+    const bDist = a.brake != null ? (a.apex - a.brake + N) % N : null, lDist = a.lift != null ? (a.apex - a.lift + N) % N : null;
+    let late = a.apex - k.mid; if (late > N / 2) late -= N; if (late < -N / 2) late += N;
+    let full = null; for (let s = 1; s < 80; s++) { const o = aiIdx[(a.apex + s) % N]; if (o && o.thr > 0.9) { full = s; break; } }
+    const agree = Math.abs(ds) <= 5 && lat <= 1.2;
+    return { k, a, r, ai, ri, ds, lat, inA, inR, bDist, lDist, late, full, agree, top: top.includes(k.id) };
+  });
+}
+function lectura(q) {
+  if (q.agree) return '<span class="ok">Coinciden</span>';
+  const p = [];
+  if (Math.abs(q.ds) > 5) p.push(`IA hace el vértice ${Math.abs(q.ds)} m más ${q.ds > 0 ? 'tarde' : 'temprano'}`);
+  if (q.lat > 1.2) p.push(`IA pasa a ${q.inA.toFixed(1)} m del borde interior (ref. ${q.inR.toFixed(1)} m)`);
+  return '<span class="no">No coinciden</span>: ' + p.join('; ');
+}
+function renderTable(info) {
+  const tb = $('tbl').querySelector('tbody');
+  if (!info.length) { tb.innerHTML = `<tr><td colspan="8">Aún no hay un kart que complete la vuelta. Pulsa Iniciar y espera unas 10 a 20 generaciones.</td></tr>`; return; }
+  tb.innerHTML = info.map(q => `<tr data-id="${q.k.id}" class="${S.sel === q.k.id ? 'sel' : ''}" tabindex="0">
+    <td data-l="Curva"><b>T${q.k.id}</b>${q.top ? ' <span class="star" title="De las 3 que más pesan">★</span>' : ''}</td>
+    <td data-l="Tipo">${q.k.dir === 'izq' ? 'Izquierda' : 'Derecha'} ${Math.round(q.k.angle)}°</td>
+    <td data-l="Radio" class="n">${Math.round(q.k.rmin)} m</td>
+    <td data-l="IA: frena" class="n">${q.bDist != null ? q.bDist + ' m' : q.lDist != null ? 'solo suelta, ' + q.lDist + ' m' : 'a fondo'}</td>
+    <td data-l="IA: vértice" class="n">${kmh(q.ai.v)} km/h</td>
+    <td data-l="Ref.: vértice" class="n">${kmh(q.ri.v)} km/h</td>
+    <td data-l="Diferencia" class="n">${q.lat.toFixed(1)} m · ${q.ds > 0 ? '+' : ''}${q.ds} m</td>
+    <td data-l="Lectura">${lectura(q)}</td></tr>`).join('');
+}
+function renderTips(info) {
+  const box = $('tips');
+  if (!info.length) { box.innerHTML = '<p class="note">Aparecen cuando la IA completa su primera vuelta.</p>'; return; }
+  const top = info.filter(q => q.top).sort((a, b) => b.k.after - a.k.after);
+  box.innerHTML = top.map(q => {
+    const where = Math.abs(q.late) <= 3 ? 'en el centro geométrico de la curva' : q.late > 0 ? `tardío, ${q.late} m después del centro de la curva` : `temprano, ${-q.late} m antes del centro de la curva`;
+    const brake = q.bDist != null ? `Frena unos ${q.bDist} m antes del vértice y baja a ${kmh(q.ai.v)} km/h.` : q.lDist != null ? `No hace falta freno: suelta el gas unos ${q.lDist} m antes del vértice; pasa a ${kmh(q.ai.v)} km/h.` : `Se toma a fondo, a ${kmh(q.ai.v)} km/h.`;
+    return `<article class="tip"><h3>T${q.k.id} · ${q.k.dir === 'izq' ? 'izquierda' : 'derecha'} de ${Math.round(q.k.angle)}°</h3>
+      <p>${brake}</p><p>Vértice ${where}, a ${q.inA.toFixed(1)} m del borde interior.</p>
+      <p>${q.full != null ? `Gas a fondo ${q.full} m después del vértice` : 'Acelera progresivo'} y deja que el kart abra hasta el borde exterior: le sigue una recta de ${q.k.after} m.</p>
+      <p class="note">${q.agree ? 'La línea de mínima curvatura dice lo mismo.' : 'La mínima curvatura pone el vértice ' + (q.ds > 0 ? 'antes' : 'después') + '; la IA gana tiempo saliendo más rápido.'}</p></article>`;
+  }).join('');
+}
+function renderSeeds() {
+  if (!SEEDS || !SEEDS.rows) { $('seedText').textContent = 'Sin datos de prueba de semillas.'; return; }
+  $('seedText').innerHTML = esc(SEEDS.text);
+  $('seedTbl').querySelector('tbody').innerHTML = SEEDS.rows.map(r => `<tr><td class="n">${r.seed}</td><td class="n">${fmtT(r.lap)}</td><td class="n">${r.dev == null ? '—' : r.dev.toFixed(2) + ' m'}</td></tr>`).join('');
+}
+function ghostNote() {
+  const g = S.ghosts[0];
+  if (!g || !aiIdx) { $('ghostNote').textContent = S.ghosts.length ? `${S.ghosts.length} línea(s) anteriores en gris.` : ''; return; }
+  let s = 0, n = 0; aiIdx.forEach((o, i) => { if (o) { s += Math.abs(o.d - g.d[i]); n++; } });
+  $('ghostNote').textContent = `Desvío medio contra la línea anterior (${g.label}): ${(s / n).toFixed(2)} m.`;
+}
+function refreshAll() { readyCharts(); const info = cornerInfo(); renderTable(info); renderTips(info); ghostNote(); updHud(); }
+function readyCharts() { drawSpeed(); drawLearn(); }
+function updHud() {
+  $('hGen').textContent = evo.gen;
+  $('hBest').textContent = bestRec ? fmtT(bestRec.lap) : '—';
+  $('hAlive').textContent = S.running ? evo.alive : '—';
+}
+
+/* ---------- bucle ---------- */
+function onGen() {
+  const h = evo.history[evo.history.length - 1];
+  if (evo.bestRec && evo.bestRec.lap && (!bestRec || S.pre || bestRec.src !== evo.bestRec)) {
+    if (S.pre) { S.ghosts.unshift({ label: bestRec.label, lap: bestRec.lap, pts: bestRec.pts, d: aiIdx.map(o => o ? o.d : 0) }); S.pre = false; }
+    setBest(evo.bestRec, `semilla ${S.seed}, generación ${evo.bestLapGen}`); bestRec.src = evo.bestRec;
+    const info = cornerInfo(); renderTable(info); renderTips(info); ghostNote(); drawSpeed();
+  }
+  drawLearn();
+  setStatus(`Generación ${h.gen}: ${h.fin} de ${evo.pop} completaron la vuelta${h.genLap ? `; la mejor, ${fmtT(h.genLap)}` : `; el mejor avanzó ${Math.round(h.prog * 100)} %`}.`);
+}
+let acc = 0, lastT = performance.now();
+function frame(now) {
+  const real = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  if (S.running) {
+    if (S.speed === 0) { const t0 = performance.now(); while (performance.now() - t0 < 12) if (evo.step()) onGen(); }
+    else { acc += real * S.speed; let n = 0; while (acc >= evo.dt && n < 600) { acc -= evo.dt; n++; if (evo.step()) onGen(); } }
+  }
+  draw(); updHud();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- panel de física ---------- */
+const PH = [
+  ['mass', 'Masa con piloto', 120, 260, 5, 'kg', v => v, 'Renta: ~120 kg de kart + tu peso. 125 cc: mínimo de reglamento ~160 kg.'],
+  ['powerKW', 'Potencia a nivel del mar', 3, 30, 0.1, 'kW', v => `${v.toFixed(1)} kW · ${(v * 1.341).toFixed(1)} hp`, 'Renta 4T tipo 270 cc: ~6.6 kW (9 hp). 125 cc 2T: ~21 kW (28 hp).'],
+  ['vmaxKmh', 'Velocidad tope', 40, 140, 1, 'km/h', v => `${v} km/h`, 'Por gobernador (renta) o por la relación de transmisión (125 cc).'],
+  ['mu', 'Agarre lateral máximo', 0.6, 2.2, 0.05, 'g', v => `${v.toFixed(2)} g`, 'Radio del círculo de fricción. Llanta dura de renta ~1.1 g; slick ~1.6 g.'],
+  ['brakeG', 'Frenado máximo', 0.3, 1.5, 0.05, 'g', v => `${v.toFixed(2)} g`, 'Solo frenan las traseras, por eso queda por debajo del agarre lateral.'],
+  ['tracG', 'Tracción máxima', 0.3, 1.4, 0.05, 'g', v => `${v.toFixed(2)} g`, 'Lo más que empujan las traseras sin patinar al salir de curva.'],
+  ['cda', 'Arrastre aerodinámico (CdA)', 0.3, 1.0, 0.05, 'm²', v => `${v.toFixed(2)} m²`, 'Área frontal × coeficiente, con el piloto sentado.'],
+  ['crr', 'Resistencia a la rodadura', 0.01, 0.04, 0.001, '', v => v.toFixed(3), 'Fracción del peso que frena siempre, aun en recta.'],
+  ['nodiff', 'Pérdida por eje rígido', 0, 0.15, 0.01, '', v => `${Math.round(v * 100)} %`, 'Sin diferencial, la llanta interior arrastra: se pierde esta parte de la fuerza lateral.'],
+  ['alt', 'Altitud', 0, 3000, 50, 'm', v => `${v.toLocaleString('es-MX')} m`, 'Menos aire: el motor atmosférico pierde potencia y el arrastre baja.']
+];
+function renderPhys() {
+  $('phys').innerHTML = PH.map(([k, l, a, b, st, u, f, help]) => `<div class="sl"><label for="p_${k}">${l}</label><output id="o_${k}">${f(S.ph[k])}</output><input type="range" id="p_${k}" min="${a}" max="${b}" step="${st}" value="${S.ph[k]}"><small>${help}</small></div>`).join('');
+  PH.forEach(([k, , , , , , f]) => $('p_' + k).addEventListener('input', e => { S.ph[k] = +e.target.value; $('o_' + k).textContent = f(S.ph[k]); derived(); }));
+  derived();
+}
+function derived() {
+  const D = SIM.derive(S.ph);
+  $('derived').textContent = `Con estos valores: aire ${D.rho.toFixed(2)} kg/m³, potencia efectiva ${(D.P / 1000).toFixed(1)} kW (${(D.P / 1000 * 1.341).toFixed(1)} hp). En una curva de 10 m de radio el límite es ${Math.round(Math.sqrt(S.ph.mu * 9.81 * 10) * 3.6)} km/h; en una de 30 m, ${Math.round(Math.sqrt(S.ph.mu * 9.81 * 30) * 3.6)} km/h.`;
+}
+
+/* ---------- controles ---------- */
+$('bRun').addEventListener('click', () => {
+  S.running = !S.running; $('bRun').textContent = S.running ? 'Pausa' : 'Seguir';
+  if (S.running && S.pre) setStatus('Generación 1: karts con redes al azar. Casi todos chocan; así empieza.');
+});
+document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { S.speed = +b.dataset.sp; acc = 0; document.querySelectorAll('[data-sp]').forEach(q => q.setAttribute('aria-pressed', q === b)); }));
+function readCfg() { S.track = $('sTrack').value; S.rev = $('sDir').value === '1'; S.pop = +$('sPop').value; S.seed = Math.max(1, Math.min(99999, Math.round(+$('sSeed').value || 1))); $('sSeed').value = S.seed; }
+function restart() { readCfg(); S.running = false; $('bRun').textContent = 'Iniciar'; setup(true); }
+$('bReset').addEventListener('click', restart);
+['sTrack', 'sDir', 'sPop'].forEach(id => $(id).addEventListener('change', restart));
+$('sKart').addEventListener('change', () => { S.kart = $('sKart').value; S.ph = Object.assign({}, SIM.PRESETS[S.kart]); renderPhys(); restart(); });
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { S.kart = b.dataset.preset; $('sKart').value = S.kart; S.ph = Object.assign({}, SIM.PRESETS[S.kart]); renderPhys(); }));
+$('bApply').addEventListener('click', restart);
+['lBest', 'lRef', 'lMarks', 'lCars', 'lGhost'].forEach(id => $(id).addEventListener('change', () => draw()));
+function pick(id) { S.sel = S.sel === id ? null : id; renderTable(cornerInfo()); }
+$('tbl').addEventListener('click', e => { const tr2 = e.target.closest('tr[data-id]'); if (tr2) pick(+tr2.dataset.id); });
+$('tbl').addEventListener('keydown', e => { const tr2 = e.target.closest('tr[data-id]'); if (tr2 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+tr2.dataset.id); } });
+// tocar el mapa selecciona la curva más cercana
+$('cv').addEventListener('click', e => {
+  const r = $('cv').getBoundingClientRect(), px = (e.clientX - r.left) * view.dpr, py = (e.clientY - r.top) * view.dpr;
+  const x = (px - view.ox) / view.sc + view.x0, y = (view.H - view.oy - py) / view.sc + view.y0;
+  let best = null, bd = 30 * 30; tr.corners.forEach(k => { const p = tr.C[k.mid], d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = k.id; } });
+  if (best) pick(best);
+});
+const ro = new ResizeObserver(() => { layout(); readyCharts(); }); ro.observe($('map')); ro.observe($('figSpeed')); ro.observe($('figLearn'));
+const themeObs = new MutationObserver(() => { readColors(); drawBg(); }); themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); drawBg(); }); } catch (e) { /* navegadores viejos */ }
+
+readColors(); renderPhys(); renderSeeds(); setup(false); requestAnimationFrame(frame);
+}
+
+</script>
