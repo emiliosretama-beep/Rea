@@ -20,6 +20,7 @@ nota y la del proyecto en cuestión, y termina actualizándolas (ver [[como-func
 | [[jarvis|ERA (asistente)]] | Asistente, centro de mando y escritorio | Definitiva nueva con todo; ERA Música con letra |
 | [[era-factory]] | Fábrica de canales de YouTube | Estable v1.1.0 |
 | [[lecciones-claude-101]] | Videos para aprender | Lección 1 terminada |
+| [[sim-bosque-real]] | Simulador de kart (neuroevolución) | DEV publicado |
 | [[rea]] | Herramienta (copia de morluto/rea) | ❓ por confirmar uso |
 
 Paraguas: [[eragames]] agrupa los juegos.
@@ -38,6 +39,7 @@ Paraguas: [[eragames]] agrupa los juegos.
 - ERA Factory: <https://claude.ai/artifact/BsRfL98pX2iei5NMYQH5km>
 - **ERA (tu asistente)**: <https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor>
 - ERA DEV (pruebas): <https://claude.ai/artifact/K6axEPBcvoFH6hFqe2Zkd9>
+- Simulador Bosque Real (DEV): <https://claude.ai/artifact/Y36ZPZPKqsmF5fQP2KMFQR>
 - ERA Música: <https://emiliosretama-beep.github.io/Rea/musica/>
 
 ## Pendientes generales
