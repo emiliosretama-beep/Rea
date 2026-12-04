@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Prueba de estabilidad entre semillas, con el MISMO núcleo que usa la página.
-// Uso:  node sim/bosque-real/tools/semillas.cjs [pista=pro] [kart=renta] [generaciones=200] [semillas=1,2,3,4,5]
+// Uso:  node sim/bosque-real/tools/semillas.cjs [pista=pro] [kart=x30] [generaciones=120] [semillas=1,2,3,4,5] [modo=guiado]
 // Entrena cada semilla, compara las líneas (desvío lateral medio, en metros) y los vértices por curva.
 // Imprime un resumen y escribe semillas-<pista>-<kart>.json junto a este archivo.
 'use strict';
@@ -10,15 +10,15 @@ const pick = id => html.match(new RegExp(`<script id="${id}"[^>]*>([\\s\\S]*?)</
 const ctx = { Math, Float64Array, Float32Array, Array, Object, JSON }; vm.createContext(ctx);
 vm.runInContext(pick('sim-core') + ';this.SIM=SIM;', ctx);
 const SIM = ctx.SIM, TRACKS = JSON.parse(pick('tracks-data'));
-const [trk = 'pro', kart = 'renta', gens = '200', seedsArg = '1,2,3,4,5'] = process.argv.slice(2);
+const [trk = 'pro', kart = 'x30', gens = '120', seedsArg = '1,2,3,4,5', mode = 'guiado'] = process.argv.slice(2);
 const WIDTH = { pro: 9, corta: 9, renta: 7 };
 const tr = SIM.buildTrack(TRACKS[trk], { width: WIDTH[trk], reverse: false });
 const N = tr.N, runs = [];
 for (const seed of seedsArg.split(',').map(Number)) {
-  const e = new SIM.Evo({ track: tr, physics: SIM.PRESETS[kart], pop: 150, seed });
+  const e = new SIM.Evo({ track: tr, physics: SIM.PRESETS[kart], pop: 150, seed, mode });
   const t0 = Date.now();
   while (e.gen <= +gens) while (!e.step());
-  const rec = SIM.record(e.bestGenome, tr, e.D, e.ref.v, e.dt), line = SIM.byIndex(rec.pts, tr);
+  const rec = SIM.record(e.bestGenome, tr, e.D, e.ref.v, e.dt, mode), line = SIM.byIndex(rec.pts, tr);
   runs.push({ seed, lap: rec.lap, d: line.map(o => o ? o.d : null), v: line.map(o => o ? o.v : null), marks: SIM.marks(tr, i => line[i]), genome: Array.from(e.bestGenome), ref: e.ref });
   console.log(`semilla ${seed}: vuelta ${rec.lap ? rec.lap.toFixed(2) + ' s' : 'sin completar'} (${((Date.now() - t0) / 1000).toFixed(0)} s de cálculo)`);
 }
