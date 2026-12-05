@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Percha · estilista IA</title>
+<meta name="description" content="Percha: tu armario en el celular y un estilista con IA que arma outfits con tu propia ropa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un estilista amable que habla claro; app de moda que se siente producto terminado.
+   IDEA: el "flat lay" — la ropa acomodada sobre una mesa antes de vestirse.
+   PICTURE: el tablero del outfit del día, con tus fotos o siluetas de cada prenda.
+   COLOUR and TYPE: blanco puro, tinta casi negra, azul cobalto de acento, rosa empolvado de mesa; Instrument Serif para títulos, Plus Jakarta Sans para todo lo demás.
+   LAYOUT: móvil primero con barra de pestañas abajo; en pantalla grande, controles a la izquierda y tablero a la derecha. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111013);--paper:light-dark(#f4f2f6,#1c1a20);--ink:light-dark(#151317,#f3f1f5);
+--mute:light-dark(#67626c,#aaa4b0);--line:light-dark(#e4e1e8,#2e2b34);--blue:light-dark(#2433ff,#8a93ff);
+--onblue:light-dark(#ffffff,#0d0c2a);--blush:light-dark(#fbe3da,#33221e);--card:light-dark(#ffffff,#24212a);
+--ok:light-dark(#137a43,#62d495);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;
+padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,48px)}h2{font-size:clamp(28px,5vw,36px)}h3{font-size:22px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hd{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(4vw,16px) 12px;max-width:1160px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:8px;font-family:"Instrument Serif",serif;font-size:30px;text-decoration:none;color:var(--ink)}
+.logo svg{width:34px;height:34px;color:var(--blue)}
+.pill{margin-left:auto;font-size:13px;padding:6px 12px;border-radius:99px;background:var(--paper);color:var(--mute);white-space:nowrap}
+.pill.on{color:var(--ok)}
+.tabs{position:fixed;inset:auto 0 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);
+background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;border-radius:14px}
+.tabs a svg{width:24px;height:24px}
+.tabs a[aria-current=page]{color:var(--blue)}
+main{max-width:1160px;margin:0 auto;padding:8px max(4vw,16px) 32px}
+section[hidden]{display:none}
+.lead{color:var(--mute);margin-top:6px;max-width:60ch}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 8px}
+.chip{min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:99px;border:0;
+background:var(--blue);color:var(--onblue);font-weight:700;font-size:16px;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--paper);color:var(--ink)}
+.btn.small{min-height:42px;padding:8px 16px;font-size:15px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.grid2{display:grid;gap:28px}
+@media(min-width:900px){.grid2{grid-template-columns:360px minmax(0,1fr);align-items:start}
+ body{padding-bottom:0}.tabs{position:sticky;top:0;inset:auto;max-width:1160px;margin:0 auto;display:flex;gap:4px;border:0;background:var(--bg);padding:0 max(4vw,16px) 8px;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .tabs a{flex-direction:row;gap:8px;min-height:44px;padding:0 16px;font-size:15px}.tabs a[aria-current=page]{background:var(--paper)}}
+/* Tablero del outfit: la mesa */
+.table{background:var(--blush);border-radius:28px;padding:clamp(16px,3vw,28px);position:relative}
+.table h2{margin-bottom:4px}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.pc{background:var(--card);border-radius:18px;padding:10px 10px 8px;box-shadow:0 10px 30px -18px rgba(40,20,30,.45);display:flex;flex-direction:column;gap:6px;
+animation:drop .5s cubic-bezier(.2,.9,.25,1.15) both}
+.pc .ph{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--paper);display:grid;place-items:center}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}
+.pc svg{width:72%;height:72%}
+.pc span{font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.pc small{font-size:13px;color:var(--mute)}
+@media(min-width:768px){.board .pc:nth-child(odd){transform:rotate(-1.4deg)}.board .pc:nth-child(even){transform:rotate(1.2deg);margin-top:18px}}
+@media(min-width:900px){.board{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+@keyframes drop{from{opacity:0;translate:0 -14px}}
+.why{font-size:16px}.tip{margin-top:10px;font-size:15px;color:var(--mute)}
+.empty{border:2px dashed color-mix(in srgb,var(--ink) 18%,transparent);border-radius:20px;padding:28px 18px;text-align:center;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.looks{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.lk{flex:0 0 170px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:10px;text-align:left}
+.lk .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+.lk .mini div{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--paper);display:grid;place-items:center}
+.lk .mini img{width:100%;height:100%;object-fit:cover}.lk .mini svg{width:80%;height:80%}
+.lk b{display:block;font-size:14px;line-height:1.3}.lk small{color:var(--mute);font-size:13px}
+/* Armario */
+.bar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;justify-content:space-between}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}.filters .chip{flex:none}
+.closet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+@media(max-width:400px){.closet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.closet button.pc{border:0;text-align:left;animation:none}
+.banner{background:var(--paper);border-radius:16px;padding:12px 14px;font-size:14px;color:var(--mute);margin-top:12px}
+/* Chat */
+.chat{display:flex;flex-direction:column;gap:12px;margin:16px 0;max-width:760px}
+.msg{max-width:86%;padding:12px 16px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--blue);color:var(--onblue);border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--paper);border-bottom-left-radius:6px}
+.msg img{display:block;max-width:180px;border-radius:12px;margin-bottom:8px}
+.compose{display:flex;gap:8px;align-items:flex-end;max-width:760px;position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}
+@media(min-width:900px){.compose{bottom:0}}
+.compose textarea{flex:1;min-height:50px;max-height:160px;resize:none;border:1px solid var(--line);border-radius:24px;padding:13px 16px;background:var(--card);font-size:16px}
+.iconb{flex:none;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.iconb svg{width:22px;height:22px}.iconb.send{background:var(--blue);color:var(--onblue);border:0}
+.att{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.att img{width:44px;height:44px;object-fit:cover;border-radius:10px}
+/* Formularios */
+.field{display:grid;gap:6px;margin-top:14px}
+.field label{font-size:14px;font-weight:600}
+.field input,.field select,.field textarea{min-height:48px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);font-size:16px;width:100%}
+.field input[type=color]{padding:4px;width:72px}
+.form{max-width:560px}
+/* Hoja inferior */
+.sheet{position:fixed;inset:0;z-index:50;display:grid;align-items:end;justify-items:center;background:rgba(10,8,14,.45)}
+.sheet[hidden]{display:none}
+.sheet .in{width:min(560px,100%);max-height:92dvh;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));animation:up .32s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:26px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.prev{width:150px;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--paper);display:grid;place-items:center}
+.prev img{width:100%;height:100%;object-fit:cover}.prev svg{width:75%}
+.busy{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-top:10px}
+.busy i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--blue);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));translate:-50% 0;z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;max-width:min(92vw,440px);opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hd">
+  <a class="logo" href="#hoy" aria-label="Percha, inicio">
+    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a3.5 3.5 0 1 1 3.5 3.5c-1.6 0-3.5.9-3.5 3V20L5 30h30L20 20"/></svg>Percha</a>
+  <span class="pill" id="status">Conectando…</span>
+</header>
+<nav class="tabs" aria-label="Secciones">
+  <a href="#hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoy</a>
+  <a href="#armario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2 2c-1 0-2 .5-2 1.7V11L3 17h18l-9-6"/></svg>Armario</a>
+  <a href="#estilista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Estilista</a>
+  <a href="#perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Mi estilo</a>
+</nav>
+<main>
+  <section id="v-hoy">
+    <div class="grid2">
+      <div>
+        <h1 id="hello">¿Qué te pones hoy?</h1>
+        <p class="lead">Elige a dónde vas y cómo está el clima. Armo el outfit con la ropa de tu armario.</p>
+        <p class="lbl">Ocasión</p><div class="row" id="occ"></div>
+        <p class="lbl">Clima</p><div class="row" id="wea"></div>
+        <div id="pin"></div>
+        <div class="acts"><button class="btn" id="make">Armar mi outfit</button></div>
+        <p class="lbl">Looks guardados</p>
+        <div class="looks" id="looks"></div>
+      </div>
+      <div class="table" id="table" aria-live="polite"></div>
+    </div>
+  </section>
+  <section id="v-armario" hidden>
+    <div class="bar">
+      <div><h1>Tu armario</h1><p class="lead" id="count"></p></div>
+      <div class="row"><button class="btn ghost small" id="gaps">¿Qué me falta?</button><button class="btn small" id="add">Agregar prendas</button></div>
+    </div>
+    <div id="sampleNote"></div>
+    <div class="filters" id="filters"></div>
+    <div class="closet" id="closet"></div>
+  </section>
+  <section id="v-estilista" hidden>
+    <h1>Tu estilista</h1>
+    <p class="lead">Pregunta lo que quieras de ropa o manda una foto de tu outfit para que lo califique. Conoce tu armario y tu estilo.</p>
+    <div class="row" id="quick" style="margin-top:14px"></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div id="attach"></div>
+    <form class="compose" id="compose">
+      <button type="button" class="iconb" id="pic" aria-label="Adjuntar foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg></button>
+      <label class="sr" for="q">Mensaje para tu estilista</label>
+      <textarea id="q" rows="1" placeholder="¿Qué me pongo para…?"></textarea>
+      <button class="iconb send" id="sendBtn" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+  </section>
+  <section id="v-perfil" hidden>
+    <div class="form">
+      <h1>Mi estilo</h1>
+      <p class="lead">Con esto tu estilista acierta más. Se guarda solo.</p>
+      <div class="field"><label for="pName">¿Cómo te llamo?</label><input id="pName" autocomplete="given-name" maxlength="40"></div>
+      <p class="lbl">Estilos que te gustan</p><div class="row" id="pStyles"></div>
+      <div class="field"><label for="pLikes">Colores que te gusta usar</label><input id="pLikes" maxlength="120" placeholder="Negro, azul marino, verde olivo"></div>
+      <div class="field"><label for="pAvoid">Cosas que prefieres evitar</label><input id="pAvoid" maxlength="160" placeholder="Nada muy ajustado, colores neón"></div>
+      <div class="field"><label for="pNotes">Algo más que deba saber</label><textarea id="pNotes" rows="3" maxlength="400" placeholder="Voy en bici a la escuela; uniforme los lunes…"></textarea></div>
+      <p class="note" id="saveNote"></p>
+      <p class="lbl">Tus datos</p>
+      <p class="note" id="privacy"></p>
+      <div class="acts"><button class="btn danger small" id="wipe">Borrar todo mi armario</button></div>
+    </div>
+  </section>
+</main>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="file1" accept="image/*" hidden>
+<div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="sheetT" id="sheetIn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={top:'Parte de arriba',bottom:'Parte de abajo',dress:'Vestido o enterizo',outer:'Abrigo o chamarra',shoes:'Calzado',acc:'Accesorio'};
+const ORDER=['outer','top','dress','bottom','shoes','acc'];
+const SEASONS={todo:'Todo el año',calor:'Calor',templado:'Templado',frio:'Frío'};
+const OCC=['Diario','Escuela','Cita','Fiesta','Trabajo','Deporte','Boda'];
+const WEA={calor:'Calor',templado:'Templado',frio:'Frío',lluvia:'Lluvia'};
+const STYLES=['Casual','Urbano','Clásico','Deportivo','Minimal','Elegante','Bohemio','Skater'];
+const SIL={
+ top:'<path d="M30 18 42 12q8 6 16 0l12 6 16 16-10 10-6-6v50H30V38l-6 6-10-10Z"/>',
+ bottom:'<path d="M30 10h40l4 80H56L50 40l-6 50H26Z"/>',
+ dress:'<path d="M40 8h20l-2 18 8 14 16 50H18l16-50 8-14Z"/>',
+ outer:'<path d="M32 14l12-4 6 10 6-10 12 4 18 16-2 50H72l-2-34v44H30V46l-2 34H16l-2-50Z"/><path d="M50 22v68" fill="none"/>',
+ shoes:'<path d="M10 60q2-16 16-16l14 2q8 10 22 12l22 4q8 2 8 10v6H10Z"/>',
+ acc:'<path d="M22 40h56l6 48H16Z"/><path d="M36 40q0-22 14-22t14 22" fill="none"/>'};
+const sil=it=>`<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${safeColor(it.color)}" stroke="rgba(0,0,0,.28)" stroke-width="2" stroke-linejoin="round">${SIL[it.cat]||SIL.acc}</g></svg>`;
+const SAMPLE=[
+ ['s1','Camiseta blanca','top','#f4f4f1','Blanco','todo',['Casual','Minimal']],
+ ['s2','Camisa de mezclilla','top','#6f8fb8','Azul claro','templado',['Casual']],
+ ['s3','Jeans rectos','bottom','#2f4a73','Azul índigo','todo',['Casual','Urbano']],
+ ['s4','Pantalón chino','bottom','#c9b48f','Beige','todo',['Clásico']],
+ ['s5','Vestido midi olivo','dress','#6b7a3a','Verde olivo','calor',['Elegante']],
+ ['s6','Chamarra negra','outer','#1f1e22','Negro','frio',['Urbano']],
+ ['s7','Tenis blancos','shoes','#f1f1ee','Blanco','todo',['Casual','Deportivo']],
+ ['s8','Botines café','shoes','#6b4428','Café','frio',['Clásico']],
+ ['s9','Bolsa de lona','acc','#d8c7a5','Arena','todo',['Casual']]
+].map(([id,name,cat,color,colorName,season,tags])=>({id,name,cat,color,colorName,season,tags,photo:null,sample:true}));
+
+const S={items:[],looks:[],profile:{name:'',styles:[],likes:'',avoid:'',notes:''},occ:'Diario',wea:'templado',filter:'all',
+ look:null,pin:null,chat:[],chatPhoto:null,busy:false};
+const real=()=>S.items.filter(i=>!i.sample);
+const closet=()=>real().length?real():SAMPLE;
+const byId=id=>closet().find(i=>i.id===id)||S.items.find(i=>i.id===id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function safeColor(c){return /^#[0-9a-f]{6}$/i.test(c||'')?c:'#9a96a0'}
+function safePhoto(p){return typeof p==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)?p:null}
+function clean(it){if(!it||typeof it!=='object')return null;return{id:String(it.id||uid()).replace(/[^\w-]/g,'').slice(0,40)||uid(),
+ name:String(it.name||'Prenda').slice(0,60),cat:CATS[it.cat]?it.cat:'top',color:safeColor(it.color),colorName:String(it.colorName||'').slice(0,30),
+ season:SEASONS[it.season]?it.season:'todo',tags:Array.isArray(it.tags)?it.tags.slice(0,4).map(t=>String(t).slice(0,20)):[],photo:safePhoto(it.photo),added:Number(it.added)||Date.now()}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+
+/* ---------- Guardado: base de datos privada de claude.ai o este navegador ---------- */
+const LS='percha:v1';
+const store={mode:'local',root:null,
+ async init(){if(!window.claude?.use)return;
+  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user?await user.id():null;
+   if(db&&id){this.root=db.doc('data/users/'+id+'/profile');this.mode='db'}}catch(e){}},
+ async load(){
+  if(this.mode==='db'){try{const t=new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000));
+    const[p,c,l]=await Promise.race([Promise.all([this.root.get(),this.root.collection('closet').get(),this.root.collection('looks').get()]),t]);
+    return{profile:p.exists?p.data():null,items:c.docs.map(d=>d.data()),looks:l.docs.map(d=>d.data())}}
+   catch(e){this.mode='local';toast('No pude abrir tu armario guardado; uso este navegador.')}}
+  try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}},
+ local(){try{localStorage.setItem(LS,JSON.stringify({profile:S.profile,items:real(),looks:S.looks}));return true}catch(e){return false}},
+ async put(kind,obj){try{if(this.mode==='db'){if(kind==='profile')await this.root.set(obj);else await this.root.collection(kind).doc(obj.id).set(obj);return true}return this.local()}
+  catch(e){toast(e?.code==='quota_exceeded'?'Tu armario llegó al límite de espacio. Borra algunas prendas.':'No se pudo guardar. Revisa tu conexión.');return false}},
+ async del(kind,id){try{if(this.mode==='db')await this.root.collection(kind).doc(id).delete();else this.local();return true}catch(e){toast('No se pudo borrar.');return false}}};
+
+/* ---------- IA: la cuenta de Claude de quien abre la app ---------- */
+let ai=null,aiImg=false;
+async function initAI(){if(!window.claude?.use)return;try{ai=await claude.use('sample');
+ if(ai){const lim=await Promise.resolve().then(()=>ai.limits()).catch(()=>null);aiImg=!!lim?.images}}catch(e){ai=null}}
+function paintStatus(){const s=$('#status');s.textContent=ai?'Estilista IA activo':'Modo demo';s.classList.toggle('on',!!ai);
+ s.title=ai?'Usa tu cuenta de Claude':'Ábrela en claude.ai para usar la IA real';
+ $('#privacy').textContent=(store.mode==='db'?'Tu armario se guarda en tu cuenta de Claude, privado: ni quien comparte la app lo ve.':'Tu armario se guarda solo en este navegador.')+
+  (ai?' Las fotos que analizas se envían a Claude para describirlas.':'')}
+const GONE=['not_granted','sampling_disabled','capability_disabled','capability_removed','not_declared'];
+async function ask(prompt,{images,onText,tier='default'}={}){
+ const o={modelTier:tier,cache:false};if(onText)o.onText=({text})=>onText(text);if(images?.length&&aiImg)o.images=images;
+ try{return(await ai(prompt,o)).text}catch(e){if(GONE.includes(e?.code)){ai=null;paintStatus()}
+  throw new Error(e?.code==='rate_limited'?'Llegaste al límite de uso de Claude. Espera un poco.':e?.code==='refused'?'Claude no puede responder eso. Prueba de otra forma.':'Se cortó la conexión con Claude. Intenta de nuevo.')}}
+function json(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){return null}}
+function profileText(){const p=S.profile;return`Nombre: ${p.name||'—'}. Estilos: ${p.styles.join(', ')||'sin definir'}. Colores favoritos: ${p.likes||'—'}. Evitar: ${p.avoid||'—'}. Notas: ${p.notes||'—'}.`}
+function closetText(){return closet().map(i=>`${i.id} | ${i.name} | ${i.cat} | ${i.colorName||i.color} | ${i.season} | ${i.tags.join('/')}`).join('\n')}
+
+/* ---------- Fotos ---------- */
+function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>res(i);i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
+function canvasOf(img,max){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c}
+function avg(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(w*.3|0,h*.3|0,Math.max(1,w*.4|0),Math.max(1,h*.4|0)).data;
+ let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=16){r+=d[i];g+=d[i+1];b+=d[i+2];n++}const hx=v=>Math.round(v/n).toString(16).padStart(2,'0');return'#'+hx(r)+hx(g)+hx(b)}
+async function prep(f){const img=await loadImg(f);const sm=canvasOf(img,360),big=canvasOf(img,900);URL.revokeObjectURL(img.src);
+ const blob=await new Promise(r=>big.toBlob(r,'image/jpeg',.82));return{thumb:sm.toDataURL('image/jpeg',.72),blob,color:avg(sm)}}
+async function analyze(blob){
+ const t=await ask(`Eres un estilista. Mira la prenda de la foto y descríbela. Responde SOLO con JSON, sin texto extra:
+{"name":"nombre corto en español de México, máx 4 palabras","cat":"top|bottom|dress|outer|shoes|acc","color":"#hex del color principal","colorName":"nombre del color en español","season":"todo|calor|templado|frio","tags":["hasta 3 de: ${STYLES.join(', ')}"]}
+top = playeras, camisas, sudaderas, suéteres. outer = chamarras, abrigos, chalecos. acc = gorras, bolsas, cinturones, joyería, lentes.`,{images:[blob],tier:'quick'});
+ return json(t)}
+
+/* ---------- Pantalla: Hoy ---------- */
+const piece=(it,extra='')=>`<div class="ph">${it.photo?`<img src="${it.photo}" alt="${esc(it.name)}">`:sil(it)}</div><span>${esc(it.name)}</span>${extra}`;
+function renderHoy(){
+ $('#hello').textContent=S.profile.name?`${S.profile.name}, ¿qué te pones hoy?`:'¿Qué te pones hoy?';
+ $('#occ').innerHTML=OCC.map(o=>`<button class="chip" data-occ="${o}" aria-pressed="${S.occ===o}">${o}</button>`).join('');
+ $('#wea').innerHTML=Object.entries(WEA).map(([k,v])=>`<button class="chip" data-wea="${k}" aria-pressed="${S.wea===k}">${v}</button>`).join('');
+ const p=S.pin&&byId(S.pin);
+ $('#pin').innerHTML=p?`<div class="banner">Armando alrededor de: <b>${esc(p.name)}</b> <button class="chip" id="unpin" style="margin-left:6px">Quitar</button></div>`:'';
+ const L=S.look,tb=$('#table');
+ if(!L){tb.innerHTML=`<h2>Tu outfit aparece aquí</h2><p class="lead">${real().length?'Toca “Armar mi outfit”.':'Por ahora uso prendas de ejemplo. Agrega fotos de tu ropa en Armario y los looks serán tuyos.'}</p>
+  <div class="board">${SAMPLE.filter(i=>['s1','s3','s6','s7'].includes(i.id)).map(i=>`<div class="pc" style="opacity:.55">${piece(i)}</div>`).join('')}</div>`;}
+ else{const its=L.items.map(byId).filter(Boolean).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat));
+  tb.innerHTML=`<h2>${esc(L.title)}</h2><p class="note">${esc(L.occ)} · ${esc(WEA[L.wea]||'')}${L.demo?' · armado sin IA':''}</p>
+  <div class="board">${its.map((i,n)=>`<div class="pc" style="animation-delay:${n*70}ms">${piece(i)}</div>`).join('')}</div>
+  <p class="why">${esc(L.why)}</p>${L.tip?`<p class="tip">Tip: ${esc(L.tip)}</p>`:''}
+  <div class="acts"><button class="btn small" id="again">Otro outfit</button>${L.saved?`<button class="btn danger small" id="unsave">Quitar de guardados</button>`:`<button class="btn ghost small" id="save">Guardar look</button>`}</div>
+  ${its.some(i=>i.sample)?'<p class="note">Con prendas de ejemplo.</p>':''}`}
+ $('#looks').innerHTML=S.looks.length?S.looks.slice().sort((a,b)=>b.date-a.date).map(l=>{const its=l.items.map(byId).filter(Boolean).slice(0,3);
+  return`<button class="lk" data-look="${esc(l.id)}"><div class="mini">${its.map(i=>`<div>${i.photo?`<img src="${i.photo}" alt="">`:sil(i)}</div>`).join('')}</div><b>${esc(l.title)}</b><small>${esc(l.occ)}</small></button>`}).join('')
+  :'<p class="note">Cuando un outfit te guste, guárdalo y lo verás aquí.</p>';
+}
+function demoLook(){const C=closet(),cold=S.wea==='frio'||S.wea==='lluvia',hot=S.wea==='calor';
+ const ok=i=>i.season==='todo'||(cold?i.season!=='calor':hot?i.season!=='frio':true);
+ const pick=c=>{const l=C.filter(i=>i.cat===c&&ok(i));const all=l.length?l:C.filter(i=>i.cat===c);return all[Math.floor(Math.random()*all.length)]};
+ const pinned=S.pin&&byId(S.pin);const out=[];
+ const useDress=pinned?.cat==='dress'||(!['top','bottom'].includes(pinned?.cat)&&C.some(i=>i.cat==='dress')&&Math.random()<.3&&!cold);
+ if(useDress)out.push(pinned?.cat==='dress'?pinned:pick('dress'));else{out.push(pinned?.cat==='top'?pinned:pick('top'),pinned?.cat==='bottom'?pinned:pick('bottom'))}
+ out.push(pinned?.cat==='shoes'?pinned:pick('shoes'));if(cold||pinned?.cat==='outer')out.push(pinned?.cat==='outer'?pinned:pick('outer'));
+ if(pinned?.cat==='acc'||Math.random()<.5)out.push(pinned?.cat==='acc'?pinned:pick('acc'));
+ const items=[...new Set(out.filter(Boolean).map(i=>i.id))];
+ return{title:`Look ${S.occ.toLowerCase()}`,items,why:'Combiné una base sencilla con calzado que va con todo. Con la IA activa te explico por qué funciona cada prenda.',tip:cold?'Usa capas: es más fácil quitarte la chamarra que pasar frío.':'',demo:true}}
+async function makeLook(){if(S.busy)return;const b=$('#make');S.busy=true;b.disabled=true;const prev=b.textContent;b.textContent='Pensando tu outfit…';
+ let L=null;
+ if(ai){try{const t=await ask(`Eres un estilista personal experto y honesto. Arma UN outfit usando SOLO prendas de este armario.
+Perfil: ${profileText()}
+Ocasión: ${S.occ}. Clima: ${WEA[S.wea]}.${S.pin?` Debe incluir la prenda ${S.pin}.`:''}
+${S.look?`No repitas exactamente este outfit: ${S.look.items.join(', ')}.`:''}
+Armario (id | nombre | categoría | color | temporada | estilos):
+${closetText()}
+Reglas: 1 top + 1 bottom, o 1 dress; calzado si hay; outer si hace frío o llueve; máximo 5 prendas; colores que combinen.
+Responde SOLO con JSON: {"title":"nombre del look, máx 5 palabras","items":["id",...],"why":"2 frases en español de México de por qué funciona","tip":"1 consejo corto para llevarlo"}`);
+  const j=json(t);if(j&&Array.isArray(j.items)){const items=j.items.map(String).filter(id=>byId(id));
+   if(items.length)L={title:String(j.title||'Tu look').slice(0,60),items,why:String(j.why||'').slice(0,400),tip:String(j.tip||'').slice(0,200)}}}
+  catch(e){toast(e.message)}}
+ S.look={...(L||demoLook()),id:uid(),occ:S.occ,wea:S.wea,date:Date.now()};
+ S.busy=false;b.disabled=false;b.textContent=prev;renderHoy();if(innerWidth<900)$('#table').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- Pantalla: Armario ---------- */
+function renderCloset(){const R=real(),C=closet();
+ $('#count').textContent=R.length?`${R.length} ${R.length===1?'prenda':'prendas'}`:'Toma o sube fotos de tu ropa. Yo detecto qué es y de qué color.';
+ $('#sampleNote').innerHTML=R.length?'':'<p class="banner">Estas son prendas de ejemplo para que pruebes la app. Desaparecen cuando agregas la primera tuya.</p>';
+ const n=c=>C.filter(i=>i.cat===c).length;
+ $('#filters').innerHTML=`<button class="chip" data-f="all" aria-pressed="${S.filter==='all'}">Todo</button>`+
+  ORDER.map(c=>`<button class="chip" data-f="${c}" aria-pressed="${S.filter===c}">${CATS[c]} · ${n(c)}</button>`).join('');
+ const list=C.filter(i=>S.filter==='all'||i.cat===S.filter).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||(b.added||0)-(a.added||0));
+ $('#closet').innerHTML=list.length?list.map(i=>`<button class="pc" data-item="${esc(i.id)}">${piece(i,`<small>${esc(i.colorName||CATS[i.cat])}</small>`)}</button>`).join('')
+  :'<div class="empty">No hay prendas en esta categoría.</div>'}
+function openSheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#sheetIn').querySelector('button,input')?.focus(),50)}
+function closeSheet(){$('#sheet').hidden=true;document.body.style.overflow='';S.edit=null}
+function itemForm(it,isNew){return`<div class="top"><h3 id="sheetT">${isNew?'Nueva prenda':'Editar prenda'}</h3><button class="iconb" data-close aria-label="Cerrar">✕</button></div>
+ <div class="prev">${it.photo?`<img src="${it.photo}" alt="">`:sil(it)}</div><div id="aiState"></div>
+ <div class="field"><label for="fName">Nombre</label><input id="fName" value="${esc(it.name)}" maxlength="60" placeholder="Ej. Sudadera gris"></div>
+ <div class="field"><label for="fCat">Tipo</label><select id="fCat">${ORDER.map(c=>`<option value="${c}"${c===it.cat?' selected':''}>${CATS[c]}</option>`).join('')}</select></div>
+ <div class="field"><label for="fColor">Color</label><div class="row" style="align-items:center"><input type="color" id="fColor" value="${safeColor(it.color)}"><input id="fColorName" value="${esc(it.colorName)}" placeholder="Nombre del color" style="flex:1"></div></div>
+ <div class="field"><label for="fSeason">Temporada</label><select id="fSeason">${Object.entries(SEASONS).map(([k,v])=>`<option value="${k}"${k===it.season?' selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="acts"><button class="btn" id="fSave">${isNew?'Guardar en mi armario':'Guardar cambios'}</button>
+ ${isNew?'':`<button class="btn ghost" id="fPin">Armar outfit con esta</button><button class="btn danger" id="fDel">Borrar</button>`}</div>`}
+function readForm(){const it=S.edit;return clean({...it,name:$('#fName').value.trim()||'Prenda',cat:$('#fCat').value,color:$('#fColor').value,colorName:$('#fColorName').value.trim(),season:$('#fSeason').value})}
+async function addFiles(files){if(!files.length)return;
+ if(files.length===1){let p;try{p=await prep(files[0])}catch(e){return toast('No pude abrir esa imagen. Prueba con otra foto.')}
+  S.edit={id:uid(),name:'',cat:'top',color:p.color,colorName:'',season:'todo',tags:[],photo:p.thumb,added:Date.now()};S.editNew=true;
+  openSheet(itemForm(S.edit,true));if(!ai){$('#aiState').innerHTML='<p class="note">Modo demo: escribe el nombre y el tipo tú.</p>';return}
+  $('#aiState').innerHTML='<p class="busy"><i></i>Analizando la prenda…</p>';const touched=new Set();
+  $('#sheetIn').addEventListener('input',e=>touched.add(e.target.id));const ed=S.edit;
+  try{const j=await analyze(p.blob);if(S.edit!==ed)return;if(j){ed.tags=Array.isArray(j.tags)?j.tags:[];
+   const set=(id,v)=>{if(v&&!touched.has(id)&&$('#'+id))$('#'+id).value=v};
+   set('fName',String(j.name||'').slice(0,60));if(CATS[j.cat])set('fCat',j.cat);if(/^#[0-9a-f]{6}$/i.test(j.color||''))set('fColor',j.color);
+   set('fColorName',String(j.colorName||'').slice(0,30));if(SEASONS[j.season])set('fSeason',j.season);$('#aiState').innerHTML='<p class="note">Listo. Revisa y guarda.</p>'}
+   else $('#aiState').innerHTML='<p class="note">No pude reconocerla; llena los datos tú.</p>'}
+  catch(e){if(S.edit===ed)$('#aiState').innerHTML=`<p class="note">${esc(e.message)}</p>`}
+  return}
+ toast(`Agregando ${files.length} prendas…`);let ok=0;
+ for(const f of files){try{const p=await prep(f);let j=null;if(ai){try{j=await analyze(p.blob)}catch(e){}}
+  const it=clean({id:uid(),name:j?.name||'Prenda nueva',cat:j?.cat,color:j?.color||p.color,colorName:j?.colorName,season:j?.season,tags:j?.tags,photo:p.thumb,added:Date.now()});
+  S.items.push(it);if(await store.put('closet',it))ok++;renderCloset()}catch(e){}}
+ toast(`${ok} de ${files.length} prendas guardadas.${ai?'':' Revisa sus nombres.'}`);renderAll()}
+async function saveItem(){const it=readForm();const i=S.items.findIndex(x=>x.id===it.id);if(i>=0)S.items[i]=it;else S.items.push(it);
+ closeSheet();if(await store.put('closet',it))toast('Guardado en tu armario.');renderAll()}
+async function delItem(id){S.items=S.items.filter(x=>x.id!==id);if(S.pin===id)S.pin=null;closeSheet();await store.del('closet',id);toast('Prenda borrada.');renderAll()}
+async function gaps(){const C=closet();let html='';
+ openSheet(`<div class="top"><h3 id="sheetT">¿Qué le falta a tu armario?</h3><button class="iconb" data-close aria-label="Cerrar">✕</button></div><p id="gapOut" style="white-space:pre-wrap"></p>`);
+ const out=$('#gapOut');
+ if(!ai){const miss=ORDER.filter(c=>!C.some(i=>i.cat===c));out.textContent=(miss.length?`No tienes nada en: ${miss.map(c=>CATS[c].toLowerCase()).join(', ')}.\n\n`:'')+
+  'Básicos que combinan con casi todo: una camiseta blanca y una negra, jeans de corte recto, una chamarra ligera, tenis blancos y una prenda de un color que te encante para darle vida a lo demás.';return}
+ out.innerHTML='<span class="busy"><i></i>Revisando tu armario…</span>';
+ try{await ask(`Eres un estilista personal. Revisa este armario y di qué 3 a 5 prendas le faltan para armar más outfits, de la más útil a la menos. Para cada una: qué prenda, de qué color y por qué (1 frase). Sin marcas, sin precios. Español de México, texto plano sin markdown ni asteriscos, máx 140 palabras.
+Perfil: ${profileText()}
+Armario:
+${closetText()}`,{onText:t=>{out.textContent=t}})}catch(e){out.textContent=e.message}}
+
+/* ---------- Pantalla: Estilista ---------- */
+const QUICK=['¿Qué me pongo para una boda de día?','Califica mi outfit (manda foto)','¿Qué colores me combinan con negro?','Ideas para ir a la escuela con frío'];
+function renderChat(){
+ $('#quick').innerHTML=S.chat.length?'':QUICK.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+ $('#chat').innerHTML=S.chat.map((m,i)=>`<div class="msg ${m.role==='user'?'u':'a'}" data-i="${i}">${m.photo?`<img src="${m.photo}" alt="Foto enviada">`:''}${esc(m.text)}</div>`).join('');
+ $('#attach').innerHTML=S.chatPhoto?`<div class="att"><img src="${S.chatPhoto.thumb}" alt="">Foto lista para enviar <button class="chip" id="noPic">Quitar</button></div>`:''}
+async function send(text){text=text.trim();if((!text&&!S.chatPhoto)||S.busy)return;
+ if(text.startsWith('Califica mi outfit')&&!S.chatPhoto){$('#file1').click();return}
+ const ph=S.chatPhoto;S.chatPhoto=null;S.chat.push({role:'user',text:text||'¿Qué opinas de este outfit?',photo:ph?.thumb||null});
+ const a={role:'assistant',text:'…'};S.chat.push(a);$('#q').value='';renderChat();const node=$('#chat').lastElementChild;node.scrollIntoView({block:'end'});
+ if(!ai){a.text='Ahora estoy en modo demo, así que no puedo pensar tu respuesta. Abre Percha en claude.ai con tu cuenta y te contesto de verdad.';renderChat();return}
+ S.busy=true;$('#sendBtn').disabled=true;
+ const hist=S.chat.slice(-11,-1).map(m=>`${m.role==='user'?'Usuario':'Estilista'}: ${m.text}${m.photo?' [mandó una foto]':''}`).join('\n');
+ try{a.text=await ask(`Eres Percha, un estilista personal cercano, honesto y práctico. Hablas español de México. Respuestas cortas (máx 120 palabras), concretas, texto plano sin markdown ni asteriscos. Si calificas un outfit en foto, da una nota del 1 al 10, qué funciona y 1 o 2 cambios concretos; habla de la ropa, nunca del cuerpo. Cuando sirva, recomienda prendas de su armario por su nombre.
+Perfil: ${profileText()}
+Armario:
+${closetText()}
+Conversación:
+${hist}
+Estilista:`,{images:ph?[ph.blob]:undefined,onText:t=>{a.text=t;node.textContent=t}})}
+ catch(e){a.text=e.message}
+ S.busy=false;$('#sendBtn').disabled=false;renderChat();$('#chat').lastElementChild?.scrollIntoView({block:'end'})}
+
+/* ---------- Pantalla: Mi estilo ---------- */
+function renderPerfil(){const p=S.profile;$('#pName').value=p.name;$('#pLikes').value=p.likes;$('#pAvoid').value=p.avoid;$('#pNotes').value=p.notes;
+ $('#pStyles').innerHTML=STYLES.map(s=>`<button class="chip" data-st="${s}" aria-pressed="${p.styles.includes(s)}">${s}</button>`).join('')}
+let pt;function saveProfile(){clearTimeout(pt);$('#saveNote').textContent='Guardando…';pt=setTimeout(async()=>{
+ const ok=await store.put('profile',{...S.profile,id:'profile'});$('#saveNote').textContent=ok?'Guardado.':''},700)}
+
+/* ---------- Navegación ---------- */
+const VIEWS=['hoy','armario','estilista','perfil'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoy';
+ VIEWS.forEach(n=>{$('#v-'+n).hidden=n!==v;document.querySelector(`.tabs a[href="#${n}"]`)[n===v?'setAttribute':'removeAttribute']('aria-current','page')});scrollTo(0,0)}
+function renderAll(){renderHoy();renderCloset();renderChat();paintStatus()}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.occ){S.occ=t.dataset.occ;renderHoy()}
+ else if(t.dataset.wea){S.wea=t.dataset.wea;renderHoy()}
+ else if(t.id==='make'||t.id==='again')makeLook();
+ else if(t.id==='save'){const L={...S.look,saved:true};S.looks.push(L);S.look=L;store.put('looks',L).then(ok=>ok&&toast('Look guardado.'));renderHoy()}
+ else if(t.id==='unsave'){const id=S.look.id;S.looks=S.looks.filter(l=>l.id!==id);S.look={...S.look,saved:false};store.del('looks',id);renderHoy()}
+ else if(t.dataset.look){S.look=S.looks.find(l=>l.id===t.dataset.look)||null;renderHoy();if(innerWidth<900)$('#table').scrollIntoView({behavior:'smooth'})}
+ else if(t.id==='unpin'){S.pin=null;renderHoy()}
+ else if(t.id==='add')$('#file').click();
+ else if(t.id==='gaps')gaps();
+ else if(t.dataset.f){S.filter=t.dataset.f;renderCloset()}
+ else if(t.dataset.item){const it=byId(t.dataset.item);if(!it)return;
+  if(it.sample){S.pin=it.id;location.hash='hoy';renderHoy();toast('Es de ejemplo: armo un outfit con ella.');return}
+  S.edit={...it};S.editNew=false;openSheet(itemForm(it,false))}
+ else if(t.hasAttribute('data-close'))closeSheet();
+ else if(t.id==='fSave')saveItem();
+ else if(t.id==='fDel')delItem(S.edit.id);
+ else if(t.id==='fPin'){S.pin=S.edit.id;closeSheet();location.hash='hoy';renderHoy()}
+ else if(t.dataset.q)send(t.dataset.q);
+ else if(t.id==='pic')$('#file1').click();
+ else if(t.id==='noPic'){S.chatPhoto=null;renderChat()}
+ else if(t.dataset.st){const s=S.profile.styles,k=t.dataset.st;S.profile.styles=s.includes(k)?s.filter(x=>x!==k):[...s,k];renderPerfil();saveProfile()}
+ else if(t.id==='wipe'){openSheet(`<div class="top"><h3 id="sheetT">¿Borrar todo?</h3><button class="iconb" data-close aria-label="Cerrar">✕</button></div>
+  <p>Se borran tus ${real().length} prendas y ${S.looks.length} looks guardados. No se puede deshacer.</p><div class="acts"><button class="btn danger" id="wipeYes">Sí, borrar todo</button><button class="btn ghost" data-close>Cancelar</button></div>`)}
+ else if(t.id==='wipeYes'){(async()=>{for(const i of real())await store.del('closet',i.id);for(const l of S.looks)await store.del('looks',l.id);
+  S.items=[];S.looks=[];S.look=null;S.pin=null;store.local();closeSheet();renderAll();toast('Armario borrado.')})()}
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+$('#file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';addFiles(f)});
+$('#file1').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{S.chatPhoto=await prep(f);renderChat();$('#q').focus()}catch(err){toast('No pude abrir esa imagen.')}});
+$('#compose').addEventListener('submit',e=>{e.preventDefault();send($('#q').value)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&innerWidth>=900){e.preventDefault();send($('#q').value)}});
+$('#q').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(160,e.target.scrollHeight)+'px'});
+[['pName','name'],['pLikes','likes'],['pAvoid','avoid'],['pNotes','notes']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{S.profile[k]=e.target.value;saveProfile();if(k==='name')renderHoy()}));
+addEventListener('hashchange',route);
+
+route();renderAll();renderPerfil();
+(async()=>{await Promise.all([store.init(),initAI()]);const d=await store.load();
+ if(d.profile)S.profile={...S.profile,name:String(d.profile.name||''),likes:String(d.profile.likes||''),avoid:String(d.profile.avoid||''),notes:String(d.profile.notes||''),styles:Array.isArray(d.profile.styles)?d.profile.styles.filter(s=>STYLES.includes(s)):[]};
+ S.items=(d.items||[]).map(clean).filter(Boolean);
+ S.looks=(d.looks||[]).filter(l=>l&&Array.isArray(l.items)).map(l=>({id:String(l.id),title:String(l.title||'Look').slice(0,60),items:l.items.map(String),why:String(l.why||''),tip:String(l.tip||''),occ:String(l.occ||''),wea:String(l.wea||''),date:Number(l.date)||0,saved:true}));
+ renderAll();renderPerfil()})();
+}
+</script>
+</body>
+</html>
