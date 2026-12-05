@@ -607,6 +607,7 @@
     return { fabric, graphic: it.spec?.details?.includes("logo") || it.graphic ? graphic : null };
   }
   async function buildItem(it, inOutfit) {
+    if (it.mode === "scan" && it.scan) { const g = await buildScan(it, inOutfit).catch(() => null); if (g) return g; }
     const spec = normalize(it.spec, it.cat, it.color);
     const rand = rng(hashStr(it.id + JSON.stringify(spec)));
     const tex = await texturesFor({ ...it, spec });
@@ -634,6 +635,194 @@
       if (n.geometry) n.geometry.dispose();
       if (n.material) { for (const k of ["map"]) n.material[k]?.dispose(); n.material.dispose(); }
     });
+  }
+
+  /* ---------- Escaneo 3D desde una foto ----------
+     1) Separar la prenda del fondo (colores del borde + relleno desde las orillas).
+     2) Mapa de distancia al borde -> volumen redondeado tipo "almohada".
+     3) Relieve fino con la luz de la foto (pliegues, costuras).
+     4) Malla de frente y espalda con la foto real como textura y recorte exacto. */
+  api.segment = function (src, o = {}) {
+    const L = 256, k = Math.min(1, L / Math.max(src.width, src.height));
+    const w = Math.max(8, Math.round(src.width * k)), h = Math.max(8, Math.round(src.height * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(src, 0, 0, w, h);
+    const px = x.getImageData(0, 0, w, h).data, N = w * h;
+    const samples = [];
+    const per = 2 * (w + h);
+    for (let t = 0; t < 96; t++) {
+      let p = Math.floor((t / 96) * per), sx, sy;
+      if (p < w) { sx = p; sy = 1; } else if ((p -= w) < h) { sx = w - 2; sy = p; } else if ((p -= h) < w) { sx = w - 1 - p; sy = h - 2; } else { sx = 1; sy = h - 1 - (p - w); }
+      const i = (Math.min(h - 1, Math.max(0, sy)) * w + Math.min(w - 1, Math.max(0, sx))) * 4;
+      if (!samples.some((s) => Math.abs(s[0] - px[i]) + Math.abs(s[1] - px[i + 1]) + Math.abs(s[2] - px[i + 2]) < 10)) samples.push([px[i], px[i + 1], px[i + 2]]);
+    }
+    const thr = (o.thr || 32) ** 2;
+    const cand = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2];
+      for (const s of samples) { const dr = r - s[0], dg = g - s[1], db = b - s[2]; if (dr * dr * 0.8 + dg * dg + db * db * 0.7 < thr) { cand[i] = 1; break; } }
+    }
+    const bg = new Uint8Array(N), q = new Int32Array(N);
+    let qh = 0, qt = 0;
+    const push = (i) => { if (cand[i] && !bg[i]) { bg[i] = 1; q[qt++] = i; } };
+    for (let i = 0; i < w; i++) { push(i); push((h - 1) * w + i); }
+    for (let j = 0; j < h; j++) { push(j * w); push(j * w + w - 1); }
+    while (qh < qt) {
+      const i = q[qh++], cx = i % w;
+      if (cx > 0) push(i - 1); if (cx < w - 1) push(i + 1); if (i >= w) push(i - w); if (i < N - w) push(i + w);
+    }
+    // quedarse con la pieza más grande
+    const lab = new Int32Array(N); let best = 0, bestN = 0, cur = 0;
+    for (let s = 0; s < N; s++) {
+      if (bg[s] || lab[s]) continue;
+      cur++; let n = 0; qh = qt = 0; q[qt++] = s; lab[s] = cur;
+      while (qh < qt) {
+        const i = q[qh++], cx = i % w; n++;
+        const nb = [cx > 0 ? i - 1 : -1, cx < w - 1 ? i + 1 : -1, i >= w ? i - w : -1, i < N - w ? i + w : -1];
+        for (const j of nb) if (j >= 0 && !bg[j] && !lab[j]) { lab[j] = cur; q[qt++] = j; }
+      }
+      if (n > bestN) { bestN = n; best = cur; }
+    }
+    let m = new Float32Array(N);
+    for (let i = 0; i < N; i++) m[i] = lab[i] === best ? 1 : 0;
+    // quitar el halo del fondo (1 px) y suavizar la orilla
+    const er = new Float32Array(N);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const p = j * w + i;
+      er[p] = m[p] && (i ? m[p - 1] : 0) && (i < w - 1 ? m[p + 1] : 0) && (j ? m[p - w] : 0) && (j < h - 1 ? m[p + w] : 0) ? 1 : 0;
+    }
+    m = er;
+    for (let pass = 0; pass < 2; pass++) {
+      const t = new Float32Array(N);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        let s = 0, n = 0;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < w && b < h) { s += m[b * w + a]; n++; } }
+        t[j * w + i] = s / n;
+      }
+      m = t;
+    }
+    let area = 0; for (let i = 0; i < N; i++) area += m[i] > 0.5;
+    const out = document.createElement("canvas"); out.width = w; out.height = h;
+    const ox = out.getContext("2d"), od = ox.createImageData(w, h);
+    for (let i = 0; i < N; i++) { const v = Math.round(m[i] * 255); od.data[i * 4] = od.data[i * 4 + 1] = od.data[i * 4 + 2] = v; od.data[i * 4 + 3] = 255; }
+    ox.putImageData(od, 0, 0);
+    const frac = area / N;
+    return { canvas: out, area: frac, ok: frac > 0.04 && frac < 0.97 };
+  };
+
+  // Tamaño real aproximado de cada prenda (metros) y dónde va en el maniquí.
+  function scanPlace(cat, s) {
+    const L = s.length;
+    switch (cat) {
+      case "top": return { h: L === "long" ? 0.8 : L === "short" ? 0.56 : 0.7, top: 1.5, z: 0.03, depth: 0.1 };
+      case "outer": return { h: s.sub === "coat" ? 1.05 : 0.78, top: 1.53, z: 0.06, depth: 0.12 };
+      case "dress": return { h: { short: 0.9, regular: 1.15, long: 1.42 }[L], top: 1.5, z: 0.01, depth: 0.1 };
+      case "bottom": return { h: s.sub === "skirt" ? { short: 0.45, regular: 0.65, long: 0.95 }[L] : s.sub === "shorts" || L === "short" ? 0.5 : 1.0, top: 1.03, z: 0, depth: 0.08 };
+      case "shoes": return { w: 0.32, bottom: 0, z: 0.08, depth: 0.45 };
+      default: return ({ bag: { h: 0.28, bottom: 0.62, x: 0.4, z: 0.05, depth: 0.35 }, backpack: { h: 0.42, bottom: 0.95, z: -0.18, depth: 0.4 },
+        cap: { w: 0.22, bottom: 1.6, z: 0, depth: 0.5 }, hat: { w: 0.34, bottom: 1.6, z: 0, depth: 0.3 }, belt: { w: 0.38, bottom: 0.97, z: 0.05, depth: 0.05 },
+        scarf: { w: 0.3, bottom: 1.2, z: 0.07, depth: 0.2 } })[s.sub] || { h: 0.28, bottom: 0.62, x: 0.4, z: 0.05, depth: 0.35 };
+    }
+  }
+  function pixels(img, w, h) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    return x.getImageData(0, 0, w, h).data;
+  }
+  async function buildScan(it, inOutfit) {
+    const sc = it.scan, [img, mimg] = await Promise.all([loadImage(sc.img), loadImage(sc.mask)]);
+    if (!img || !mimg) return null;
+    const mw = mimg.width, mh = mimg.height, N = mw * mh;
+    const md = pixels(mimg, mw, mh), ld = pixels(img, mw, mh);
+    const M = new Float32Array(N), Lu = new Float32Array(N);
+    let x0 = mw, y0 = mh, x1 = 0, y1 = 0;
+    for (let i = 0; i < N; i++) {
+      M[i] = md[i * 4] / 255; Lu[i] = (ld[i * 4] * 0.3 + ld[i * 4 + 1] * 0.59 + ld[i * 4 + 2] * 0.11) / 255;
+      if (M[i] > 0.5) { const a = i % mw, b = (i / mw) | 0; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; }
+    }
+    if (x1 <= x0 || y1 <= y0) return null;
+    // distancia al borde (chaflán 3-4)
+    const D = new Float32Array(N), INF = 1e9;
+    for (let i = 0; i < N; i++) D[i] = M[i] > 0.5 ? INF : 0;
+    const at = (a, b) => (a < 0 || b < 0 || a >= mw || b >= mh ? 0 : D[b * mw + a]);
+    for (let b = 0; b < mh; b++) for (let a = 0; a < mw; a++) { const p = b * mw + a; if (D[p]) D[p] = Math.min(D[p], at(a - 1, b) + 3, at(a, b - 1) + 3, at(a - 1, b - 1) + 4, at(a + 1, b - 1) + 4); }
+    for (let b = mh - 1; b >= 0; b--) for (let a = mw - 1; a >= 0; a--) { const p = b * mw + a; if (D[p]) D[p] = Math.min(D[p], at(a + 1, b) + 3, at(a, b + 1) + 3, at(a + 1, b + 1) + 4, at(a - 1, b + 1) + 4); }
+    let maxD = 1; for (let i = 0; i < N; i++) if (D[i] > maxD) maxD = D[i];
+    // luz suavizada para sacar el relieve fino
+    const B = new Float32Array(N), R = 4;
+    for (let b = 0; b < mh; b++) for (let a = 0; a < mw; a++) {
+      let s = 0, n = 0;
+      for (let d = -R; d <= R; d += 2) for (let e = -R; e <= R; e += 2) { const u = a + d, v = b + e; if (u >= 0 && v >= 0 && u < mw && v < mh) { s += Lu[v * mw + u]; n++; } }
+      B[b * mw + a] = s / n;
+    }
+    const smp = (A, u, v) => {
+      u = Math.max(0, Math.min(mw - 1.001, u)); v = Math.max(0, Math.min(mh - 1.001, v));
+      const a = u | 0, b = v | 0, fu = u - a, fv = v - b, p = b * mw + a;
+      return A[p] * (1 - fu) * (1 - fv) + A[p + 1] * fu * (1 - fv) + A[p + mw] * (1 - fu) * fv + A[p + mw + 1] * fu * fv;
+    };
+    const spec = normalize(it.spec, it.cat, it.color), place = scanPlace(it.cat, spec);
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    let k = place.w ? place.w / bw : place.h / bh;
+    if (bw * k > 1.1) k = 1.1 / bw;
+    const zs = place.depth * Math.min(bw, bh) * k * (sc.depth || 1);
+    const Rr = maxD * 0.62, G = 120, step = Math.max(bw, bh) / G;
+    const gx = Math.ceil(bw / step) + 3, gy = Math.ceil(bh / step) + 3, ox = x0 - step * 1.5, oy = y0 - step * 1.5;
+    const pos = [], uv = [], H = [], inside = [];
+    for (let j = 0; j <= gy; j++) for (let i = 0; i <= gx; i++) {
+      const u = ox + i * step, v = oy + j * step;
+      const m = smp(M, u, v), dn = Math.min(1, smp(D, u, v) / Rr);
+      const base = Math.sqrt(Math.max(0, 1 - (1 - dn) * (1 - dn)));
+      const det = (smp(Lu, u, v) - smp(B, u, v)) * 0.9 * dn;
+      const hh = m > 0.02 ? Math.max(0, base + det) : 0;
+      pos.push((u - (x0 + x1) / 2) * k, (y1 - v) * k, hh * zs * 0.5);
+      uv.push(u / mw, 1 - v / mh); H.push(hh); inside.push(m > 0.02);
+    }
+    const idx = [], back = [], W = gx + 1;
+    for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) {
+      const a = j * W + i, b = a + 1, c = a + W, d = c + 1;
+      if (!(inside[a] || inside[b] || inside[c] || inside[d])) continue;
+      idx.push(a, c, b, b, c, d); back.push(a, b, c, b, d, c);
+    }
+    const mk = (ind, sign) => {
+      const g = new T.BufferGeometry(), p = pos.slice();
+      if (sign < 0) for (let i = 2; i < p.length; i += 3) p[i] = -p[i] * 0.75;
+      g.setIndex(ind); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      g.computeVertexNormals(); return g;
+    };
+    // texturas: la foto con el recorte como transparencia; la espalda sin logo y un poco más oscura
+    const tex = (isBack) => {
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+      if (isBack) {
+        const gb = box(sc.gbox);
+        if (gb) {
+          const [gx0, gy0, gw, gh] = [gb[0] * c.width, gb[1] * c.height, gb[2] * c.width, gb[3] * c.height];
+          const e = x.getImageData(Math.max(0, gx0 - 4) | 0, Math.max(0, gy0 - 4) | 0, 1, 1).data;
+          x.fillStyle = `rgb(${e[0]},${e[1]},${e[2]})`; x.filter = "blur(6px)"; x.fillRect(gx0, gy0, gw, gh); x.filter = "none";
+        }
+        x.fillStyle = "rgba(0,0,0,.1)"; x.fillRect(0, 0, c.width, c.height);
+      }
+      x.globalCompositeOperation = "destination-in"; x.imageSmoothingQuality = "high";
+      const mc = document.createElement("canvas"); mc.width = mw; mc.height = mh;
+      const mx = mc.getContext("2d"), mdat = mx.createImageData(mw, mh);
+      for (let i = 0; i < N; i++) { mdat.data[i * 4 + 3] = md[i * 4]; }
+      mx.putImageData(mdat, 0, 0); x.drawImage(mc, 0, 0, c.width, c.height);
+      const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
+    };
+    const g = new T.Group();
+    for (const [ind, sign] of [[idx, 1], [back, -1]]) {
+      const map = tex(sign < 0);
+      const mat = new T.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: ROUGH[spec.material] ?? 0.85, side: T.FrontSide });
+      const o = mesh(mk(ind, sign), mat);
+      o.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.5 });
+      g.add(o);
+    }
+    const hgt = bh * k;
+    const by = place.top != null ? place.top - hgt : place.bottom;
+    if (inOutfit) g.position.set(place.x || 0, by, place.z || 0);
+    g.userData.scan = true;
+    return g;
   }
 
   /* ---------- Escena, cámara y luces ---------- */
@@ -673,7 +862,7 @@
 
   /* ---------- Fotos fijas para el armario (un solo renderer, en cola) ---------- */
   let shot = null; const shots = new Map(); let chain = Promise.resolve();
-  const keyOf = (it) => it.id + ":" + hashStr(JSON.stringify([it.cat, it.color, it.spec, (it.fabric || "").length, (it.graphic || "").length]));
+  const keyOf = (it) => it.id + ":" + hashStr(JSON.stringify([it.cat, it.color, it.spec, (it.fabric || "").length, (it.graphic || "").length, it.mode, it.scan && [it.scan.thr, it.scan.depth, it.scan.img.length, it.scan.mask.length]]));
   api.cached = (it) => shots.get(keyOf(it)) || null;
   api.snapshot = (it, size = 360) => {
     const k = keyOf(it);
@@ -685,7 +874,7 @@
       const obj = await buildItem(it, false);
       const pivot = new T.Group(); const b = new T.Box3().setFromObject(obj), c = b.getCenter(new T.Vector3());
       obj.position.set(-c.x, -b.min.y, -c.z); pivot.add(obj); pivot.userData.size = b.getSize(new T.Vector3());
-      pivot.rotation.y = it.cat === "shoes" ? -0.7 : -0.42;
+      pivot.rotation.y = it.mode === "scan" ? -0.32 : it.cat === "shoes" ? -0.7 : -0.42;
       setObj(shot, pivot); frame(shot, 1);
       shot.r.render(shot.s, shot.cam);
       const url = shot.r.domElement.toDataURL("image/png");
@@ -709,6 +898,7 @@
         cv.addEventListener("pointermove", (e) => {
           if (!view.drag) return;
           view.yaw = view.drag.yaw + (e.clientX - view.drag.x) * 0.012;
+          if (view.limit) view.yaw = Math.max(-view.limit, Math.min(view.limit, view.yaw));
           view.pitch = Math.max(-0.35, Math.min(0.45, view.drag.pitch + (e.clientY - view.drag.y) * 0.006));
           view.idle = performance.now();
         });
@@ -720,7 +910,10 @@
         const loop = (t) => {
           const dt = Math.min(0.05, (t - last) / 1000); last = t;
           if (view.obj && view.r.domElement.isConnected && view.r.domElement.offsetParent) {
-            if (!view.drag && !reduce && t - view.idle > 2500) view.yaw += dt * 0.35;
+            if (!view.drag && !reduce && t - view.idle > 2500) {
+              if (view.limit) { const target = Math.sin((t - view.idle) / 1800) * 0.55; view.yaw += (target - view.yaw) * Math.min(1, dt * 1.5); }
+              else view.yaw += dt * 0.35;
+            }
             view.obj.rotation.set(view.pitch, view.yaw, 0);
             view.r.render(view.s, view.cam);
           }
@@ -732,6 +925,7 @@
       if (cv.parentNode !== el) el.appendChild(cv);
       cv.setAttribute("aria-label", "Modelo 3D: " + items.map((i) => i.name).join(", ") + ". Arrastra para girar.");
       const ids = items.map((i) => i.id).join(",");
+      view.limit = items.some((i) => i.mode === "scan" && i.scan) ? 0.95 : 0;
       if (ids !== view.ids) { view.ids = ids; view.yaw = -0.45; view.pitch = 0; view.idle = performance.now(); }
       const token = ++view.token;
       const obj = await buildGroup(items);

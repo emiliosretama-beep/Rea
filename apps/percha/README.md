@@ -5,10 +5,11 @@ identidad propia. Un solo archivo: `index.html`.
 
 - **Hoy**: eliges ocasión y clima y la IA arma un outfit con tu ropa, que se ve
   en 3D sobre un maniquí invisible y se gira con el dedo.
-- **Armario**: subes fotos de tu ropa; la IA las examina (tipo, mangas, cuello,
-  corte, largo, tela, patrón, colores, logo) y la prenda se arma como modelo 3D
-  (`garment3d.js`, three.js r128). La foto no se guarda: solo un recorte pequeño
-  de la tela y del logo para texturizar el modelo.
+- **Armario**: subes fotos de tu ropa y cada una se **escanea en 3D**
+  (`garment3d.js`, three.js r128): se separa la prenda del fondo, se calcula su
+  volumen con un mapa de distancia y el relieve fino sale de la luz de la foto.
+  La textura es la foto real recortada. La IA lee tipo, tela, colores y logo, y
+  ubica la prenda en el maniquí. También hay un "modelo ideal" paramétrico.
 - **Estilista**: chat que también califica tu outfit en una foto.
 - **Mi estilo**: perfil que la IA usa para acertar más.
 
