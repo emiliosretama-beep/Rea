@@ -82,6 +82,7 @@ canvas.g3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-
 .newrow{display:flex;gap:12px;align-items:flex-start}.newrow .stage{flex:1;margin:0}
 .orig{flex:none;width:84px;text-align:center;font-size:12px;color:var(--mute)}.orig img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block;margin-bottom:4px}
 .field input[type=range]{padding:0;border:0;background:none;accent-color:var(--blue);min-height:40px}
+a.btn{text-decoration:none}.banner .btn.ghost{background:var(--card);border:1px solid var(--line)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .why{font-size:16px}.tip{margin-top:10px;font-size:15px;color:var(--mute)}
 .empty{border:2px dashed color-mix(in srgb,var(--ink) 18%,transparent);border-radius:20px;padding:28px 18px;text-align:center;color:var(--mute)}
@@ -204,6 +205,7 @@ canvas.g3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-
 </main>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="file1" accept="image/*" hidden>
+<input type="file" id="file2" accept="image/*" hidden>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="sheetT" id="sheetIn"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -251,6 +253,7 @@ function safePhoto(p){return typeof p==='string'&&/^data:image\/(jpeg|png|webp);
 function clean(it){if(!it||typeof it!=='object')return null;return{id:String(it.id||uid()).replace(/[^\w-]/g,'').slice(0,40)||uid(),
  name:String(it.name||'Prenda').slice(0,60),cat:CATS[it.cat]?it.cat:'top',color:safeColor(it.color),colorName:String(it.colorName||'').slice(0,30),
  season:SEASONS[it.season]?it.season:'todo',tags:Array.isArray(it.tags)?it.tags.slice(0,4).map(t=>String(t).slice(0,20)):[],photo:safePhoto(it.photo),added:Number(it.added)||Date.now(),
+ query:String(it.query||'').slice(0,140),brand:String(it.brand||'').slice(0,40),catalog:!!it.catalog,
  fabric:safePhoto(it.fabric),graphic:safePhoto(it.graphic),spec:G3D.normalize(it.spec,CATS[it.cat]?it.cat:'top',safeColor(it.color)),...scanOf(it)}}
 function scanOf(it){const c=it.scan,num=(v,a,b,d)=>Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):d;
  const sc=c&&safePhoto(c.img)?{img:c.img,mask:safePhoto(c.mask),thr:num(c.thr,6,90,32),method:c.method==='ml'?'ml':'color',depth:num(c.depth,.3,2.5,1),gbox:G3D.box(c.gbox)}:null;
@@ -319,7 +322,7 @@ async function makeScan(p,b,thr=null,gb=null){if(!G3D.ok)return null;
  return{img:cc.toDataURL('image/jpeg',.82),mask:seg.ok?seg.canvas.toDataURL('image/png'):null,thr:t,method,depth:1,gbox:g}}
 function fromPhoto(p,j,dflt){j=j||{};const spec=G3D.normalize({...j,color:j.color||p.color},CATS[j.cat]?j.cat:dflt.cat,j.color||p.color);
  const fb=G3D.box(j.fabricBox)||[.4,.4,.2,.2],gb=G3D.box(j.graphicBox);
- return clean({...dflt,name:j.name||dflt.name,cat:CATS[j.cat]?j.cat:dflt.cat,color:spec.color,colorName:j.colorName||dflt.colorName,season:j.season||dflt.season,tags:j.tags||[],
+ return clean({...dflt,query:j.query||'',brand:j.brand&&j.brand!=='null'?j.brand:'',name:j.name||dflt.name,cat:CATS[j.cat]?j.cat:dflt.cat,color:spec.color,colorName:j.colorName||dflt.colorName,season:j.season||dflt.season,tags:j.tags||[],
   spec,fabric:crop(p.big,fb,128),graphic:gb?crop(p.big,gb,256):null,photo:null})}
 async function analyze(blob){
  const t=await ask(`Eres un estilista. Mira la prenda de la foto y descríbela. Responde SOLO con JSON, sin texto extra:
@@ -332,7 +335,9 @@ async function analyze(blob){
 "details":["de: buttons, zipper, pockets, laces, drawstring, logo"],
 "graphicBox":[x,y,ancho,alto] en fracciones 0-1 de la foto que encierran el logo o estampado principal, o null si no tiene,
 "fabricBox":[x,y,ancho,alto] en fracciones 0-1 de una zona pequeña de pura tela, sin logo, costuras, sombra ni fondo,
-"box":[x,y,ancho,alto] en fracciones 0-1 que encierran TODA la prenda y nada más (si es un par de zapatos, los dos)}
+"box":[x,y,ancho,alto] en fracciones 0-1 que encierran TODA la prenda y nada más (si es un par de zapatos, los dos),
+"brand":"marca si se lee en un logo o etiqueta, o null; no la adivines",
+"query":"búsqueda corta para encontrar ESTA MISMA prenda en Google Imágenes: marca y modelo si se ven, tipo, color, corte y detalles distintivos (máx 10 palabras)"}
 top = playeras, camisas, sudaderas, suéteres. outer = chamarras, abrigos, chalecos, sacos. acc = gorras, bolsas, mochilas, cinturones, bufandas, sombreros.
 pattern "print" = estampado que no es rayas, cuadros ni puntos (flores, camuflaje, animal…). Examina con cuidado mangas, cuello, largo y corte: con esto se construye un modelo 3D.`,{images:[blob],tier:'default'});
  return json(t)}
@@ -414,6 +419,7 @@ function itemForm(it,isNew,orig){const sp=it.spec,O=G3D.OPTS;
  ${it.scan&&(it.mode==='scan'||S.origP)?`<div class="two">${it.mode==='scan'?`<div class="field"><label for="sc_depth">Volumen</label><input type="range" id="sc_depth" min="0.4" max="2.2" step="0.1" value="${it.scan.depth}"></div>`:''}
  ${S.origP?`<div class="field"><label for="sc_thr">Recorte del fondo</label><input type="range" id="sc_thr" min="8" max="90" step="2" value="${it.scan.thr}"></div>`:''}</div>`:''}
  <div id="aiState"></div>
+ ${S.origP||it.scan?catalogBox(it):''}
  <div class="field"><label for="fName">Nombre</label><input id="fName" value="${esc(it.name)}" maxlength="60" placeholder="Ej. Sudadera gris"></div>
  <div class="two"><div class="field"><label for="fCat">Tipo</label><select id="fCat">${ORDER.map(c=>`<option value="${c}"${c===it.cat?' selected':''}>${CATS[c]}</option>`).join('')}</select></div>
  ${sel('s_sub',subs,sp.sub,'Prenda')}</div>
@@ -428,6 +434,13 @@ function readForm(){const it=S.edit,v=id=>$('#'+id)?.value,cat=v('fCat');
  for(const k of ['pattern','material','sleeve','collar','length','fit'])if(v('s_'+k))spec[k]=v('s_'+k);
  if(cat!==it.cat)spec.sub=null;
  return clean({...it,name:v('fName').trim()||[G3D.SUBL[spec.sub]||CATS[cat],v('fColorName').trim().toLowerCase()].filter(Boolean).join(' '),cat,color:v('fColor'),colorName:v('fColorName').trim(),season:v('fSeason'),spec})}
+function searchQuery(it){const seen=new Set();return(it.query||[it.brand,G3D.SUBL[it.spec.sub],it.colorName,it.name].filter(Boolean).join(' ')).split(/\s+/).filter(w=>w&&!seen.has(w.toLowerCase())&&seen.add(w.toLowerCase())).join(' ')}
+function catalogBox(it){const q=searchQuery(it);
+ return`<div class="banner" style="margin-top:12px"><b style="color:var(--ink)">${it.catalog?'Usando foto de catálogo.':'¿No se parece? Usa una foto de catálogo.'}</b>
+ Busca la misma prenda con fondo blanco, guarda la imagen y elígela aquí.${it.brand?` Marca detectada: <b style="color:var(--ink)">${esc(it.brand)}</b>.`:''}
+ <div class="acts" style="margin-top:10px"><a class="btn ghost small" href="https://www.google.com/search?udm=2&q=${encodeURIComponent(q+' fondo blanco')}" target="_blank" rel="noopener">Buscar en Google Imágenes</a>
+ <button class="btn small" id="catBtn">Usar foto de catálogo</button></div>
+ <p class="note">Búsqueda: “${esc(q)}”. En iPhone también puedes abrir tu foto en la app de Google y tocar Lens. Usa esas fotos solo para tu armario.</p></div>`}
 function readFormSafe(){try{return $('#fName')?readForm():{}}catch(e){return{}}}
 function paintSheet(orig){$('#sheetIn').innerHTML=itemForm(S.edit,S.editNew,orig);show3d($('#sheetStage'),[S.edit])}
 let st3;$('#sheetIn').addEventListener('input',e=>{if(!S.edit)return;const id=e.target.id;
@@ -535,6 +548,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(t.dataset.item){const it=byId(t.dataset.item);if(!it)return;
   if(it.sample){S.pin=it.id;location.hash='hoy';renderHoy();toast('Es de ejemplo: armo un outfit con ella.');return}
   S.edit={...it};S.editNew=false;S.orig=null;S.origP=null;S.touched=new Set();openSheet('');paintSheet(null)}
+ else if(t.id==='catBtn')$('#file2').click();
  else if(t.dataset.mode){S.edit={...readForm(),mode:t.dataset.mode};paintSheet(S.orig)}
  else if(t.hasAttribute('data-close'))closeSheet();
  else if(t.id==='fSave')saveItem();
@@ -554,6 +568,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden
 $('#file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';addFiles(f)});
 $('#file1').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{S.chatPhoto=await prep(f);renderChat();$('#q').focus()}catch(err){toast('No pude abrir esa imagen.')}});
+$('#file2').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S.edit)return;
+ let p;try{p=await prep(f)}catch(err){return toast('No pude abrir esa imagen.')}
+ const ed=S.edit;$('#aiState').innerHTML='<p class="busy"><i></i>Recortando la foto de catálogo…</p>';
+ const sc=await makeScan(p,null);if(S.edit?.id!==ed.id)return;
+ if(!sc){$('#aiState').innerHTML='<p class="note">No pude usar esa imagen. Prueba con otra.</p>';return}
+ S.origP=p;S.orig=p.thumb;S.lastBox=null;S.lastG=null;
+ const cur=readFormSafe(),T=S.touched||new Set(),col=T.has('fColor')?cur.color:p.color;
+ S.edit=clean({...cur,color:col,spec:{...cur.spec,color:col},scan:sc,mode:sc.mask?'scan':'ideal',catalog:true});paintSheet(S.orig);
+ $('#aiState').innerHTML=`<p class="note">${sc.mask?'Listo: el modelo ahora sale de la foto de catálogo.':'No pude separar la prenda; la uso encima del modelo ideal.'} Guarda para conservarla.</p>`});
 $('#compose').addEventListener('submit',e=>{e.preventDefault();send($('#q').value)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&innerWidth>=900){e.preventDefault();send($('#q').value)}});
 $('#q').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(160,e.target.scrollHeight)+'px'});
