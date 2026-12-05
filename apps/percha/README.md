@@ -16,3 +16,10 @@ identidad propia. Un solo archivo: `index.html`.
 Versión online: <https://claude.ai/artifact/PKe3biq9Xuf4DSHEfLyChf>
 (usa la cuenta de Claude de quien la abre, como ERA Studio). Fuera de claude.ai
 funciona en modo demo y guarda en `localStorage`.
+
+## Escáner 3D
+
+`scanner.js` recorta la prenda con un modelo de IA que corre en el navegador
+(U²-Net pequeño, Apache-2.0, con onnxruntime-web 1.17.3, MIT). Si no carga, se
+usa el recorte por color del fondo. Los archivos pesan ~26 MB y no van en git:
+corre `bash get-models.sh` antes de publicar desde los archivos.

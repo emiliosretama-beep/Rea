@@ -642,57 +642,77 @@
      2) Mapa de distancia al borde -> volumen redondeado tipo "almohada".
      3) Relieve fino con la luz de la foto (pliegues, costuras).
      4) Malla de frente y espalda con la foto real como textura y recorte exacto. */
+  // o.prob: salida del modelo de IA (Scanner.prob). Sin ella se usa el color del borde.
+  // o.thr: con IA, 8-90 = umbral de probabilidad en %; sin IA, distancia de color.
   api.segment = function (src, o = {}) {
-    const L = 256, k = Math.min(1, L / Math.max(src.width, src.height));
-    const w = Math.max(8, Math.round(src.width * k)), h = Math.max(8, Math.round(src.height * k));
+    const L = 320, k = Math.min(1, L / Math.max(src.width, src.height));
+    const w = Math.max(8, Math.round(src.width * k)), h = Math.max(8, Math.round(src.height * k)), N = w * h;
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const x = c.getContext("2d", { willReadFrequently: true });
     x.drawImage(src, 0, 0, w, h);
-    const px = x.getImageData(0, 0, w, h).data, N = w * h;
-    const samples = [];
-    const per = 2 * (w + h);
-    for (let t = 0; t < 96; t++) {
-      let p = Math.floor((t / 96) * per), sx, sy;
-      if (p < w) { sx = p; sy = 1; } else if ((p -= w) < h) { sx = w - 2; sy = p; } else if ((p -= h) < w) { sx = w - 1 - p; sy = h - 2; } else { sx = 1; sy = h - 1 - (p - w); }
-      const i = (Math.min(h - 1, Math.max(0, sy)) * w + Math.min(w - 1, Math.max(0, sx))) * 4;
-      if (!samples.some((s) => Math.abs(s[0] - px[i]) + Math.abs(s[1] - px[i + 1]) + Math.abs(s[2] - px[i + 2]) < 10)) samples.push([px[i], px[i + 1], px[i + 2]]);
-    }
-    const thr = (o.thr || 32) ** 2;
-    const cand = new Uint8Array(N);
-    for (let i = 0; i < N; i++) {
-      const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2];
-      for (const s of samples) { const dr = r - s[0], dg = g - s[1], db = b - s[2]; if (dr * dr * 0.8 + dg * dg + db * db * 0.7 < thr) { cand[i] = 1; break; } }
-    }
-    const bg = new Uint8Array(N), q = new Int32Array(N);
+    const px = x.getImageData(0, 0, w, h).data;
+    const fg = new Uint8Array(N), q = new Int32Array(N);
     let qh = 0, qt = 0;
-    const push = (i) => { if (cand[i] && !bg[i]) { bg[i] = 1; q[qt++] = i; } };
-    for (let i = 0; i < w; i++) { push(i); push((h - 1) * w + i); }
-    for (let j = 0; j < h; j++) { push(j * w); push(j * w + w - 1); }
-    while (qh < qt) {
-      const i = q[qh++], cx = i % w;
-      if (cx > 0) push(i - 1); if (cx < w - 1) push(i + 1); if (i >= w) push(i - w); if (i < N - w) push(i + w);
-    }
-    // quedarse con la pieza más grande
-    const lab = new Int32Array(N); let best = 0, bestN = 0, cur = 0;
-    for (let s = 0; s < N; s++) {
-      if (bg[s] || lab[s]) continue;
-      cur++; let n = 0; qh = qt = 0; q[qt++] = s; lab[s] = cur;
-      while (qh < qt) {
-        const i = q[qh++], cx = i % w; n++;
-        const nb = [cx > 0 ? i - 1 : -1, cx < w - 1 ? i + 1 : -1, i >= w ? i - w : -1, i < N - w ? i + w : -1];
-        for (const j of nb) if (j >= 0 && !bg[j] && !lab[j]) { lab[j] = cur; q[qt++] = j; }
+    if (o.prob) {
+      const P = o.prob.data, Z = o.prob.size, t = Math.min(0.9, Math.max(0.08, (o.thr ?? 50) / 100));
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const u = Math.min(Z - 1.001, ((i + 0.5) / w) * Z - 0.5), v = Math.min(Z - 1.001, ((j + 0.5) / h) * Z - 0.5);
+        const a = Math.max(0, u) | 0, b = Math.max(0, v) | 0, fu = Math.max(0, u) - a, fv = Math.max(0, v) - b, p = b * Z + a;
+        const val = P[p] * (1 - fu) * (1 - fv) + P[p + 1] * fu * (1 - fv) + P[p + Z] * (1 - fu) * fv + P[p + Z + 1] * fu * fv;
+        fg[j * w + i] = val > t ? 1 : 0;
       }
-      if (n > bestN) { bestN = n; best = cur; }
+    } else {
+      const samples = [], per = 2 * (w + h);
+      for (let t = 0; t < 96; t++) {
+        let p = Math.floor((t / 96) * per), sx, sy;
+        if (p < w) { sx = p; sy = 1; } else if ((p -= w) < h) { sx = w - 2; sy = p; } else if ((p -= h) < w) { sx = w - 1 - p; sy = h - 2; } else { sx = 1; sy = h - 1 - (p - w); }
+        const i = (Math.min(h - 1, Math.max(0, sy)) * w + Math.min(w - 1, Math.max(0, sx))) * 4;
+        if (!samples.some((s) => Math.abs(s[0] - px[i]) + Math.abs(s[1] - px[i + 1]) + Math.abs(s[2] - px[i + 2]) < 10)) samples.push([px[i], px[i + 1], px[i + 2]]);
+      }
+      const thr = (o.thr || 32) ** 2, cand = new Uint8Array(N), bg = new Uint8Array(N);
+      for (let i = 0; i < N; i++) {
+        const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2];
+        for (const s of samples) { const dr = r - s[0], dg = g - s[1], db = b - s[2]; if (dr * dr * 0.8 + dg * dg + db * db * 0.7 < thr) { cand[i] = 1; break; } }
+      }
+      const push = (i) => { if (cand[i] && !bg[i]) { bg[i] = 1; q[qt++] = i; } };
+      for (let i = 0; i < w; i++) { push(i); push((h - 1) * w + i); }
+      for (let j = 0; j < h; j++) { push(j * w); push(j * w + w - 1); }
+      while (qh < qt) { const i = q[qh++], cx = i % w; if (cx > 0) push(i - 1); if (cx < w - 1) push(i + 1); if (i >= w) push(i - w); if (i < N - w) push(i + w); }
+      for (let i = 0; i < N; i++) fg[i] = bg[i] ? 0 : 1;
     }
+    // Componentes conectados de un valor; devuelve etiquetas y tamaños.
+    const label = (val) => {
+      const lab = new Int32Array(N), sizes = [0], edge = [false];
+      for (let s = 0; s < N; s++) {
+        if (fg[s] !== val || lab[s]) continue;
+        const id = sizes.length; let n = 0, touches = false; qh = qt = 0; q[qt++] = s; lab[s] = id;
+        while (qh < qt) {
+          const i = q[qh++], cx = i % w; n++;
+          if (cx === 0 || cx === w - 1 || i < w || i >= N - w) touches = true;
+          if (cx > 0 && fg[i - 1] === val && !lab[i - 1]) { lab[i - 1] = id; q[qt++] = i - 1; }
+          if (cx < w - 1 && fg[i + 1] === val && !lab[i + 1]) { lab[i + 1] = id; q[qt++] = i + 1; }
+          if (i >= w && fg[i - w] === val && !lab[i - w]) { lab[i - w] = id; q[qt++] = i - w; }
+          if (i < N - w && fg[i + w] === val && !lab[i + w]) { lab[i + w] = id; q[qt++] = i + w; }
+        }
+        sizes.push(n); edge.push(touches);
+      }
+      return { lab, sizes, edge };
+    };
+    // 1) la prenda: la pieza más grande (un par de zapatos: las dos más grandes si se parecen)
+    const F = label(1);
+    const order = F.sizes.map((n, i) => [n, i]).slice(1).sort((a, b) => b[0] - a[0]);
+    const keep = new Set(order.length ? [order[0][1]] : []);
+    if (order[1] && order[1][0] > order[0][0] * 0.35) keep.add(order[1][1]);
+    for (let i = 0; i < N; i++) fg[i] = keep.has(F.lab[i]) ? 1 : 0;
+    // 2) tapar huecos chicos dentro de la prenda (brillos, logos claros)
+    const B = label(0);
+    for (let i = 0; i < N; i++) { const id = B.lab[i]; if (id && !B.edge[id] && B.sizes[id] < N * 0.02) fg[i] = 1; }
+    // 3) quitar 1 px de halo y suavizar la orilla
     let m = new Float32Array(N);
-    for (let i = 0; i < N; i++) m[i] = lab[i] === best ? 1 : 0;
-    // quitar el halo del fondo (1 px) y suavizar la orilla
-    const er = new Float32Array(N);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const p = j * w + i;
-      er[p] = m[p] && (i ? m[p - 1] : 0) && (i < w - 1 ? m[p + 1] : 0) && (j ? m[p - w] : 0) && (j < h - 1 ? m[p + w] : 0) ? 1 : 0;
+      m[p] = fg[p] && (i ? fg[p - 1] : 0) && (i < w - 1 ? fg[p + 1] : 0) && (j ? fg[p - w] : 0) && (j < h - 1 ? fg[p + w] : 0) ? 1 : 0;
     }
-    m = er;
     for (let pass = 0; pass < 2; pass++) {
       const t = new Float32Array(N);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -708,7 +728,7 @@
     for (let i = 0; i < N; i++) { const v = Math.round(m[i] * 255); od.data[i * 4] = od.data[i * 4 + 1] = od.data[i * 4 + 2] = v; od.data[i * 4 + 3] = 255; }
     ox.putImageData(od, 0, 0);
     const frac = area / N;
-    return { canvas: out, area: frac, ok: frac > 0.04 && frac < 0.97 };
+    return { canvas: out, area: frac, ok: frac > 0.03 && frac < 0.97 };
   };
 
   // Tamaño real aproximado de cada prenda (metros) y dónde va en el maniquí.
@@ -766,14 +786,15 @@
     let k = place.w ? place.w / bw : place.h / bh;
     if (bw * k > 1.1) k = 1.1 / bw;
     const zs = place.depth * Math.min(bw, bh) * k * (sc.depth || 1);
-    const Rr = maxD * 0.62, G = 120, step = Math.max(bw, bh) / G;
+    const domed = it.cat === "shoes" || (it.cat === "acc" && spec.sub !== "belt");
+    const Rr = maxD * (domed ? 1 : 0.5), G = 130, step = Math.max(bw, bh) / G;
     const gx = Math.ceil(bw / step) + 3, gy = Math.ceil(bh / step) + 3, ox = x0 - step * 1.5, oy = y0 - step * 1.5;
     const pos = [], uv = [], H = [], inside = [];
     for (let j = 0; j <= gy; j++) for (let i = 0; i <= gx; i++) {
       const u = ox + i * step, v = oy + j * step;
       const m = smp(M, u, v), dn = Math.min(1, smp(D, u, v) / Rr);
       const base = Math.sqrt(Math.max(0, 1 - (1 - dn) * (1 - dn)));
-      const det = (smp(Lu, u, v) - smp(B, u, v)) * 0.9 * dn;
+      const det = (smp(Lu, u, v) - smp(B, u, v)) * 0.35 * dn;
       const hh = m > 0.02 ? Math.max(0, base + det) : 0;
       pos.push((u - (x0 + x1) / 2) * k, (y1 - v) * k, hh * zs * 0.5);
       uv.push(u / mw, 1 - v / mh); H.push(hh); inside.push(m > 0.02);
@@ -813,7 +834,10 @@
     const g = new T.Group();
     for (const [ind, sign] of [[idx, 1], [back, -1]]) {
       const map = tex(sign < 0);
-      const mat = new T.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: ROUGH[spec.material] ?? 0.85, side: T.FrontSide });
+      // La foto ya trae su luz: la mayor parte del color sale tal cual (emisivo) y las luces 3D
+      // solo agregan la forma. Así se conserva el color real de la prenda.
+      const mat = new T.MeshStandardMaterial({ map, color: 0x3a3a3a, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: sign < 0 ? 0.5 : 0.6,
+        alphaTest: 0.5, roughness: ROUGH[spec.material] ?? 0.85, side: T.FrontSide, toneMapped: false });
       const o = mesh(mk(ind, sign), mat);
       o.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.5 });
       g.add(o);
