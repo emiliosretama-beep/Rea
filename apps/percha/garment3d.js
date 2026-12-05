@@ -284,6 +284,7 @@
       map: tex, roughness: ROUGH[spec.material] ?? 0.9, metalness: 0, side: T.DoubleSide,
       bumpMap: ["leather", "nylon", "silk"].includes(spec.material) ? null : bump(), bumpScale: 0.012,
     });
+    m.userData.fabric = true;
     return m;
   }
   const plain = (color, rough = 0.8, metal = 0) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, side: T.DoubleSide });
@@ -307,6 +308,7 @@
     for (const side of [1, -1]) {
       const s = mesh(tube(r0, r1, len, (a, t) => fold(a * 2, t) * 0.6), mat);
       s.position.set(side * 0.152 * k, 1.415, 0);
+      s.userData.sleeve = { side, len, r: r0 };
       s.rotation.z = side * (long ? 0.2 : 0.42);
       g.add(s);
       if (long && o.cuff) {
@@ -381,7 +383,7 @@
     let prof = torsoProfile(spec, spec.sub === "blouse" ? 1.03 : 1, hem);
     if (spec.sub === "tank") prof = prof.map(([y, a, b]) => (y >= 1.4 ? [y, Math.min(a, y > 1.44 ? 0.082 : 0.13), Math.min(b, 0.075)] : [y, a, b]));
     const mat = material(spec, rand, tex.fabric), trim = spec.pattern === "solid" ? mat : material({ ...spec, pattern: "solid" }, rand, null);
-    g.add(mesh(surface(prof, fold), mat));
+    g.add(Object.assign(mesh(surface(prof, fold), mat), { userData: { body: true } }));
     const knit = ["hoodie", "sweater"].includes(spec.sub);
     const rib = knit ? material({ ...spec, pattern: "knit" }, rand, null) : null;
     addSleeves(g, spec, fold, mat, { cuff: rib });
@@ -409,7 +411,7 @@
     const open = ["jacket", "coat", "blazer"].includes(sub) && !spec.details.includes("zipper");
     const gap = open ? 0.11 : 0;
     const mat = material(spec, rand, tex.fabric);
-    g.add(mesh(surface(prof, fold, { a0: Math.PI / 2 + gap, a1: Math.PI / 2 + Math.PI * 2 - gap, seg: 72 }), mat));
+    g.add(Object.assign(mesh(surface(prof, fold, { a0: Math.PI / 2 + gap, a1: Math.PI / 2 + Math.PI * 2 - gap, seg: 72 }), mat), { userData: { body: true } }));
     if (sub !== "vest") addSleeves(g, { ...spec, sleeve: "long" }, (a, t) => fold(a, 1.4 - t * 0.5), mat, { extra: puffer ? 1.2 : 1.1, cuff: sub === "zip_hoodie" ? material({ ...spec, pattern: "knit" }, rand, null) : null });
     if (!open && spec.details.includes("zipper")) g.add(strip(prof, fold, Math.PI / 2, 0.012, hem, 1.48, 0.004, plain("#bfbfc4", 0.3, 0.8)));
     if (sub === "blazer" || sub === "coat") {
@@ -434,13 +436,13 @@
       const hem = { short: 0.64, regular: 0.42, long: 0.12 }[spec.length], flare = { short: 0.25, regular: 0.28, long: 0.31 }[spec.length] * k;
       const wave = folds(rand, 0.02, { grow: [0.95, hem] });
       const prof = [[hem, flare, flare * 0.82], [0.86, 0.19 * k, 0.14 * k], [1.0, 0.166, 0.114]];
-      g.add(mesh(surface(prof, (a, y) => wave(a, y) + 0.035 * Math.sin(a * 9) * Math.max(0, (0.9 - y) / (0.9 - hem))), mat));
-      g.add(mesh(surface(band, null, { off: 0.003, rows: 2 }), mat));
+      g.add(Object.assign(mesh(surface(prof, (a, y) => wave(a, y) + 0.035 * Math.sin(a * 9) * Math.max(0, (0.9 - y) / (0.9 - hem))), mat), { userData: { body: true } }));
+      g.add(Object.assign(mesh(surface(band, null, { off: 0.003, rows: 2 }), mat), { userData: { body: true } }));
       return g;
     }
     const fold = folds(rand, 0.012);
-    g.add(mesh(surface([[0.74, 0.17 * k, 0.1], [0.84, 0.176 * k, 0.12 * k], [0.97, 0.166, 0.114]], fold), mat));
-    g.add(mesh(surface(band, null, { off: 0.003, rows: 2 }), mat));
+    g.add(Object.assign(mesh(surface([[0.74, 0.17 * k, 0.1], [0.84, 0.176 * k, 0.12 * k], [0.97, 0.166, 0.114]], fold), mat), { userData: { body: true } }));
+    g.add(Object.assign(mesh(surface(band, null, { off: 0.003, rows: 2 }), mat), { userData: { body: true } }));
     const short = sub === "shorts" || spec.length === "short";
     const crop = spec.length === "regular" && !["jeans", "pants", "joggers"].includes(sub);
     const len = short ? 0.24 : crop ? 0.62 : 0.76;
@@ -448,7 +450,7 @@
     const legFold = folds(rand, 0.02);
     for (const s of [1, -1]) {
       const l = mesh(tube(rTop, rBot, len, (a, t) => legFold(a, t * 3) * (0.5 + t * 1.6), { flat: 0.96 }), mat);
-      l.position.set(s * 0.086, 0.81, 0); l.rotation.z = s * 0.025; g.add(l);
+      l.position.set(s * 0.086, 0.81, 0); l.rotation.z = s * 0.025; l.userData.body = true; g.add(l);
       if (sub === "joggers" && !short) {
         const cuff = mesh(tube(rBot * 1.02, rBot * 0.9, 0.06, null), material({ ...spec, pattern: "knit" }, rand, null));
         l.updateMatrixWorld(true);
@@ -478,7 +480,7 @@
     const noSleeve = spec.sleeve === "none";
     let prof = torsoProfile({ ...spec, fit: "slim" }, 1, 0.98);
     if (noSleeve) prof = prof.filter(([y]) => y <= 1.35).concat([[1.37, 0.168, 0.105]]);
-    g.add(mesh(surface(prof, fold), mat));
+    g.add(Object.assign(mesh(surface(prof, fold), mat), { userData: { body: true } }));
     if (noSleeve) {
       for (const s of [1, -1]) {
         const st = mesh(new T.TorusGeometry(0.085, 0.006, 8, 24, Math.PI), mat);
@@ -488,8 +490,8 @@
     const hem = { short: 0.6, regular: 0.36, long: 0.08 }[spec.length];
     const flare = { slim: 0.2, regular: 0.27, loose: 0.33 }[spec.fit] + (spec.length === "long" ? 0.04 : 0);
     const wave = folds(rand, 0.02, { grow: [0.95, hem] });
-    g.add(mesh(surface([[hem, flare, flare * 0.82], [0.86, 0.185, 0.13], [1.0, 0.165, 0.11], [1.03, 0.166, 0.111]],
-      (a, y) => wave(a, y) + 0.04 * Math.sin(a * 8 + 1) * Math.max(0, (0.92 - y) / (0.92 - hem))), mat));
+    g.add(Object.assign(mesh(surface([[hem, flare, flare * 0.82], [0.86, 0.185, 0.13], [1.0, 0.165, 0.11], [1.03, 0.166, 0.111]],
+      (a, y) => wave(a, y) + 0.04 * Math.sin(a * 8 + 1) * Math.max(0, (0.92 - y) / (0.92 - hem))), mat), { userData: { body: true } }));
     if (spec.details.includes("buttons")) buttons(g, prof, fold, [1.3, 1.2, 1.1], 0.004, shade(spec.color, -0.3));
     graphicDecal(g, prof, fold, tex.graphic, 1.22);
     return g;
@@ -606,13 +608,148 @@
     const [fabric, graphic] = await Promise.all([it.spec?.pattern === "print" ? loadImage(it.fabric) : null, loadImage(it.graphic)]);
     return { fabric, graphic: it.spec?.details?.includes("logo") || it.graphic ? graphic : null };
   }
+  /* ---------- Modelo ideal con tu foto proyectada ----------
+     La foto recortada se "proyecta" de frente sobre el modelo, como un proyector:
+     el tronco de la foto se alinea con el tronco del modelo (ancho medido en la
+     máscara) y de arriba a abajo. Así logos, botones, bolsas y rayas quedan donde
+     están en tu prenda. Lo que la foto no ve (lados, espalda) usa su color real. */
+  const PROJ_CATS = ["top", "outer", "dress", "bottom"];
+  const MEASURE = { top: 0.88, outer: 0.9, dress: 0.3, bottom: 0.05 };
+  async function photoInfo(it) {
+    const sc = it.scan;
+    const [img, mimg] = await Promise.all([loadImage(sc.img), sc.mask ? loadImage(sc.mask) : null]);
+    if (!img) return null;
+    const mw = mimg ? mimg.width : 160, mh = mimg ? mimg.height : Math.max(8, Math.round((160 * img.height) / img.width));
+    const M = mimg ? pixels(mimg, mw, mh) : null, P = pixels(img, mw, mh);
+    const fg = (i, j) => (M ? M[(j * mw + i) * 4] > 127 : i > mw * 0.06 && i < mw * 0.94 && j > mh * 0.06 && j < mh * 0.94);
+    let x0 = mw, x1 = -1, y0 = mh, y1 = -1, r = 0, g = 0, b = 0, n = 0;
+    for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
+      if (!fg(i, j)) continue;
+      if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j;
+      const p = (j * mw + i) * 4; r += P[p]; g += P[p + 1]; b += P[p + 2]; n++;
+    }
+    if (x1 < 0 || n < 20) return null;
+    const span = (f) => {
+      let a = -1, c = -1;
+      for (let d = -2; d <= 2; d++) {
+        const j = Math.max(y0, Math.min(y1, Math.round(y0 + (y1 - y0) * f) + d));
+        for (let i = 0; i < mw; i++) if (fg(i, j)) { if (a < 0 || i < a) a = i; if (i > c) c = i; }
+      }
+      return a < 0 ? [x0, x1] : [a, c];
+    };
+    const [ra, rb] = span(MEASURE[it.cat] ?? 0.5);
+    const hx = (v) => Math.round(v / n).toString(16).padStart(2, "0");
+    // Mangas en la foto: hombro (donde nace del tronco), punta (lo más lejano) y grosor.
+    const sleeves = {};
+    if (it.cat !== "bottom") for (const side of [-1, 1]) {
+      const edge = side < 0 ? ra : rb, out = (i) => (side < 0 ? i < edge - 2 : i > edge + 2), yl = y0 + (y1 - y0) * 0.6;
+      let sy = 0, sn = 0;
+      for (let j = y0; j < yl; j++) { const i = edge + side * 4; if (i >= 0 && i < mw && fg(i, j)) { sy += j; sn++; } }
+      if (sn < 3) continue;
+      const S = [edge, sy / sn];
+      let far = 0; const pts = [];
+      for (let j = y0; j < yl; j++) for (let i = 0; i < mw; i++) if (out(i) && fg(i, j)) { const d = Math.hypot(i - S[0], j - S[1]); pts.push([i, j, d]); if (d > far) far = d; }
+      if (far < (y1 - y0) * 0.08) continue;
+      let ex = 0, ey = 0, en = 0;
+      for (const [i, j, d] of pts) if (d > far * 0.85) { ex += i; ey += j; en++; }
+      const E = [ex / en, ey / en], dir = [E[0] - S[0], E[1] - S[1]], L = Math.hypot(dir[0], dir[1]);
+      let perp = [-dir[1] / L, dir[0] / L]; if (perp[0] < 0) perp = [-perp[0], -perp[1]];
+      let hw = 1; const mid = [S[0] + dir[0] * 0.5, S[1] + dir[1] * 0.5];
+      for (const sg of [1, -1]) { let t = 0; while (t < L && fg(Math.round(mid[0] + perp[0] * t * sg), Math.round(mid[1] + perp[1] * t * sg))) t++; hw = Math.max(hw, t); }
+      sleeves[side] = { S: [S[0] / mw, S[1] / mh], E: [E[0] / mw, E[1] / mh], perp: [perp[0] / mw, perp[1] / mh], hw };
+    }
+    // textura: la foto con la máscara como transparencia
+    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+    if (mimg) {
+      const mc = document.createElement("canvas"); mc.width = mw; mc.height = mh;
+      const mx = mc.getContext("2d"), md = mx.createImageData(mw, mh);
+      for (let i = 0; i < mw * mh; i++) md.data[i * 4 + 3] = M[i * 4];
+      mx.putImageData(md, 0, 0);
+      x.globalCompositeOperation = "destination-in"; x.drawImage(mc, 0, 0, c.width, c.height);
+    }
+    const tex = new T.CanvasTexture(c); tex.anisotropy = 4;
+    return {
+      tex, avg: "#" + hx(r) + hx(g) + hx(b),
+      sleeves, uc: (ra + rb + 1) / 2 / mw, uw: Math.max(2, rb - ra + 1) / 2 / mw, vt: y0 / mh, vb: (y1 + 1) / mh,
+    };
+  }
+  function patchProjection(m, tex) {
+    if (m.userData.proj) return;
+    m.userData.proj = true;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.pmap = { value: tex };
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\nattribute vec2 uvp;\nattribute float pw;\nvarying vec2 vUvp;\nvarying float vPw;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvUvp = uvp; vPw = pw;");
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform sampler2D pmap;\nvarying vec2 vUvp;\nvarying float vPw;")
+        .replace("#include <map_fragment>", "#include <map_fragment>\nvec4 pc = texture2D(pmap, vUvp);\npc.rgb = pow(pc.rgb, vec3(2.2));\nfloat pa = pc.a * vPw;\ndiffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb * 0.6, pa);")
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += pc.rgb * pa * 0.38;");
+    };
+    m.customProgramCacheKey = () => "proj";
+    m.needsUpdate = true;
+  }
+  function project(g, info, cat) {
+    g.updateMatrixWorld(true);
+    const body = [];
+    g.traverse((o) => o.isMesh && o.userData.body && body.push(o));
+    if (!body.length) return;
+    const box = new T.Box3();
+    body.forEach((o) => box.expandByObject(o));
+    const yt = box.max.y, yb = box.min.y, ym = yt - (yt - yb) * (MEASURE[cat] ?? 0.5);
+    const v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3(), c = new T.Vector3(), s = new T.Vector3();
+    let xw = 0;
+    for (const o of body) {
+      const p = o.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (Math.abs(v.y - ym) < (yt - yb) * 0.03) xw = Math.max(xw, Math.abs(v.x)); }
+    }
+    if (!xw) xw = (box.max.x - box.min.x) / 2;
+    const seen = new Set();
+    g.traverse((o) => {
+      if (!o.isMesh || !o.material?.userData?.fabric) return;
+      if (seen.has(o.geometry)) o.geometry = o.geometry.clone();
+      seen.add(o.geometry);
+      const p = o.geometry.attributes.position, nn = o.geometry.attributes.normal;
+      const uvp = new Float32Array(p.count * 2), pw = new Float32Array(p.count);
+      nm.getNormalMatrix(o.matrixWorld);
+      const mb = new T.Box3().setFromObject(o); mb.getCenter(c); mb.getSize(s);
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+        n.fromBufferAttribute(nn, i).applyMatrix3(nm).normalize();
+        // las normales de superficies de doble cara pueden apuntar hacia adentro: orientarlas hacia afuera
+        const rx = v.x - (s.z < 0.03 ? 0 : c.x), rz = v.z - (s.z < 0.03 ? 0 : c.z);
+        if (n.x * rx + n.z * rz < 0) n.negate();
+        let u = info.uc + (v.x / xw) * info.uw, vv = info.vt + ((yt - v.y) / (yt - yb)) * (info.vb - info.vt);
+        const sl = o.userData.sleeve, ps = sl && info.sleeves[sl.side];
+        if (ps) {
+          const lx = p.getX(i), ly = p.getY(i), t = Math.min(1, Math.max(0, -ly / sl.len)), a = Math.max(-1, Math.min(1, lx / sl.r));
+          u = ps.S[0] + (ps.E[0] - ps.S[0]) * t + a * ps.hw * ps.perp[0];
+          vv = ps.S[1] + (ps.E[1] - ps.S[1]) * t + a * ps.hw * ps.perp[1];
+        }
+        uvp[i * 2] = u; uvp[i * 2 + 1] = 1 - vv;
+        const t = Math.min(1, Math.max(0, (n.z - 0.05) / 0.4));
+        pw[i] = u >= 0 && u <= 1 && vv >= -0.02 && vv <= 1.02 ? t * t * (3 - 2 * t) : 0;
+      }
+      o.geometry.setAttribute("uvp", new T.Float32BufferAttribute(uvp, 2));
+      o.geometry.setAttribute("pw", new T.Float32BufferAttribute(pw, 1));
+      patchProjection(o.material, info.tex);
+    });
+  }
+
   async function buildItem(it, inOutfit) {
-    if (it.mode === "scan" && it.scan) { const g = await buildScan(it, inOutfit).catch(() => null); if (g) return g; }
-    const spec = normalize(it.spec, it.cat, it.color);
+    if (it.mode === "scan" && it.scan?.mask) { const g = await buildScan(it, inOutfit).catch(() => null); if (g) return g; }
+    let spec = normalize(it.spec, it.cat, it.color);
     const rand = rng(hashStr(it.id + JSON.stringify(spec)));
+    const info = it.scan?.img && PROJ_CATS.includes(it.cat) ? await photoInfo(it).catch(() => null) : null;
+    // con foto: lados y espalda del color promedio real de la prenda
+    if (info && ["solid", "knit", "denim"].includes(spec.pattern)) spec = { ...spec, color: info.avg };
     const tex = await texturesFor({ ...it, spec });
+    if (info) tex.graphic = null; // el logo ya viene en la foto proyectada
     const fn = { top: buildTop, outer: buildOuter, bottom: buildBottom, dress: buildDress, shoes: buildShoes, acc: buildAcc }[it.cat] || buildTop;
-    return fn(spec, rand, tex, inOutfit);
+    const g = fn(spec, rand, tex, inOutfit);
+    if (info) project(g, info, it.cat);
+    return g;
   }
   async function buildGroup(items) {
     const root = new T.Group(), outfit = items.length > 1;
@@ -886,7 +1023,7 @@
 
   /* ---------- Fotos fijas para el armario (un solo renderer, en cola) ---------- */
   let shot = null; const shots = new Map(); let chain = Promise.resolve();
-  const keyOf = (it) => it.id + ":" + hashStr(JSON.stringify([it.cat, it.color, it.spec, (it.fabric || "").length, (it.graphic || "").length, it.mode, it.scan && [it.scan.thr, it.scan.depth, it.scan.img.length, it.scan.mask.length]]));
+  const keyOf = (it) => it.id + ":" + hashStr(JSON.stringify([it.cat, it.color, it.spec, (it.fabric || "").length, (it.graphic || "").length, it.mode, it.scan && [it.scan.thr, it.scan.depth, it.scan.img.length, (it.scan.mask || "").length]]));
   api.cached = (it) => shots.get(keyOf(it)) || null;
   api.snapshot = (it, size = 360) => {
     const k = keyOf(it);
@@ -949,7 +1086,7 @@
       if (cv.parentNode !== el) el.appendChild(cv);
       cv.setAttribute("aria-label", "Modelo 3D: " + items.map((i) => i.name).join(", ") + ". Arrastra para girar.");
       const ids = items.map((i) => i.id).join(",");
-      view.limit = items.some((i) => i.mode === "scan" && i.scan) ? 0.95 : 0;
+      view.limit = items.some((i) => i.mode === "scan" && i.scan?.mask) ? 0.95 : 0;
       if (ids !== view.ids) { view.ids = ids; view.yaw = -0.45; view.pitch = 0; view.idle = performance.now(); }
       const token = ++view.token;
       const obj = await buildGroup(items);

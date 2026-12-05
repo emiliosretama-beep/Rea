@@ -253,8 +253,8 @@ function clean(it){if(!it||typeof it!=='object')return null;return{id:String(it.
  season:SEASONS[it.season]?it.season:'todo',tags:Array.isArray(it.tags)?it.tags.slice(0,4).map(t=>String(t).slice(0,20)):[],photo:safePhoto(it.photo),added:Number(it.added)||Date.now(),
  fabric:safePhoto(it.fabric),graphic:safePhoto(it.graphic),spec:G3D.normalize(it.spec,CATS[it.cat]?it.cat:'top',safeColor(it.color)),...scanOf(it)}}
 function scanOf(it){const c=it.scan,num=(v,a,b,d)=>Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):d;
- const sc=c&&safePhoto(c.img)&&safePhoto(c.mask)?{img:c.img,mask:c.mask,thr:num(c.thr,6,90,32),method:c.method==='ml'?'ml':'color',depth:num(c.depth,.3,2.5,1),gbox:G3D.box(c.gbox)}:null;
- return{scan:sc,mode:sc&&it.mode!=='ideal'?'scan':'ideal'}}
+ const sc=c&&safePhoto(c.img)?{img:c.img,mask:safePhoto(c.mask),thr:num(c.thr,6,90,32),method:c.method==='ml'?'ml':'color',depth:num(c.depth,.3,2.5,1),gbox:G3D.box(c.gbox)}:null;
+ return{scan:sc,mode:sc?.mask&&it.mode!=='ideal'?'scan':'ideal'}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
 
 /* ---------- Guardado: base de datos privada de claude.ai o este navegador ---------- */
@@ -314,9 +314,9 @@ async function makeScan(p,b,thr=null,gb=null){if(!G3D.ok)return null;
  if(prob===undefined){try{prob=await Scanner.prob(cc)}catch(e){prob=null}p.probs[key]=prob}
  let method=prob?'ml':'color',t=thr??(method==='ml'?50:32),seg=G3D.segment(cc,{thr:t,prob});
  if(!seg.ok&&prob&&thr==null){method='color';t=32;seg=G3D.segment(cc,{thr:t})}
- if(!seg.ok)return null;
+ // Aunque el recorte falle, la foto se guarda para proyectarla en el modelo ideal.
  const g=gb?G3D.box([(gb[0]-bb[0])/bb[2],(gb[1]-bb[1])/bb[3],gb[2]/bb[2],gb[3]/bb[3]]):null;
- return{img:cc.toDataURL('image/jpeg',.82),mask:seg.canvas.toDataURL('image/png'),thr:t,method,depth:1,gbox:g}}
+ return{img:cc.toDataURL('image/jpeg',.82),mask:seg.ok?seg.canvas.toDataURL('image/png'):null,thr:t,method,depth:1,gbox:g}}
 function fromPhoto(p,j,dflt){j=j||{};const spec=G3D.normalize({...j,color:j.color||p.color},CATS[j.cat]?j.cat:dflt.cat,j.color||p.color);
  const fb=G3D.box(j.fabricBox)||[.4,.4,.2,.2],gb=G3D.box(j.graphicBox);
  return clean({...dflt,name:j.name||dflt.name,cat:CATS[j.cat]?j.cat:dflt.cat,color:spec.color,colorName:j.colorName||dflt.colorName,season:j.season||dflt.season,tags:j.tags||[],
@@ -410,8 +410,8 @@ function itemForm(it,isNew,orig){const sp=it.spec,O=G3D.OPTS;
  return`<div class="top"><h3 id="sheetT">${isNew?'Nueva prenda':'Editar prenda'}</h3><button class="iconb" data-close aria-label="Cerrar">✕</button></div>
  ${orig?`<div class="newrow">${view}<div class="orig"><img src="${orig}" alt="Foto original">Tu foto</div></div>`:view}
  ${G3D.ok?`<p class="hint">${it.mode==='scan'?'Escaneo 3D de tu foto':'Modelo 3D ideal'} · arrastra para girar</p>`:''}
- ${it.scan||S.origP?`<div class="row" style="justify-content:center;margin-top:8px"><button class="chip" data-mode="scan" aria-pressed="${it.mode==='scan'}"${it.scan?'':' disabled'}>Escaneo de tu foto</button><button class="chip" data-mode="ideal" aria-pressed="${it.mode!=='scan'}">Modelo ideal</button></div>`:''}
- ${it.mode==='scan'&&it.scan?`<div class="two"><div class="field"><label for="sc_depth">Volumen</label><input type="range" id="sc_depth" min="0.4" max="2.2" step="0.1" value="${it.scan.depth}"></div>
+ ${it.scan||S.origP?`<div class="row" style="justify-content:center;margin-top:8px"><button class="chip" data-mode="scan" aria-pressed="${it.mode==='scan'}"${it.scan?.mask?'':' disabled'}>Escaneo de tu foto</button><button class="chip" data-mode="ideal" aria-pressed="${it.mode!=='scan'}">Modelo ideal${it.scan?.img&&['top','outer','dress','bottom'].includes(it.cat)?' con tu foto':''}</button></div>`:''}
+ ${it.scan&&(it.mode==='scan'||S.origP)?`<div class="two">${it.mode==='scan'?`<div class="field"><label for="sc_depth">Volumen</label><input type="range" id="sc_depth" min="0.4" max="2.2" step="0.1" value="${it.scan.depth}"></div>`:''}
  ${S.origP?`<div class="field"><label for="sc_thr">Recorte del fondo</label><input type="range" id="sc_thr" min="8" max="90" step="2" value="${it.scan.thr}"></div>`:''}</div>`:''}
  <div id="aiState"></div>
  <div class="field"><label for="fName">Nombre</label><input id="fName" value="${esc(it.name)}" maxlength="60" placeholder="Ej. Sudadera gris"></div>
@@ -433,8 +433,8 @@ function paintSheet(orig){$('#sheetIn').innerHTML=itemForm(S.edit,S.editNew,orig
 let st3;$('#sheetIn').addEventListener('input',e=>{if(!S.edit)return;const id=e.target.id;
  if(id==='sc_depth'||id==='sc_thr'){S.touched?.add(id);clearTimeout(st3);st3=setTimeout(()=>{
   if(id==='sc_depth')S.edit={...S.edit,scan:{...S.edit.scan,depth:+e.target.value}};
-  else{(async()=>{const ed=S.edit,sc=await makeScan(S.origP,S.lastBox,+e.target.value,S.lastG);if(S.edit?.id!==ed?.id)return;if(!sc){$('#aiState').innerHTML='<p class="note">Con ese recorte no queda la prenda. Mueve la barra al otro lado.</p>';return}
-   $('#aiState').innerHTML='';S.edit={...S.edit,scan:{...sc,depth:S.edit.scan?.depth||1}};show3d($('#sheetStage'),[S.edit])})();return}
+  else{(async()=>{const ed=S.edit,sc=await makeScan(S.origP,S.lastBox,+e.target.value,S.lastG);if(S.edit?.id!==ed?.id)return;if(!sc?.mask){$('#aiState').innerHTML='<p class="note">Con ese recorte no queda la prenda. Mueve la barra al otro lado.</p>';return}
+   $('#aiState').innerHTML='';S.edit=clean({...S.edit,scan:{...sc,depth:S.edit.scan?.depth||1},mode:sc.mask?S.edit.mode:'ideal'});show3d($('#sheetStage'),[S.edit])})();return}
   show3d($('#sheetStage'),[S.edit])},id==='sc_thr'?250:80);return}
  if(!e.target.closest('select,input[type=color]'))return;
  let it=readForm();const catChanged=it.cat!==S.edit.cat;S.touched?.add(e.target.id);
@@ -449,8 +449,8 @@ async function addFiles(files){if(!files.length)return;
   $('#aiState').innerHTML=`<p class="busy"><i></i>${Scanner.loaded?'Escaneando la prenda…':'Preparando el escáner (la primera vez tarda un poco)…'}</p>`;
   const jp=ai?analyze(p.blob).then(j=>({j}),e=>({e})):null;
   const ed0=S.edit,sc0=await makeScan(p,null);if(S.edit?.id!==ed0.id)return;
-  if(sc0){S.edit=clean({...S.edit,...readFormSafe(),scan:sc0,mode:'scan'});paintSheet(S.orig)}
-  const scanNote=sc0?'':'No pude separar la prenda del fondo. Tómale foto sobre un fondo liso o usa el modelo ideal.';
+  if(sc0){S.edit=clean({...S.edit,...readFormSafe(),scan:sc0,mode:sc0.mask?'scan':'ideal'});paintSheet(S.orig)}
+  const scanNote=sc0?.mask?'':'No pude separar la prenda del fondo. Tómale foto sobre un fondo liso o usa el modelo ideal.';
   if(!ai){$('#aiState').innerHTML=`<p class="note">${scanNote||'Escaneo listo. Si se coló fondo, mueve “Recorte del fondo”.'} Modo demo: elige tú el tipo de prenda.</p>`;return}
   $('#aiState').innerHTML='<p class="busy"><i></i>Escaneando la prenda y leyendo sus detalles…</p>';const ed=S.edit;
   try{const r=await jp;if(r.e)throw r.e;const j=r.j;if(S.edit!==ed&&S.edit?.id!==ed.id)return;
@@ -461,8 +461,8 @@ async function addFiles(files){if(!files.length)return;
      ...(keep('fColor2')?{color2:cur.spec.color2}:{}),...(keep('fColor')?{color:cur.color}:{})}};
     S.lastBox=G3D.box(j.box);S.lastG=G3D.box(j.graphicBox);
     const sc=keep('sc_thr')?cur.scan:(await makeScan(p,S.lastBox,null,S.lastG))||cur.scan;if(S.edit?.id!==ed.id)return;
-    S.edit=clean({...S.edit,scan:sc?{...sc,depth:cur.scan?.depth||1}:null,mode:sc&&!(cur.scan&&cur.mode==='ideal')?'scan':'ideal'});paintSheet(S.orig);
-    $('#aiState').innerHTML=`<p class="note">${sc?'Listo: este es el escaneo de tu prenda. Si se coló fondo, mueve “Recorte del fondo”.':'No pude separar la prenda del fondo; te dejo el modelo ideal.'}</p>`}
+    S.edit=clean({...S.edit,scan:sc?{...sc,depth:cur.scan?.depth||1}:null,mode:sc?.mask&&!(cur.scan?.mask&&cur.mode==='ideal')?'scan':'ideal'});paintSheet(S.orig);
+    $('#aiState').innerHTML=`<p class="note">${sc?.mask?'Listo: este es el escaneo de tu prenda. Si no se parece, prueba “Modelo ideal con tu foto”.':'No pude separar bien la prenda del fondo; te dejo el modelo ideal con tu foto encima.'}</p>`}
    else $('#aiState').innerHTML='<p class="note">No pude reconocerla; elige tú los detalles.</p>'}
   catch(e){if(S.edit?.id===ed.id)$('#aiState').innerHTML=`<p class="note">${esc(e.message)}</p>`}
   return}
