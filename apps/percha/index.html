@@ -279,6 +279,8 @@ const store={mode:'local',root:null,
 
 /* ---------- IA: la cuenta de Claude de quien abre la app ---------- */
 let ai=null,aiImg=false;
+const CONN='Percha Fotos';let mcp=null,mcpState='';
+async function initMcp(){if(!window.claude?.use)return;try{mcp=await claude.use('mcp')}catch(e){mcp=null}}
 async function initAI(){if(!window.claude?.use)return;try{ai=await claude.use('sample');
  if(ai){const lim=await Promise.resolve().then(()=>ai.limits()).catch(()=>null);aiImg=!!lim?.images}}catch(e){ai=null}}
 function paintStatus(){const s=$('#status');s.textContent=ai?'Estilista IA activo':'Modo demo';s.classList.toggle('on',!!ai);
@@ -439,8 +441,38 @@ function catalogBox(it){const q=searchQuery(it);
  return`<div class="banner" style="margin-top:12px"><b style="color:var(--ink)">${it.catalog?'Usando foto de catálogo.':'¿No se parece? Usa una foto de catálogo.'}</b>
  Busca la misma prenda con fondo blanco, guarda la imagen y elígela aquí.${it.brand?` Marca detectada: <b style="color:var(--ink)">${esc(it.brand)}</b>.`:''}
  <div class="acts" style="margin-top:10px"><a class="btn ghost small" href="https://www.google.com/search?udm=2&q=${encodeURIComponent(q+' fondo blanco')}" target="_blank" rel="noopener">Buscar en Google Imágenes</a>
- <button class="btn small" id="catBtn">Usar foto de catálogo</button></div>
+ <button class="btn small" id="catBtn">Usar foto de catálogo</button>${mcp&&ai?'<button class="btn small" id="autoCat">Buscarla sola</button>':''}</div>
+ ${mcp&&mcpState==='noconn'?'<p class="note">Para que la busque sola, conecta “Percha Fotos” en claude.ai → Ajustes → Conectores.</p>':''}
  <p class="note">Búsqueda: “${esc(q)}”. En iPhone también puedes abrir tu foto en la app de Google y tocar Lens. Usa esas fotos solo para tu armario.</p></div>`}
+/* ---------- Búsqueda automática (conector "Percha Fotos") ---------- */
+function b64blob(d,m){const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:m||'image/jpeg'})}
+function dataBlob(u){const i=u.indexOf(',');return b64blob(u.slice(i+1),u.slice(5,u.indexOf(';')))}
+// Qué tanto del borde es blanco (0-1): una foto de catálogo tiene casi todo el borde blanco.
+async function whiteness(blob){try{const img=await loadImg(blob),c=canvasOf(img,48);URL.revokeObjectURL(img.src);
+ const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let n=0,ok=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x>1&&y>1&&x<w-2&&y<h-2)continue;const i=(y*w+x)*4,mn=Math.min(d[i],d[i+1],d[i+2]),mx=Math.max(d[i],d[i+1],d[i+2]);n++;if(mn>222&&mx-mn<22)ok++}
+ return ok/n}catch(e){return 0}}
+const MCP_MSG={server_not_connected:'noconn',selection_required:'noconn',needs_reauth:'reauth',not_in_manifest:'denied',approval_required:'denied',consent_required:'denied',blocked_by_policy:'denied'};
+async function mcpCall(tool,input){try{return(await mcp.callTool(CONN,tool,input)).payload}
+ catch(e){const k=MCP_MSG[e?.code];if(k)mcpState=k;if(['not_granted','capability_disabled','capability_removed'].includes(e?.code))mcp=null;
+  const er=new Error(k==='noconn'?'Conecta “Percha Fotos” en claude.ai → Ajustes → Conectores para que la busque sola.':k==='reauth'?'Vuelve a conectar “Percha Fotos” en claude.ai → Ajustes → Conectores.':k==='denied'?'No diste permiso a Percha para usar el conector de búsqueda.':e?.code==='tool_error'?'El buscador falló: '+String(e.message||'').slice(0,120):'No pude buscar ahora. Intenta de nuevo en un rato.');er.code=e?.code;throw er}}
+async function autoCatalog(){const ed=S.edit;if(!mcp||!ai||!aiImg||!ed)return;
+ const ref=S.origP?.blob||(ed.scan?.img?dataBlob(ed.scan.img):null);if(!ref)return;
+ const st=$('#aiState');st.innerHTML='<p class="busy"><i></i>Buscando la misma prenda con fondo blanco…</p>';
+ try{const r=await mcpCall('buscar_prenda',{consulta:searchQuery(ed)+' fondo blanco',max:6});if(S.edit?.id!==ed.id)return;
+  let cs=(Array.isArray(r?.candidatos)?r.candidatos:[]).filter(c=>typeof c?.miniatura==='string').slice(0,6).map(c=>({...c,blob:b64blob(c.miniatura,c.mime)}));
+  for(const c of cs)c.white=await whiteness(c.blob);
+  cs=cs.filter(c=>c.white>=.55).sort((a,b)=>b.white-a.white).slice(0,4);
+  if(!cs.length){st.innerHTML='<p class="note">No encontré fotos con fondo blanco de esa prenda. Te dejo el modelo de tu foto.</p>';return}
+  st.innerHTML='<p class="busy"><i></i>Comparando con tu foto…</p>';
+  const j=json(await ask(`La imagen 1 es la foto que tomó el usuario de su prenda. Las imágenes 2 a ${cs.length+1} son fotos de tiendas.
+¿Cuál es EXACTAMENTE la misma prenda (mismo tipo, color, estampado, logo y detalles)? Si ninguna es claramente la misma, responde 0.
+Responde SOLO JSON: {"elegida": número de imagen (2-${cs.length+1}) o 0, "seguridad": 0 a 1}`,{images:[ref,...cs.map(c=>c.blob)]}));
+  if(S.edit?.id!==ed.id)return;const k=Math.round(+j?.elegida)-2,c=cs[k];
+  if(!c||!(+j.seguridad>=.6)){st.innerHTML='<p class="note">Encontré fotos parecidas pero ninguna es tu misma prenda. Te dejo el modelo de tu foto.</p>';return}
+  let blob=c.blob;if(c.original){try{const f=await mcpCall('foto_prenda',{url:c.original});if(f?.data)blob=b64blob(f.data,f.mime)}catch(e){/* se queda la miniatura */}}
+  if(S.edit?.id!==ed.id)return;await useCatalog(blob,c.fuente?` (de ${c.fuente})`:'')}
+ catch(e){if(S.edit?.id!==ed.id)return;if(mcpState==='noconn')paintSheet(S.orig);$('#aiState').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
 function readFormSafe(){try{return $('#fName')?readForm():{}}catch(e){return{}}}
 function paintSheet(orig){$('#sheetIn').innerHTML=itemForm(S.edit,S.editNew,orig);show3d($('#sheetStage'),[S.edit])}
 let st3;$('#sheetIn').addEventListener('input',e=>{if(!S.edit)return;const id=e.target.id;
@@ -475,7 +507,8 @@ async function addFiles(files){if(!files.length)return;
     S.lastBox=G3D.box(j.box);S.lastG=G3D.box(j.graphicBox);
     const sc=keep('sc_thr')?cur.scan:(await makeScan(p,S.lastBox,null,S.lastG))||cur.scan;if(S.edit?.id!==ed.id)return;
     S.edit=clean({...S.edit,scan:sc?{...sc,depth:cur.scan?.depth||1}:null,mode:sc?.mask&&!(cur.scan?.mask&&cur.mode==='ideal')?'scan':'ideal'});paintSheet(S.orig);
-    $('#aiState').innerHTML=`<p class="note">${sc?.mask?'Listo: este es el escaneo de tu prenda. Si no se parece, prueba “Modelo ideal con tu foto”.':'No pude separar bien la prenda del fondo; te dejo el modelo ideal con tu foto encima.'}</p>`}
+    $('#aiState').innerHTML=`<p class="note">${sc?.mask?'Listo: este es el escaneo de tu prenda. Si no se parece, prueba “Modelo ideal con tu foto”.':'No pude separar bien la prenda del fondo; te dejo el modelo ideal con tu foto encima.'}</p>`;
+    if(mcp&&aiImg&&mcpState!=='noconn'&&mcpState!=='denied'&&!keep('sc_thr'))autoCatalog()}
    else $('#aiState').innerHTML='<p class="note">No pude reconocerla; elige tú los detalles.</p>'}
   catch(e){if(S.edit?.id===ed.id)$('#aiState').innerHTML=`<p class="note">${esc(e.message)}</p>`}
   return}
@@ -549,6 +582,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(it.sample){S.pin=it.id;location.hash='hoy';renderHoy();toast('Es de ejemplo: armo un outfit con ella.');return}
   S.edit={...it};S.editNew=false;S.orig=null;S.origP=null;S.touched=new Set();openSheet('');paintSheet(null)}
  else if(t.id==='catBtn')$('#file2').click();
+ else if(t.id==='autoCat')autoCatalog();
  else if(t.dataset.mode){S.edit={...readForm(),mode:t.dataset.mode};paintSheet(S.orig)}
  else if(t.hasAttribute('data-close'))closeSheet();
  else if(t.id==='fSave')saveItem();
@@ -568,15 +602,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden
 $('#file').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';addFiles(f)});
 $('#file1').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{S.chatPhoto=await prep(f);renderChat();$('#q').focus()}catch(err){toast('No pude abrir esa imagen.')}});
-$('#file2').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S.edit)return;
- let p;try{p=await prep(f)}catch(err){return toast('No pude abrir esa imagen.')}
+$('#file2').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f&&S.edit)useCatalog(f,'')});
+async function useCatalog(f,from){let p;try{p=await prep(f)}catch(err){toast('No pude abrir esa imagen.');return false}
  const ed=S.edit;$('#aiState').innerHTML='<p class="busy"><i></i>Recortando la foto de catálogo…</p>';
- const sc=await makeScan(p,null);if(S.edit?.id!==ed.id)return;
- if(!sc){$('#aiState').innerHTML='<p class="note">No pude usar esa imagen. Prueba con otra.</p>';return}
+ const sc=await makeScan(p,null);if(S.edit?.id!==ed.id)return false;
+ if(!sc){$('#aiState').innerHTML='<p class="note">No pude usar esa imagen. Prueba con otra.</p>';return false}
  S.origP=p;S.orig=p.thumb;S.lastBox=null;S.lastG=null;
  const cur=readFormSafe(),T=S.touched||new Set(),col=T.has('fColor')?cur.color:p.color;
  S.edit=clean({...cur,color:col,spec:{...cur.spec,color:col},scan:sc,mode:sc.mask?'scan':'ideal',catalog:true});paintSheet(S.orig);
- $('#aiState').innerHTML=`<p class="note">${sc.mask?'Listo: el modelo ahora sale de la foto de catálogo.':'No pude separar la prenda; la uso encima del modelo ideal.'} Guarda para conservarla.</p>`});
+ $('#aiState').innerHTML=`<p class="note">${from?`Encontré tu prenda con fondo blanco${esc(from)}. `:''}${sc.mask?'El modelo ahora sale de la foto de catálogo.':'No pude separar la prenda; la uso encima del modelo ideal.'} Guarda para conservarla.</p>`;return true}
 $('#compose').addEventListener('submit',e=>{e.preventDefault();send($('#q').value)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&innerWidth>=900){e.preventDefault();send($('#q').value)}});
 $('#q').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(160,e.target.scrollHeight)+'px'});
@@ -584,7 +618,7 @@ $('#q').addEventListener('input',e=>{e.target.style.height='auto';e.target.style
 addEventListener('hashchange',route);
 
 route();renderAll();renderPerfil();
-(async()=>{await Promise.all([store.init(),initAI()]);const d=await store.load();
+(async()=>{await Promise.all([store.init(),initAI(),initMcp()]);const d=await store.load();
  if(d.profile)S.profile={...S.profile,name:String(d.profile.name||''),likes:String(d.profile.likes||''),avoid:String(d.profile.avoid||''),notes:String(d.profile.notes||''),styles:Array.isArray(d.profile.styles)?d.profile.styles.filter(s=>STYLES.includes(s)):[]};
  S.items=(d.items||[]).map(clean).filter(Boolean);
  S.looks=(d.looks||[]).filter(l=>l&&Array.isArray(l.items)).map(l=>({id:String(l.id),title:String(l.title||'Look').slice(0,60),items:l.items.map(String),why:String(l.why||''),tip:String(l.tip||''),occ:String(l.occ||''),wea:String(l.wea||''),date:Number(l.date)||0,saved:true}));

@@ -23,3 +23,10 @@ funciona en modo demo y guarda en `localStorage`.
 (U²-Net pequeño, Apache-2.0, con onnxruntime-web 1.17.3, MIT). Si no carga, se
 usa el recorte por color del fondo. Los archivos pesan ~26 MB y no van en git:
 corre `bash get-models.sh` antes de publicar desde los archivos.
+
+## Búsqueda automática de la foto de catálogo
+
+Al agregar una prenda, si tienes el conector **Percha Fotos** (carpeta
+`connector/`, ver su README), Percha busca sola la misma prenda con fondo
+blanco, Claude la compara con tu foto y el modelo 3D sale de esa foto. Sin el
+conector, queda el botón para buscar en Google Imágenes a mano.
