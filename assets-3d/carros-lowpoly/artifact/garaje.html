@@ -157,6 +157,43 @@ Object.assign(controls, { enableDamping: true, enablePan: false, minDistance: 4.
 controls.addEventListener('start', () => setGiro(false));
 
 const loader = new GLTFLoader();
+// Las texturas se decodifican aquí, sin URL blob: (claude.ai y Safari las bloquean)
+const texturaVacia = () => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
+loader.register(parser => {
+  parser.loadImageSource = function (idx) {
+    const def = parser.json.images[idx];
+    parser.sourceCache[idx] ??= (def.bufferView === undefined ? Promise.resolve(texturaVacia()) :
+      parser.getDependency('bufferView', def.bufferView)
+        .then(buf => createImageBitmap(new Blob([buf], { type: def.mimeType || 'image/png' }), { imageOrientation: 'none' }))
+        .then(bmp => { const t = new THREE.Texture(bmp); t.needsUpdate = true; t.userData.mimeType = def.mimeType; return t; })
+        .catch(() => texturaVacia()));
+    return parser.sourceCache[idx].then(t => t.clone());
+  };
+  return { name: 'era_texturas_sin_url' };
+});
+
+// Lee modelos/<id>.json (glTF con el buffer en base64) y arma un GLB en memoria: sin fetch de data: ni blob:
+async function cargarModelo(id) {
+  const resp = await fetch(`modelos/${id}.json`);
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const json = await resp.json();
+  const uri = json.buffers[0].uri;
+  const b64 = uri.slice(uri.indexOf(',') + 1);
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  delete json.buffers[0].uri;
+  const enc = new TextEncoder().encode(JSON.stringify(json));
+  const jsonLen = Math.ceil(enc.length / 4) * 4, binLen = Math.ceil(bin.length / 4) * 4;
+  const glb = new Uint8Array(12 + 8 + jsonLen + 8 + binLen);
+  const dv = new DataView(glb.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.length, true);
+  dv.setUint32(12, jsonLen, true); dv.setUint32(16, 0x4E4F534A, true);
+  glb.fill(0x20, 20, 20 + jsonLen); glb.set(enc, 20);
+  const o = 20 + jsonLen;
+  dv.setUint32(o, binLen, true); dv.setUint32(o + 4, 0x004E4942, true);
+  glb.set(bin, o + 8);
+  return new Promise((ok, mal) => loader.parse(glb.buffer, '', ok, mal));
+}
+
 const cache = {};
 let actual = null, actualId = null, ruedas = [], moverRuedas = false, t = 0;
 
@@ -167,7 +204,7 @@ async function mostrar(id) {
   $('titulo').textContent = m.nombre;
   $('estado').hidden = false; $('estado').textContent = 'Cargando modelo…';
   try {
-    cache[m.id] ??= loader.loadAsync(`modelos/${m.id}.json`).then(g => {
+    cache[m.id] ??= cargarModelo(m.id).then(g => {
       g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       return g.scene;
     });
@@ -181,7 +218,7 @@ async function mostrar(id) {
     $('estado').hidden = true;
   } catch (e) {
     delete cache[m.id];
-    $('estado').textContent = 'No se pudo cargar el modelo. Toca la pieza otra vez.';
+    $('estado').textContent = 'No se pudo cargar el modelo (' + String(e?.message || e).slice(0, 80) + '). Toca la pieza otra vez.';
   }
 }
 
