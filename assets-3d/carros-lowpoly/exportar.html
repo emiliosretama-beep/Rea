@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Exportar carros GLB</title>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<p>Abre esta página y pulsa un botón para descargar el .glb (también la usa <code>herramientas/exportar.mjs</code>).</p>
+<div id="botones"></div>
+<script type="module">
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { CARROS } from './carros.js';
+
+async function glb(id) {
+  const c = CARROS.find(c => c.id === id);
+  const obj = c.crear();
+  const buf = await new GLTFExporter().parseAsync(obj, { binary: true });
+  return new Uint8Array(buf);
+}
+// Para Playwright: devuelve el GLB en base64
+window.exportarBase64 = async id => {
+  const b = await glb(id);
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+for (const c of CARROS) {
+  const btn = document.createElement('button');
+  btn.textContent = 'Descargar ' + c.nombre;
+  btn.onclick = async () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([await glb(c.id)], { type: 'model/gltf-binary' }));
+    a.download = c.id + '.glb';
+    a.click();
+  };
+  document.getElementById('botones').append(btn);
+}
+window.listo = true;
+</script>
+</body>
+</html>

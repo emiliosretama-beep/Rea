@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<title>Garaje ERA</title>
+<style>
+  :root {
+    --naranja: #f04e23;
+    --noche: #0b1530;
+    --noche-2: #142350;
+    --texto: #f4f1ec;
+    --tenue: #a9b3cc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(120% 80% at 50% 110%, rgba(240,78,35,.35), transparent 60%),
+                linear-gradient(180deg, #060c1d 0%, var(--noche) 55%, var(--noche-2) 100%);
+    color: var(--texto);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  header {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; gap: 10px;
+    padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    pointer-events: none;
+  }
+  header img { width: 36px; height: 36px; border-radius: 9px; }
+  header .marca { font-weight: 800; letter-spacing: .02em; font-size: 17px; }
+  header .marca span { color: var(--naranja); }
+  header .sub { color: var(--tenue); font-size: 12px; }
+  .ficha {
+    position: fixed; top: calc(env(safe-area-inset-top) + 64px); left: 16px;
+    pointer-events: none;
+  }
+  .ficha h1 { margin: 0; font-size: clamp(26px, 8vw, 40px); line-height: 1; letter-spacing: -.01em; }
+  .ficha p { margin: 6px 0 0; color: var(--tenue); font-size: 13px; }
+  .barra {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px);
+    display: grid; gap: 10px;
+    background: linear-gradient(0deg, rgba(6,12,29,.92), rgba(6,12,29,0));
+  }
+  .selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .selector button, .acciones button {
+    min-height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14);
+    background: rgba(20,35,80,.7); color: var(--texto);
+    font: 600 14px/1.1 inherit; font-family: inherit; padding: 8px 6px; cursor: pointer;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: transform .12s, background .2s, border-color .2s;
+  }
+  .selector button:active, .acciones button:active { transform: scale(.96); }
+  .selector button[aria-pressed="true"] { background: var(--naranja); border-color: var(--naranja); color: #fff; }
+  .acciones { display: flex; gap: 8px; }
+  .acciones button { flex: 1; font-weight: 500; font-size: 13px; }
+  .acciones button[aria-pressed="true"] { border-color: var(--naranja); color: #ffd2c4; }
+  .pista { text-align: center; color: var(--tenue); font-size: 12px; }
+  #cargando[hidden] { display: none; }
+  #cargando { position: fixed; inset: 0; display: grid; place-items: center; color: var(--tenue); pointer-events: none; }
+  body.quad header, body.quad .ficha, body.quad .barra, body.quad #cargando { display: none; }
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Vista 3D del carro"></canvas>
+<header>
+  <img src="era-logo-96.png" alt="ERA">
+  <div>
+    <div class="marca">ERA<span>Games</span> · Garaje</div>
+    <div class="sub">Prueba de modelos low-poly</div>
+  </div>
+</header>
+<div class="ficha">
+  <h1 id="titulo">—</h1>
+  <p id="datos"></p>
+</div>
+<div id="cargando">Cargando…</div>
+<div class="barra">
+  <div class="selector" role="group" aria-label="Elegir carro">
+    <button data-id="rally" aria-pressed="true">Rally</button>
+    <button data-id="pickup" aria-pressed="false">Pickup 4x4</button>
+    <button data-id="deportivo" aria-pressed="false">Deportivo</button>
+  </div>
+  <div class="acciones">
+    <button id="btnRuedas" aria-pressed="false">Mover ruedas</button>
+    <button id="btnGiro" aria-pressed="true">Auto-girar</button>
+  </div>
+  <div class="pista">Arrastra para girar · pellizca para acercar</div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const params = new URLSearchParams(location.search);
+const modoQuad = params.get('vista') === 'quad';
+if (modoQuad) document.body.classList.add('quad');
+
+const INFO = {
+  rally: { titulo: 'Rally', texto: 'Hatchback compacto · alerón · 4 faros extra' },
+  pickup: { titulo: 'Pickup 4x4', texto: 'Caja trasera · defensa tubular · suspensión alta' },
+  deportivo: { titulo: 'Deportivo', texto: 'Bajo y ancho · alerón de carreras' },
+};
+
+const canvas = document.getElementById('lienzo');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: modoQuad });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+camera.position.set(6.5, 3.2, -7.5);
+
+scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a1a14, 1.1));
+const sol = new THREE.DirectionalLight(0xffffff, 2.2);
+sol.position.set(4, 8, -5);
+sol.castShadow = true;
+sol.shadow.mapSize.set(1024, 1024);
+Object.assign(sol.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+scene.add(sol);
+const contra = new THREE.DirectionalLight(0xf04e23, 1.2);
+contra.position.set(-5, 3, 6);
+scene.add(contra);
+
+// Plataforma con aro naranja ERA
+const piso = new THREE.Mesh(new THREE.CircleGeometry(3.4, 48), new THREE.MeshStandardMaterial({ color: 0x18264f, roughness: 0.9 }));
+piso.rotation.x = -Math.PI / 2;
+piso.receiveShadow = true;
+scene.add(piso);
+const aro = new THREE.Mesh(new THREE.RingGeometry(3.4, 3.5, 64), new THREE.MeshBasicMaterial({ color: 0xf04e23 }));
+aro.rotation.x = -Math.PI / 2;
+aro.position.y = 0.002;
+scene.add(aro);
+
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 0.7, 0);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 4.5;
+controls.maxDistance = 14;
+controls.maxPolarAngle = Math.PI / 2 - 0.05;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.2;
+controls.addEventListener('start', () => setGiro(false));
+
+const loader = new GLTFLoader();
+const cache = {};
+let actual = null, ruedas = [], moverRuedas = false, t = 0;
+
+function cargar(id) {
+  if (!cache[id]) cache[id] = loader.loadAsync(`glb/${id}.glb`).then(g => {
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    return g.scene;
+  });
+  return cache[id];
+}
+
+async function mostrar(id) {
+  document.getElementById('cargando').hidden = false;
+  document.querySelectorAll('.selector button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  const obj = await cargar(id);
+  if (actual) scene.remove(actual);
+  actual = obj;
+  scene.add(obj);
+  ruedas = ['rueda_DI', 'rueda_DD', 'rueda_TI', 'rueda_TD'].map(n => obj.getObjectByName(n)).filter(Boolean);
+  const caja = new THREE.Box3().setFromObject(obj);
+  const tam = caja.getSize(new THREE.Vector3());
+  let mallas = 0;
+  obj.traverse(o => { if (o.isMesh) mallas++; });
+  document.getElementById('titulo').textContent = INFO[id].titulo;
+  document.getElementById('datos').textContent =
+    `${INFO[id].texto} · ${tam.z.toFixed(2)} × ${tam.x.toFixed(2)} × ${tam.y.toFixed(2)} m · ${ruedas.length} ruedas con nombre`;
+  document.getElementById('cargando').hidden = true;
+  window.infoCarro = { id, largo: tam.z, ancho: tam.x, alto: tam.y, ruedas: ruedas.map(r => r.name), mallas };
+}
+
+function setGiro(v) {
+  controls.autoRotate = v;
+  document.getElementById('btnGiro').setAttribute('aria-pressed', String(v));
+}
+document.querySelectorAll('.selector button').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.id)));
+document.getElementById('btnGiro').addEventListener('click', () => setGiro(!controls.autoRotate));
+document.getElementById('btnRuedas').addEventListener('click', e => {
+  moverRuedas = !moverRuedas;
+  e.currentTarget.setAttribute('aria-pressed', String(moverRuedas));
+  if (!moverRuedas) ruedas.forEach(r => r.rotation.set(0, 0, 0));
+});
+
+function ajustar() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // En vertical (iPhone) alejamos la cámara para que quepa el carro completo
+  camera.fov = w / h < 0.8 ? 48 : 35;
+  camera.updateProjectionMatrix();
+  const dist = w / h < 0.8 ? 13.5 : 10;
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir, dist);
+}
+addEventListener('resize', ajustar);
+ajustar();
+
+const reloj = new THREE.Clock();
+function bucle() {
+  const dt = Math.min(reloj.getDelta(), 0.05);
+  if (moverRuedas) {
+    t += dt;
+    const giro = Math.sin(t * 1.5) * 0.45;
+    for (const r of ruedas) {
+      r.rotation.order = 'YXZ';
+      r.rotation.x -= dt * 8; // rodar hacia adelante (-Z)
+      if (r.name === 'rueda_DI' || r.name === 'rueda_DD') r.rotation.y = giro;
+    }
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(bucle);
+}
+
+// Vista "quad" (frente, lado, atrás, 3/4) para revisar la geometría en un PNG
+function renderQuad() {
+  renderer.setPixelRatio(1);
+  const W = innerWidth, H = innerHeight, w = W / 2, h = H / 2;
+  renderer.setSize(W, H, false);
+  renderer.setScissorTest(true);
+  const vistas = [[0, 1.0, -9], [9, 1.0, 0], [0, 1.0, 9], [6.5, 4, -6.5]];
+  const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, 100);
+  vistas.forEach(([x, y, z], i) => {
+    const px = (i % 2) * w, py = (i < 2 ? 1 : 0) * h;
+    renderer.setViewport(px, py, w, h);
+    renderer.setScissor(px, py, w, h);
+    cam.position.set(x, y, z);
+    cam.lookAt(0, 0.7, 0);
+    renderer.render(scene, cam);
+  });
+  window.quadListo = true;
+}
+
+const inicial = INFO[params.get('carro')] ? params.get('carro') : 'rally';
+mostrar(inicial).then(() => {
+  if (modoQuad) { aro.visible = false; renderQuad(); }
+  else bucle();
+});
+</script>
+</body>
+</html>
