@@ -1,6 +1,18 @@
 # Carros low-poly (prueba, NO integrados en ningún juego)
 
-Tres carros genéricos hechos con primitivas de Three.js r160 (plan B: Forma no se pudo ejecutar en la sesión).
+Tres carros genéricos hechos con código en Three.js r160 (plan B: Forma no se pudo ejecutar en la sesión).
+
+**Versión 2:** la carrocería es una sola malla hecha con secciones transversales (loft), con huecos
+de rueda, habitáculo con vidrios enmarcados, pintura en dos tonos por cara, llantas redondeadas
+con rines de rayos y texturas de canvas (números, parrillas). Medidas de referencia:
+
+| Carro | Carrocería (L × A × Al) | Entre ejes | Rueda |
+|---|---|---|---|
+| Rally | 4.00 × 1.78 × 1.45 m | 2.50 m | Ø 0.66 m |
+| Pickup 4x4 | 4.90 × 1.90 × 1.88 m | 3.00 m | Ø 0.80 m |
+| Deportivo | 4.45 × 1.95 × 1.18 m | 2.65 m | Ø 0.67 m |
+
+(La caja envolvente es un poco mayor por espejos, defensas, faros extra y alerones.)
 
 | Archivo | Qué es |
 |---|---|
