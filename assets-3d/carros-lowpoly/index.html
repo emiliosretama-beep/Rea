@@ -111,6 +111,7 @@ const INFO = {
   rally: { titulo: 'Rally', texto: 'Hatchback compacto · alerón · 4 faros extra' },
   pickup: { titulo: 'Pickup 4x4', texto: 'Caja trasera · defensa tubular · suspensión alta' },
   deportivo: { titulo: 'Deportivo', texto: 'Bajo y ancho · alerón de carreras' },
+  escaladora: { titulo: 'Escaladora', texto: 'Persona articulada · casco · arnés · muro con presas' },
 };
 
 const canvas = document.getElementById('lienzo');
@@ -240,14 +241,15 @@ function renderQuad() {
   const W = innerWidth, H = innerHeight, w = W / 2, h = H / 2;
   renderer.setSize(W, H, false);
   renderer.setScissorTest(true);
-  const vistas = [[0, 1.0, -9], [9, 1.0, 0], [0, 1.0, 9], [6.5, 4, -6.5]];
+  const VISTA_Y = actual && new THREE.Box3().setFromObject(actual).getSize(new THREE.Vector3()).y > 2 ? 1.5 : 0.7;
+  const vistas = [[0, VISTA_Y, -9], [9, VISTA_Y, 0], [0, VISTA_Y, 9], [6.5, VISTA_Y + 3, 6.5]];
   const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, 100);
   vistas.forEach(([x, y, z], i) => {
     const px = (i % 2) * w, py = (i < 2 ? 1 : 0) * h;
     renderer.setViewport(px, py, w, h);
     renderer.setScissor(px, py, w, h);
     cam.position.set(x, y, z);
-    cam.lookAt(0, 0.7, 0);
+    cam.lookAt(0, VISTA_Y, 0);
     renderer.render(scene, cam);
   });
   window.quadListo = true;

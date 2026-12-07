@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const base = process.argv[2] || 'http://localhost:8765/';
 const threeLocal = process.argv[3]; // opcional: sirve three@0.160.0 desde disco si no hay CDN
-const ids = ['rally', 'pickup', 'deportivo'];
+const ids = ['rally', 'pickup', 'deportivo', 'escaladora'];
 const errores = [];
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

@@ -15,7 +15,9 @@
 <div id="botones"></div>
 <script type="module">
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { CARROS } from './carros.js';
+import { CARROS as C0 } from './carros.js';
+import { PERSONAS } from './personas.js';
+const CARROS = [...C0, ...PERSONAS];
 
 async function glb(id) {
   const c = CARROS.find(c => c.id === id);
