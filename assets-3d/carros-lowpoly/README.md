@@ -34,3 +34,10 @@ con rines de rayos y texturas de canvas (números, parrillas). Medidas de refere
 python3 -m http.server 8765   # dentro de esta carpeta
 node herramientas/exportar.mjs http://localhost:8765/
 ```
+
+## Garaje en línea (artifact)
+- <https://claude.ai/artifact/TJQMGpUu6e9rZCeyVTJemn> — visor + botón "Pídele un modelo a Claude" (abre un comentario).
+- Fuente: `artifact/garaje.html`. claude.ai no sirve `.glb`, así que publica `artifact/modelos/*.json`
+  (glTF con el buffer incrustado), generados con `python3 herramientas/glb-a-gltf.py`.
+- Para agregar una pieza: modelarla en `carros.js` (o un archivo nuevo), exportar el .glb, convertirlo
+  y sumar su entrada a `MODELOS` en `garaje.html`.

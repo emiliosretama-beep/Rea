@@ -1,0 +1,242 @@
+<title>Garaje ERA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday: taller de modelos para los juegos de ERAGames
+   IDEA un garaje de noche: plataforma giratoria con aro naranja, fichas de cada pieza
+   PICTURE el modelo 3D girando, ocupa casi toda la pantalla
+   COLOUR azul noche #0b1530, naranja ERA #f04e23, texto marfil
+   TYPE system-ui pesado para títulos + system-ui
+   LAYOUT laptop: visor a la izquierda, panel de piezas y pedidos a la derecha; teléfono: título, visor, selector, acciones */
+:root{color-scheme:dark;--bg:#0b1530;--bg2:#142350;--panel:rgba(20,35,80,.72);--ink:#f4f1ec;--dim:#a9b3cc;--naranja:#f04e23;--linea:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 70% at 35% 105%,rgba(240,78,35,.32),transparent 60%),linear-gradient(180deg,#060c1d,var(--bg) 55%,var(--bg2));color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+header img{width:34px;height:34px;border-radius:8px}
+.marca{font-weight:800;font-size:17px;line-height:1.1}
+.marca b{color:var(--naranja)}
+.sub{color:var(--dim);font-size:13px}
+.visor{position:relative;min-height:0}
+.visor canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ficha{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:6px;pointer-events:none;max-width:80%}
+.ficha h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.02em}
+.ficha p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.estado{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);pointer-events:none;font-size:15px}
+.flotantes{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:14px;display:flex;gap:8px}
+.panel{display:flex;flex-direction:column;gap:14px;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) 4px;overflow-y:auto}
+.panel h2{margin:4px 0 0;font-size:15px;color:var(--dim);font-weight:600}
+.lista{display:grid;gap:8px}
+.pieza{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;padding:10px 12px;border-radius:14px;border:1px solid var(--linea);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s,border-color .2s,background .2s}
+.pieza:active{transform:scale(.97)}
+.pieza[aria-pressed=true]{border-color:var(--naranja);background:rgba(240,78,35,.18)}
+.pieza .punto{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.2)}
+.pieza b{display:block;font-size:15px}
+.pieza small{display:block;color:var(--dim);font-size:13px}
+.boton{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--linea);background:rgba(11,21,48,.75);color:var(--ink);font:600 14px/1.1 inherit;font-family:inherit;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.boton[aria-pressed=true]{border-color:var(--naranja);color:#ffd2c4}
+.boton:active{transform:scale(.96)}
+.pedir{border-radius:16px;padding:14px;background:linear-gradient(160deg,rgba(240,78,35,.22),rgba(20,35,80,.6));border:1px solid rgba(240,78,35,.45)}
+.pedir h3{margin:0 0 4px;font-size:17px}
+.pedir p{margin:0 0 10px;color:var(--dim);font-size:14px}
+.pedir .fila{display:flex;flex-wrap:wrap;gap:8px}
+.principal{background:var(--naranja);border-color:var(--naranja);color:#fff}
+.ejemplos{margin:10px 0 0;padding-left:18px;color:var(--dim);font-size:13px}
+.aviso{font-size:13px;color:#ffd2c4;margin-top:8px}
+.datos{font-size:13px;color:var(--dim)}
+.datos code{color:var(--ink);font-size:12px;overflow-wrap:anywhere}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(260px,1fr) auto}
+.panel{padding:8px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px));overflow:visible;gap:10px}
+.lista{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px}
+.pieza{flex:0 0 auto;width:auto;min-height:48px;scroll-snap-align:start}
+.pieza small,.panel h2,.ejemplos,.datos{display:none}
+.pedir{padding:12px}
+.pedir p{display:none}
+}
+@media(prefers-reduced-motion:reduce){.pieza,.boton{transition:none}}
+</style>
+
+<div class="app">
+  <header>
+    <img src="era-logo-96.png" alt="ERA">
+    <div><div class="marca">ERA<b>Games</b> · Garaje</div><div class="sub">Modelos 3D low-poly para los juegos</div></div>
+  </header>
+
+  <section class="visor" id="visor" data-comment-target>
+    <canvas id="lienzo" aria-label="Vista 3D del modelo"></canvas>
+    <div class="ficha" id="ficha"><h1 id="titulo">Rally</h1><p id="texto">Cargando…</p></div>
+    <div class="estado" id="estado">Cargando modelo…</div>
+    <div class="flotantes">
+      <button class="boton" id="btnRuedas" aria-pressed="false">Mover ruedas</button>
+      <button class="boton" id="btnGiro" aria-pressed="true">Auto-girar</button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h2>Piezas del garaje</h2>
+    <div class="lista" id="lista" role="group" aria-label="Elegir modelo"></div>
+
+    <div class="pedir">
+      <h3>Pídele un modelo a Claude</h3>
+      <p>Escribe qué quieres y lo modelo en la siguiente versión del garaje.</p>
+      <div class="fila">
+        <button class="boton principal" id="btnNuevo">Pedir modelo nuevo</button>
+        <button class="boton" id="btnCambio">Cambiar este</button>
+      </div>
+      <ul class="ejemplos">
+        <li>“Un camión de bomberos low-poly”</li>
+        <li>“Conos, barreras y una rampa para la pista”</li>
+        <li>“Pinta el rally de verde y súbele el alerón”</li>
+      </ul>
+      <div class="aviso" id="aviso" hidden></div>
+    </div>
+
+    <div class="datos">Escala 1 unidad = 1 m · frente hacia −Z · ruedas <code>rueda_DI / DD / TI / TD</code></div>
+  </aside>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Catálogo: para agregar piezas, sumar una entrada y su .glb en glb/
+const MODELOS = [
+  { id: 'rally', nombre: 'Rally', texto: 'Hatchback · alerón · 4 faros extra', color: '#f04e23' },
+  { id: 'pickup', nombre: 'Pickup 4x4', texto: 'Caja trasera · defensa tubular · suspensión alta', color: '#5f6e34' },
+  { id: 'deportivo', nombre: 'Deportivo', texto: 'Bajo y ancho · alerón de carreras', color: '#1f5fd6' },
+];
+
+const $ = id => document.getElementById(id);
+const lista = $('lista');
+for (const m of MODELOS) {
+  const b = document.createElement('button');
+  b.className = 'pieza'; b.dataset.id = m.id; b.setAttribute('aria-pressed', 'false');
+  const p = document.createElement('span'); p.className = 'punto'; p.style.background = m.color;
+  const t = document.createElement('span');
+  const n = document.createElement('b'); n.textContent = m.nombre;
+  const s = document.createElement('small'); s.textContent = m.texto;
+  t.append(n, s); b.append(p, t);
+  b.addEventListener('click', () => mostrar(m.id));
+  lista.append(b);
+}
+
+const visor = $('visor'), canvas = $('lienzo');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a1a14, 0.6));
+const sol = new THREE.DirectionalLight(0xffffff, 2.2);
+sol.position.set(4, 8, -5); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
+Object.assign(sol.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+scene.add(sol);
+const contra = new THREE.DirectionalLight(0xf04e23, 1.2);
+contra.position.set(-5, 3, 6); scene.add(contra);
+const piso = new THREE.Mesh(new THREE.CircleGeometry(3.4, 48), new THREE.MeshStandardMaterial({ color: 0x18264f, roughness: 0.9 }));
+piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; scene.add(piso);
+const aro = new THREE.Mesh(new THREE.RingGeometry(3.4, 3.5, 64), new THREE.MeshBasicMaterial({ color: 0xf04e23 }));
+aro.rotation.x = -Math.PI / 2; aro.position.y = 0.002; scene.add(aro);
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+camera.position.set(6.5, 3.2, -7.5);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 0.7, 0);
+Object.assign(controls, { enableDamping: true, enablePan: false, minDistance: 4.5, maxDistance: 16, maxPolarAngle: Math.PI / 2 - 0.05, autoRotate: true, autoRotateSpeed: 1.2 });
+controls.addEventListener('start', () => setGiro(false));
+
+const loader = new GLTFLoader();
+const cache = {};
+let actual = null, actualId = null, ruedas = [], moverRuedas = false, t = 0;
+
+async function mostrar(id) {
+  const m = MODELOS.find(x => x.id === id) || MODELOS[0];
+  actualId = m.id;
+  lista.querySelectorAll('.pieza').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === m.id)));
+  $('titulo').textContent = m.nombre;
+  $('estado').hidden = false; $('estado').textContent = 'Cargando modelo…';
+  try {
+    cache[m.id] ??= loader.loadAsync(`modelos/${m.id}.json`).then(g => {
+      g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      return g.scene;
+    });
+    const obj = await cache[m.id];
+    if (actualId !== m.id) return;
+    if (actual) scene.remove(actual);
+    actual = obj; scene.add(obj);
+    ruedas = ['rueda_DI', 'rueda_DD', 'rueda_TI', 'rueda_TD'].map(n => obj.getObjectByName(n)).filter(Boolean);
+    const tam = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+    $('texto').textContent = `${m.texto} · ${tam.z.toFixed(2)} × ${tam.x.toFixed(2)} × ${tam.y.toFixed(2)} m`;
+    $('estado').hidden = true;
+  } catch (e) {
+    delete cache[m.id];
+    $('estado').textContent = 'No se pudo cargar el modelo. Toca la pieza otra vez.';
+  }
+}
+
+function setGiro(v) { controls.autoRotate = v; $('btnGiro').setAttribute('aria-pressed', String(v)); }
+$('btnGiro').addEventListener('click', () => setGiro(!controls.autoRotate));
+$('btnRuedas').addEventListener('click', e => {
+  moverRuedas = !moverRuedas;
+  e.currentTarget.setAttribute('aria-pressed', String(moverRuedas));
+  if (!moverRuedas) ruedas.forEach(r => r.rotation.set(0, 0, 0));
+});
+
+function ajustar() {
+  const w = visor.clientWidth, h = visor.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const vertical = w / h < 0.9;
+  camera.fov = vertical ? 48 : 35;
+  camera.updateProjectionMatrix();
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir, vertical ? 13 : 10.5);
+}
+const ro = new ResizeObserver(ajustar); ro.observe(visor);
+
+const reloj = new THREE.Clock();
+(function bucle() {
+  const dt = Math.min(reloj.getDelta(), 0.05);
+  if (moverRuedas) {
+    t += dt;
+    for (const r of ruedas) {
+      r.rotation.order = 'YXZ';
+      r.rotation.x -= dt * 8;
+      if (r.name === 'rueda_DI' || r.name === 'rueda_DD') r.rotation.y = Math.sin(t * 1.5) * 0.45;
+    }
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(bucle);
+})();
+mostrar('rally');
+
+// Pedidos a Claude: abren el comentario de claude.ai sobre la pieza o el garaje
+const aviso = $('aviso');
+function decir(txt) { aviso.textContent = txt; aviso.hidden = false; }
+const fallback = 'Usa el botón de comentarios de claude.ai (arriba) y escribe qué modelo quieres.';
+let comments = null;
+(window.claude?.use ? window.claude.use('comments') : Promise.resolve(null)).then(c => { comments = c; if (!c) decir(fallback); }).catch(() => decir(fallback));
+async function pedir(el) {
+  if (!comments) { decir(fallback); return; }
+  try {
+    const r = await comments.openComposer({ element: el });
+    if (!r.opened) decir('Cierra el comentario abierto e inténtalo otra vez.');
+    else aviso.hidden = true;
+  } catch (e) { decir(fallback); }
+}
+$('btnNuevo').addEventListener('click', () => pedir(document.querySelector('.pedir')));
+$('btnCambio').addEventListener('click', () => pedir($('ficha')));
+</script>
