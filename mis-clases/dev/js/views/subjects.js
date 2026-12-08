@@ -78,13 +78,25 @@ function subjectForm({ subject = null, onSaved, inDialog = false }) {
       },
     })));
 
-  const readValues = () => ({ name: name.value.trim(), lang: lang.value, color });
+  const vocab = h('textarea', {
+    rows: 2, maxLength: 250, autocapitalize: 'sentences',
+    placeholder: 'Ej. Porfiriato, Madero, Plan de Ayala, Zapata',
+    'aria-label': 'Palabras difíciles de la materia',
+  });
+  vocab.value = subject && subject.vocab ? subject.vocab : '';
+
+  const readValues = () => ({ name: name.value.trim(), lang: lang.value, color, vocab: vocab.value.trim().slice(0, 250) });
+  const vocabField = h('label', { class: 'field' },
+    h('span', {}, 'Palabras difíciles (opcional)'),
+    vocab,
+    h('small', { class: 'muted' }, 'Nombres, términos o siglas que dice el profe. Ayudan a que la transcripción los escriba bien.'));
 
   if (inDialog) {
     const wrap = h('div', { class: 'stack' },
       h('label', { class: 'field' }, h('span', {}, 'Nombre'), name),
       h('label', { class: 'field' }, h('span', {}, 'Idioma de la clase'), lang),
-      h('div', { class: 'field' }, h('span', {}, 'Color'), swatches));
+      h('div', { class: 'field' }, h('span', {}, 'Color'), swatches),
+      vocabField);
     wrap.readValues = readValues;
     return wrap;
   }
@@ -101,5 +113,6 @@ function subjectForm({ subject = null, onSaved, inDialog = false }) {
   h('label', { class: 'field' }, h('span', {}, 'Nombre'), name),
   h('label', { class: 'field' }, h('span', {}, 'Idioma de la clase'), lang),
   h('div', { class: 'field' }, h('span', {}, 'Color'), swatches),
+  vocabField,
   h('button', { class: 'btn btn-primary', type: 'submit' }, icon('plus', 18), 'Agregar materia'));
 }

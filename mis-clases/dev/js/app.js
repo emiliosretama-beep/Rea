@@ -11,6 +11,7 @@ import * as settings from './views/settings.js';
 import * as classDetail from './views/classDetail.js';
 import * as importView from './views/import.js';
 import { recoverImports } from './importer.js';
+import { resumeQueue, transcriber } from './transcriber.js';
 
 const ROUTES = [
   { re: /^\/$/, view: home, tab: 'clases' },
@@ -84,7 +85,7 @@ function updatePill() {
 session.addEventListener('change', updatePill);
 
 // Solo para las pruebas automáticas (?prueba en la URL).
-if (new URLSearchParams(location.search).has('prueba')) window.__mc = { session };
+if (new URLSearchParams(location.search).has('prueba')) window.__mc = { session, transcriber };
 
 // Construye la barra de pestañas (los íconos se dibujan aquí).
 function buildTabbar() {
@@ -144,6 +145,8 @@ async function boot() {
   } catch (err) {
     console.error('Recuperación', err);
   }
+  // La cola de transcripción sigue donde se quedó (sin bloquear el arranque).
+  resumeQueue().catch((err) => console.error('Cola de transcripción', err));
   window.addEventListener('hashchange', navigate);
   await navigate();
   registerSW();
