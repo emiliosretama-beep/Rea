@@ -87,6 +87,8 @@ async function setup({ query = '?prueba', key = 'gsk_prueba', vocab = VOCAB, pla
   const p = await ctx.newPage();
   await p.goto(srv.base + query);
   await ready(p);
+  // Estas pruebas son de la transcripción: los apuntes (fase 4) se prueban aparte.
+  await p.evaluate(async () => (await import('./js/db.js')).setSetting('autoNotes', false));
   const base = p.url().split('#')[0];
   await p.goto(base + '#/materias');
   await p.getByLabel('Nombre de la materia').fill('Historia');
@@ -490,7 +492,8 @@ test('actualización: una base de la versión 0.2 se migra sin perder nada', { s
       resolve(out);
     };
   }));
-  assert.equal(info.version, 2);
+  assert.ok(info.version >= 2, `versión ${info.version}`);
+  for (const st of ['transcripts', 'notes', 'items', 'study']) assert.ok(info.stores.includes(st), `falta la store ${st}`);
   assert.ok(info.stores.includes('transcripts'));
   assert.ok(info.segIdx.includes('transcriptStatus'));
   const audio = await idbAll(p, 'audio');

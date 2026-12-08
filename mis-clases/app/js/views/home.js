@@ -2,11 +2,13 @@ import * as db from '../db.js';
 import { h, icon, fmtDuration, fmtDate, fmtShortDate, fmtTime } from '../ui.js';
 import { session, isActive } from '../session.js';
 import { transcriber, summarize } from '../transcriber.js';
+import { notesQueue } from '../notes.js';
 
 export const LANG_LABEL = { es: 'Español', fr: 'Français' };
 
 export async function render() {
-  const [subjects, classes, allSegs] = await Promise.all([db.getAll('subjects'), db.getAll('classes'), db.getAll('segments')]);
+  const [subjects, classes, allSegs, allNotes] = await Promise.all([db.getAll('subjects'), db.getAll('classes'), db.getAll('segments'), db.getAll('notes')]);
+  const notesByClass = new Map(allNotes.map((n) => [n.classId, n]));
   const segsByClass = new Map();
   for (const s of allSegs) {
     if (!segsByClass.has(s.classId)) segsByClass.set(s.classId, []);
@@ -37,7 +39,7 @@ export async function render() {
   const list = classes.length
     ? h('ul', { class: 'list' }, classes.map((c) => {
       const span = h('span', { class: 'tr-mini' });
-      paintTr(span, segsByClass.get(c.id) || []);
+      paintTr(span, segsByClass.get(c.id) || [], notesByClass.get(c.id));
       trSpans.set(c.id, span);
       return classRow(c, bySubject.get(c.subjectId), span);
     }))
@@ -48,16 +50,17 @@ export async function render() {
   // Al avanzar la cola, se actualiza solo el estado de esa fila.
   const onSegment = async (e) => {
     const span = e.detail && trSpans.get(e.detail.classId);
-    if (span) paintTr(span, await db.getSegmentsOfClass(e.detail.classId));
+    if (span) paintTr(span, await db.getSegmentsOfClass(e.detail.classId), await db.get('notes', e.detail.classId));
   };
   // Si la cola se pausa o sigue (clave, internet, límite), cambia el texto.
   const onChange = async () => {
     for (const [classId, span] of trSpans) {
-      if (span.dataset.kind === 'busy') paintTr(span, await db.getSegmentsOfClass(classId));
+      if (span.dataset.kind === 'busy') paintTr(span, await db.getSegmentsOfClass(classId), await db.get('notes', classId));
     }
   };
   transcriber.addEventListener('segment', onSegment);
   transcriber.addEventListener('change', onChange);
+  notesQueue.addEventListener('class', onSegment);
 
   return {
     el: h('div', { class: 'page' },
@@ -70,6 +73,7 @@ export async function render() {
     cleanup: () => {
       transcriber.removeEventListener('segment', onSegment);
       transcriber.removeEventListener('change', onChange);
+      notesQueue.removeEventListener('class', onSegment);
     },
   };
 }
@@ -77,11 +81,14 @@ export async function render() {
 const BLOCKED_SHORT = { key: 'Falta la clave de Groq', auth: 'Revisa tu clave de Groq', offline: 'Esperando internet', rate: 'En pausa por el límite' };
 
 /** "Texto listo", "Transcribiendo 3/9" o "Error al transcribir" (vacío si no aplica). */
-function paintTr(span, segs) {
+function paintTr(span, segs, notes) {
   const sum = summarize(segs.filter((s) => s.status !== 'open'));
   let text = '';
   let kind = '';
-  if (sum.total && sum.done === sum.total) { text = 'Texto listo'; kind = 'ok'; }
+  if (notes && notes.status === 'done') { text = 'Apuntes listos'; kind = 'ok'; }
+  else if (notes && (notes.status === 'queued' || notes.status === 'working')) { text = 'Haciendo apuntes…'; kind = 'busy'; }
+  else if (notes && notes.status === 'error') { text = 'Error en los apuntes'; kind = 'warn'; }
+  else if (sum.total && sum.done === sum.total) { text = 'Texto listo'; kind = 'ok'; }
   else if (sum.queued + sum.working > 0) {
     const blocked = transcriber.state.blocked;
     text = blocked ? `${BLOCKED_SHORT[blocked] || 'En pausa'} · ${sum.done}/${sum.total}` : `Transcribiendo ${sum.done}/${sum.total}`;

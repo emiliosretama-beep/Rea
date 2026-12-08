@@ -5,6 +5,7 @@ import * as db from './db.js';
 import { ClassRecorder } from './recorder.js';
 import { fmtShortDate } from './ui.js';
 import { enqueueSegment, enqueueClass } from './transcriber.js';
+import { maybeAutoNotes } from './notes.js';
 
 export const session = new EventTarget();
 session.recorder = null;
@@ -128,6 +129,8 @@ export async function finishClass() {
       if ((await db.getSetting('autoTranscribe', 'end')) !== 'manual') {
         enqueueClass(classId).catch((err) => console.error(err));
       }
+      // Si ya se transcribió todo mientras grababas, los apuntes empiezan ya.
+      maybeAutoNotes(classId).catch((err) => console.error(err));
     }
   }
   session.recorder = null;

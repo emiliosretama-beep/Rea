@@ -6,7 +6,7 @@
 // El canal dev usa otra base de datos para no mezclar pruebas con clases reales
 // (todas las páginas de emiliosretama-beep.github.io comparten origen).
 export const DB_NAME = location.pathname.includes('/dev/') ? 'mis-clases-dev' : 'mis-clases';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbPromise = null;
 
@@ -23,6 +23,14 @@ export function openDB() {
         const tr = db.createObjectStore('transcripts', { keyPath: 'segmentId' });
         tr.createIndex('classId', 'classId');
         req.transaction.objectStore('segments').createIndex('transcriptStatus', 'transcriptStatus');
+      }
+      if (old < 3) {
+        // Apuntes de cada clase (uno por clase), pendientes y progreso de estudio.
+        db.createObjectStore('notes', { keyPath: 'classId' }).createIndex('status', 'status');
+        const items = db.createObjectStore('items', { keyPath: 'id' });
+        items.createIndex('classId', 'classId');
+        items.createIndex('status', 'status');
+        db.createObjectStore('study', { keyPath: 'id' }).createIndex('classId', 'classId');
       }
     };
     req.onsuccess = () => {
@@ -211,7 +219,7 @@ export async function getSegmentAudio(segmentId) {
   return row ? row.data : null;
 }
 
-/** Borra una clase con todos sus segmentos, audio y trozos. */
+/** Borra una clase con todos sus segmentos, audio, trozos, texto, apuntes, pendientes y tarjetas. */
 export async function deleteClass(classId) {
   const segs = await getAll('segments', 'classId', classId);
   const chunkKeys = [];
@@ -219,13 +227,17 @@ export async function deleteClass(classId) {
     const db = await openDB();
     chunkKeys.push(...(await reqToPromise(db.transaction('chunks').objectStore('chunks').index('segmentId').getAllKeys(s.id))));
   }
-  await withTx(['classes', 'segments', 'audio', 'chunks', 'transcripts'], 'readwrite', (tx) => {
+  const [items, cards] = await Promise.all([getAll('items', 'classId', classId), getAll('study', 'classId', classId)]);
+  await withTx(['classes', 'segments', 'audio', 'chunks', 'transcripts', 'notes', 'items', 'study'], 'readwrite', (tx) => {
     for (const s of segs) {
       tx.objectStore('segments').delete(s.id);
       tx.objectStore('audio').delete(s.id);
       tx.objectStore('transcripts').delete(s.id);
     }
     for (const k of chunkKeys) tx.objectStore('chunks').delete(k);
+    tx.objectStore('notes').delete(classId);
+    for (const it of items) tx.objectStore('items').delete(it.id);
+    for (const c of cards) tx.objectStore('study').delete(c.id);
     tx.objectStore('classes').delete(classId);
   });
 }

@@ -44,7 +44,7 @@ export async function toGroqError(res) {
     return new GroqError('El archivo supera el límite de Groq (25 MB en el plan gratis).', { status: 413, kind: 'too-large' });
   }
   if (res.status === 400 || res.status === 415 || res.status === 422) {
-    return new GroqError('Groq no aceptó este audio' + (detail ? ': ' + detail : '.'), { status: res.status, kind: 'bad-request' });
+    return new GroqError('Groq no aceptó la petición' + (detail ? ': ' + detail : '.'), { status: res.status, kind: 'bad-request' });
   }
   if (res.status >= 500) {
     return new GroqError('Groq tiene un problema temporal (' + res.status + '). Reintenta en un rato.', { status: res.status, kind: 'server' });

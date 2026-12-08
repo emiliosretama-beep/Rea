@@ -2,6 +2,7 @@ import * as db from '../db.js';
 import { h, icon, fmtDuration, fmtBytes, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
 import { session } from '../session.js';
 import { capitalize } from './home.js';
+import { notesSection } from './notesView.js';
 import {
   transcriber, enqueueClass, summarize, getClassTranscripts, groupParagraphs, markedParagraphs,
 } from '../transcriber.js';
@@ -211,6 +212,9 @@ export async function render({ id }) {
   audioBox.open = true; // se cierra solo si hay texto que leer
   await paintTranscript();
 
+  // ---------- Apuntes (fase 4) ----------
+  const notes = await notesSection({ cls, subject, playFrom, live });
+
   // ---------- Guardar en Archivos ----------
   const saveCard = files.length && !live ? h('section', { class: 'card save-card' },
     h('h2', { class: 'card-title' }, 'Copia de seguridad'),
@@ -235,14 +239,12 @@ export async function render({ id }) {
       : null,
     cls.source === 'import' && cls.fileName ? h('p', { class: 'muted small' }, `Importada de "${cls.fileName}"`) : null,
     marksSection,
+    notes.el,
     trSection,
     audioBox,
     saveCard,
-    h('section', { class: 'card card-soon' },
-      h('h2', { class: 'card-title' }, 'Apuntes'),
-      h('p', { class: 'muted' }, 'Resumen, temas, entregas y exámenes: llegan en la fase 4.')),
     live ? null : h('button', { class: 'btn btn-danger-ghost', id: 'btn-delete-class', onclick: async () => {
-      if (!(await confirmDialog('¿Borrar esta clase?', 'Se borrará el audio y el texto de todas sus partes. No se puede deshacer.', 'Borrar', 'danger'))) return;
+      if (!(await confirmDialog('¿Borrar esta clase?', 'Se borrará el audio, el texto, los apuntes y los pendientes de esta clase. No se puede deshacer.', 'Borrar', 'danger'))) return;
       await db.deleteClass(id);
       toast('Clase borrada.');
       location.hash = '#/';
@@ -253,6 +255,7 @@ export async function render({ id }) {
     el,
     cleanup: () => {
       trToken++;
+      notes.cleanup();
       transcriber.removeEventListener('segment', onSegment);
       transcriber.removeEventListener('change', onChange);
       for (const p of players.values()) if (p.audio) p.audio.pause();

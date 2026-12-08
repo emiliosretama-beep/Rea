@@ -17,6 +17,10 @@ app/                    lo que se publica
   js/importer.js        importar audios (Notas de Voz, mp3, wav…) como clase
   js/groq.js            cliente de Groq; la clave vive solo en IndexedDB del dispositivo
   js/transcriber.js     cola de transcripción (Whisper): persistente, con reintentos
+  js/notes.js           apuntes con IA (GPT-OSS en Groq): partes a ritmo del límite
+                        por minuto, se reanudan, citas comprobadas en la transcripción
+  js/dates.js           "el viernes" → fecha, desde el día de la clase (la IA no calcula fechas)
+  js/items.js           pendientes: propuestos → confirmados → hechos (o descartados)
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -36,6 +40,11 @@ npm test        # desde mis-clases/, requiere Playwright con Chromium y ffmpeg
 La base de datos solo crece por versiones (`DB_VERSION` en `db.js`): cada
 versión nueva agrega stores o índices y nunca borra datos. La prueba
 "actualización" de `fase3.test.mjs` crea una base vieja y comprueba que nada se pierde.
+
+Regla de los apuntes: la IA solo copia lo que dijo el profe ("cuando",
+"cita"); las fechas las calcula `dates.js` y se muestran con la frase original
+para que las confirmes. Si la IA escribe una fecha o una cita que no está en la
+transcripción, se marca y no se usa. `tests/fechas.test.mjs` corre solo en Node.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
