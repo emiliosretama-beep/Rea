@@ -130,6 +130,20 @@ export async function finishClass() {
   return cls;
 }
 
+/**
+ * Marca "Importante" en el minuto actual de la grabación. Se guarda al
+ * instante en la clase (escritura atómica, no compite con otras).
+ */
+export async function addMark() {
+  const rec = session.recorder;
+  if (!rec || !['recording', 'paused'].includes(rec.state) || !session.classId) return null;
+  const mark = { id: db.uid(), atMs: Math.round(rec.elapsedMs), createdAt: Date.now() };
+  const cls = await db.update('classes', session.classId, (c) => ({ ...c, marks: [...(c.marks || []), mark] }));
+  if (!cls) return null;
+  session.dispatchEvent(new CustomEvent('mark', { detail: { mark, count: cls.marks.length } }));
+  return { mark, count: cls.marks.length };
+}
+
 export function isActive() {
   const r = session.recorder;
   return !!r && (['recording', 'paused', 'stopping'].includes(r.state) || !!session.interruption);

@@ -52,7 +52,7 @@ function classRow(c, subject) {
       h('span', { class: 'row-main' },
         h('span', { class: 'row-title' }, c.title),
         h('span', { class: 'row-sub' },
-          `${subject ? subject.name : 'Sin materia'} · ${fmtShortDate(c.startedAt)}, ${fmtTime(c.startedAt)}`),
+          `${subject ? subject.name : 'Sin materia'} · ${fmtShortDate(c.startedAt)}, ${fmtTime(c.startedAt)}${c.marks && c.marks.length ? ` · ★ ${c.marks.length}` : ''}`),
       ),
       h('span', { class: 'row-end' },
         h('span', { class: 'mono' }, fmtDuration(c.durationMs)),
