@@ -378,6 +378,16 @@ test('se cierra la app a media cola: al volver sigue sola, sin repetir lo ya hec
   await ctx.close();
 });
 
+test('si Groq responde sin "segments", el texto igual se muestra', { skip: SKIP }, async () => {
+  const { ctx, p, base } = await setup({ plan: () => ({ body: { text: ' Hoy vimos el Porfiriato completo.', duration: 200 } }) });
+  await importAudio(p, base, 'nota-corta.m4a');
+  await p.getByText('Texto completo · 1 parte').waitFor({ timeout: 20_000 });
+  await p.locator('.para', { hasText: 'Hoy vimos el Porfiriato completo.' }).waitFor();
+  assert.deepEqual(await p.locator('.para-time').allTextContents(), ['00:00']);
+  assert.deepEqual(realErrors(ctx), []);
+  await ctx.close();
+});
+
 test('borrar una clase mientras se transcribe no deja restos', { skip: SKIP }, async () => {
   let release;
   const gate = new Promise((r) => { release = r; });

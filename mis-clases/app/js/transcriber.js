@@ -247,8 +247,13 @@ async function saveTranscript(seg, result, model) {
   const raw = result.segments || [];
   const { kept, removed } = cleanSegments(raw);
   const abs = (s) => ({ start: round2(offsetS + s.start), end: round2(offsetS + s.end), text: s.text });
-  const segments = kept.map(abs);
-  const text = raw.length ? segments.map((s) => s.text).join(' ') : (result.text || '').trim();
+  let segments = kept.map(abs);
+  let text = segments.map((s) => s.text).join(' ');
+  if (!raw.length && (result.text || '').trim()) {
+    // Respuesta sin "segments": un solo bloque con el texto, al inicio de la parte.
+    text = result.text.trim();
+    segments = [{ start: round2(offsetS), end: round2(offsetS + (result.duration || (seg.durationMs || 0) / 1000)), text }];
+  }
   let updated = null;
   await db.withTx(['segments', 'transcripts'], 'readwrite', (tx) => {
     const segStore = tx.objectStore('segments');
