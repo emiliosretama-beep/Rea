@@ -61,12 +61,14 @@ export async function render(params) {
     return h('div', { class: 'stack' },
       h('h1', { class: 'page-title' }, 'Grabar clase'),
       form,
+      h('a', { class: 'btn btn-ghost', id: 'link-import', href: `#/importar${materia ? `?materia=${encodeURIComponent(materia)}` : ''}` }, icon('plus', 18), 'Importar audio de Notas de Voz'),
       h('aside', { class: 'card card-note' },
         h('h2', {}, icon('alert', 18), 'Mientras grabas'),
         h('ul', {},
           h('li', {}, 'Deja Mis Clases abierta. Si bloqueas el iPhone o cambias de app, iOS apaga el micrófono.'),
           h('li', {}, 'Si pasa, lo grabado hasta ese momento ya está guardado: cada 3 segundos se escribe en tu dispositivo.'),
-          h('li', {}, 'La pantalla se mantiene encendida sola; si no se puede, verás un aviso.')),
+          h('li', {}, 'La pantalla se mantiene encendida sola; si no se puede, verás un aviso.'),
+          h('li', {}, '¿Clase de más de una hora o muy importante? Lo más seguro es grabarla con Notas de Voz, que sigue grabando con el teléfono bloqueado, e importarla aquí.')),
       ),
     );
   }

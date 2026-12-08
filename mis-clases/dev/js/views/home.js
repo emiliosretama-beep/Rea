@@ -20,7 +20,8 @@ export async function render() {
           h('div', { class: 'chip-row' },
             subjects.map((s) => h('a', { class: 'chip', href: `#/grabar?materia=${encodeURIComponent(s.id)}`, style: { '--dot': s.color }, 'aria-label': `Grabar ${s.name}` },
               h('span', { class: 'dot', 'aria-hidden': 'true' }), s.name, icon('mic', 18))),
-          ))
+          ),
+          h('a', { class: 'board-link', href: '#/importar' }, 'o importa un audio de Notas de Voz'))
         : h('div', {},
           h('p', { class: 'board-hint' }, 'Primero crea tus materias (por ejemplo, Historia en español o Francés).'),
           h('a', { class: 'btn btn-chalk btn-lg', href: '#/materias' }, icon('plus'), 'Crear mi primera materia')),

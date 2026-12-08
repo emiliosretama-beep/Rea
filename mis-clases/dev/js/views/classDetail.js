@@ -96,8 +96,11 @@ export async function render({ id }) {
         h('span', {}, `${segs.length} ${segs.length === 1 ? 'parte' : 'partes'}`))),
     live ? h('a', { class: 'btn btn-rec', href: '#/grabar' }, h('span', { class: 'rec-dot live', 'aria-hidden': 'true' }), 'Esta clase se está grabando') : null,
     cls.status === 'interrupted' && !live
-      ? h('div', { class: 'card card-alert' }, h('p', {}, 'Esta grabación se interrumpió. Las partes guardadas están abajo y se pueden transcribir igual.'))
+      ? h('div', { class: 'card card-alert' }, h('p', {}, cls.importIncomplete
+        ? 'La importación quedó a medias. Las partes guardadas están abajo; para tener la clase completa, vuelve a importar el archivo.'
+        : 'Esta grabación se interrumpió. Las partes guardadas están abajo y se pueden transcribir igual.'))
       : null,
+    cls.source === 'import' && cls.fileName ? h('p', { class: 'muted small' }, `Importada de "${cls.fileName}"`) : null,
     marksSection,
     h('section', { class: 'section' },
       h('h2', { class: 'section-title' }, 'Audio'),
