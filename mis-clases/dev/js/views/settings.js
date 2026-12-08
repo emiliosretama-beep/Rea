@@ -2,6 +2,7 @@ import * as db from '../db.js';
 import { h, icon, toast, fmtBytes, confirmDialog } from '../ui.js';
 import { testKey } from '../groq.js';
 import { WHISPER_MODELS, DEFAULT_WHISPER, kick } from '../transcriber.js';
+import { NOTES_MODELS, DEFAULT_NOTES_MODEL, kick as kickNotes } from '../notes.js';
 import { VERSION } from '../version.js';
 
 export async function render() {
@@ -48,6 +49,7 @@ export async function render() {
       setStatus(`Clave válida. ${models.length} modelos disponibles${hasWhisper ? ', Whisper incluido' : ''}.`, 'ok');
       await db.setSetting('groqModels', models);
       kick({ force: true }); // si había partes esperando la clave, empiezan ya
+      kickNotes({ force: true });
     } catch (err) {
       setStatus(err.message, err.kind === 'network' ? 'warn' : 'error');
     }
@@ -87,6 +89,24 @@ export async function render() {
     h('p', { class: 'muted small' }, 'Plan gratis de Groq: hasta 2 h de audio por hora y 8 h por día. Si llegas al límite no se pierde nada: la cola espera y sigue sola.'),
   );
 
+  // ---------- Apuntes ----------
+  const autoNotes = await db.getSetting('autoNotes', true);
+  const notesLang = await db.getSetting('notesLang', 'clase');
+  const notesModel = await db.getSetting('notesModel', DEFAULT_NOTES_MODEL);
+  const notesCard = h('section', { class: 'card stack' },
+    h('h2', { class: 'card-title' }, 'Apuntes'),
+    h('label', { class: 'switch' },
+      h('input', { type: 'checkbox', id: 'auto-notes', checked: autoNotes, onchange: (e) => db.setSetting('autoNotes', e.target.checked) }),
+      h('span', {}, 'Hacer apuntes solos al terminar de transcribir')),
+    h('label', { class: 'field' }, h('span', {}, 'Idioma de los apuntes'),
+      h('select', { id: 'notes-lang', onchange: (e) => db.setSetting('notesLang', e.target.value) },
+        [['clase', 'El de la clase'], ['es', 'Siempre en español']].map(([v, label]) => h('option', { value: v, selected: v === notesLang }, label)))),
+    h('label', { class: 'field' }, h('span', {}, 'Modelo'),
+      h('select', { id: 'notes-model', onchange: (e) => db.setSetting('notesModel', e.target.value) },
+        Object.entries(NOTES_MODELS).map(([v, label]) => h('option', { value: v, selected: v === notesModel }, label)))),
+    h('p', { class: 'muted small' }, 'Plan gratis de Groq: 8 000 tokens por minuto y 200 000 por día (unas 4 clases de 90 min diarias). Una clase larga tarda unos minutos porque se manda por partes, a ritmo.'),
+  );
+
   // ---------- Almacenamiento ----------
   const storageInfo = h('p', { id: 'storage-info' }, 'Calculando…');
   const persistBtn = h('button', { class: 'btn btn-ghost', id: 'btn-persist', onclick: async () => {
@@ -113,7 +133,7 @@ export async function render() {
 
   root.append(
     h('h1', { class: 'page-title' }, 'Ajustes'),
-    keyCard, trCard, recCard, storageCard,
+    keyCard, trCard, notesCard, recCard, storageCard,
     h('p', { class: 'muted small center' }, `Mis Clases ${VERSION} · base de datos "${db.DB_NAME}"`),
   );
   return root;

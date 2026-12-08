@@ -53,6 +53,11 @@ const ICONS = {
   copy: 'M8.5 8.5h10v11h-10z M5.5 15.5v-11h10',
   refresh: 'M19 12a7 7 0 1 1-2.05-4.95 M19 4.5v4h-4',
   text: 'M5 6.5h14 M5 11h14 M5 15.5h9',
+  calendar: 'M4.5 6.5h15v13h-15z M4.5 10.5h15 M8.5 4v4 M15.5 4v4',
+  cards: 'M7 5.5h12v10H7z M4.5 8.5v10h12',
+  search: 'M10.5 4.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z M15 15l4.5 4.5',
+  list: 'M9 6.5h10.5 M9 12h10.5 M9 17.5h10.5 M4.5 6.5h.5 M4.5 12h.5 M4.5 17.5h.5',
+  download: 'M12 4v11 M7.5 10.5 12 15l4.5-4.5 M5 19.5h14',
 };
 
 export function icon(name, size = 22) {

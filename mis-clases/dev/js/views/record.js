@@ -118,9 +118,10 @@ export async function render(params) {
     if (interrupted) {
       controls = h('div', { class: 'board-actions' },
         h('button', { class: 'btn btn-chalk btn-lg', id: 'btn-continue', onclick: async (e) => {
-          e.currentTarget.disabled = true;
+          const btn = e.currentTarget; // después de un await ya es null
+          btn.disabled = true;
           try { await continueClass(); } catch (err) {
-            e.currentTarget.disabled = false;
+            btn.disabled = false;
             dialog({ title: 'No se pudo seguir', body: err.message });
           }
         } }, icon('mic'), 'Seguir grabando'),
