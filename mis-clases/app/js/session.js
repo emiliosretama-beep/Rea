@@ -4,6 +4,7 @@
 import * as db from './db.js';
 import { ClassRecorder } from './recorder.js';
 import { fmtShortDate } from './ui.js';
+import { enqueueSegment, enqueueClass } from './transcriber.js';
 
 export const session = new EventTarget();
 session.recorder = null;
@@ -23,7 +24,11 @@ async function segmentMsSetting() {
 }
 
 function wire(rec, classId) {
-  rec.addEventListener('segment', async () => {
+  rec.addEventListener('segment', async (e) => {
+    // "Mientras grabo": cada parte se manda a transcribir en cuanto se guarda.
+    if ((await db.getSetting('autoTranscribe', 'end')) === 'live' && e.detail && e.detail.id) {
+      enqueueSegment(e.detail.id).catch((err) => console.error(err));
+    }
     const segs = await db.getSegmentsOfClass(classId);
     await db.update('classes', classId, (cls) => ({
       ...cls,
@@ -120,6 +125,9 @@ export async function finishClass() {
         endedAt: Date.now(),
         status: 'done',
       }));
+      if ((await db.getSetting('autoTranscribe', 'end')) !== 'manual') {
+        enqueueClass(classId).catch((err) => console.error(err));
+      }
     }
   }
   session.recorder = null;

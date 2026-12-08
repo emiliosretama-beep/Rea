@@ -1,2 +1,2 @@
 // Cambia este número (y el de sw.js) en cada publicación.
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';

@@ -4,6 +4,7 @@
 
 import * as db from './db.js';
 import { parseIso, planParts, buildPart, Mp4Error } from './mp4.js';
+import { enqueueClass } from './transcriber.js';
 
 // Formatos que acepta Groq (docs oficiales, 8-dic-2026).
 const GROQ_EXT = ['flac', 'mp3', 'mp4', 'mpeg', 'mpga', 'm4a', 'ogg', 'wav', 'webm'];
@@ -136,7 +137,11 @@ export async function importFile(file, info, { subjectId, title, startedAt }, on
       throw err;
     }
 
-    return db.update('classes', cls.id, (c) => ({ ...c, status: 'done', durationMs: Math.round(durationSum), segmentCount: total }));
+    const done = await db.update('classes', cls.id, (c) => ({ ...c, status: 'done', durationMs: Math.round(durationSum), segmentCount: total }));
+    if ((await db.getSetting('autoTranscribe', 'end')) !== 'manual') {
+      enqueueClass(cls.id).catch((e) => console.error(e));
+    }
+    return done;
   };
   // El candado indica "importación en curso" para que la recuperación no la toque.
   return navigator.locks ? navigator.locks.request(IMPORT_LOCK, run) : run();

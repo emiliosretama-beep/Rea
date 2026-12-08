@@ -12,6 +12,7 @@ export function hasFfmpeg() {
 
 const RECIPES = {
   'nota-corta.m4a': ['-f', 'lavfi', '-i', 'sine=f=220:d=200', '-ac', '1', '-c:a', 'aac', '-b:a', '64k', '-metadata', 'creation_time=2026-12-04T15:15:00Z'],
+  'clase-25min.m4a': ['-f', 'lavfi', '-i', 'sine=f=250:d=1500', '-ac', '1', '-c:a', 'aac', '-b:a', '64k'],
   'clase-90min.m4a': ['-f', 'lavfi', '-i', 'sine=f=200:d=5400', '-ac', '1', '-c:a', 'aac', '-b:a', '64k'],
   'sin-perdida.m4a': ['-f', 'lavfi', '-i', 'anoisesrc=d=200:c=pink:a=0.3', '-ac', '1', '-ar', '44100', '-c:a', 'alac'],
   'video.mp4': ['-f', 'lavfi', '-i', 'testsrc=d=30:s=320x240:r=15', '-f', 'lavfi', '-i', 'sine=f=440:d=30', '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', '-shortest'],

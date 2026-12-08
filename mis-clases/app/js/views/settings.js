@@ -1,6 +1,7 @@
 import * as db from '../db.js';
 import { h, icon, toast, fmtBytes, confirmDialog } from '../ui.js';
 import { testKey } from '../groq.js';
+import { WHISPER_MODELS, DEFAULT_WHISPER, kick } from '../transcriber.js';
 import { VERSION } from '../version.js';
 
 export async function render() {
@@ -46,6 +47,7 @@ export async function render() {
       const hasWhisper = models.some((m) => m.startsWith('whisper'));
       setStatus(`Clave válida. ${models.length} modelos disponibles${hasWhisper ? ', Whisper incluido' : ''}.`, 'ok');
       await db.setSetting('groqModels', models);
+      kick({ force: true }); // si había partes esperando la clave, empiezan ya
     } catch (err) {
       setStatus(err.message, err.kind === 'network' ? 'warn' : 'error');
     }
@@ -63,6 +65,26 @@ export async function render() {
     h('label', { class: 'switch' },
       h('input', { type: 'checkbox', id: 'ask-permission', checked: askPerm, onchange: (e) => db.setSetting('askPermission', e.target.checked) }),
       h('span', {}, 'Recordarme pedir permiso al profe antes de grabar')),
+  );
+
+  // ---------- Transcripción ----------
+  const model = await db.getSetting('whisperModel', DEFAULT_WHISPER);
+  const auto = await db.getSetting('autoTranscribe', 'end');
+  const AUTO = {
+    end: 'Al terminar la clase',
+    live: 'Mientras grabo (cada parte)',
+    manual: 'Solo cuando yo lo pida',
+  };
+  const trCard = h('section', { class: 'card stack' },
+    h('h2', { class: 'card-title' }, 'Transcripción'),
+    h('label', { class: 'field' }, h('span', {}, 'Cuándo transcribir'),
+      h('select', { id: 'auto-transcribe', onchange: (e) => db.setSetting('autoTranscribe', e.target.value) },
+        Object.entries(AUTO).map(([v, label]) => h('option', { value: v, selected: v === auto }, label)))),
+    h('p', { class: 'muted small' }, '"Mientras grabo" adelanta trabajo, pero usa datos móviles durante la clase (≈ 0.4 MB por minuto).'),
+    h('label', { class: 'field' }, h('span', {}, 'Modelo de Whisper'),
+      h('select', { id: 'whisper-model', onchange: (e) => db.setSetting('whisperModel', e.target.value) },
+        Object.entries(WHISPER_MODELS).map(([v, label]) => h('option', { value: v, selected: v === model }, label)))),
+    h('p', { class: 'muted small' }, 'Plan gratis de Groq: hasta 2 h de audio por hora y 8 h por día. Si llegas al límite no se pierde nada: la cola espera y sigue sola.'),
   );
 
   // ---------- Almacenamiento ----------
@@ -91,7 +113,7 @@ export async function render() {
 
   root.append(
     h('h1', { class: 'page-title' }, 'Ajustes'),
-    keyCard, recCard, storageCard,
+    keyCard, trCard, recCard, storageCard,
     h('p', { class: 'muted small center' }, `Mis Clases ${VERSION} · base de datos "${db.DB_NAME}"`),
   );
   return root;

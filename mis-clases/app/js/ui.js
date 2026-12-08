@@ -50,6 +50,9 @@ const ICONS = {
   moon: 'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z',
   share: 'M12 14.5V3.5 M8 7.5l4-4 4 4 M6.5 11H5v9.5h14V11h-1.5',
   close: 'M6.5 6.5l11 11 M17.5 6.5l-11 11',
+  copy: 'M8.5 8.5h10v11h-10z M5.5 15.5v-11h10',
+  refresh: 'M19 12a7 7 0 1 1-2.05-4.95 M19 4.5v4h-4',
+  text: 'M5 6.5h14 M5 11h14 M5 15.5h9',
 };
 
 export function icon(name, size = 22) {

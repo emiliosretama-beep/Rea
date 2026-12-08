@@ -6,7 +6,7 @@
 // El canal dev usa otra base de datos para no mezclar pruebas con clases reales
 // (todas las páginas de emiliosretama-beep.github.io comparten origen).
 export const DB_NAME = location.pathname.includes('/dev/') ? 'mis-clases-dev' : 'mis-clases';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise = null;
 
@@ -14,27 +14,16 @@ export function openDB() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
+    req.onupgradeneeded = (e) => {
       const db = req.result;
-      // v1
-      const subjects = db.createObjectStore('subjects', { keyPath: 'id' });
-      subjects.createIndex('createdAt', 'createdAt');
-
-      const classes = db.createObjectStore('classes', { keyPath: 'id' });
-      classes.createIndex('subjectId', 'subjectId');
-      classes.createIndex('startedAt', 'startedAt');
-      classes.createIndex('status', 'status');
-
-      const segments = db.createObjectStore('segments', { keyPath: 'id' });
-      segments.createIndex('classId', 'classId');
-      segments.createIndex('status', 'status');
-
-      db.createObjectStore('audio', { keyPath: 'segmentId' });
-
-      const chunks = db.createObjectStore('chunks', { keyPath: 'id', autoIncrement: true });
-      chunks.createIndex('segmentId', 'segmentId');
-
-      db.createObjectStore('settings', { keyPath: 'key' });
+      const old = e.oldVersion;
+      // Cada versión solo AGREGA: nunca se borran datos al actualizar.
+      if (old < 1) createV1(db);
+      if (old < 2) {
+        const tr = db.createObjectStore('transcripts', { keyPath: 'segmentId' });
+        tr.createIndex('classId', 'classId');
+        req.transaction.objectStore('segments').createIndex('transcriptStatus', 'transcriptStatus');
+      }
     };
     req.onsuccess = () => {
       const db = req.result;
@@ -46,6 +35,27 @@ export function openDB() {
     req.onblocked = () => reject(new Error('La base de datos está bloqueada por otra pestaña de Mis Clases. Ciérrala y vuelve a intentar.'));
   });
   return dbPromise;
+}
+
+function createV1(db) {
+  const subjects = db.createObjectStore('subjects', { keyPath: 'id' });
+  subjects.createIndex('createdAt', 'createdAt');
+
+  const classes = db.createObjectStore('classes', { keyPath: 'id' });
+  classes.createIndex('subjectId', 'subjectId');
+  classes.createIndex('startedAt', 'startedAt');
+  classes.createIndex('status', 'status');
+
+  const segments = db.createObjectStore('segments', { keyPath: 'id' });
+  segments.createIndex('classId', 'classId');
+  segments.createIndex('status', 'status');
+
+  db.createObjectStore('audio', { keyPath: 'segmentId' });
+
+  const chunks = db.createObjectStore('chunks', { keyPath: 'id', autoIncrement: true });
+  chunks.createIndex('segmentId', 'segmentId');
+
+  db.createObjectStore('settings', { keyPath: 'key' });
 }
 
 function reqToPromise(req) {
@@ -209,10 +219,11 @@ export async function deleteClass(classId) {
     const db = await openDB();
     chunkKeys.push(...(await reqToPromise(db.transaction('chunks').objectStore('chunks').index('segmentId').getAllKeys(s.id))));
   }
-  await withTx(['classes', 'segments', 'audio', 'chunks'], 'readwrite', (tx) => {
+  await withTx(['classes', 'segments', 'audio', 'chunks', 'transcripts'], 'readwrite', (tx) => {
     for (const s of segs) {
       tx.objectStore('segments').delete(s.id);
       tx.objectStore('audio').delete(s.id);
+      tx.objectStore('transcripts').delete(s.id);
     }
     for (const k of chunkKeys) tx.objectStore('chunks').delete(k);
     tx.objectStore('classes').delete(classId);

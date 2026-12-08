@@ -2,8 +2,17 @@ import * as db from '../db.js';
 import { h, icon, fmtDuration, fmtBytes, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
 import { session } from '../session.js';
 import { capitalize } from './home.js';
+import {
+  transcriber, enqueueClass, summarize, getClassTranscripts, groupParagraphs, markedParagraphs,
+} from '../transcriber.js';
 
 const STATUS_LABEL = { saved: 'Guardado', recovered: 'Recuperado tras un corte', open: 'Grabando…' };
+const TR_BADGE = {
+  done: { text: 'Texto ✓', cls: 'badge-ok' },
+  queued: { text: 'En cola', cls: '' },
+  working: { text: 'Transcribiendo…', cls: '' },
+  error: { text: 'Error al transcribir', cls: 'badge-warn' },
+};
 const MARK_LEAD_S = 5; // al tocar una marca, reproducir desde 5 s antes
 
 export async function render({ id }) {
@@ -15,8 +24,9 @@ export async function render({ id }) {
   const segs = await db.getSegmentsOfClass(id);
   const urls = [];
   const live = session.classId === id;
-  const players = new Map(); // segmentId → { li, audio }
+  const players = new Map(); // segmentId → { li, audio, badge }
   const files = []; // File listos para compartir (Safari exige compartir justo al tocar)
+  let marks = cls.marks || [];
 
   const segList = h('ol', { class: 'segments' }, await Promise.all(segs.map(async (s) => {
     let player = null;
@@ -31,21 +41,30 @@ export async function render({ id }) {
         files.push(new File([blob], fileName(subject, cls, s), { type, lastModified: s.savedAt || s.startedAt }));
       }
     }
+    const badge = h('span', { class: 'badge tr-badge', hidden: true });
     const li = h('li', { class: 'segment', dataset: { status: s.status, index: s.index } },
       h('div', { class: 'segment-head' },
         h('span', { class: 'segment-n' }, `Parte ${s.index + 1}`),
         h('span', { class: 'mono muted' }, `${s.durationApprox ? '≈ ' : ''}${fmtDuration(s.startOffsetMs || 0)} – ${fmtDuration((s.startOffsetMs || 0) + (s.durationMs || 0))}`),
         h('span', { class: 'muted small segment-size' }, `${fmtBytes(s.sizeBytes)} · ${s.ext}`)),
-      s.status === 'recovered' ? h('p', { class: 'badge badge-warn' }, STATUS_LABEL.recovered) : null,
+      h('div', { class: 'segment-badges' },
+        s.status === 'recovered' ? h('span', { class: 'badge badge-warn' }, STATUS_LABEL.recovered) : null,
+        badge),
       player);
-    players.set(s.id, { li, audio: player });
+    players.set(s.id, { li, audio: player, badge });
     return li;
   })));
 
+  const audioBox = h('details', { class: 'audio-box', id: 'audio-box' },
+    h('summary', {}, h('h2', { class: 'section-title' }, 'Audio'), h('span', { class: 'muted small' }, `${segs.length} ${segs.length === 1 ? 'parte' : 'partes'}`)),
+    segs.length ? segList : h('p', { class: 'muted' }, 'Sin audio.'));
+
   // ---------- Momentos importantes ----------
   const marksSection = h('section', { class: 'section', id: 'marks' });
-  const paintMarks = (marks) => {
-    const sorted = [...(marks || [])].sort((a, b) => a.atMs - b.atMs);
+  const paintMarks = () => {
+    const sorted = [...marks].sort((a, b) => a.atMs - b.atMs);
+    // En un audio importado no se pueden marcar momentos: sin marcas, ni se muestra.
+    marksSection.hidden = !sorted.length && cls.source === 'import';
     marksSection.replaceChildren(
       h('h2', { class: 'section-title' }, 'Momentos importantes'),
       sorted.length
@@ -53,30 +72,144 @@ export async function render({ id }) {
           h('button', { class: 'mark-play', 'aria-label': `Escuchar desde ${fmtDuration(m.atMs)}`, onclick: () => playFrom(m.atMs) },
             icon('star', 16), fmtDuration(m.atMs)),
           live ? null : h('button', { class: 'mark-del', 'aria-label': `Quitar marca ${fmtDuration(m.atMs)}`, onclick: () => removeMark(m.id) }, icon('close', 16)))))
-        : h('p', { class: 'muted' }, 'Mientras grabas, toca "Importante" cuando el profe diga algo clave (examen, entrega, "esto viene"). Aquí aparecerá ese minuto.'),
+        : h('p', { class: 'muted small' }, 'Sin marcas. Mientras grabas, toca "Importante" cuando el profe diga algo clave y aquí aparecerá ese minuto.'),
     );
   };
-  paintMarks(cls.marks);
+  paintMarks();
 
   async function removeMark(markId) {
     const updated = await db.update('classes', id, (c) => ({ ...c, marks: (c.marks || []).filter((m) => m.id !== markId) }));
-    paintMarks(updated && updated.marks);
+    marks = (updated && updated.marks) || [];
+    paintMarks();
+    paintTranscript();
   }
 
-  function playFrom(atMs) {
-    const seg = segs.find((s) => atMs >= (s.startOffsetMs || 0) && atMs < (s.startOffsetMs || 0) + (s.durationMs || 0))
-      || segs[segs.length - 1];
+  function playFrom(atMs, leadS = MARK_LEAD_S) {
+    // La última parte que empieza antes de ese momento (con 50 ms de margen:
+    // los tiempos del texto vienen redondeados a centésimas).
+    const seg = segs.filter((s) => (s.startOffsetMs || 0) <= atMs + 50).pop() || segs[0];
     const p = seg && players.get(seg.id);
     if (!p || !p.audio) return toast('Esa parte todavía no tiene audio.');
+    audioBox.open = true;
     for (const other of players.values()) {
       other.li.classList.remove('is-target');
       if (other.audio && other.audio !== p.audio) other.audio.pause();
     }
     p.li.classList.add('is-target');
-    p.audio.currentTime = Math.max(0, (atMs - (seg.startOffsetMs || 0)) / 1000 - MARK_LEAD_S);
+    p.audio.currentTime = Math.max(0, (atMs - (seg.startOffsetMs || 0)) / 1000 - leadS);
     p.audio.play().catch(() => {});
     p.li.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+
+  // ---------- Transcripción ----------
+  const trStatus = h('div', { class: 'tr-status', id: 'tr-status', role: 'status' });
+  const trText = h('div', { class: 'tr-text', id: 'tr-text' });
+  const trSection = h('section', { class: 'section', id: 'transcript' },
+    h('h2', { class: 'section-title' }, 'Transcripción'), trStatus, trText);
+  let trToken = 0;
+  let textKey = '';
+  let copyText = '';
+  let autoClosed = false;
+
+  async function paintTranscript() {
+    const token = ++trToken;
+    const [fresh, rows] = await Promise.all([db.getSegmentsOfClass(id), getClassTranscripts(id)]);
+    if (token !== trToken) return;
+    const closed = fresh.filter((s) => s.status !== 'open');
+    for (const s of fresh) {
+      const p = players.get(s.id);
+      const b = p && TR_BADGE[s.transcriptStatus];
+      if (!p) continue;
+      p.badge.hidden = !b;
+      if (b) { p.badge.textContent = b.text; p.badge.className = `badge tr-badge ${b.cls}`; }
+    }
+    paintStatus(summarize(closed), closed);
+
+    const key = rows.map((r) => r.segmentId + ':' + r.createdAt).join('|') + '#' + marks.map((m) => m.id).join(',');
+    if (key === textKey) return;
+    textKey = key;
+    paintText(rows);
+  }
+
+  function paintStatus(sum, closed) {
+    const st = transcriber.state;
+    const pending = sum.queued + sum.working;
+    const parts = (n) => `${n} ${n === 1 ? 'parte' : 'partes'}`;
+    const kids = [];
+    const retryBtn = (label) => h('button', { class: 'btn btn-primary', id: 'btn-transcribe', onclick: async (e) => {
+      e.currentTarget.disabled = true;
+      await enqueueClass(id);
+      paintTranscript();
+    } }, icon(label === 'Reintentar' ? 'refresh' : 'text', 20), label);
+
+    if (sum.total === 0) {
+      kids.push(h('p', { class: 'muted' }, live ? 'Cuando se guarde la primera parte se podrá transcribir.' : 'No hay audio que transcribir.'));
+    } else if (sum.done === sum.total && !live) {
+      kids.push(h('p', { class: 'tr-line tr-ok' }, icon('check', 18), `Texto completo · ${parts(sum.total)}`));
+    } else if (pending > 0) {
+      const blockedMsg = st.blocked ? st.message : '';
+      kids.push(h('p', { class: 'tr-line' }, st.blocked ? icon('alert', 18) : h('span', { class: 'spinner', 'aria-hidden': 'true' }),
+        st.blocked ? blockedLabel(st.blocked) : `Transcribiendo… ${sum.done} de ${parts(sum.total)}`));
+      if (!st.blocked || sum.done > 0) {
+        kids.push(h('div', { class: 'progress progress-ink', role: 'progressbar', 'aria-label': 'Partes transcritas', 'aria-valuemin': 0, 'aria-valuemax': sum.total, 'aria-valuenow': sum.done },
+          h('i', { style: { transform: `scaleX(${sum.total ? sum.done / sum.total : 0})` } })));
+      }
+      if (blockedMsg) kids.push(h('p', { class: 'muted small' }, blockedMsg));
+      else if (st.message) kids.push(h('p', { class: 'muted small' }, st.message));
+      if (st.blocked === 'key' || st.blocked === 'auth') kids.push(h('a', { class: 'btn btn-primary', href: '#/ajustes' }, 'Ir a Ajustes'));
+    } else if (sum.error > 0) {
+      const first = closed.find((s) => s.transcriptStatus === 'error');
+      kids.push(h('p', { class: 'tr-line tr-warn' }, icon('alert', 18), `${parts(sum.error)} sin transcribir por un error`));
+      if (first && first.transcriptError) kids.push(h('p', { class: 'muted small' }, first.transcriptError.message));
+      kids.push(h('p', { class: 'muted small' }, 'El audio sigue guardado; puedes reintentar las veces que quieras.'));
+      kids.push(retryBtn('Reintentar'));
+    } else if (sum.done < sum.total) {
+      kids.push(h('p', { class: 'muted' }, sum.done
+        ? `${sum.done} de ${parts(sum.total)} transcritas.`
+        : 'Esta clase todavía no se ha transcrito.'));
+      if (!live) kids.push(retryBtn(sum.done ? 'Transcribir lo que falta' : 'Transcribir'));
+    } else {
+      kids.push(h('p', { class: 'tr-line tr-ok' }, icon('check', 18), `${parts(sum.done)} transcritas hasta ahora`));
+    }
+    trStatus.replaceChildren(...kids);
+  }
+
+  function paintText(rows) {
+    const all = rows.flatMap((r) => r.segments || []);
+    const removed = rows.flatMap((r) => r.removed || []);
+    const paragraphs = groupParagraphs(all);
+    const starred = markedParagraphs(paragraphs, marks);
+    copyText = [
+      `${subject ? subject.name + ' — ' : ''}${cls.title}`,
+      `${capitalize(fmtDate(cls.startedAt))}, ${fmtTime(cls.startedAt)}`,
+      '',
+      ...paragraphs.map((p, i) => `[${fmtDuration(p.start * 1000)}] ${starred.has(i) ? '⭐ ' : ''}${p.text}`).join('\n\n').split('\n'),
+    ].join('\n');
+
+    if (!rows.length) { trText.replaceChildren(); return; }
+    trText.replaceChildren(
+      paragraphs.length
+        ? h('div', { class: 'paras' }, paragraphs.map((p, i) => h('article', { class: 'para', dataset: { starred: starred.has(i) ? '1' : '0' } },
+          h('button', { class: 'para-time', 'aria-label': `Escuchar desde ${fmtDuration(p.start * 1000)}`, onclick: () => playFrom(p.start * 1000, 0) },
+            starred.has(i) ? icon('star', 14) : icon('play', 14), fmtDuration(p.start * 1000)),
+          h('p', {}, p.text))))
+        : h('p', { class: 'muted' }, 'No se detectó voz en lo transcrito hasta ahora.'),
+      paragraphs.length ? h('button', { class: 'btn btn-ghost', id: 'btn-copy', onclick: () => copy(copyText) }, icon('copy', 18), 'Copiar texto') : null,
+      removed.length ? h('details', { class: 'removed' },
+        h('summary', {}, `${removed.length} ${removed.length === 1 ? 'frase descartada' : 'frases descartadas'} como ruido`),
+        h('p', { class: 'muted small' }, 'Whisper a veces "inventa" frases en los silencios (como "Gracias por ver"). Se quitaron del texto, pero quedan aquí por si alguna era real.'),
+        h('ul', {}, removed.map((r) => h('li', {}, h('span', { class: 'mono muted' }, fmtDuration(r.start * 1000)), ' ', r.text)))) : null,
+    );
+    // La primera vez que hay texto, el audio se pliega (lo importante es leer).
+    if (paragraphs.length && !autoClosed) { audioBox.open = false; autoClosed = true; }
+  }
+
+  const onSegment = (e) => { if (e.detail && e.detail.classId === id) paintTranscript(); };
+  const onChange = () => paintTranscript();
+  transcriber.addEventListener('segment', onSegment);
+  transcriber.addEventListener('change', onChange);
+  audioBox.open = true; // se cierra solo si hay texto que leer
+  await paintTranscript();
 
   // ---------- Guardar en Archivos ----------
   const saveCard = files.length && !live ? h('section', { class: 'card save-card' },
@@ -102,15 +235,14 @@ export async function render({ id }) {
       : null,
     cls.source === 'import' && cls.fileName ? h('p', { class: 'muted small' }, `Importada de "${cls.fileName}"`) : null,
     marksSection,
-    h('section', { class: 'section' },
-      h('h2', { class: 'section-title' }, 'Audio'),
-      segs.length ? segList : h('p', { class: 'muted' }, 'Sin audio.')),
+    trSection,
+    audioBox,
     saveCard,
     h('section', { class: 'card card-soon' },
-      h('h2', { class: 'card-title' }, 'Transcripción y apuntes'),
-      h('p', { class: 'muted' }, 'Llegan en las fases 3 y 4.')),
+      h('h2', { class: 'card-title' }, 'Apuntes'),
+      h('p', { class: 'muted' }, 'Resumen, temas, entregas y exámenes: llegan en la fase 4.')),
     live ? null : h('button', { class: 'btn btn-danger-ghost', id: 'btn-delete-class', onclick: async () => {
-      if (!(await confirmDialog('¿Borrar esta clase?', 'Se borrará el audio de todas sus partes. No se puede deshacer.', 'Borrar', 'danger'))) return;
+      if (!(await confirmDialog('¿Borrar esta clase?', 'Se borrará el audio y el texto de todas sus partes. No se puede deshacer.', 'Borrar', 'danger'))) return;
       await db.deleteClass(id);
       toast('Clase borrada.');
       location.hash = '#/';
@@ -120,10 +252,39 @@ export async function render({ id }) {
   return {
     el,
     cleanup: () => {
+      trToken++;
+      transcriber.removeEventListener('segment', onSegment);
+      transcriber.removeEventListener('change', onChange);
       for (const p of players.values()) if (p.audio) p.audio.pause();
       urls.forEach((u) => URL.revokeObjectURL(u));
     },
   };
+}
+
+function blockedLabel(kind) {
+  return {
+    key: 'Esperando tu clave de Groq',
+    auth: 'La clave de Groq no funciona',
+    offline: 'Esperando internet',
+    rate: 'En pausa por el límite de Groq',
+  }[kind] || 'En pausa';
+}
+
+/** Copia al portapapeles. Debe llamarse directo desde el toque (iOS). */
+function copy(text) {
+  const fallback = () => {
+    const ta = h('textarea', { readonly: true, style: { position: 'fixed', opacity: '0', top: '0' } });
+    ta.value = text;
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { /* sin soporte */ }
+    ta.remove();
+    toast(ok ? 'Texto copiado.' : 'No se pudo copiar. Mantén presionado el texto para seleccionarlo.', { kind: ok ? 'ok' : 'warn' });
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('Texto copiado.', { kind: 'ok' }), fallback);
+  } else fallback();
 }
 
 /** "Historia 2026-12-08 0815 parte 1.m4a" (sin caracteres que iOS no acepta). */

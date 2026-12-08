@@ -16,6 +16,7 @@ app/                    lo que se publica
   js/mp4.js             lee y escribe MP4/M4A: corta audios largos sin recodificar
   js/importer.js        importar audios (Notas de Voz, mp3, wav…) como clase
   js/groq.js            cliente de Groq; la clave vive solo en IndexedDB del dispositivo
+  js/transcriber.js     cola de transcripción (Whisper): persistente, con reintentos
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -31,6 +32,10 @@ tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 npm test        # desde mis-clases/, requiere Playwright con Chromium y ffmpeg
                 # (las pruebas de importar se saltan si no hay ffmpeg)
 ```
+
+La base de datos solo crece por versiones (`DB_VERSION` en `db.js`): cada
+versión nueva agrega stores o índices y nunca borra datos. La prueba
+"actualización" de `fase3.test.mjs` crea una base vieja y comprueba que nada se pierde.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
