@@ -517,12 +517,12 @@ async function saveResult(cls, subject, ctx, sourceKey, result, chunkCount) {
         for (const p of result.pendientes) {
           if (kept.some((it) => samePendiente(p, { tipo: it.kind, que: it.title, cita: it.quote }))) continue;
           const due = p.cuando && !p.cuandoVerificado
-            ? { date: null, kind: 'vaga', rule: `La IA propuso «${p.cuando}», pero esas palabras no están en lo que dijo el profe`, hint: null }
+            ? { date: null, kind: 'vaga', rule: `La IA propuso «${p.cuando}», pero esas palabras no están en lo que dijo el profe`, hint: null, alt: null }
             : resolveWhen(p.cuando, cls.startedAt, ctx.classLang);
           itemsOs.put({
             id: db.uid(), classId: cls.id, subjectId: cls.subjectId, kind: p.tipo, title: p.que,
             quote: p.cita, quoteVerified: p.verified, atS: p.atS, whenText: p.cuando,
-            due: due.date, dueKind: due.kind, dueRule: due.rule, dueHint: due.hint, dueSource: due.date ? 'auto' : null,
+            due: due.date, dueKind: due.kind, dueRule: due.rule, dueHint: due.hint, dueAlt: due.alt || null, dueSource: due.date ? 'auto' : null,
             status: 'suggested', createdAt: now,
           });
         }

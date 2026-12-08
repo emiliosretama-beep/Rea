@@ -35,7 +35,10 @@ const casos = [
   ['après-demain', 'fr', '2026-12-09', 'exacta'],
   ['le 15 décembre', 'fr', '2026-12-15', 'exacta'],
   ['dans huit jours', 'fr', '2026-12-14', 'exacta'],
-  ['mardi prochain', 'fr', '2026-12-08', 'exacta'],
+  ['mardi prochain', 'fr', '2026-12-08', 'ambigua'],
+  ['el próximo viernes', 'es', '2026-12-11', 'ambigua'],
+  ['el viernes que viene', 'es', '2026-12-11', 'ambigua'],
+  ['el próximo lunes', 'es', '2026-12-14', 'exacta'], // ya es la otra semana: sin duda
   ['el viernes 15 de diciembre', 'es', '2026-12-15', 'conflicto'],
   ['la próxima clase', 'es', null, 'vaga'],
   ['la semana que viene', 'es', null, 'vaga'],
@@ -68,6 +71,20 @@ test('conflicto: el día de la semana no coincide con la fecha', () => {
   assert.equal(r.kind, 'conflicto');
   assert.match(r.hint, /viernes/);
   assert.match(r.hint, /martes/);
+});
+
+test('dudosas: "el próximo viernes" dicho un lunes ofrece las dos fechas', () => {
+  const r = resolveWhen('el próximo viernes', LUNES, 'es');
+  assert.equal(r.date, '2026-12-11');
+  assert.equal(r.alt, '2026-12-18');
+  assert.match(r.hint, /otra semana/);
+  // dicho un viernes, el próximo viernes ya es de la otra semana: sin duda
+  const v = resolveWhen('el próximo viernes', VIERNES, 'es');
+  assert.deepEqual([v.date, v.kind, v.alt], ['2026-12-11', 'exacta', null]);
+  // conflicto: la otra opción es el viernes más cercano al 15 (el 18)
+  assert.equal(resolveWhen('el viernes 15 de diciembre', LUNES, 'es').alt, '2026-12-18');
+  assert.equal(resolveWhen('el lunes 15 de diciembre', LUNES, 'es').alt, '2026-12-14');
+  assert.equal(resolveWhen('el viernes', LUNES, 'es').alt, null);
 });
 
 test('frases vagas: sin fecha, con pista cuando ayuda', () => {

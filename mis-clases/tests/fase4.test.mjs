@@ -2,12 +2,14 @@
 // errores, "nunca inventar" y pendientes propuestos.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, makeFakeAudio, launch, newContext, ready, idbAll } from './helpers.mjs';
+import { startServer, makeFakeAudio, launch, ready, idbAll } from './helpers.mjs';
+import {
+  CLASE, answer, setupWith, seedClass, longLines, realErrors, notesRec, itemsOf, waitDone, noHorizontalScroll,
+} from './groq-mock.mjs';
 import { hasFfmpeg, media } from './media.mjs';
 
 const SKIP = !hasFfmpeg() && 'ffmpeg no está instalado';
 const SHOTS = process.env.SHOTS_DIR;
-const ACAO = { 'access-control-allow-origin': '*' };
 let srv, browser;
 
 before(async () => {
@@ -20,157 +22,7 @@ after(async () => {
   srv?.server.close();
 });
 
-// ---------- Groq simulado ----------
-
-const seg = (start, end, text) => ({ start, end, text, no_speech_prob: 0.01, avg_logprob: -0.2, compression_ratio: 1.3 });
-
-// Lo que "dice el profe" en la clase importada (Whisper simulado).
-const CLASE = [
-  seg(0, 6, ' Hoy vemos la Revolución Mexicana y el final del Porfiriato.'),
-  seg(10, 17, ' Esto es muy importante, viene en el examen: el Plan de San Luis.'),
-  seg(30, 38, ' Para el viernes entreguen un ensayo de dos páginas sobre Madero.'),
-  seg(42, 48, ' El examen parcial es el 15 de diciembre.'),
-];
-
-/** Saca las líneas "[mm:ss] texto" del prompt. */
-function promptLines(prompt) {
-  const body = /<<<\n([\s\S]*?)\n>>>/.exec(prompt);
-  return (body ? body[1].split('\n') : []).map((l) => {
-    const m = /^\[([\d:]+)\] (⭐ )?(.*)$/.exec(l);
-    return m ? { minuto: m[1], star: !!m[2], text: m[3] } : null;
-  }).filter(Boolean);
-}
-
-/** Respuesta "buena" de la IA: solo usa lo que está en la parte. */
-function answer(call) {
-  if (call.kind === 'apuntes_finales') {
-    const n = (call.prompt.match(/^Parte \d+$/gm) || []).length;
-    return { resumen: `Resumen final que une ${n} partes.`, temas: [{ titulo: 'Tema unido', puntos: ['Punto unido 1', 'Punto unido 2'] }] };
-  }
-  const lines = promptLines(call.prompt);
-  const [i, n] = call.part;
-  const out = {
-    resumen: `Resumen de la parte ${i} de ${n}.`,
-    temas: [{ titulo: `Tema ${i}`, puntos: [lines[0] ? lines[0].text.slice(0, 80) : 'nada'] }],
-    recalco: [],
-    pendientes: [],
-    preguntas: [{ pregunta: `¿Qué se vio en la parte ${i}?`, respuesta: `Lo de la parte ${i}.` }, { pregunta: `¿Otra pregunta de la parte ${i}?`, respuesta: 'Sí.' }],
-    quiz: [{ pregunta: `Quiz de la parte ${i}`, opciones: ['Uno', 'Dos', 'Tres', 'Cuatro'], correcta: 1, explicacion: 'Porque es dos.' }],
-  };
-  for (const l of lines) {
-    if (/importante/.test(l.text)) out.recalco.push({ idea: 'El Plan de San Luis viene en el examen', cita: l.text, minuto: l.minuto });
-    if (/entreguen/.test(l.text)) out.pendientes.push({ tipo: 'entrega', que: 'Ensayo de dos páginas sobre Madero', cuando: 'el viernes', cita: l.text, minuto: l.minuto });
-    if (/examen parcial/.test(l.text)) out.pendientes.push({ tipo: 'examen', que: 'Examen parcial', cuando: 'el 15 de diciembre', cita: l.text, minuto: l.minuto });
-  }
-  return out;
-}
-
-const completion = (out, { finish = 'stop', tokens } = {}) => ({
-  id: 'chatcmpl-prueba', object: 'chat.completion', model: 'openai/gpt-oss-120b',
-  choices: [{ index: 0, message: { role: 'assistant', content: typeof out === 'string' ? out : JSON.stringify(out) }, finish_reason: finish }],
-  usage: { total_tokens: tokens ?? 1500 },
-});
-
-/**
- * Intercepta Groq. chat(call, calls) decide la respuesta de /chat/completions:
- * undefined = buena · 'abort' · 'hang' · { status, body, headers } · { out, finish, tokens }.
- */
-async function mockGroq(ctx, chat = () => undefined) {
-  const calls = [];
-  await ctx.route('https://api.groq.com/openai/v1/models', (route) => route.fulfill({
-    status: 200, contentType: 'application/json', headers: ACAO, body: JSON.stringify({ data: [{ id: 'whisper-large-v3' }] }),
-  }));
-  await ctx.route('https://api.groq.com/openai/v1/audio/transcriptions', (route) => route.fulfill({
-    status: 200, contentType: 'application/json', headers: ACAO,
-    body: JSON.stringify({ task: 'transcribe', language: 'spanish', duration: 60, text: CLASE.map((s) => s.text).join(''), segments: CLASE }),
-  }));
-  await ctx.route('https://api.groq.com/openai/v1/chat/completions', async (route) => {
-    const req = route.request();
-    const body = JSON.parse(req.postData());
-    const prompt = body.messages[0].content;
-    const call = {
-      body, prompt, at: Date.now(), auth: req.headers().authorization,
-      kind: /^Une los apuntes/.test(prompt) ? 'apuntes_finales' : 'apuntes_parte',
-      part: (/Esta es la parte (\d+) de (\d+)/.exec(prompt) || [0, 0, 0]).slice(1).map(Number),
-    };
-    calls.push(call);
-    const action = chat(call, calls);
-    if (action === 'abort') return route.abort('connectionreset');
-    if (action === 'hang') return;
-    let status = 200;
-    let payload;
-    let headers = {};
-    if (action && action.status) ({ status, body: payload, headers = {} } = action);
-    else payload = completion(action && action.out ? action.out : answer(call), action || {});
-    await route.fulfill({ status, contentType: 'application/json', headers: { ...ACAO, ...headers }, body: JSON.stringify(payload) }).catch(() => {});
-  });
-  return calls;
-}
-
-// ---------- Utilidades ----------
-
-async function setup({ chat, key = 'gsk_prueba', autoNotes = true, viewport } = {}) {
-  const ctx = await newContext(browser, { timezoneId: 'America/Mexico_City', ...(viewport ? { viewport } : {}) });
-  const calls = await mockGroq(ctx, chat);
-  const p = await ctx.newPage();
-  await p.goto(srv.base + '?prueba');
-  await ready(p);
-  const base = p.url().split('#')[0];
-  await p.evaluate(async ([key, autoNotes]) => {
-    const db = await import('./js/db.js');
-    if (key) await db.setSetting('groqKey', key);
-    await db.setSetting('autoNotes', autoNotes);
-  }, [key, autoNotes]);
-  return { ctx, p, calls, base };
-}
-
-/**
- * Crea una clase ya transcrita (sin pasar por Whisper).
- * lines: [[inicio s, fin s, texto], ...]
- */
-function seedClass(p, { lines, title = 'Clase sembrada', startedAt = Date.UTC(2026, 11, 7, 15, 0), lang = 'es', marks = [], status = 'done' }) {
-  return p.evaluate(async ({ lines, title, startedAt, lang, marks, status }) => {
-    const db = await import('./js/db.js');
-    const subjects = await db.getAll('subjects');
-    let subj = subjects.find((s) => s.lang === lang);
-    if (!subj) {
-      subj = { id: db.uid(), name: lang === 'fr' ? 'Francés' : 'Historia', lang, color: '#2c5d8f', vocab: '', createdAt: Date.now() };
-      await db.put('subjects', subj);
-    }
-    const durationMs = Math.ceil(lines[lines.length - 1][1]) * 1000;
-    const cls = { id: db.uid(), subjectId: subj.id, title, startedAt, endedAt: startedAt + durationMs, durationMs, segmentCount: 1, status, source: 'recording', marks };
-    const sg = { id: db.uid(), classId: cls.id, index: 0, startedAt, startOffsetMs: 0, status: 'saved', mime: 'audio/mp4', ext: 'm4a', sizeBytes: 4000, durationMs, transcriptStatus: 'done', transcribedAt: Date.now() };
-    await db.put('classes', cls);
-    await db.put('segments', sg);
-    await db.put('audio', { segmentId: sg.id, data: new Uint8Array(4000).buffer });
-    await db.put('transcripts', {
-      segmentId: sg.id, classId: cls.id, index: 0, text: lines.map((l) => l[2]).join(' '),
-      segments: lines.map(([start, end, text]) => ({ start, end, text })), model: 'whisper-large-v3', language: lang, removed: [], createdAt: Date.now(),
-    });
-    return cls.id;
-  }, { lines, title, startedAt, lang, marks, status });
-}
-
-/** Clase larga: n párrafos de ~420 caracteres separados por pausas (cada uno es una línea). */
-function longLines(n, extra = {}) {
-  const lines = [];
-  for (let i = 0; i < n; i++) {
-    const t = i * 40;
-    const text = extra[i] || `Párrafo ${i + 1}: ${'el profe explica con calma un detalle más del tema de hoy, '.repeat(7)}fin.`;
-    lines.push([t, t + 30, text]);
-  }
-  return lines;
-}
-
-const realErrors = (ctx) => ctx.errors.filter((e) => !/Failed to load resource/.test(e));
-const notesRec = async (p, classId) => (await idbAll(p, 'notes')).find((n) => n.classId === classId);
-const itemsOf = async (p, classId) => (await idbAll(p, 'items')).filter((i) => i.classId === classId);
-const waitDone = (p, timeout = 30_000) => p.locator('#notes-content h3', { hasText: 'Resumen' }).waitFor({ timeout });
-
-async function noHorizontalScroll(p, label) {
-  const w = await p.evaluate(() => document.documentElement.scrollWidth);
-  assert.ok(w <= 360, `${label} mide ${w}px de ancho`);
-}
+const setup = (opts) => setupWith(browser, srv, opts);
 
 // ---------- Pruebas ----------
 

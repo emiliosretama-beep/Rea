@@ -41,10 +41,11 @@ export function todayISO(now = Date.now()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** Ordena: con fecha primero (la más cercana arriba), luego sin fecha, por creación. */
+/** Ordena: con fecha primero (la más cercana arriba), luego sin fecha; a igual fecha, en el orden en que se dijo. */
 export function byDue(a, b) {
-  if (a.due && b.due) return a.due.localeCompare(b.due) || a.createdAt - b.createdAt;
+  const tie = () => a.createdAt - b.createdAt || (a.atS ?? 0) - (b.atS ?? 0);
+  if (a.due && b.due) return a.due.localeCompare(b.due) || tie();
   if (a.due) return -1;
   if (b.due) return 1;
-  return a.createdAt - b.createdAt;
+  return tie();
 }
