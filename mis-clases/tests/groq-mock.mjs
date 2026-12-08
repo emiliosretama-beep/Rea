@@ -157,3 +157,40 @@ export async function noHorizontalScroll(p, label) {
   assert.ok(w <= 360, `${label} mide ${w}px de ancho`);
 }
 
+
+/**
+ * Guarda pendientes directo en la base. `in` = días desde hoy (en la zona del navegador).
+ * Devuelve los ids en el mismo orden.
+ */
+export function seedItems(p, list) {
+  return p.evaluate(async (list) => {
+    const db = await import('./js/db.js');
+    const { todayISO } = await import('./js/items.js');
+    const { fromISO, toISO } = await import('./js/dates.js');
+    const plus = (n) => { const d = fromISO(todayISO()); d.setDate(d.getDate() + n); return toISO(d); };
+    const ids = [];
+    let k = 0;
+    for (const x of list) {
+      const id = db.uid();
+      ids.push(id);
+      const due = x.in == null ? null : plus(x.in);
+      await db.put('items', {
+        id, classId: x.classId || null, subjectId: x.subjectId || null, kind: x.kind || 'tarea', title: x.title,
+        quote: x.quote || '', quoteVerified: true, atS: x.atS ?? null, whenText: x.whenText || '',
+        due, dueKind: due ? 'exacta' : 'ninguna', dueRule: x.dueRule || '', dueHint: null, dueAlt: null, dueSource: due ? 'auto' : null,
+        status: x.status || 'confirmed', createdAt: Date.now() + k++, ...(x.status === 'done' ? { doneAt: Date.now() + k } : {}),
+      });
+    }
+    return ids;
+  }, list);
+}
+
+/** Crea una materia y devuelve su id. */
+export function seedSubject(p, name, color = '#2c5d8f', lang = 'es') {
+  return p.evaluate(async ([name, color, lang]) => {
+    const db = await import('./js/db.js');
+    const s = { id: db.uid(), name, lang, color, vocab: '', createdAt: Date.now() };
+    await db.put('subjects', s);
+    return s.id;
+  }, [name, color, lang]);
+}

@@ -519,6 +519,7 @@ input[type='datetime-local'] {
 .due-rel.late { background: var(--rec); color: #fff; }
 .item-class { font-size: 14px; color: var(--board); font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
 .item-actions-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.item-actions-row .check { padding-right: 8px; }
 .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
 .check input { width: 24px; height: 24px; accent-color: var(--ok); }
 .badge-kind { text-transform: uppercase; letter-spacing: 0.04em; }
@@ -530,7 +531,7 @@ input[type='datetime-local'] {
 /* ---------- Barra inferior ---------- */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tabbar-h) + var(--safe-b));
   padding-bottom: var(--safe-b);
   background: rgba(245, 246, 242, 0.88);
@@ -547,6 +548,12 @@ input[type='datetime-local'] {
 .tabbar a[aria-current='page'] { color: var(--board); }
 .tabbar a[aria-current='page'] .icon { stroke-width: 2; }
 .tabbar .tab-rec[aria-current='page'] { color: var(--rec); }
+.tabbar a { position: relative; }
+.tab-badge {
+  position: absolute; top: 6px; left: calc(50% + 6px);
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--rec); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
 
 /* Píldora de grabación */
 .rec-pill {
@@ -615,3 +622,18 @@ dialog.sheet::backdrop { background: rgba(22, 33, 28, 0.45); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Pendientes ---------- */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.section-title .count { font-family: var(--sans); font-size: 14px; font-weight: 700; color: var(--graphite); background: var(--chalk); border-radius: 999px; padding: 2px 9px; margin-left: 10px; vertical-align: middle; }
+.pending-body { display: grid; gap: 24px; }
+.filter-row { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+.filter-row::-webkit-scrollbar { display: none; }
+.chip-filter { flex: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; padding: 8px 16px; }
+.chip-filter[aria-pressed='true'] { background: var(--board); color: #fff; }
+.chip-filter .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
+.cal-card { display: grid; gap: 12px; }
+.cal-head { display: flex; gap: 12px; align-items: flex-start; }
+.cal-head .icon { flex: none; color: var(--board); margin-top: 2px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-row select { min-width: 0; }

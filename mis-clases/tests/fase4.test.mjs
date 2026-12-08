@@ -414,7 +414,7 @@ test('rehacer apuntes respeta lo que ya confirmaste, hiciste o descartaste', { s
 
   const card = (t) => p.locator('#notes-items .item', { hasText: t });
   await card('Ensayo de dos páginas').getByRole('button', { name: 'Confirmar' }).click();
-  await card('Ensayo de dos páginas').getByText('Marcar como hecho').waitFor();
+  await card('Ensayo de dos páginas').getByRole('checkbox', { name: 'Hecho' }).waitFor();
   await card('Examen parcial').getByRole('button', { name: 'Descartar' }).click();
   await card('Examen parcial').getByRole('button', { name: 'Recuperar' }).waitFor();
   const before = await itemsOf(p, id);

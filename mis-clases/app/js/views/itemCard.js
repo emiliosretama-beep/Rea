@@ -103,8 +103,8 @@ export function itemCard(item, opts = {}) {
     actions = h('div', { class: 'item-actions item-actions-row' },
       h('label', { class: 'check' },
         h('input', { type: 'checkbox', checked: item.status === 'done', onchange: async (e) => after(await setDone(item.id, e.target.checked)) }),
-        h('span', {}, item.status === 'done' ? 'Hecho' : 'Marcar como hecho')),
-      h('button', { class: 'btn btn-ghost btn-sm', onclick: changeDate }, 'Cambiar fecha'));
+        h('span', {}, 'Hecho')),
+      item.status === 'done' ? null : h('button', { class: 'btn btn-ghost btn-sm', onclick: changeDate }, icon('calendar', 18), 'Cambiar fecha'));
   }
 
   el = h('article', { class: 'item', dataset: { status: item.status, kind: item.kind, id: item.id } },

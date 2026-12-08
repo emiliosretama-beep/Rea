@@ -1,4 +1,5 @@
 import * as db from '../db.js';
+import { shareFiles, safeName } from '../share.js';
 import { h, icon, fmtDuration, fmtBytes, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
 import { session } from '../session.js';
 import { capitalize } from './home.js';
@@ -219,7 +220,7 @@ export async function render({ id }) {
   const saveCard = files.length && !live ? h('section', { class: 'card save-card' },
     h('h2', { class: 'card-title' }, 'Copia de seguridad'),
     h('p', { class: 'muted' }, `Guarda ${files.length === 1 ? 'el audio' : `las ${files.length} partes`} en tu iPhone: en el menú que se abre, elige "Guardar en Archivos".`),
-    h('button', { class: 'btn btn-primary', id: 'btn-save-audio', onclick: () => saveAudio(files, cls.title) }, icon('share', 20), 'Guardar audio en Archivos'))
+    h('button', { class: 'btn btn-primary', id: 'btn-save-audio', onclick: () => shareFiles(files, cls.title) }, icon('share', 20), 'Guardar audio en Archivos'))
     : null;
 
   const el = h('div', { class: 'page' },
@@ -296,33 +297,6 @@ function fileName(subject, cls, seg) {
   const p = (n) => String(n).padStart(2, '0');
   const stamp = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}`;
   const base = `${subject ? subject.name : 'Clase'} ${stamp} parte ${seg.index + 1}`;
-  return base.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/\s+/g, ' ').trim() + '.' + (seg.ext || 'audio');
+  return safeName(base) + '.' + (seg.ext || 'audio');
 }
 
-/**
- * Abre el menú de compartir de iOS con los archivos. Debe llamarse
- * directamente desde el toque (sin esperas antes), o Safari lo bloquea.
- */
-function saveAudio(files, title) {
-  if (navigator.canShare && navigator.canShare({ files })) {
-    navigator.share({ files, title }).catch((err) => {
-      if (err && err.name === 'AbortError') return; // cancelaste el menú
-      downloadFiles(files);
-    });
-    return;
-  }
-  downloadFiles(files);
-}
-
-/** Respaldo cuando no hay menú de compartir: descarga cada archivo. */
-function downloadFiles(files) {
-  for (const f of files) {
-    const url = URL.createObjectURL(f);
-    const a = h('a', { href: url, download: f.name, hidden: true });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  }
-  toast(files.length === 1 ? 'Descargando el audio…' : `Descargando ${files.length} archivos…`);
-}

@@ -10,6 +10,9 @@ import * as subjects from './views/subjects.js';
 import * as settings from './views/settings.js';
 import * as classDetail from './views/classDetail.js';
 import * as importView from './views/import.js';
+import * as pending from './views/pending.js';
+import * as db from './db.js';
+import { itemsEvents, todayISO } from './items.js';
 import { recoverImports } from './importer.js';
 import { resumeQueue, transcriber } from './transcriber.js';
 import { kick as resumeNotes, notesQueue } from './notes.js';
@@ -18,6 +21,7 @@ const ROUTES = [
   { re: /^\/$/, view: home, tab: 'clases' },
   { re: /^\/grabar$/, view: record, tab: 'grabar' },
   { re: /^\/importar$/, view: importView, tab: 'grabar' },
+  { re: /^\/pendientes$/, view: pending, tab: 'pendientes' },
   { re: /^\/materias$/, view: subjects, tab: 'materias' },
   { re: /^\/ajustes$/, view: settings, tab: 'ajustes' },
   { re: /^\/clase\/([^/]+)$/, view: classDetail, tab: 'clases', params: (m) => ({ id: decodeURIComponent(m[1]) }) },
@@ -65,6 +69,7 @@ async function navigate() {
     a.setAttribute('aria-current', a.dataset.tab === route.tab ? 'page' : 'false');
   }
   updatePill();
+  updateBadge().catch(() => {});
 }
 
 // Píldora "Grabando 12:34" visible fuera de la pantalla de grabar.
@@ -92,6 +97,7 @@ if (new URLSearchParams(location.search).has('prueba')) window.__mc = { session,
 function buildTabbar() {
   const tabs = [
     { tab: 'clases', href: '#/', label: 'Clases', icon: 'classes' },
+    { tab: 'pendientes', href: '#/pendientes', label: 'Pendientes', icon: 'calendar' },
     { tab: 'grabar', href: '#/grabar', label: 'Grabar', icon: 'mic' },
     { tab: 'materias', href: '#/materias', label: 'Materias', icon: 'subjects' },
     { tab: 'ajustes', href: '#/ajustes', label: 'Ajustes', icon: 'settings' },
@@ -99,6 +105,22 @@ function buildTabbar() {
   document.getElementById('tabbar').replaceChildren(...tabs.map((t) =>
     h('a', { href: t.href, dataset: { tab: t.tab }, class: t.tab === 'grabar' ? 'tab-rec' : '' }, icon(t.icon, 24), h('span', {}, t.label))));
 }
+
+// Numerito en "Pendientes": propuestas por revisar + atrasados.
+async function updateBadge() {
+  const a = document.querySelector('.tabbar a[data-tab="pendientes"]');
+  if (!a) return;
+  const items = await db.getAll('items');
+  const today = todayISO();
+  const n = items.filter((i) => i.status === 'suggested' || (i.status === 'confirmed' && i.due && i.due < today)).length;
+  let badge = a.querySelector('.tab-badge');
+  if (!n) { if (badge) badge.remove(); a.setAttribute('aria-label', 'Pendientes'); return; }
+  if (!badge) { badge = h('span', { class: 'tab-badge', 'aria-hidden': 'true' }); a.append(badge); }
+  badge.textContent = n > 99 ? '99+' : String(n);
+  a.setAttribute('aria-label', `Pendientes (${n} por revisar)`);
+}
+itemsEvents.addEventListener('change', () => updateBadge());
+notesQueue.addEventListener('class', () => updateBadge());
 
 // Service worker: funciona sin internet y avisa cuando hay versión nueva.
 function registerSW() {

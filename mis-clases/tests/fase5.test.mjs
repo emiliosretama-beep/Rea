@@ -85,7 +85,7 @@ test('elegir, poner, cambiar y quitar fechas; todo queda guardado', { skip: SKIP
   // Dudosa → elijo la otra semana
   await card('Leer el capítulo 3').getByRole('button', { name: 'Es el viernes 18' }).click();
   await card('Leer el capítulo 3').getByText('Viernes, 18 de diciembre', { exact: true }).waitFor();
-  await card('Leer el capítulo 3').getByText('Marcar como hecho').waitFor();
+  await card('Leer el capítulo 3').getByRole('checkbox', { name: 'Hecho' }).waitFor();
   assert.equal(await card('Leer el capítulo 3').getByText('Por confirmar').count(), 0);
   assert.equal(await card('Leer el capítulo 3').getByText(/otra semana/).count(), 0, 'la duda ya se resolvió');
   let it = await get('Leer el capítulo 3');
@@ -93,7 +93,7 @@ test('elegir, poner, cambiar y quitar fechas; todo queda guardado', { skip: SKIP
 
   // Conflicto → me quedo con la fecha que dijo (martes 15)
   await card('Examen').getByRole('button', { name: 'Es el martes 15' }).click();
-  await card('Examen').getByText('Marcar como hecho').waitFor();
+  await card('Examen').getByRole('checkbox', { name: 'Hecho' }).waitFor();
   it = await get('Examen');
   assert.deepEqual([it.status, it.due, it.dueSource], ['confirmed', '2026-12-15', 'auto']);
 
@@ -124,11 +124,11 @@ test('elegir, poner, cambiar y quitar fechas; todo queda guardado', { skip: SKIP
   assert.deepEqual([it.status, it.due], ['confirmed', null]);
 
   // Hecho y deshacer
-  await card('Examen').getByText('Marcar como hecho').click();
-  await card('Examen').getByText('Hecho', { exact: true }).waitFor();
+  await card('Examen').getByRole('checkbox', { name: 'Hecho' }).click();
+  await p.locator('#notes-items .item[data-status="done"]', { hasText: 'Examen' }).waitFor();
   assert.equal((await get('Examen')).status, 'done');
-  await card('Examen').getByText('Hecho', { exact: true }).click();
-  await card('Examen').getByText('Marcar como hecho').waitFor();
+  await card('Examen').getByRole('checkbox', { name: 'Hecho' }).click();
+  await p.locator('#notes-items .item[data-status="confirmed"]', { hasText: 'Examen' }).waitFor();
   assert.equal((await get('Examen')).status, 'confirmed');
 
   // Al recargar todo sigue igual

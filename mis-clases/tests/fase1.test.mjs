@@ -44,7 +44,7 @@ test('arranca sin errores, con pestañas y estado vacío', async () => {
   const { ctx, page } = await freshPage();
   await page.getByRole('link', { name: 'Crear mi primera materia' }).waitFor();
   const tabs = await page.locator('#tabbar a').allTextContents();
-  assert.deepEqual(tabs, ['Clases', 'Grabar', 'Materias', 'Ajustes']);
+  assert.deepEqual(tabs, ['Clases', 'Pendientes', 'Grabar', 'Materias', 'Ajustes']);
   assert.equal(await page.title(), 'Mis Clases');
   const manifest = await page.evaluate(() => fetch('manifest.webmanifest').then((r) => r.json()));
   assert.equal(manifest.display, 'standalone');
@@ -245,7 +245,7 @@ test('sin scroll horizontal a 360 px en todas las pantallas', async () => {
   await page.goto(srv.base);
   await ready(page);
   await addSubject(page, 'Una materia con un nombre bastante largo para probar');
-  for (const route of ['#/', '#/grabar', '#/materias', '#/ajustes']) {
+  for (const route of ['#/', '#/pendientes', '#/grabar', '#/materias', '#/ajustes']) {
     await page.goto(srv.base + route);
     await page.waitForTimeout(300);
     const w = await page.evaluate(() => document.documentElement.scrollWidth);

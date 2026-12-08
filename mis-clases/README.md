@@ -21,6 +21,8 @@ app/                    lo que se publica
                         por minuto, se reanudan, citas comprobadas en la transcripción
   js/dates.js           "el viernes" → fecha, desde el día de la clase (la IA no calcula fechas)
   js/items.js           pendientes: propuestos → confirmados → hechos (o descartados)
+  js/ics.js             calendario .ics (RFC 5545) de los pendientes confirmados con fecha
+  js/share.js           menú de compartir de iOS (o descarga si no hay)
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -44,7 +46,7 @@ versión nueva agrega stores o índices y nunca borra datos. La prueba
 Regla de los apuntes: la IA solo copia lo que dijo el profe ("cuando",
 "cita"); las fechas las calcula `dates.js` y se muestran con la frase original
 para que las confirmes. Si la IA escribe una fecha o una cita que no está en la
-transcripción, se marca y no se usa. `tests/fechas.test.mjs` corre solo en Node.
+transcripción, se marca y no se usa. `tests/fechas.test.mjs` y `tests/ics.test.mjs` corren solo en Node.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
