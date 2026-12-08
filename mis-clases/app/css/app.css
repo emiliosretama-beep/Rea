@@ -380,6 +380,24 @@ div.row .row-end { flex-direction: row; gap: 0; }
 .badge-warn { background: var(--warn-bg); color: var(--warn-ink); }
 .badge-rec { background: var(--rec); color: #fff; }
 
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.file-btn { cursor: pointer; }
+.file-btn[hidden] { display: none; }
+.file-name { overflow-wrap: anywhere; }
+.inline-alert { padding: 12px 14px; border-radius: var(--r-md); font-size: 15px; }
+.card-note ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; }
+.field small { font-size: 13px; line-height: 1.35; }
+.date-readable { font-size: 16px; font-weight: 650; color: var(--board); }
+input[type='datetime-local'] {
+  width: 100%; min-height: 48px; padding: 10px 14px;
+  font: 17px var(--sans); color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--chalk-line); border-radius: var(--r-md);
+  -webkit-appearance: none; appearance: none;
+}
+.board-link { color: rgba(241, 245, 241, 0.85); font-size: 15px; text-underline-offset: 3px; justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
+.progress { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.progress i { display: block; height: 100%; background: #f1f5f1; transform: scaleX(0); transform-origin: left; transition: transform 300ms var(--ease); }
+
 .empty { display: grid; gap: 8px; padding: 20px 4px; text-align: left; }
 
 /* ---------- Detalle de clase ---------- */

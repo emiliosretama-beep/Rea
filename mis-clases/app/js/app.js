@@ -9,10 +9,13 @@ import * as record from './views/record.js';
 import * as subjects from './views/subjects.js';
 import * as settings from './views/settings.js';
 import * as classDetail from './views/classDetail.js';
+import * as importView from './views/import.js';
+import { recoverImports } from './importer.js';
 
 const ROUTES = [
   { re: /^\/$/, view: home, tab: 'clases' },
   { re: /^\/grabar$/, view: record, tab: 'grabar' },
+  { re: /^\/importar$/, view: importView, tab: 'grabar' },
   { re: /^\/materias$/, view: subjects, tab: 'materias' },
   { re: /^\/ajustes$/, view: settings, tab: 'ajustes' },
   { re: /^\/clase\/([^/]+)$/, view: classDetail, tab: 'clases', params: (m) => ({ id: decodeURIComponent(m[1]) }) },
@@ -136,6 +139,8 @@ async function boot() {
   try {
     const n = await recoverOpenRecordings();
     if (n > 0) toast(`Se recuperó audio de una grabación que se cortó (${n} ${n === 1 ? 'parte' : 'partes'}).`, { kind: 'warn', ms: 7000 });
+    const m = await recoverImports();
+    if (m > 0) toast('Una importación quedó a medias: lo importado está guardado. Vuelve a importar el archivo para tenerla completa.', { kind: 'warn', ms: 8000 });
   } catch (err) {
     console.error('Recuperación', err);
   }

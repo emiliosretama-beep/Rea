@@ -13,6 +13,8 @@ app/                    lo que se publica
   js/db.js              IndexedDB: materias, clases, segmentos, audio, trozos, ajustes
   js/recorder.js        MediaRecorder por segmentos + trozos de 3 s + recuperación
   js/session.js         la grabación en curso (sobrevive al cambiar de pantalla)
+  js/mp4.js             lee y escribe MP4/M4A: corta audios largos sin recodificar
+  js/importer.js        importar audios (Notas de Voz, mp3, wav…) como clase
   js/groq.js            cliente de Groq; la clave vive solo en IndexedDB del dispositivo
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
@@ -26,7 +28,8 @@ tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ## Pruebas
 
 ```
-npm test        # desde mis-clases/, requiere Playwright con Chromium
+npm test        # desde mis-clases/, requiere Playwright con Chromium y ffmpeg
+                # (las pruebas de importar se saltan si no hay ffmpeg)
 ```
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
