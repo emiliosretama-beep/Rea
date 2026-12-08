@@ -127,7 +127,7 @@ export function dialog({ title, body = [], buttons = [{ label: 'Aceptar', value:
         h('h2', { class: 'sheet-title' }, title),
         ...[].concat(body).map((b) => (typeof b === 'string' ? h('p', {}, b) : b)),
         h('div', { class: 'sheet-actions' },
-          buttons.map((b) => h('button', { class: `btn btn-${b.kind || 'ghost'}`, value: String(b.value) }, b.label)),
+          buttons.map((b) => h('button', { class: `btn btn-${b.kind || 'ghost'}`, value: String(b.value), formNoValidate: !!b.novalidate }, b.label)),
         ),
       ),
     );
@@ -144,4 +144,4 @@ export function dialog({ title, body = [], buttons = [{ label: 'Aceptar', value:
 }
 
 export const confirmDialog = (title, message, okLabel = 'Aceptar', kind = 'primary') =>
-  dialog({ title, body: message, buttons: [{ label: 'Cancelar', value: false, kind: 'ghost' }, { label: okLabel, value: true, kind }] });
+  dialog({ title, body: message, buttons: [{ label: 'Cancelar', value: false, kind: 'ghost', novalidate: true }, { label: okLabel, value: true, kind }] });

@@ -35,6 +35,16 @@ export async function addItem({ title, kind = 'tarea', due = null, subjectId = n
   return changed(item);
 }
 
+/** ¿Falta mandarlo al calendario? (confirmado, con fecha, y nuevo o con fecha cambiada) */
+export const needsCalendar = (it) => it.status === 'confirmed' && !!it.due && it.calDue !== it.due;
+
+/** Recuerda qué fecha se mandó al calendario, para no repetirlo la próxima vez. */
+export async function markSentToCalendar(ids) {
+  const at = Date.now();
+  for (const id of ids) await db.update('items', id, (x) => ({ ...x, calDue: x.due, calAt: at }));
+  itemsEvents.dispatchEvent(new CustomEvent('change', { detail: null }));
+}
+
 /** Hoy en formato YYYY-MM-DD (hora local). */
 export function todayISO(now = Date.now()) {
   const d = new Date(now);
