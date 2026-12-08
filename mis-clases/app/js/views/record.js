@@ -1,12 +1,13 @@
 import * as db from '../db.js';
 import { h, icon, fmtDuration, toast, dialog, confirmDialog } from '../ui.js';
-import { session, startClass, continueClass, finishClass, isActive } from '../session.js';
+import { session, startClass, continueClass, finishClass, isActive, addMark } from '../session.js';
 import { recordingSupported } from '../recorder.js';
 
 export async function render(params) {
   const root = h('div', { class: 'page page-record' });
   let paintToken = 0;
   let stopView = null;
+  let blackMode = false; // sobrevive a los redibujos (p. ej. un aviso)
 
   // Cada redibujo cancela el anterior (medidor, reloj y oyentes) para no dejar nada corriendo.
   const paint = async () => {
@@ -16,6 +17,7 @@ export async function render(params) {
     if (stopView) stopView();
     stopView = view.stop;
     root.replaceChildren(view.el);
+    if (view.mounted) view.mounted();
   };
 
   // ---------- Antes de grabar ----------
@@ -97,6 +99,7 @@ export async function render(params) {
     const segInfo = h('p', { class: 'board-hint', id: 'seg-info' });
     const savedInfo = h('p', { class: 'saved-info', id: 'saved-info' });
 
+    const viewListeners = []; // se quitan al desmontar ESTA vista
     const updateInfo = async () => {
       const segs = await db.getSegmentsOfClass(session.classId);
       const done = segs.filter((s) => s.status !== 'open').length;
@@ -126,11 +129,14 @@ export async function render(params) {
           icon(paused ? 'play' : 'pause'), paused ? 'Reanudar' : 'Pausar'),
         h('button', { class: 'btn btn-ghost-light', id: 'btn-stop', disabled: rec.state === 'stopping', onclick: async () => {
           if (await confirmDialog('¿Terminar la clase?', 'Se guardará el último segmento. Luego podrás transcribirla.', 'Terminar')) finish();
-        } }, icon('stop', 18), 'Terminar'));
+        } }, icon('stop', 18), 'Terminar'),
+        markButton('btn btn-mark btn-lg', 'btn-mark', viewListeners));
     }
 
     const board = h('section', { class: `board board-live${interrupted ? ' is-interrupted' : ''}${paused ? ' is-paused' : ''}` },
-      h('p', { class: 'board-date' }, subject ? subject.name : ''),
+      h('div', { class: 'board-top' },
+        h('p', { class: 'board-date' }, subject ? subject.name : ''),
+        interrupted ? null : h('button', { class: 'btn-dark-mode', id: 'btn-black', onclick: () => enterBlack() }, icon('moon', 18), 'Pantalla negra')),
       h('h1', { class: 'board-title' }, cls ? cls.title : 'Clase'),
       statusLine,
       timer,
@@ -151,11 +157,70 @@ export async function render(params) {
       notices.push(h('p', { class: 'keep-open' }, icon('alert', 16), 'No bloquees el teléfono ni cambies de app.'));
     }
 
-    // Reloj y medidor
+    // ---------- Pantalla negra (OLED: el negro apaga los píxeles) ----------
+    const blackTimer = h('p', { class: 'blackout-timer mono' }, timer.textContent);
+    const overlay = interrupted ? null : h('div', {
+      class: 'blackout', id: 'blackout', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Pantalla negra. Toca para volver.',
+      onclick: (e) => { if (!e.target.closest('.blackout-mark')) exitBlack(); },
+    },
+    h('div', { class: 'blackout-center' },
+      blackTimer,
+      h('p', { class: 'blackout-status' },
+        paused ? 'En pausa' : h('span', {}, h('span', { class: 'rec-dot live', 'aria-hidden': 'true' }), 'Grabando')),
+      session.warning ? h('p', { class: 'blackout-warn', role: 'alert' }, session.warning) : null),
+    markButton('blackout-mark', 'btn-mark-black', viewListeners),
+    h('p', { class: 'blackout-hint' }, 'Toca la pantalla para volver'));
+
+    let shiftTimer = 0;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    function enterBlack() {
+      if (!overlay) return;
+      blackMode = true;
+      document.body.append(overlay);
+      themeMeta && themeMeta.setAttribute('content', '#000000');
+      stopLoop();
+      // Mover el reloj unos píxeles cada minuto para no marcar la pantalla.
+      shiftTimer = setInterval(() => {
+        const dx = Math.round((Math.random() - 0.5) * 40);
+        const dy = Math.round((Math.random() - 0.5) * 60);
+        overlay.firstChild.style.transform = `translate(${dx}px, ${dy}px)`;
+      }, 60_000);
+    }
+    function exitBlack({ keepMode = false } = {}) {
+      if (!keepMode) blackMode = false;
+      clearInterval(shiftTimer);
+      if (overlay) overlay.remove();
+      themeMeta && themeMeta.setAttribute('content', '#1f4a3c');
+      if (!keepMode) startLoop();
+    }
+
+    // ---------- Reloj y medidor ----------
     let raf = 0;
     let offTick = null;
+    const bars = [...meter.children];
+    const history = new Array(bars.length).fill(0);
+    let last = 0;
+    const loop = (t) => {
+      raf = requestAnimationFrame(loop);
+      if (t - last < 90) return; // ~11 fps basta y ahorra batería
+      last = t;
+      history.shift();
+      history.push(rec.state === 'recording' ? rec.level() : 0);
+      bars.forEach((b, i) => { b.style.transform = `scaleY(${0.06 + history[i] * 0.94})`; });
+      if (rec.lastChunkAt) {
+        const s = Math.round((Date.now() - rec.lastChunkAt) / 1000);
+        savedInfo.textContent = `Guardado en el dispositivo hace ${s} s`;
+      }
+    };
+    function startLoop() { cancelAnimationFrame(raf); if (!interrupted) raf = requestAnimationFrame(loop); }
+    function stopLoop() { cancelAnimationFrame(raf); raf = 0; }
+
     if (!interrupted) {
-      const onTick = (e) => { timer.textContent = fmtDuration(e.detail.elapsedMs); };
+      const onTick = (e) => {
+        const t = fmtDuration(e.detail.elapsedMs);
+        timer.textContent = t;
+        if (blackMode) blackTimer.textContent = t;
+      };
       const onSeg = () => updateInfo();
       const onChunk = () => updateInfo();
       rec.addEventListener('tick', onTick);
@@ -166,31 +231,39 @@ export async function render(params) {
         rec.removeEventListener('segment', onSeg);
         rec.removeEventListener('chunk', onChunk);
       };
-      const bars = [...meter.children];
-      const history = new Array(bars.length).fill(0);
-      let last = 0;
-      const loop = (t) => {
-        raf = requestAnimationFrame(loop);
-        if (t - last < 90) return; // ~11 fps basta y ahorra batería
-        last = t;
-        history.shift();
-        history.push(rec.state === 'recording' ? rec.level() : 0);
-        bars.forEach((b, i) => { b.style.transform = `scaleY(${0.06 + history[i] * 0.94})`; });
-        if (rec.lastChunkAt) {
-          const s = Math.round((Date.now() - rec.lastChunkAt) / 1000);
-          savedInfo.textContent = `Guardado en el dispositivo hace ${s} s`;
-        }
-      };
-      raf = requestAnimationFrame(loop);
+    } else {
+      blackMode = false; // una interrupción siempre te saca de la pantalla negra
     }
 
     return {
       el: h('div', { class: 'stack' }, board, ...notices),
+      mounted() {
+        if (interrupted) return;
+        if (blackMode) enterBlack(); else startLoop();
+      },
       stop() {
-        cancelAnimationFrame(raf);
+        stopLoop();
         if (offTick) offTick();
+        exitBlack({ keepMode: true });
+        viewListeners.forEach((off) => off());
       },
     };
+  }
+
+  // ---------- Botón "Importante" ----------
+  function markButton(cls, id, listeners) {
+    const count = h('span', { class: 'mark-count' });
+    const btn = h('button', { class: cls, id, type: 'button', onclick: async (e) => {
+      e.stopPropagation();
+      const res = await addMark();
+      if (res) toast(`⭐ Marcado en ${fmtDuration(res.mark.atMs)}`, { ms: 1800 });
+    } }, icon('star', 20), 'Importante', count);
+    const paintCount = (n) => { count.textContent = n ? String(n) : ''; count.hidden = !n; };
+    db.get('classes', session.classId).then((c) => paintCount((c && c.marks && c.marks.length) || 0));
+    const onMark = (e) => paintCount(e.detail.count);
+    session.addEventListener('mark', onMark);
+    listeners.push(() => session.removeEventListener('mark', onMark));
+    return btn;
   }
 
   async function finish() {

@@ -59,7 +59,7 @@ export async function render() {
     h('label', { class: 'field' }, h('span', {}, 'Duración de cada segmento'),
       h('select', { id: 'seg-minutes', onchange: async (e) => { await db.setSetting('segmentMinutes', Number(e.target.value)); toast('Se usará en la próxima clase.'); } },
         [3, 5, 10].map((m) => h('option', { value: m, selected: m === segMin }, `${m} minutos`)))),
-    h('p', { class: 'muted small' }, 'Segmentos cortos = menos riesgo y archivos pequeños para Groq. 5 min ≈ 2.5 MB.'),
+    h('p', { class: 'muted small' }, 'Segmentos cortos = menos riesgo y archivos pequeños para Groq. 5 min ≈ 1.8 MB.'),
     h('label', { class: 'switch' },
       h('input', { type: 'checkbox', id: 'ask-permission', checked: askPerm, onchange: (e) => db.setSetting('askPermission', e.target.checked) }),
       h('span', {}, 'Recordarme pedir permiso al profe antes de grabar')),

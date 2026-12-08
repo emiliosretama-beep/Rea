@@ -181,7 +181,9 @@ export class ClassRecorder extends EventTarget {
     this.seq = 0;
     this._segActiveMs = 0;
 
-    const opts = { audioBitsPerSecond: 64000 };
+    // 48 kbps: Whisper reduce todo a 16 kHz mono, así que más calidad no mejora
+    // la transcripción y sí pesa más (90 min ≈ 32 MB en vez de 43 MB).
+    const opts = { audioBitsPerSecond: 48000 };
     if (this.mimeType) opts.mimeType = this.mimeType;
     const rec = new MediaRecorder(this.stream, opts);
     this.rec = rec;
