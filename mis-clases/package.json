@@ -1,0 +1,8 @@
+{
+  "name": "mis-clases",
+  "private": true,
+  "description": "PWA para grabar, transcribir y resumir clases. Sin dependencias: app/ se publica tal cual.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 --test-reporter=spec 'tests/*.test.mjs'"
+  }
+}

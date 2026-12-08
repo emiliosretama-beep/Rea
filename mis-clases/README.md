@@ -1,0 +1,37 @@
+# Mis Clases
+
+PWA para grabar tus clases, transcribirlas con Groq (Whisper) y obtener apuntes.
+HTML, CSS y JavaScript con módulos, sin frameworks ni paso de compilación:
+la carpeta `app/` se publica tal cual en GitHub Pages.
+
+## Estructura
+
+```
+app/                    lo que se publica
+  index.html            una sola página; CSP estricta (solo habla con api.groq.com)
+  sw.js                 service worker: funciona sin internet (sube VERSION al publicar)
+  js/db.js              IndexedDB: materias, clases, segmentos, audio, trozos, ajustes
+  js/recorder.js        MediaRecorder por segmentos + trozos de 3 s + recuperación
+  js/session.js         la grabación en curso (sobrevive al cambiar de pantalla)
+  js/groq.js            cliente de Groq; la clave vive solo en IndexedDB del dispositivo
+  js/views/*.js         pantallas
+tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
+```
+
+## Canales
+
+- `…/Rea/mis-clases/dev/` → versión de desarrollo (base de datos `mis-clases-dev`).
+- `…/Rea/mis-clases/` → versión estable (base `mis-clases`), solo con autorización.
+
+## Pruebas
+
+```
+npm test        # desde mis-clases/, requiere Playwright con Chromium
+```
+
+Chromium no es Safari: el formato de grabación, los cortes al bloquear el
+iPhone y el Wake Lock se comprueban a mano en el iPhone.
+
+## Versiones
+
+Al publicar, sube el número en `app/js/version.js` **y** en `app/sw.js`.

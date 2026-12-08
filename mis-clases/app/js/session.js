@@ -1,0 +1,136 @@
+// La grabación en curso vive aquí (no en una pantalla), para que puedas
+// moverte por la app sin cortarla.
+
+import * as db from './db.js';
+import { ClassRecorder } from './recorder.js';
+import { fmtShortDate } from './ui.js';
+
+export const session = new EventTarget();
+session.recorder = null;
+session.classId = null;
+session.interruption = null; // { reason, elapsedMs } si iOS cortó la grabación
+session.warning = null;
+
+function emit() {
+  session.dispatchEvent(new Event('change'));
+}
+
+async function segmentMsSetting() {
+  const min = await db.getSetting('segmentMinutes', 5);
+  // Ventana de pruebas: ?segundos=N acorta los segmentos (solo para Playwright).
+  const test = new URLSearchParams(location.search).get('segundos');
+  return test ? Number(test) * 1000 : min * 60_000;
+}
+
+function wire(rec, classId) {
+  rec.addEventListener('segment', async () => {
+    const segs = await db.getSegmentsOfClass(classId);
+    await db.update('classes', classId, (cls) => ({
+      ...cls,
+      durationMs: segs.filter((s) => s.status !== 'open').reduce((n, s) => n + (s.durationMs || 0), 0),
+      segmentCount: segs.length,
+    }));
+  });
+  rec.addEventListener('warning', (e) => {
+    session.warning = e.detail.message;
+    emit();
+  });
+  rec.addEventListener('interrupted', async (e) => {
+    session.interruption = e.detail;
+    emit();
+    await db.update('classes', classId, (cls) => ({ ...cls, status: 'interrupted', interruptions: (cls.interruptions || 0) + 1 }));
+  });
+  rec.addEventListener('state', emit);
+}
+
+/** Crea la clase y empieza a grabar. */
+export async function startClass({ subjectId, title }) {
+  if (session.recorder && ['recording', 'paused', 'stopping'].includes(session.recorder.state)) {
+    throw new Error('Ya hay una grabación en curso.');
+  }
+  const now = Date.now();
+  const cls = {
+    id: db.uid(),
+    subjectId,
+    title: title || `Clase del ${fmtShortDate(now)}`,
+    startedAt: now,
+    endedAt: null,
+    durationMs: 0,
+    segmentCount: 0,
+    status: 'recording',
+    source: 'recording',
+  };
+  await db.put('classes', cls);
+  const rec = new ClassRecorder({ classId: cls.id, segmentMs: await segmentMsSetting() });
+  wire(rec, cls.id);
+  session.recorder = rec;
+  session.classId = cls.id;
+  session.interruption = null;
+  session.warning = null;
+  try {
+    await rec.start();
+  } catch (err) {
+    // Sin micrófono no queda nada grabado: borramos la clase vacía.
+    await db.deleteClass(cls.id);
+    session.recorder = null;
+    session.classId = null;
+    emit();
+    throw err;
+  }
+  emit();
+  return cls;
+}
+
+/** Después de una interrupción: seguir grabando en la MISMA clase. */
+export async function continueClass(classId = session.classId) {
+  const cls = await db.get('classes', classId);
+  if (!cls) throw new Error('La clase ya no existe.');
+  const segs = await db.getSegmentsOfClass(classId);
+  const rec = new ClassRecorder({
+    classId,
+    segmentMs: await segmentMsSetting(),
+    startIndex: segs.length ? segs[segs.length - 1].index + 1 : 0,
+    startElapsedMs: segs.reduce((n, s) => n + (s.durationMs || 0), 0),
+  });
+  wire(rec, classId);
+  await rec.start(); // si falla, la clase queda como estaba (interrumpida)
+  await db.update('classes', classId, (c) => ({ ...c, status: 'recording' }));
+  session.recorder = rec;
+  session.classId = classId;
+  session.interruption = null;
+  session.warning = null;
+  emit();
+}
+
+/** Termina la clase (grabando, en pausa o interrumpida). */
+export async function finishClass() {
+  const classId = session.classId;
+  const rec = session.recorder;
+  if (rec && ['recording', 'paused'].includes(rec.state)) await rec.stop();
+  let cls = null;
+  if (classId) {
+    const segs = await db.getSegmentsOfClass(classId);
+    if (segs.length === 0) {
+      await db.deleteClass(classId); // nada que guardar
+    } else {
+      cls = await db.update('classes', classId, (c) => ({
+        ...c,
+        durationMs: segs.reduce((n, s) => n + (s.durationMs || 0), 0),
+        segmentCount: segs.length,
+        endedAt: Date.now(),
+        status: 'done',
+      }));
+    }
+  }
+  session.recorder = null;
+  session.classId = null;
+  session.interruption = null;
+  session.warning = null;
+  emit();
+  return cls;
+}
+
+export function isActive() {
+  const r = session.recorder;
+  return !!r && (['recording', 'paused', 'stopping'].includes(r.state) || !!session.interruption);
+}

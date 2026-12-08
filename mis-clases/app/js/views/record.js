@@ -1,0 +1,213 @@
+import * as db from '../db.js';
+import { h, icon, fmtDuration, toast, dialog, confirmDialog } from '../ui.js';
+import { session, startClass, continueClass, finishClass, isActive } from '../session.js';
+import { recordingSupported } from '../recorder.js';
+
+export async function render(params) {
+  const root = h('div', { class: 'page page-record' });
+  let paintToken = 0;
+  let stopView = null;
+
+  // Cada redibujo cancela el anterior (medidor, reloj y oyentes) para no dejar nada corriendo.
+  const paint = async () => {
+    const token = ++paintToken;
+    const view = isActive() ? await activeView() : { el: await setupView(params), stop() {} };
+    if (token !== paintToken) { view.stop(); return; }
+    if (stopView) stopView();
+    stopView = view.stop;
+    root.replaceChildren(view.el);
+  };
+
+  // ---------- Antes de grabar ----------
+  async function setupView({ materia } = {}) {
+    const subjects = (await db.getAll('subjects')).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    if (!recordingSupported()) {
+      return h('div', { class: 'card card-alert' }, h('h1', {}, 'Este navegador no puede grabar'), h('p', {}, 'Abre Mis Clases en Safari actualizado (iOS 14.5 o más nuevo).'));
+    }
+    if (!subjects.length) {
+      return h('div', { class: 'empty' },
+        h('h1', { class: 'page-title' }, 'Grabar clase'),
+        h('p', {}, 'Para grabar, primero crea una materia. Así cada clase queda en su lugar y sabremos si es en español o en francés.'),
+        h('a', { class: 'btn btn-primary btn-lg', href: '#/materias' }, icon('plus'), 'Crear materia'));
+    }
+    const select = h('select', { id: 'rec-subject', required: true },
+      subjects.map((s) => h('option', { value: s.id, selected: s.id === materia }, s.name)));
+    const title = h('input', { id: 'rec-title', type: 'text', placeholder: 'Opcional: tema de hoy', autocomplete: 'off', maxLength: 120 });
+    const startBtn = h('button', { class: 'btn btn-rec btn-lg', type: 'submit' }, h('span', { class: 'rec-dot', 'aria-hidden': 'true' }), 'Empezar a grabar');
+
+    const form = h('form', { class: 'stack', onsubmit: async (e) => {
+      e.preventDefault();
+      const ok = await askConsent();
+      if (!ok) return;
+      startBtn.disabled = true;
+      startBtn.lastChild.textContent = 'Abriendo micrófono…';
+      try {
+        await startClass({ subjectId: select.value, title: title.value.trim() });
+        const wl = session.recorder.wakeLock.status;
+        if (wl !== 'on') toast('No se pudo mantener la pantalla encendida. Pon Bloqueo automático en "Nunca" mientras grabas.', { kind: 'warn', ms: 7000 });
+      } catch (err) {
+        startBtn.disabled = false;
+        startBtn.lastChild.textContent = 'Empezar a grabar';
+        dialog({ title: 'No se pudo empezar', body: err.message, buttons: [{ label: 'Entendido', value: true, kind: 'primary' }] });
+      }
+    } },
+    h('label', { class: 'field' }, h('span', {}, 'Materia'), select),
+    h('label', { class: 'field' }, h('span', {}, 'Tema'), title),
+    startBtn,
+    );
+
+    return h('div', { class: 'stack' },
+      h('h1', { class: 'page-title' }, 'Grabar clase'),
+      form,
+      h('aside', { class: 'card card-note' },
+        h('h2', {}, icon('alert', 18), 'Mientras grabas'),
+        h('ul', {},
+          h('li', {}, 'Deja Mis Clases abierta. Si bloqueas el iPhone o cambias de app, iOS apaga el micrófono.'),
+          h('li', {}, 'Si pasa, lo grabado hasta ese momento ya está guardado: cada 3 segundos se escribe en tu dispositivo.'),
+          h('li', {}, 'La pantalla se mantiene encendida sola; si no se puede, verás un aviso.')),
+      ),
+    );
+  }
+
+  async function askConsent() {
+    if (!(await db.getSetting('askPermission', true))) return true;
+    return dialog({
+      title: 'Antes de grabar',
+      body: [
+        '¿Tu profe sabe que vas a grabar la clase? Grabar sin permiso puede ir contra las reglas de tu escuela.',
+        'Después, Safari te pedirá acceso al micrófono: elige "Permitir".',
+      ],
+      buttons: [
+        { label: 'Cancelar', value: false, kind: 'ghost' },
+        { label: 'Sí, tengo permiso', value: true, kind: 'primary' },
+      ],
+    });
+  }
+
+  // ---------- Grabando / en pausa / interrumpida ----------
+  async function activeView() {
+    const rec = session.recorder;
+    const cls = await db.get('classes', session.classId);
+    const subject = cls && (await db.get('subjects', cls.subjectId));
+    const interrupted = !!session.interruption;
+    const paused = rec.state === 'paused';
+
+    const timer = h('div', { class: 'timer mono', role: 'timer', 'aria-live': 'off' }, fmtDuration(interrupted ? session.interruption.elapsedMs : rec.elapsedMs));
+    const meter = h('div', { class: 'meter', 'aria-hidden': 'true' }, Array.from({ length: 28 }, () => h('i')));
+    const segInfo = h('p', { class: 'board-hint', id: 'seg-info' });
+    const savedInfo = h('p', { class: 'saved-info', id: 'saved-info' });
+
+    const updateInfo = async () => {
+      const segs = await db.getSegmentsOfClass(session.classId);
+      const done = segs.filter((s) => s.status !== 'open').length;
+      segInfo.textContent = interrupted
+        ? `${done} ${done === 1 ? 'segmento guardado' : 'segmentos guardados'}`
+        : `Segmento ${segs.length} · ${done} ${done === 1 ? 'guardado' : 'guardados'}`;
+    };
+    updateInfo();
+
+    const statusLine = h('p', { class: 'board-status' },
+      interrupted ? 'Grabación interrumpida' : paused ? 'En pausa' : rec.state === 'stopping' ? 'Guardando…' : h('span', {}, h('span', { class: 'rec-dot live', 'aria-hidden': 'true' }), 'Grabando'));
+
+    let controls;
+    if (interrupted) {
+      controls = h('div', { class: 'board-actions' },
+        h('button', { class: 'btn btn-chalk btn-lg', id: 'btn-continue', onclick: async (e) => {
+          e.currentTarget.disabled = true;
+          try { await continueClass(); } catch (err) {
+            e.currentTarget.disabled = false;
+            dialog({ title: 'No se pudo seguir', body: err.message });
+          }
+        } }, icon('mic'), 'Seguir grabando'),
+        h('button', { class: 'btn btn-ghost-light', id: 'btn-finish', onclick: finish }, 'Terminar clase'));
+    } else {
+      controls = h('div', { class: 'board-actions' },
+        h('button', { class: 'btn btn-chalk btn-lg', id: 'btn-pause', disabled: rec.state === 'stopping', onclick: () => (paused ? rec.resume() : rec.pause()) },
+          icon(paused ? 'play' : 'pause'), paused ? 'Reanudar' : 'Pausar'),
+        h('button', { class: 'btn btn-ghost-light', id: 'btn-stop', disabled: rec.state === 'stopping', onclick: async () => {
+          if (await confirmDialog('¿Terminar la clase?', 'Se guardará el último segmento. Luego podrás transcribirla.', 'Terminar')) finish();
+        } }, icon('stop', 18), 'Terminar'));
+    }
+
+    const board = h('section', { class: `board board-live${interrupted ? ' is-interrupted' : ''}${paused ? ' is-paused' : ''}` },
+      h('p', { class: 'board-date' }, subject ? subject.name : ''),
+      h('h1', { class: 'board-title' }, cls ? cls.title : 'Clase'),
+      statusLine,
+      timer,
+      interrupted ? null : meter,
+      segInfo,
+      interrupted ? null : savedInfo,
+      controls,
+    );
+
+    const notices = [];
+    if (interrupted) {
+      notices.push(h('div', { class: 'card card-alert', role: 'alert' },
+        h('h2', {}, icon('alert', 18), 'Se cortó la grabación'),
+        h('p', {}, session.interruption.reason),
+        h('p', {}, `Lo grabado hasta ${fmtDuration(session.interruption.elapsedMs)} está guardado. Toca "Seguir grabando" para continuar en esta misma clase.`)));
+    } else {
+      if (session.warning) notices.push(h('div', { class: 'card card-alert', role: 'alert' }, h('p', {}, session.warning)));
+      notices.push(h('p', { class: 'keep-open' }, icon('alert', 16), 'No bloquees el teléfono ni cambies de app.'));
+    }
+
+    // Reloj y medidor
+    let raf = 0;
+    let offTick = null;
+    if (!interrupted) {
+      const onTick = (e) => { timer.textContent = fmtDuration(e.detail.elapsedMs); };
+      const onSeg = () => updateInfo();
+      const onChunk = () => updateInfo();
+      rec.addEventListener('tick', onTick);
+      rec.addEventListener('segment', onSeg);
+      rec.addEventListener('chunk', onChunk);
+      offTick = () => {
+        rec.removeEventListener('tick', onTick);
+        rec.removeEventListener('segment', onSeg);
+        rec.removeEventListener('chunk', onChunk);
+      };
+      const bars = [...meter.children];
+      const history = new Array(bars.length).fill(0);
+      let last = 0;
+      const loop = (t) => {
+        raf = requestAnimationFrame(loop);
+        if (t - last < 90) return; // ~11 fps basta y ahorra batería
+        last = t;
+        history.shift();
+        history.push(rec.state === 'recording' ? rec.level() : 0);
+        bars.forEach((b, i) => { b.style.transform = `scaleY(${0.06 + history[i] * 0.94})`; });
+        if (rec.lastChunkAt) {
+          const s = Math.round((Date.now() - rec.lastChunkAt) / 1000);
+          savedInfo.textContent = `Guardado en el dispositivo hace ${s} s`;
+        }
+      };
+      raf = requestAnimationFrame(loop);
+    }
+
+    return {
+      el: h('div', { class: 'stack' }, board, ...notices),
+      stop() {
+        cancelAnimationFrame(raf);
+        if (offTick) offTick();
+      },
+    };
+  }
+
+  async function finish() {
+    const cls = await finishClass();
+    toast('Clase guardada.', { kind: 'ok' });
+    location.hash = cls && cls.segmentCount ? `#/clase/${encodeURIComponent(cls.id)}` : '#/';
+  }
+
+  session.addEventListener('change', paint);
+  await paint();
+
+  return {
+    el: root,
+    cleanup() {
+      paintToken++;
+      if (stopView) stopView();
+      session.removeEventListener('change', paint);
+    },
+  };
+}

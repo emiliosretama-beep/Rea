@@ -1,0 +1,98 @@
+import * as db from '../db.js';
+import { h, icon, toast, fmtBytes, confirmDialog } from '../ui.js';
+import { testKey } from '../groq.js';
+import { VERSION } from '../version.js';
+
+export async function render() {
+  const root = h('div', { class: 'page' });
+  const savedKey = await db.getSetting('groqKey', '');
+
+  // ---------- Clave de Groq ----------
+  const keyInput = h('input', {
+    id: 'groq-key', type: 'password', autocomplete: 'off', autocapitalize: 'off', spellcheck: false,
+    placeholder: 'gsk_…', value: savedKey, 'aria-label': 'Clave de API de Groq',
+  });
+  const keyStatus = h('p', { class: 'field-status', id: 'key-status', role: 'status' },
+    savedKey ? `Clave guardada (termina en …${savedKey.slice(-4)}).` : 'Sin clave todavía.');
+
+  const setStatus = (text, kind = '') => { keyStatus.textContent = text; keyStatus.dataset.kind = kind; };
+
+  const keyCard = h('section', { class: 'card stack' },
+    h('h2', { class: 'card-title' }, 'Clave de Groq'),
+    h('p', { class: 'muted' }, 'Sirve para transcribir y hacer apuntes. Se guarda solo en este dispositivo; nunca se sube a GitHub. Créala gratis en console.groq.com › API Keys.'),
+    h('div', { class: 'input-row' },
+      keyInput,
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Mostrar u ocultar clave', onclick: () => { keyInput.type = keyInput.type === 'password' ? 'text' : 'password'; } }, icon('eye', 20))),
+    keyStatus,
+    h('div', { class: 'btn-row' },
+      h('button', { class: 'btn btn-primary', id: 'btn-save-key', onclick: async () => {
+        const k = keyInput.value.trim();
+        if (!k) return setStatus('Escribe la clave primero.', 'warn');
+        await db.setSetting('groqKey', k);
+        setStatus('Clave guardada. Probando…');
+        await probe(k);
+      } }, 'Guardar y probar'),
+      h('button', { class: 'btn btn-ghost', id: 'btn-delete-key', onclick: async () => {
+        if (!(await confirmDialog('¿Borrar la clave?', 'Tendrás que escribirla otra vez para transcribir.', 'Borrar', 'danger'))) return;
+        await db.deleteSetting('groqKey');
+        keyInput.value = '';
+        setStatus('Clave borrada de este dispositivo.');
+      } }, 'Borrar clave')),
+  );
+
+  async function probe(k) {
+    try {
+      const models = await testKey(k);
+      const hasWhisper = models.some((m) => m.startsWith('whisper'));
+      setStatus(`Clave válida. ${models.length} modelos disponibles${hasWhisper ? ', Whisper incluido' : ''}.`, 'ok');
+      await db.setSetting('groqModels', models);
+    } catch (err) {
+      setStatus(err.message, err.kind === 'network' ? 'warn' : 'error');
+    }
+  }
+
+  // ---------- Grabación ----------
+  const segMin = await db.getSetting('segmentMinutes', 5);
+  const askPerm = await db.getSetting('askPermission', true);
+  const recCard = h('section', { class: 'card stack' },
+    h('h2', { class: 'card-title' }, 'Grabación'),
+    h('label', { class: 'field' }, h('span', {}, 'Duración de cada segmento'),
+      h('select', { id: 'seg-minutes', onchange: async (e) => { await db.setSetting('segmentMinutes', Number(e.target.value)); toast('Se usará en la próxima clase.'); } },
+        [3, 5, 10].map((m) => h('option', { value: m, selected: m === segMin }, `${m} minutos`)))),
+    h('p', { class: 'muted small' }, 'Segmentos cortos = menos riesgo y archivos pequeños para Groq. 5 min ≈ 2.5 MB.'),
+    h('label', { class: 'switch' },
+      h('input', { type: 'checkbox', id: 'ask-permission', checked: askPerm, onchange: (e) => db.setSetting('askPermission', e.target.checked) }),
+      h('span', {}, 'Recordarme pedir permiso al profe antes de grabar')),
+  );
+
+  // ---------- Almacenamiento ----------
+  const storageInfo = h('p', { id: 'storage-info' }, 'Calculando…');
+  const persistBtn = h('button', { class: 'btn btn-ghost', id: 'btn-persist', onclick: async () => {
+    const ok = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false;
+    toast(ok ? 'Listo: el sistema no borrará tus clases para liberar espacio.' : 'El navegador no lo concedió. Instala la app en la pantalla de inicio y vuelve a intentar.', { kind: ok ? 'ok' : 'warn', ms: 6000 });
+    refreshStorage();
+  } }, 'Proteger mis datos');
+  async function refreshStorage() {
+    if (!navigator.storage || !navigator.storage.estimate) { storageInfo.textContent = 'Este navegador no informa el espacio.'; return; }
+    const { usage, quota } = await navigator.storage.estimate();
+    const persisted = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+    storageInfo.textContent = `Usado: ${fmtBytes(usage)} de ${fmtBytes(quota)} disponibles. ${persisted ? 'Datos protegidos ✓' : 'Datos no protegidos todavía.'}`;
+    persistBtn.hidden = persisted;
+  }
+  refreshStorage();
+
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const storageCard = h('section', { class: 'card stack' },
+    h('h2', { class: 'card-title' }, 'Almacenamiento'),
+    storageInfo,
+    persistBtn,
+    standalone ? null : h('p', { class: 'muted small' }, 'Consejo: instala Mis Clases (Compartir › Agregar a pantalla de inicio) y usa siempre ese ícono. Lo que grabes en una pestaña de Safari no aparece en la app instalada.'),
+  );
+
+  root.append(
+    h('h1', { class: 'page-title' }, 'Ajustes'),
+    keyCard, recCard, storageCard,
+    h('p', { class: 'muted small center' }, `Mis Clases ${VERSION} · base de datos "${db.DB_NAME}"`),
+  );
+  return root;
+}
