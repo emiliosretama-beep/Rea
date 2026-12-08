@@ -1,0 +1,62 @@
+// Service worker de Mis Clases: guarda la app para que abra sin internet.
+// Sube VERSION en cada publicación (igual que js/version.js).
+const VERSION = '0.1.0';
+const CACHE = `mis-clases-${VERSION}`;
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './css/app.css',
+  './fonts/instrument-serif-400.woff2',
+  './icons/icon-180.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './js/app.js',
+  './js/db.js',
+  './js/groq.js',
+  './js/recorder.js',
+  './js/session.js',
+  './js/ui.js',
+  './js/version.js',
+  './js/wakelock.js',
+  './js/views/home.js',
+  './js/views/record.js',
+  './js/views/subjects.js',
+  './js/views/settings.js',
+  './js/views/classDetail.js',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('mis-clases-') && k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+  // Solo archivos propios (nunca las llamadas a Groq).
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    // Navegación: la app es una sola página.
+    const key = req.mode === 'navigate' ? './index.html' : req;
+    const hit = await cache.match(key, { ignoreSearch: req.mode === 'navigate' });
+    if (hit) return hit;
+    try {
+      return await fetch(req);
+    } catch {
+      return new Response('Sin conexión', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
+  })());
+});
