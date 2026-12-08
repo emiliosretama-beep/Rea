@@ -62,7 +62,9 @@ export function itemCard(item, opts = {}) {
       h('p', { class: 'item-due' }, icon('calendar', 18), h('strong', {}, cap(fmtDay(item.due))),
         item.status === 'done' ? null : h('span', { class: `due-rel ${rel.kind}` }, rel.text)),
       item.status === 'suggested' && item.dueSource === 'auto' && item.dueRule ? h('p', { class: 'muted small' }, `Calculada: ${item.dueRule.replace(/ → .*$/, '')}`) : null,
-      item.dueKind === 'conflicto' && item.dueHint ? h('p', { class: 'inline-alert card-alert small' }, item.dueHint) : null);
+      // Dudas (conflicto o "el próximo viernes"): se avisan mientras esté por confirmar
+      item.status === 'suggested' && (item.dueKind === 'conflicto' || item.dueKind === 'ambigua') && item.dueHint
+        ? h('p', { class: 'inline-alert card-alert small' }, item.dueHint) : null);
   } else {
     dateLine = h('div', { class: 'item-date' },
       h('p', { class: 'item-due muted' }, icon('calendar', 18), item.whenText ? `Sin fecha exacta («${item.whenText}»)` : 'Sin fecha'),
@@ -79,11 +81,21 @@ export function itemCard(item, opts = {}) {
 
   let actions;
   if (item.status === 'suggested') {
-    actions = h('div', { class: 'btn-row item-actions' },
-      h('button', { class: 'btn btn-primary btn-sm', onclick: async () => { after(await confirmItem(item.id)); toast('Pendiente confirmado.', { kind: 'ok' }); } },
-        icon('check', 18), item.due ? 'Confirmar' : 'Guardar sin fecha'),
-      h('button', { class: 'btn btn-ghost btn-sm', onclick: changeDate }, item.due ? 'Cambiar fecha' : 'Poner fecha'),
-      h('button', { class: 'btn btn-ghost btn-sm', onclick: async () => after(await dismissItem(item.id)) }, 'Descartar'));
+    const alt = item.due && item.dueAlt && item.dueAlt !== item.due ? item.dueAlt : null;
+    const short = (iso) => `${fmtDay(iso).replace(/,.*$/, '')} ${fromISO(iso).getDate()}`;
+    const confirm = async (due) => {
+      after(await confirmItem(item.id, due));
+      toast(due ? `Fecha: ${fmtDay(due)}.` : 'Pendiente confirmado.', { kind: 'ok' });
+    };
+    actions = h('div', { class: 'item-actions item-choose' },
+      // Con duda, las dos fechas pesan igual y van juntas: que elijas tú, no la app.
+      alt ? h('div', { class: 'choice-row', role: 'group', 'aria-label': '¿Qué fecha es?' },
+        h('button', { class: 'btn btn-choice btn-sm', onclick: () => confirm(undefined) }, `Es el ${short(item.due)}`),
+        h('button', { class: 'btn btn-choice btn-sm', onclick: () => confirm(alt) }, `Es el ${short(alt)}`)) : null,
+      h('div', { class: 'btn-row' },
+        alt ? null : h('button', { class: 'btn btn-primary btn-sm', onclick: () => confirm(undefined) }, icon('check', 18), item.due ? 'Confirmar' : 'Guardar sin fecha'),
+        h('button', { class: 'btn btn-ghost btn-sm', onclick: changeDate }, alt ? 'Otra fecha' : item.due ? 'Cambiar fecha' : 'Poner fecha'),
+        h('button', { class: 'btn btn-ghost btn-sm', onclick: async () => after(await dismissItem(item.id)) }, 'Descartar')));
   } else if (item.status === 'dismissed') {
     actions = h('div', { class: 'btn-row item-actions' },
       h('button', { class: 'btn btn-ghost btn-sm', onclick: async () => after(await restoreItem(item.id)) }, 'Recuperar'));

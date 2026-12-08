@@ -61,15 +61,16 @@ const num = (w) => (/^\d+$/.test(w) ? Number(w) : NUMBERS[w] ?? null);
  * @param {string} text  palabras exactas ("el viernes", "dans deux semaines")
  * @param {number} classMs  momento de la clase (ms)
  * @param {'es'|'fr'} lang
- * @returns {{ date: string|null, kind: 'exacta'|'conflicto'|'vaga'|'ninguna', rule: string, hint: string|null }}
+ * @returns {{ date: string|null, kind: 'exacta'|'ambigua'|'conflicto'|'vaga'|'ninguna', rule: string, hint: string|null, alt: string|null }}
+ *   alt: la otra fecha posible (ambigua o conflicto), para elegirla con un toque.
  */
 export function resolveWhen(text, classMs, lang = 'es') {
   const t = normalize(text);
   const base = fromMs(classMs);
   const said = `«${(text || '').trim()}»`;
-  const exact = (d, why) => ({ date: toISO(d), kind: 'exacta', rule: `${said} ${why} → ${fmtDay(toISO(d))}`, hint: null });
-  const vague = (hint) => ({ date: null, kind: 'vaga', rule: `${said} no dice un día exacto`, hint });
-  if (!t) return { date: null, kind: 'ninguna', rule: 'El profe no dijo cuándo', hint: null };
+  const exact = (d, why) => ({ date: toISO(d), kind: 'exacta', rule: `${said} ${why} → ${fmtDay(toISO(d))}`, hint: null, alt: null });
+  const vague = (hint) => ({ date: null, kind: 'vaga', rule: `${said} no dice un día exacto`, hint, alt: null });
+  if (!t) return { date: null, kind: 'ninguna', rule: 'El profe no dijo cuándo', hint: null, alt: null };
 
   const L = WEEKDAYS[lang] ? lang : 'es';
   const months = [...MONTHS.es, ...MONTHS.fr];
@@ -87,7 +88,10 @@ export function resolveWhen(text, classMs, lang = 'es') {
     const r = exact(d, why);
     if (statedWd >= 0 && statedWd !== d.getDay()) {
       const name = (i) => WEEKDAYS.es[i].replace('miercoles', 'miércoles').replace('sabado', 'sábado');
-      return { ...r, kind: 'conflicto', hint: `Dijo ${name(statedWd)}, pero el ${DM_FMT.format(d)} es ${name(d.getDay())}. Revisa cuál es.` };
+      // la otra opción: el ${name(statedWd)} más cercano a esa fecha
+      let diff = (statedWd - d.getDay() + 7) % 7;
+      if (diff > 3) diff -= 7;
+      return { ...r, kind: 'conflicto', alt: toISO(addDays(d, diff)), hint: `Dijo ${name(statedWd)}, pero el ${DM_FMT.format(d)} es ${name(d.getDay())}. Revisa cuál es.` };
     }
     return r;
   };
@@ -159,7 +163,15 @@ export function resolveWhen(text, classMs, lang = 'es') {
     const nextWeek = /\b(de la (proxima|siguiente) semana|de la semana que viene|de la semaine prochaine|de la semana entrante)\b/.test(t);
     if (nextWeek) return exact(addDays(mondayOf(base), 7 + ((statedWd + 6) % 7)), 'es ese día de la semana siguiente a la clase');
     const thisOne = /\b(este|esta|ce)\s+[a-z]+\b/.test(t) && !/\b(proximo|siguiente|prochain)\b/.test(t);
-    return exact(nextWeekday(base, statedWd, thisOne), thisOne ? 'es el más cercano desde el día de la clase' : 'es el siguiente después de la clase');
+    const d = nextWeekday(base, statedWd, thisOne);
+    const r = exact(d, thisOne ? 'es el más cercano desde el día de la clase' : 'es el siguiente después de la clase');
+    // "el próximo viernes" dicho un lunes: ¿este viernes o el de la otra semana? Se avisa.
+    if (/\b(proximo|proxima|siguiente|prochain|prochaine|que viene|entrante)\b/.test(t) && mondayOf(d).getTime() === mondayOf(base).getTime()) {
+      const alt = addDays(d, 7);
+      const short = (x) => `${WEEKDAYS.es[x.getDay()].replace('miercoles', 'miércoles').replace('sabado', 'sábado')} ${x.getDate()}`;
+      return { ...r, kind: 'ambigua', alt: toISO(alt), hint: `¿${short(d).replace(/^./, (c) => c.toUpperCase())} o ${short(alt)}? «${(text || '').trim()}» puede ser este o el de la otra semana.` };
+    }
+    return r;
   }
 
   // 6) Vagas: se da una pista, no una fecha
