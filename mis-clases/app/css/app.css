@@ -1878,3 +1878,55 @@ body:has(#now-playing:not([hidden])) #toast { bottom: calc(var(--tabbar-h) + var
 /* Importar: el botón de elegir archivo es el protagonista (doble aro: Niebla + Bolígrafo) */
 .page > label.file-btn { min-height: 68px; font-size: 18px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 4px var(--bg), 0 0 0 6px var(--pen-fill); margin: 6px 0; }
 .card-note > .small { margin-top: 10px; }
+
+/* ================================================================
+   TARJETA «SINCRONIZAR ENTRE DISPOSITIVOS» (0.17)
+   Hoja sólida (sin vidrio): estado en píldora, datos en dos columnas, pasos plegables.
+   ================================================================ */
+.sync-state {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--fill); color: var(--ink);
+  font-size: 15px; font-weight: 600; line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.sync-state .icon { flex: none; margin-top: 1px; }
+.sync-state[data-kind='ok'] { background: var(--ok-bg); color: var(--ok); }
+.sync-state[data-kind='ok'] .icon { stroke-width: 2.2; }
+.sync-state[data-kind='warn'] { background: var(--warn-bg); color: var(--warn-ink); box-shadow: inset 4px 0 0 var(--warn-edge); padding-left: 18px; }
+.sync-state[data-kind='error'] { background: var(--fill); color: var(--danger); box-shadow: inset 4px 0 0 var(--danger); padding-left: 18px; }
+.sync-state[data-kind='busy'] { color: var(--ink-2); }
+.sync-state[data-kind='busy'] .icon { animation: spin 1.1s linear infinite; }
+
+.sync-facts {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0; margin: 0; padding: 4px 14px;
+  background: var(--field-bg); border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.sync-facts dt, .sync-facts dd { margin: 0; padding: 11px 0; border-top: 1px solid var(--line); }
+.sync-facts dt:first-of-type, .sync-facts dt:first-of-type + dd { border-top: 0; }
+.sync-facts dt { padding-right: 16px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.sync-facts dd { font-size: 15px; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
+
+.sync-steps { border-radius: var(--r-md); background: var(--field-bg); box-shadow: inset 0 0 0 1px var(--hairline); }
+.sync-steps summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 48px; padding: 8px 14px; border-radius: var(--r-md);
+  font-size: 16px; font-weight: 700; color: var(--ink);
+  cursor: pointer; list-style: none; -webkit-user-select: none; user-select: none;
+}
+.sync-steps summary::-webkit-details-marker { display: none; }
+.sync-steps summary::after {
+  content: ''; flex: none; width: 9px; height: 9px; margin-right: 4px;
+  border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2);
+  transform: translateY(-2px) rotate(45deg); transition: transform var(--t-base) var(--ease);
+}
+.sync-steps[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.sync-steps summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sync-steps .steps {
+  margin: 0; padding: 4px 14px 16px 42px; display: grid; gap: 12px;
+  font-size: 15px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere;
+}
+.sync-steps .steps li::marker { font-weight: 800; color: var(--ink-2); }
+.sync-steps .steps a { color: var(--pen); text-decoration: underline; text-underline-offset: 3px; }
+.sync-steps .steps strong { font-weight: 800; }
