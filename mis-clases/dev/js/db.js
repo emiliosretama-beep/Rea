@@ -93,6 +93,11 @@ export async function getAll(store, indexName, query) {
   return reqToPromise(src.getAll(query));
 }
 
+export async function getAllKeys(store) {
+  const db = await openDB();
+  return reqToPromise(db.transaction(store).objectStore(store).getAllKeys());
+}
+
 export async function put(store, value) {
   const db = await openDB();
   const tx = db.transaction(store, 'readwrite');

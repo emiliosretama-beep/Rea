@@ -11,6 +11,8 @@ import * as settings from './views/settings.js';
 import * as classDetail from './views/classDetail.js';
 import * as importView from './views/import.js';
 import * as pending from './views/pending.js';
+import * as searchView from './views/search.js';
+import * as exportView from './views/export.js';
 import * as db from './db.js';
 import { itemsEvents, todayISO } from './items.js';
 import { recoverImports } from './importer.js';
@@ -22,6 +24,8 @@ const ROUTES = [
   { re: /^\/grabar$/, view: record, tab: 'grabar' },
   { re: /^\/importar$/, view: importView, tab: 'grabar' },
   { re: /^\/pendientes$/, view: pending, tab: 'pendientes' },
+  { re: /^\/buscar$/, view: searchView, tab: 'clases' },
+  { re: /^\/exportar$/, view: exportView, tab: 'clases' },
   { re: /^\/materias$/, view: subjects, tab: 'materias' },
   { re: /^\/ajustes$/, view: settings, tab: 'ajustes' },
   { re: /^\/clase\/([^/]+)$/, view: classDetail, tab: 'clases', params: (m) => ({ id: decodeURIComponent(m[1]) }) },

@@ -17,7 +17,8 @@ const TR_BADGE = {
 };
 const MARK_LEAD_S = 5; // al tocar una marca, reproducir desde 5 s antes
 
-export async function render({ id }) {
+export async function render(params) {
+  const { id } = params;
   const cls = await db.get('classes', id);
   if (!cls) {
     return h('div', { class: 'page empty' }, h('p', {}, 'Esta clase ya no existe.'), h('a', { class: 'btn btn-ghost', href: '#/' }, 'Volver'));
@@ -189,9 +190,10 @@ export async function render({ id }) {
     ].join('\n');
 
     if (!rows.length) { trText.replaceChildren(); return; }
-    trText.replaceChildren(
+    // replaceChildren escribe "null" como texto: se filtran los vacíos
+    trText.replaceChildren(...[
       paragraphs.length
-        ? h('div', { class: 'paras' }, paragraphs.map((p, i) => h('article', { class: 'para', dataset: { starred: starred.has(i) ? '1' : '0' } },
+        ? h('div', { class: 'paras' }, paragraphs.map((p, i) => h('article', { class: 'para', dataset: { starred: starred.has(i) ? '1' : '0', start: String(p.start) } },
           h('button', { class: 'para-time', 'aria-label': `Escuchar desde ${fmtDuration(p.start * 1000)}`, onclick: () => playFrom(p.start * 1000, 0) },
             starred.has(i) ? icon('star', 14) : icon('play', 14), fmtDuration(p.start * 1000)),
           h('p', {}, p.text))))
@@ -201,7 +203,7 @@ export async function render({ id }) {
         h('summary', {}, `${removed.length} ${removed.length === 1 ? 'frase descartada' : 'frases descartadas'} como ruido`),
         h('p', { class: 'muted small' }, 'Whisper a veces "inventa" frases en los silencios (como "Gracias por ver"). Se quitaron del texto, pero quedan aquí por si alguna era real.'),
         h('ul', {}, removed.map((r) => h('li', {}, h('span', { class: 'mono muted' }, fmtDuration(r.start * 1000)), ' ', r.text)))) : null,
-    );
+    ].filter(Boolean));
     // La primera vez que hay texto, el audio se pliega (lo importante es leer).
     if (paragraphs.length && !autoClosed) { audioBox.open = false; autoClosed = true; }
   }
@@ -251,6 +253,22 @@ export async function render({ id }) {
       location.hash = '#/';
     } }, icon('trash', 18), 'Borrar clase'),
   );
+
+  // Desde el buscador: ?t=segundos lleva al párrafo de ese minuto; ?ver=apuntes, a los apuntes.
+  if (params.t != null || params.ver === 'apuntes') {
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      if (params.ver === 'apuntes') { notes.el.scrollIntoView({ block: 'start' }); return; }
+      const t = Number(params.t) || 0;
+      let target = null;
+      for (const p of trText.querySelectorAll('.para')) if (Number(p.dataset.start) <= t + 0.5) target = p;
+      target = target || trText.querySelector('.para');
+      if (target) {
+        target.scrollIntoView({ block: 'center' });
+        target.classList.add('is-hit');
+      }
+    }, 60);
+  }
 
   return {
     el,
