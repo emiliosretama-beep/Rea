@@ -6,11 +6,12 @@ import { NOTES_MODELS, DEFAULT_NOTES_MODEL, kick as kickNotes } from '../notes.j
 import { VERSION } from '../version.js';
 import { estimate, createBackup, inspectBackup, restoreBackup } from '../backup.js';
 import { shareFiles } from '../share.js';
+import { recordBackup, lastBackupAt, daysAgo } from '../health.js';
 
 /** "1 clase", "2 clases". */
 const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-export async function render() {
+export async function render(params = {}) {
   const root = h('div', { class: 'page' });
   const savedKey = await db.getSetting('groqKey', '');
 
@@ -169,11 +170,12 @@ export async function render() {
     const label = h('p', { class: 'muted small', role: 'status' }, 'Preparando…');
     bOut.replaceChildren(label);
     try {
+      const subjectOf = bSubject.value || null;
       const file = await createBackup({ subjectId: bSubject.value || null, withAudio: bAudio.checked, onProgress: (d, t) => { label.textContent = `Leyendo el audio… ${d} de ${t}`; } });
       ready = file;
       bOut.replaceChildren(
         h('p', { class: 'tr-line tr-ok' }, icon('check', 18), `Listo: ${fmtBytes(file.size)}`),
-        h('button', { class: 'btn btn-primary', id: 'btn-backup-save', onclick: () => shareFiles([ready], 'Respaldo de Mis Clases') }, icon('share', 20), 'Guardar respaldo'),
+        h('button', { class: 'btn btn-primary', id: 'btn-backup-save', onclick: () => saveBackup(ready, subjectOf) }, icon('share', 20), 'Guardar respaldo'),
         h('p', { class: 'muted small' }, 'En el menú, elige "Guardar en Archivos" (mejor en iCloud Drive o Google Drive, fuera del iPhone).'));
     } catch (err) {
       bOut.replaceChildren(h('p', { class: 'inline-alert card-alert' }, `No se pudo preparar: ${err.message}`), makeBtn);
@@ -181,6 +183,22 @@ export async function render() {
       makeBtn.disabled = false;
     }
   } }, icon('download', 20), 'Preparar respaldo');
+
+  // Se anota el respaldo solo si se compartió o descargó (no si cancelaste).
+  // Ojo: shareFiles se llama directo en el toque, sin await antes (Safari lo exige).
+  async function saveBackup(file, subjectId) {
+    const res = await shareFiles([file], 'Respaldo de Mis Clases');
+    if (res !== 'shared' && res !== 'downloaded') return;
+    await db.setSetting('backupTimes', recordBackup(await db.getSetting('backupTimes', {}), subjectId));
+    await db.deleteSetting('backupSnoozeUntil');
+    paintLast();
+  }
+  const bLast = h('p', { class: 'muted small', id: 'backup-last' });
+  async function paintLast() {
+    const t = lastBackupAt(await db.getSetting('backupTimes', {}));
+    bLast.textContent = t ? `Último respaldo: ${daysAgo(t)}.` : 'Todavía no has guardado ningún respaldo desde este dispositivo.';
+  }
+  paintLast();
 
   const restoreInput = h('input', { type: 'file', id: 'restore-file', accept: '.zip,application/zip', class: 'visually-hidden', onchange: async () => {
     const f = restoreInput.files[0];
@@ -215,6 +233,7 @@ export async function render() {
   const backupCard = h('section', { class: 'card stack', id: 'backup-card' },
     h('h2', { class: 'card-title' }, 'Respaldo'),
     h('p', { class: 'muted' }, 'Todo en un archivo .zip: materias, clases, texto, apuntes, pendientes y audio. Tu clave de Groq no se incluye.'),
+    bLast,
     h('label', { class: 'field' }, h('span', {}, 'Qué guardar'), bSubject),
     h('label', { class: 'switch' }, bAudio, h('span', {}, 'Con audio (si no, solo texto y apuntes: mucho más ligero)')),
     bInfo,
@@ -251,9 +270,22 @@ export async function render() {
     standalone ? null : h('p', { class: 'muted small' }, 'Consejo: instala Mis Clases (Compartir › Agregar a pantalla de inicio) y usa siempre ese ícono. Lo que grabes en una pestaña de Safari no aparece en la app instalada.'),
   );
 
+  const diagCard = h('section', { class: 'card stack' },
+    h('h2', { class: 'card-title' }, 'Diagnóstico'),
+    h('p', { class: 'muted' }, '¿Algo no graba, no transcribe o no se comparte? Revisa qué puede hacer este dispositivo.'),
+    h('a', { class: 'btn btn-ghost', id: 'btn-diagnostic', href: '#/diagnostico' }, icon('list', 20), 'Abrir diagnóstico'));
+
+  if (params.ir === 'respaldo') {
+    // navigate() sube al inicio al terminar; esto corre después.
+    setTimeout(() => {
+      backupCard.scrollIntoView({ block: 'start' });
+      makeBtn.focus({ preventScroll: true });
+    }, 0);
+  }
+
   root.append(
     h('h1', { class: 'page-title' }, 'Ajustes'),
-    keyCard, subjectsCard, trCard, notesCard, recCard, themeCard, backupCard, storageCard,
+    keyCard, subjectsCard, trCard, notesCard, recCard, themeCard, backupCard, storageCard, diagCard,
     h('p', { class: 'muted small center' }, `Mis Clases ${VERSION} · base de datos "${db.DB_NAME}"`),
   );
   return root;

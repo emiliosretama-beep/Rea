@@ -29,6 +29,7 @@ app/                    lo que se publica
   js/backup.js          respaldo completo: data.json + audio; restaurar solo AGREGA
   js/theme.js           tema claro/oscuro y "Reducir transparencia" antes de pintar (script clásico)
   js/study.js           estudiar: tarjetas con cajas de Leitner (1, 2, 4, 8, 16 días) y quiz
+  js/health.js          recordatorio de respaldo e informe del diagnóstico (puro, sin DOM)
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -80,6 +81,18 @@ el respaldo sólido y la barra superior. `tests/perf-scroll.mjs` (aparte de
 para comparar, no como número del iPhone. Para capturas a 2x usa
 `--force-device-scale-factor=2` al abrir Chromium: con `deviceScaleFactor`
 emulado, Chromium sin pantalla solo desenfoca la parte de arriba de cada barra.
+
+Diagnóstico (`#/diagnostico`, desde Ajustes): revisa en el dispositivo si se
+puede grabar, el permiso del micrófono, Wake Lock, espacio, datos protegidos,
+qué archivos abren el menú de compartir, errores en la cola y el último
+respaldo. Solo sale a internet si tocas "Probar la clave" o "Grabar 5 s y
+transcribir" (con aviso antes; no se guarda nada). El informe para copiar pasa
+por `scrub()`, que quita cualquier cosa con forma de clave de Groq.
+
+Recordatorio de respaldo: se anota la fecha cuando el respaldo se comparte o se
+descarga (cerrar el menú no cuenta), por materia o completo (`backupTimes` en
+ajustes). La portada avisa cuando la clase más vieja que no está en ningún
+respaldo cumple 14 días; "Recordar en 3 días" lo pospone. `tests/fase10.test.mjs`.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.

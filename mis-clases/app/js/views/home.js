@@ -3,11 +3,15 @@ import { h, icon, fmtDuration, fmtDate, fmtShortDate, fmtTime } from '../ui.js';
 import { session, isActive } from '../session.js';
 import { transcriber, summarize } from '../transcriber.js';
 import { notesQueue } from '../notes.js';
+import { backupReminder, daysAgo, SNOOZE_DAYS } from '../health.js';
 
 export const LANG_LABEL = { es: 'Español', fr: 'Français' };
 
 export async function render() {
-  const [subjects, classes, allSegs, allNotes] = await Promise.all([db.getAll('subjects'), db.getAll('classes'), db.getAll('segments'), db.getAll('notes')]);
+  const [subjects, classes, allSegs, allNotes, backupTimes, snoozeUntil] = await Promise.all([
+    db.getAll('subjects'), db.getAll('classes'), db.getAll('segments'), db.getAll('notes'),
+    db.getSetting('backupTimes', {}), db.getSetting('backupSnoozeUntil', 0),
+  ]);
   const notesByClass = new Map(allNotes.map((n) => [n.classId, n]));
   const segsByClass = new Map();
   for (const s of allSegs) {
@@ -65,6 +69,7 @@ export async function render() {
   return {
     el: h('div', { class: 'page' },
       hero,
+      backupNudge(backupReminder({ classes, times: backupTimes, snoozeUntil })),
       h('section', { class: 'section' },
         h('div', { class: 'section-head' },
           h('h2', { class: 'section-title' }, 'Clases'),
@@ -125,4 +130,22 @@ function classRow(c, subject, trSpan) {
 
 export function capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Aviso de respaldo: tus clases solo viven en este dispositivo. */
+function backupNudge(due) {
+  if (!due) return null;
+  const n = due.pending;
+  const el = h('section', { class: 'card card-alert backup-nudge', id: 'backup-nudge', role: 'note' },
+    h('h2', {}, icon('alert', 20), 'Respalda tus clases'),
+    h('p', {}, `${n} ${n === 1 ? 'clase solo está' : 'clases solo están'} en este dispositivo. `
+      + (due.lastAt ? `Tu último respaldo fue ${daysAgo(due.lastAt)}.` : 'Aún no has guardado ningún respaldo.')
+      + ' Si lo pierdes, las pierdes.'),
+    h('div', { class: 'btn-row' },
+      h('a', { class: 'btn btn-primary btn-sm', id: 'btn-nudge-backup', href: '#/ajustes?ir=respaldo' }, icon('download', 18), 'Respaldar ahora'),
+      h('button', { class: 'btn btn-ghost btn-sm', id: 'btn-nudge-later', type: 'button', onclick: async () => {
+        el.remove();
+        await db.setSetting('backupSnoozeUntil', Date.now() + SNOOZE_DAYS * 86_400_000);
+      } }, `Recordar en ${SNOOZE_DAYS} días`)));
+  return el;
 }

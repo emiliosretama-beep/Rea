@@ -14,6 +14,7 @@ import * as pending from './views/pending.js';
 import * as searchView from './views/search.js';
 import * as exportView from './views/export.js';
 import * as studyView from './views/study.js';
+import * as diagnosticView from './views/diagnostic.js';
 import * as db from './db.js';
 import { itemsEvents, todayISO } from './items.js';
 import { recoverImports } from './importer.js';
@@ -30,6 +31,7 @@ const ROUTES = [
   { re: /^\/estudiar$/, view: studyView, tab: 'estudiar' },
   { re: /^\/materias$/, view: subjects, tab: 'ajustes' },
   { re: /^\/ajustes$/, view: settings, tab: 'ajustes' },
+  { re: /^\/diagnostico$/, view: diagnosticView, tab: 'ajustes' },
   { re: /^\/clase\/([^/]+)$/, view: classDetail, tab: 'clases', params: (m) => ({ id: decodeURIComponent(m[1]) }) },
 ];
 
