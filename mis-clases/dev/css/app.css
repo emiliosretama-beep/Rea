@@ -923,3 +923,64 @@ mark { background: var(--highlight); color: #16211c; border-radius: 3px; padding
 .miss-yours { color: var(--kind-examen-ink); text-decoration: line-through; }
 .miss-right { display: flex; align-items: center; gap: 6px; color: var(--ok); font-weight: 600; }
 .miss-right .icon { stroke: var(--ok); flex: none; }
+
+/* ---------- Diagnóstico (0.10.0) ---------- */
+.diag-summary {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  font-weight: 650; font-size: 16px; line-height: 1.35;
+  background: var(--chalk); color: var(--ink);
+}
+.diag-summary .icon { flex: none; width: 22px; height: 22px; stroke-width: 2; }
+.diag-summary[data-status='ok'] { background: var(--ok-bg); color: var(--ok); }
+.diag-summary[data-status='warn'] { background: var(--warn-bg); color: var(--warn-ink); }
+.diag-summary[data-status='fail'] { background: var(--kind-examen-bg); color: var(--kind-examen-ink); }
+.diag-list { list-style: none; margin: 0; padding: 0; }
+.diag-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; padding: 13px 0; }
+.diag-item + .diag-item { border-top: 1px solid var(--chalk-line); }
+.diag-mark {
+  display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--chalk); color: var(--graphite);
+}
+.diag-mark .icon { stroke-width: 2.2; }
+.diag-item[data-status='ok'] .diag-mark { background: var(--ok-bg); color: var(--ok); }
+.diag-item[data-status='warn'] .diag-mark { background: var(--warn-bg); color: var(--warn-ink); }
+.diag-item[data-status='fail'] .diag-mark { background: var(--kind-examen-bg); color: var(--kind-examen-ink); }
+.diag-body { min-width: 0; display: grid; gap: 2px; }
+.diag-label { font-weight: 650; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.diag-detail { font-size: 15px; line-height: 1.45; color: var(--graphite); overflow-wrap: anywhere; }
+.diag-item[data-status='fail'] .diag-label { color: var(--danger); }
+.diag-quote {
+  margin: 0; padding: 12px 14px;
+  border-left: 4px solid var(--board); border-radius: var(--r-sm);
+  background: var(--chalk); color: var(--ink);
+  font-family: var(--serif); font-size: 20px; line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.diag-details summary {
+  min-height: 44px; display: flex; align-items: center; gap: 8px;
+  font-weight: 600; color: var(--accent); cursor: pointer; list-style: none;
+}
+.diag-details summary::-webkit-details-marker { display: none; }
+.diag-details summary::before { content: '▸'; }
+.diag-details[open] summary::before { content: '▾'; }
+.diag-report {
+  margin: 8px 0 0; padding: 12px;
+  background: var(--chalk); color: var(--ink); border-radius: var(--r-sm);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+}
+
+/* ---------- Aviso de respaldo en la portada (0.10.0) ---------- */
+.backup-nudge { gap: 8px; padding: 16px; box-shadow: inset 0 0 0 1.5px var(--highlight); }
+.backup-nudge h2 { font-size: 18px; font-weight: 650; }
+.backup-nudge h2 .icon { flex: none; stroke-width: 2; }
+.backup-nudge p { font-size: 15px; line-height: 1.45; }
+.backup-nudge .btn-row { margin-top: 6px; }
+/* Lo que pide acción pesa más que lo que está bien. */
+.diag-item[data-status='warn'] .diag-detail, .diag-item[data-status='fail'] .diag-detail { color: var(--ink); }
+.diag-item[data-status='ok'] .diag-label, .diag-item[data-status='info'] .diag-label { font-weight: 600; }
+.diag-details summary { padding: 0 14px; border-radius: var(--r-md); background: var(--chalk); color: var(--accent-ink); }
+.backup-nudge .btn-ghost { background: transparent; box-shadow: inset 0 0 0 1.5px var(--warn-ink); color: var(--warn-ink); }
