@@ -1207,3 +1207,131 @@ dialog.photo-viewer::backdrop { background: rgba(0, 0, 0, 0.7); }
   .answer-text { font-size: 18px; }
 }
 /* ── fin 0.12 ── */
+
+/* ── 0.13 Guía para el examen ── */
+/* Página de lectura: contenido sólido (sin vidrio), solo transform/opacity animados. */
+.page-sub { color: var(--graphite); font-size: 15px; line-height: 1.45; }
+.btn-danger-text { background: transparent; color: var(--danger); }
+.notice {
+  padding: 10px 14px; border-radius: var(--r-md); background: var(--warn-bg); color: var(--warn-ink);
+  font-size: 15px; font-weight: 600; line-height: 1.4;
+}
+
+/* Nueva guía (#/guia) */
+#guide-form { gap: 16px; }
+#guide-form .field-row .field { min-width: 0; }
+#guide-form .date-input { min-width: 0; padding: 10px 8px 10px 12px; font-size: 16px; }
+#guide-count { font-weight: 600; color: var(--accent-ink); min-height: 1.4em; }
+#guide-form .btn-lg { margin-top: 2px; }
+#guide-exams .row-sub { white-space: normal; }
+
+/* Estudiar: sección de guías */
+.study-guides { display: grid; gap: 12px; }
+.study-guides .row-end { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--accent-ink); white-space: nowrap; }
+.study-guides .row-end .icon { flex: none; }
+
+/* Pendientes: botón Guía en la fila de acciones */
+.item-actions-row .btn-guide { color: var(--accent-ink); }
+.item-actions-row .btn-sm { padding-inline: 14px; }
+@media (max-width: 400px) {
+  .item-actions-row { gap: 4px 8px; }
+  .item-actions-row .btn-sm { padding-inline: 12px; gap: 6px; }
+  .item-actions-row .check { gap: 8px; padding-right: 0; }
+  .item-actions-row .btn-sm { padding-inline: 10px; font-size: 14px; }
+  .item-actions-row .btn-sm .icon { display: none; } /* a 360 px, Hecho + Cambiar fecha + Guía caben en una línea solo sin íconos */
+}
+
+/* Página de la guía: línea de lectura cómoda también en iPad */
+.guide-page { max-width: 680px; margin-inline: auto; width: 100%; gap: 18px; }
+.guide-page > .section-title { margin-top: 10px; }
+.guide-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; }
+.guide-head .badge-kind { font-size: 11px; padding: 3px 9px; }
+.guide-head .page-title { line-height: 1.1; }
+.guide-due { font-weight: 700; }
+.guide-due.due-soon { color: var(--warn-ink); }
+.guide-due.due-late { color: var(--danger); }
+:root[data-theme='dark'] .guide-due.due-soon { color: var(--warn-ink); }
+
+/* Estudiar estas clases: cifras grandes, dos acciones */
+.guide-study { gap: 16px; }
+.guide-stats { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+.guide-stats > span { display: block; font-size: 13px; line-height: 1.3; color: var(--graphite); }
+.guide-stats strong { display: inline-block; width: 100%; margin-bottom: 4px; font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1; color: var(--ink); font-variant-numeric: var(--mono-nums); }
+.guide-actions { display: grid; gap: 10px; }
+.guide-actions .btn { width: 100%; min-height: 52px; }
+@media (min-width: 480px) { .guide-actions { grid-template-columns: 1fr 1fr; } }
+
+/* Clases sin apuntes */
+.guide-missing-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.guide-missing-list a { display: flex; align-items: center; min-height: 44px; color: var(--warn-ink); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Panorama con IA: la pieza principal, con la voz de la libreta */
+.guide-overview { gap: 14px; padding: 20px 18px; position: relative; overflow-wrap: anywhere; }
+.guide-overview::before { content: ''; position: absolute; left: 0; top: 22px; bottom: 22px; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
+.guide-overview[data-state='working']::before { background: var(--highlight); }
+.guide-overview[data-state='error']::before { background: var(--danger); }
+.guide-overview[data-state='none']::before { display: none; }
+.guide-overview > h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; }
+.guide-overview > .muted { line-height: 1.5; }
+.guide-overview > .btn { justify-self: start; }
+.guide-overview[data-state='error'] > .btn, .guide-overview[data-state='none'] > .btn { width: 100%; justify-self: stretch; }
+.guide-overview > .tr-line { color: var(--graphite); font-weight: 500; font-size: 15px; line-height: 1.4; align-items: flex-start; }
+.guide-overview > .tr-line .spinner { margin-top: 2px; }
+.guide-overview .inline-alert { background: var(--warn-bg); color: var(--warn-ink); line-height: 1.45; }
+.guide-panorama { font-family: var(--serif); font-size: 22px; line-height: 1.4; color: var(--ink); max-width: 60ch; }
+.guide-overview h3 { font-size: 16px; font-weight: 700; color: var(--accent-ink); margin-top: 8px; }
+.guide-overview ul, .guide-overview ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 16px; line-height: 1.5; max-width: 62ch; }
+.guide-overview li::marker { color: var(--accent-ink); }
+.guide-overview ol { gap: 10px; }
+.guide-overview ol li::marker { font-weight: 700; }
+.guide-overview .guide-temas ul { margin-top: 6px; gap: 4px; font-size: 15px; }
+.guide-overview .guide-repasar { background: var(--chalk); border-radius: var(--r-md); padding: 12px 14px 12px 34px; }
+.guide-overview > .muted.small { font-size: 13px; line-height: 1.45; }
+
+/* Clase por clase: más ligero que el panorama, para leer de corrido */
+.guide-class { display: grid; gap: 10px; padding: 16px; overflow-wrap: anywhere; }
+.guide-class-head { display: grid; gap: 2px; }
+.guide-class-head h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.guide-class-head h3 a { color: var(--ink); text-decoration: none; }
+.guide-class-head .muted::first-letter { text-transform: uppercase; }
+.guide-resumen { font-size: 16px; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.guide-class .guide-temas { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16px; line-height: 1.45; }
+.guide-class .guide-temas ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 3px; font-size: 15px; color: var(--graphite); }
+.guide-class .guide-temas li::marker { color: var(--accent-ink); }
+.guide-sub { font-size: 14px; font-weight: 700; color: var(--accent-ink); margin: 6px 0 0; }
+.guide-recalco { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.guide-recalco li { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-size: 16px; line-height: 1.45; border-top: 1px solid var(--hairline); }
+.guide-recalco li:first-child { border-top: 0; }
+
+/* Chip de minuto: 28 px visibles, 44 px tocables (::after), como las citas de 0.12 */
+.guide-min {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 52px; height: 28px; padding: 0 10px; margin-top: -1px; border-radius: 999px;
+  background: var(--board); color: #fff; font: 700 14px/1 var(--sans); font-variant-numeric: var(--mono-nums);
+  text-decoration: none; transition: transform 140ms var(--ease);
+}
+:root[data-theme='dark'] .guide-min { background: var(--accent); color: #0f1512; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .guide-min { background: var(--accent); color: #0f1512; } }
+.guide-min::after { content: ''; position: absolute; inset: -8px -4px; }
+.guide-min:active { transform: scale(0.93); }
+
+.guide-pending { margin-top: -4px; }
+.guide-pending .row { min-height: 56px; }
+.guide-pending .row-title { white-space: normal; }
+.guide-pending .row[data-status='done'] .row-title { text-decoration: line-through; color: var(--graphite); }
+
+.guide-foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+.guide-foot .btn { flex: 1 1 auto; }
+.guide-foot .btn-danger-text { flex: 1 1 100%; justify-content: center; }
+
+.guide-overview[data-state='working'] .tr-line .spinner { animation-duration: 1.1s; }
+@media (prefers-reduced-motion: reduce) {
+  .guide-min { transition: none; }
+}
+@media (min-width: 700px) {
+  .guide-overview { padding: 24px 26px; }
+  .guide-panorama { font-size: 24px; }
+  .guide-class { padding: 20px 24px; }
+  .guide-stats strong { font-size: 40px; }
+}
+/* ── fin 0.13 ── */
