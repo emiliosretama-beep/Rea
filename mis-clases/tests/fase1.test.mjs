@@ -44,7 +44,7 @@ test('arranca sin errores, con pestañas y estado vacío', async () => {
   const { ctx, page } = await freshPage();
   await page.getByRole('link', { name: 'Crear mi primera materia' }).waitFor();
   const tabs = await page.locator('#tabbar a').allTextContents();
-  assert.deepEqual(tabs, ['Clases', 'Pendientes', 'Grabar', 'Materias', 'Ajustes']);
+  assert.deepEqual(tabs, ['Clases', 'Pendientes', 'Grabar', 'Estudiar', 'Ajustes']);
   assert.equal(await page.title(), 'Mis Clases');
   const manifest = await page.evaluate(() => fetch('manifest.webmanifest').then((r) => r.json()));
   assert.equal(manifest.display, 'standalone');
@@ -133,7 +133,7 @@ test('grabar: segmentos independientes, pausa, terminar y audio válido', async 
   await page.waitForTimeout(1500);
 
   // Navegar a otra pestaña no corta la grabación; aparece la píldora
-  await page.getByRole('link', { name: 'Materias' }).click();
+  await page.getByRole('link', { name: 'Estudiar' }).click();
   await page.locator('#rec-pill:not([hidden])').waitFor();
   await page.locator('#rec-pill').click();
 
@@ -245,7 +245,7 @@ test('sin scroll horizontal a 360 px en todas las pantallas', async () => {
   await page.goto(srv.base);
   await ready(page);
   await addSubject(page, 'Una materia con un nombre bastante largo para probar');
-  for (const route of ['#/', '#/pendientes', '#/grabar', '#/materias', '#/ajustes']) {
+  for (const route of ['#/', '#/pendientes', '#/grabar', '#/estudiar', '#/materias', '#/ajustes']) {
     await page.goto(srv.base + route);
     await page.waitForTimeout(300);
     const w = await page.evaluate(() => document.documentElement.scrollWidth);

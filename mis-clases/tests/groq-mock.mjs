@@ -194,3 +194,11 @@ export function seedSubject(p, name, color = '#2c5d8f', lang = 'es') {
     return s.id;
   }, [name, color, lang]);
 }
+
+/** Guarda apuntes terminados para una clase (result: resumen, temas, recalco, preguntas, quiz…). */
+export function seedNotes(p, classId, result) {
+  return p.evaluate(async ([classId, result]) => {
+    const db = await import('./js/db.js');
+    await db.put('notes', { classId, status: 'done', result, model: 'openai/gpt-oss-120b', lang: 'es', chunks: 1, createdAt: Date.now() });
+  }, [classId, result]);
+}

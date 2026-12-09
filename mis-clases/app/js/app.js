@@ -13,6 +13,7 @@ import * as importView from './views/import.js';
 import * as pending from './views/pending.js';
 import * as searchView from './views/search.js';
 import * as exportView from './views/export.js';
+import * as studyView from './views/study.js';
 import * as db from './db.js';
 import { itemsEvents, todayISO } from './items.js';
 import { recoverImports } from './importer.js';
@@ -26,7 +27,8 @@ const ROUTES = [
   { re: /^\/pendientes$/, view: pending, tab: 'pendientes' },
   { re: /^\/buscar$/, view: searchView, tab: 'clases' },
   { re: /^\/exportar$/, view: exportView, tab: 'clases' },
-  { re: /^\/materias$/, view: subjects, tab: 'materias' },
+  { re: /^\/estudiar$/, view: studyView, tab: 'estudiar' },
+  { re: /^\/materias$/, view: subjects, tab: 'ajustes' },
   { re: /^\/ajustes$/, view: settings, tab: 'ajustes' },
   { re: /^\/clase\/([^/]+)$/, view: classDetail, tab: 'clases', params: (m) => ({ id: decodeURIComponent(m[1]) }) },
 ];
@@ -103,7 +105,7 @@ function buildTabbar() {
     { tab: 'clases', href: '#/', label: 'Clases', icon: 'classes' },
     { tab: 'pendientes', href: '#/pendientes', label: 'Pendientes', icon: 'calendar' },
     { tab: 'grabar', href: '#/grabar', label: 'Grabar', icon: 'mic' },
-    { tab: 'materias', href: '#/materias', label: 'Materias', icon: 'subjects' },
+    { tab: 'estudiar', href: '#/estudiar', label: 'Estudiar', icon: 'cards' },
     { tab: 'ajustes', href: '#/ajustes', label: 'Ajustes', icon: 'settings' },
   ];
   document.getElementById('tabbar').replaceChildren(...tabs.map((t) =>

@@ -28,6 +28,7 @@ app/                    lo que se publica
   js/zip.js             .zip sin compresión (escribir) y con o sin ella (leer), con CRC
   js/backup.js          respaldo completo: data.json + audio; restaurar solo AGREGA
   js/theme.js           tema claro/oscuro antes de pintar (script clásico, sin módulo)
+  js/study.js           estudiar: tarjetas con cajas de Leitner (1, 2, 4, 8, 16 días) y quiz
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -52,12 +53,17 @@ Regla de los apuntes: la IA solo copia lo que dijo el profe ("cuando",
 "cita"); las fechas las calcula `dates.js` y se muestran con la frase original
 para que las confirmes. Si la IA escribe una fecha o una cita que no está en la
 transcripción, se marca y no se usa. `tests/fechas.test.mjs`, `tests/ics.test.mjs` y
-`tests/fase7-unit.test.mjs` corren solo en Node (el .zip se comprueba con `unzip`).
+`tests/fase7-unit.test.mjs` y `tests/fase8-unit.test.mjs` corren solo en Node (el .zip se comprueba con `unzip`).
 
 El respaldo nunca incluye la clave de Groq ni los ajustes, y restaurar nunca
 reemplaza ni borra: agrega solo lo que falta (clase por clase, en una transacción).
-`tests/fase7.test.mjs` revisa además el contraste (WCAG AA) de todas las
-pantallas en claro y en oscuro.
+`tests/fase7.test.mjs` y `tests/fase8.test.mjs` revisan además el contraste
+(WCAG AA, `tests/a11y.mjs`) de todas las pantallas en claro y en oscuro.
+
+Estudiar no gasta Groq: las tarjetas son las "preguntas de repaso" y el quiz
+sale de los mismos apuntes. Solo se guarda el avance (store `study`); la llave
+de cada tarjeta es su texto, así que rehacer los apuntes no borra lo aprendido
+de las preguntas que se repiten.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
