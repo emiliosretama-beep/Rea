@@ -8,7 +8,7 @@ la carpeta `app/` se publica tal cual en GitHub Pages.
 
 ```
 app/                    lo que se publica
-  index.html            una sola página; CSP estricta (solo habla con api.groq.com)
+  index.html            una sola página; CSP estricta (solo habla con api.groq.com y api.github.com)
   sw.js                 service worker: funciona sin internet (sube VERSION al publicar)
   js/db.js              IndexedDB: materias, clases, segmentos, audio, trozos, ajustes
   js/recorder.js        MediaRecorder por segmentos + trozos de 3 s + recuperación
@@ -39,6 +39,8 @@ app/                    lo que se publica
   js/schedule.js        horario: guardar los bloques en ajustes ("schedule")
   js/playback.js        texto que sigue al audio: párrafo que suena y cuándo mover la pantalla (puro)
   js/jots.js            notas escritas en clase: limpiar, ordenar y repartir en los párrafos (puro)
+  js/syncCore.js        sincronizar: huellas, fusión a tres bandas, archivos del repo (puro)
+  js/sync.js            sincronizar con TU repo privado de GitHub (API de Git, un commit por vuelta)
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -173,6 +175,27 @@ navegación (`#tabbar`, `#topbar`, `#rec-pill`, `#now-playing`, `dialog.sheet`,
 transparencia. El detalle propio es el marcatextos (títulos, lo que suena,
 `mark` del buscador). Fuentes alojadas: Plus Jakarta Sans (texto) y Geist Mono
 (tiempos). Ningún texto, id ni clase cambió con el rediseño.
+
+Sincronizar (0.17): Ajustes › "Sincronizar entre dispositivos" guarda todo
+menos el audio en un repositorio **privado** del usuario, con una llave
+fine-grained (solo ese repositorio, "Contents: Read and write"). La llave y el
+nombre del repo viven solo en los ajustes de IndexedDB del dispositivo
+(`syncToken`, `syncRepo`); nunca en el código ni en el repo. En el repo:
+`mis-clases/clases/<id>.json` (todo lo de una clase), `mis-clases/general.json`
+(materias, horario, guías, lo que no es de una clase) y `mis-clases/fotos/<id>.jpg`.
+Cada registro lleva una huella; la base (`syncState`) recuerda la huella de cada
+lado en la última vuelta, así se sabe quién cambió (fusión a tres bandas). Si
+cambiaron los dos, gana el más reciente; si uno borró y el otro editó, gana la
+edición. Lo que está a medias (grabando, transcribiendo, apuntes en cola,
+leyendo una foto) no se sube ni se pisa. Cada vuelta es un solo commit (árbol con
+el contenido en línea, en lotes de ~1.5 MB; hasta 30 fotos por vuelta por el
+límite de 80 escrituras por minuto); si otro dispositivo movió la rama antes
+(422), se vuelve a empezar. Sin internet o con límite de GitHub no se borra nada
+y se reintenta solo. Se sincroniza al abrir, al volver a la app, ~20 s después
+de cada cambio y cada 4 min. Medido en Chromium con 300 clases (36 MB): vuelta
+sin cambios 0.5 s, primera subida 3.2 s, dispositivo nuevo 2.9 s.
+`tests/fase17.test.mjs` usa un GitHub simulado (`tests/github-mock.mjs`) con dos
+dispositivos. No comprobado contra el GitHub real ni en Safari.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
