@@ -37,6 +37,8 @@ app/                    lo que se publica
   js/guide.js           guía para el examen: guardar (store guides), cargar y hacer el panorama
   js/scheduleCore.js    horario: clase de ahora, título sugerido, encimados y unir respaldos (puro)
   js/schedule.js        horario: guardar los bloques en ajustes ("schedule")
+  js/playback.js        texto que sigue al audio: párrafo que suena y cuándo mover la pantalla (puro)
+  js/jots.js            notas escritas en clase: limpiar, ordenar y repartir en los párrafos (puro)
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -142,6 +144,26 @@ siguiente empieza pronto, gana la siguiente). El título se sugiere como
 único ajuste que va en el respaldo (`schedule` en data.json; uno por materia
 lleva solo sus bloques); al restaurar se agregan los bloques que falten y cuya
 materia exista. `tests/fase14.test.mjs` (usa `page.clock` para fijar la hora).
+
+Texto que sigue al audio: cada parte avisa (`timeupdate`) qué segundo de la
+clase suena; el párrafo de ese momento se marca (`.is-playing`,
+`aria-current`) y la pantalla lo sigue solo si venías leyendo el anterior
+(si te fuiste a otra sección, no te jala). Tocar un minuto lleva al párrafo,
+no al audio. La barra `#now-playing` pausa, reanuda, "Ver dónde va" y cierra.
+Al terminar una parte sigue la siguiente; si iOS no deja reproducir sin un
+toque, queda en pausa y el botón la reanuda. Con "Reducir movimiento", sin
+animación.
+
+Notas escritas ("Nota" mientras grabas): `cls.jots = [{ id, atMs, text, createdAt }]`.
+El minuto es el del toque, no el de terminar de escribir. Se ven en "Mis notas"
+(editar, quitar) y bajo su párrafo; el buscador ("Tu nota"), el .md ("Mis
+notas") y "Pregúntale" las incluyen. Van en el respaldo porque viven en la clase.
+
+Calendario: cada pendiente sale siempre con el mismo `UID` y con `SEQUENCE`,
+que sube cuando cambias una fecha que ya mandaste (`calSeq` recuerda la última
+enviada). La idea es que el calendario actualice el evento en vez de duplicarlo;
+si iOS lo hace o no con un archivo abierto a mano no está comprobado.
+`tests/fase15.test.mjs`.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.

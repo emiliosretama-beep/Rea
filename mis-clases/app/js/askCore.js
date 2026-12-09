@@ -15,7 +15,7 @@ const STOP = new Set(('que el la los las lo un una unos unas de del al a ante en
 export const CONTEXT_CHARS = 12_000; // ~3 800 tokens: cabe con margen en 8 000 por minuto
 export const PASSAGE_CHARS = 900;
 export const MAX_SOURCES = 12;
-const KIND_BOOST = { apuntes: 1.25, pizarron: 1.15, texto: 1, resumen: 0.6 };
+const KIND_BOOST = { apuntes: 1.25, nota: 1.2, pizarron: 1.15, texto: 1, resumen: 0.6 };
 
 /** Palabras útiles de la pregunta (sin acentos, sin palabras vacías, 3+ letras). */
 export function queryTerms(question) {
@@ -48,6 +48,7 @@ export function buildPassages({ classes, subjects = [], paragraphsByClass = new 
   };
   for (const cls of classes) {
     for (const p of paragraphsByClass.get(cls.id) || []) add(cls, 'texto', p.text, p.start);
+    for (const j of cls.jots || []) add(cls, 'nota', j.text, j.atMs / 1000);
   }
   for (const n of notes) {
     const cls = byId.get(n.classId);
@@ -109,7 +110,7 @@ export function pickSources(passages, question, { maxChars = CONTEXT_CHARS, max 
   return picked.map((p, i) => ({ ...p, n: i + 1 }));
 }
 
-const KIND_LABEL = { texto: 'dicho en clase', apuntes: 'apuntes', resumen: 'resumen de la clase', pizarron: 'pizarrón' };
+const KIND_LABEL = { texto: 'dicho en clase', apuntes: 'apuntes', resumen: 'resumen de la clase', pizarron: 'pizarrón', nota: 'nota del estudiante' };
 
 export function mmss(s) {
   const t = Math.max(0, Math.floor(s));

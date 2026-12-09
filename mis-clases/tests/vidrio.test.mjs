@@ -12,7 +12,8 @@ const SKIP = !hasFfmpeg() && 'ffmpeg no está instalado';
 const SHOTS = process.env.SHOTS_DIR;
 const CSS = readFileSync(new URL('../app/css/app.css', import.meta.url), 'utf8');
 // Lo único que puede desenfocar lo de atrás. Nada de esto se repite en una lista.
-const ALLOWED = '#tabbar, #topbar, #rec-pill, dialog.sheet, .btn-glass';
+// #now-playing (0.15): barra flotante del audio de la clase, también es navegación.
+const ALLOWED = '#tabbar, #topbar, #rec-pill, #now-playing, dialog.sheet, .btn-glass';
 let srv, browser;
 
 before(async () => {
@@ -93,7 +94,7 @@ test('el vidrio solo está en barras, píldora, diálogos y el botón de grabar;
   const all = [...seen.values()];
   assert.deepEqual(all.filter((b) => !b.allowed), [], 'desenfoque fuera de la capa de navegación');
   assert.deepEqual(all.filter((b) => b.inList), [], 'desenfoque dentro de una lista o tarjeta');
-  assert.deepEqual(all.map((b) => b.who).sort(), ['#rec-pill', '#tabbar', '#topbar', 'button.btn.btn-rec.btn-glass.glass.btn-lg', 'dialog.sheet.glass'].sort());
+  assert.deepEqual(all.map((b) => b.who).sort(), ['#now-playing', '#rec-pill', '#tabbar', '#topbar', 'button.btn.btn-rec.btn-glass.glass.btn-lg', 'dialog.sheet.glass'].sort());
   assert.deepEqual(realErrors(ctx), []);
   await ctx.close();
 });
