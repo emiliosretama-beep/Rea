@@ -1,6 +1,7 @@
 import * as db from '../db.js';
 import { h, icon, fmtDuration, toast, dialog, confirmDialog } from '../ui.js';
-import { session, startClass, continueClass, finishClass, isActive, addMark } from '../session.js';
+import { session, startClass, continueClass, finishClass, isActive, addMark, addJot } from '../session.js';
+import { cleanJot, JOT_MAX } from '../jots.js';
 import { recordingSupported } from '../recorder.js';
 import { getSchedule } from '../schedule.js';
 import { slotAt, slotRange, suggestTitle } from '../scheduleCore.js';
@@ -154,7 +155,8 @@ export async function render(params) {
           if (await confirmDialog('¿Terminar la clase?', 'Se guardará el último segmento. Luego podrás transcribirla.', 'Terminar')) finish();
         } }, icon('stop', 18), 'Terminar'),
         markButton('btn btn-mark btn-lg', 'btn-mark', viewListeners),
-        photoButton('btn btn-photo btn-lg', 'btn-photo', viewListeners));
+        photoButton('btn btn-photo btn-lg', 'btn-photo', viewListeners),
+        jotButton('btn btn-jot btn-lg', 'btn-jot', viewListeners));
     }
 
     const board = h('section', { class: `board board-live${interrupted ? ' is-interrupted' : ''}${paused ? ' is-paused' : ''}` },
@@ -287,6 +289,41 @@ export async function render(params) {
     const onMark = (e) => paintCount(e.detail.count);
     session.addEventListener('mark', onMark);
     listeners.push(() => session.removeEventListener('mark', onMark));
+    return btn;
+  }
+
+  // ---------- Botón "Nota" (0.15): escribir una idea en el minuto del toque ----------
+  function jotButton(cls, id, listeners) {
+    const count = h('span', { class: 'mark-count' });
+    const btn = h('button', { class: cls, id, type: 'button', onclick: async (e) => {
+      e.stopPropagation();
+      const classId = session.classId;
+      if (!classId) return;
+      // El minuto se toma al tocar: mientras escribes, la clase sigue avanzando.
+      const atMs = session.recorder ? Math.round(session.recorder.elapsedMs) : 0;
+      const area = h('textarea', {
+        id: 'jot-text', class: 'jot-input', rows: 4, maxLength: JOT_MAX, autofocus: true,
+        placeholder: 'Lo que quieres recordar de este momento', 'aria-label': `Nota en el minuto ${fmtDuration(atMs)}`,
+      });
+      const ok = await dialog({
+        title: `Nota en ${fmtDuration(atMs)}`,
+        body: [area, h('p', { class: 'muted small' }, 'Se guarda en ese minuto de la clase. La grabación sigue mientras escribes.')],
+        buttons: [{ label: 'Cancelar', value: false, kind: 'ghost', novalidate: true }, { label: 'Guardar nota', value: true, kind: 'primary' }],
+      });
+      if (!ok) return;
+      if (!cleanJot(area.value)) { toast('La nota estaba vacía, así que no se guardó.', { kind: 'warn' }); return; }
+      try {
+        const res = await addJot({ classId, atMs, text: area.value });
+        if (res) toast(`Nota guardada en ${fmtDuration(res.jot.atMs)}`, { ms: 1800 });
+      } catch (err) {
+        toast(`No se pudo guardar la nota: ${err.message}`, { kind: 'warn', ms: 6000 });
+      }
+    } }, icon('edit', 20), 'Nota', count);
+    const paintCount = (n) => { count.textContent = n ? String(n) : ''; count.hidden = !n; };
+    db.get('classes', session.classId).then((c) => paintCount((c && c.jots && c.jots.length) || 0));
+    const onJot = (e) => { if (e.detail.classId === session.classId) paintCount(e.detail.count); };
+    session.addEventListener('jot', onJot);
+    listeners.push(() => session.removeEventListener('jot', onJot));
     return btn;
   }
 

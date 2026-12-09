@@ -1,12 +1,14 @@
 import * as db from '../db.js';
 import { shareFiles, safeName } from '../share.js';
-import { h, icon, fmtDuration, fmtBytes, fmtDate, fmtTime, confirmDialog, toast } from '../ui.js';
+import { h, icon, fmtDuration, fmtBytes, fmtDate, fmtTime, confirmDialog, dialog, toast } from '../ui.js';
 import { session } from '../session.js';
 import { capitalize } from './home.js';
 import { notesSection } from './notesView.js';
 import { photosSection, photoThumb } from './photosView.js';
 import { photosByParagraph } from '../photos.js';
 import { askPanel } from './askView.js';
+import { paragraphAt, classTime, shouldFollow } from '../playback.js';
+import { sortJots, jotsByParagraph, cleanJot, JOT_MAX } from '../jots.js';
 import {
   transcriber, enqueueClass, summarize, getClassTranscripts, groupParagraphs, markedParagraphs,
 } from '../transcriber.js';
@@ -33,6 +35,7 @@ export async function render(params) {
   const players = new Map(); // segmentId → { li, audio, badge }
   const files = []; // File listos para compartir (Safari exige compartir justo al tocar)
   let marks = cls.marks || [];
+  let jots = sortJots(cls.jots);
 
   const segList = h('ol', { class: 'segments' }, await Promise.all(segs.map(async (s) => {
     let player = null;
@@ -83,6 +86,48 @@ export async function render(params) {
   };
   paintMarks();
 
+  // ---------- Mis notas (0.15): lo que escribiste durante la clase ----------
+  const jotsSection = h('section', { class: 'section', id: 'jots' });
+  const paintJots = () => {
+    jotsSection.hidden = !jots.length; // son opcionales: sin notas, ni se muestra
+    jotsSection.replaceChildren(
+      h('h2', { class: 'section-title' }, 'Mis notas'),
+      h('ul', { class: 'jots' }, jots.map((j) => h('li', { class: 'jot', dataset: { id: j.id } },
+        h('button', { class: 'jot-time', 'aria-label': `Escuchar desde ${fmtDuration(j.atMs)}`, onclick: () => playFrom(j.atMs) },
+          icon('play', 14), fmtDuration(j.atMs)),
+        h('p', { class: 'jot-text' }, j.text),
+        live ? null : h('div', { class: 'jot-actions' },
+          h('button', { class: 'icon-btn', 'aria-label': `Editar la nota del minuto ${fmtDuration(j.atMs)}`, onclick: () => editJot(j) }, icon('edit', 18)),
+          h('button', { class: 'icon-btn', 'aria-label': `Quitar la nota del minuto ${fmtDuration(j.atMs)}`, onclick: () => removeJot(j) }, icon('trash', 18)))))),
+    );
+  };
+  paintJots();
+
+  async function saveJots(fn) {
+    const updated = await db.update('classes', id, (c) => ({ ...c, jots: fn(c.jots || []) }));
+    jots = sortJots(updated && updated.jots);
+    paintJots();
+    paintTranscript();
+  }
+  async function editJot(j) {
+    const area = h('textarea', { class: 'jot-input', rows: 4, maxLength: JOT_MAX, autofocus: true, 'aria-label': 'Texto de la nota' });
+    area.value = j.text;
+    const ok = await dialog({
+      title: `Nota en ${fmtDuration(j.atMs)}`,
+      body: [area],
+      buttons: [{ label: 'Cancelar', value: false, kind: 'ghost', novalidate: true }, { label: 'Guardar', value: true, kind: 'primary' }],
+    });
+    if (!ok) return;
+    const text = cleanJot(area.value);
+    if (!text) { toast('La nota quedó vacía. Si ya no la quieres, usa el bote de basura.', { kind: 'warn' }); return; }
+    await saveJots((list) => list.map((x) => (x.id === j.id ? { ...x, text } : x)));
+  }
+  async function removeJot(j) {
+    if (!(await confirmDialog('¿Quitar esta nota?', `"${j.text.length > 80 ? j.text.slice(0, 80) + '…' : j.text}"`, 'Quitar', 'danger'))) return;
+    await saveJots((list) => list.filter((x) => x.id !== j.id));
+    toast('Nota quitada.');
+  }
+
   async function removeMark(markId) {
     const updated = await db.update('classes', id, (c) => ({ ...c, marks: (c.marks || []).filter((m) => m.id !== markId) }));
     marks = (updated && updated.marks) || [];
@@ -104,8 +149,96 @@ export async function render(params) {
     p.li.classList.add('is-target');
     p.audio.currentTime = Math.max(0, (atMs - (seg.startOffsetMs || 0)) / 1000 - leadS);
     p.audio.play().catch(() => {});
-    p.li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Con texto, la pantalla va al párrafo de ese minuto (se lee mientras suena);
+    // sin texto, a la parte del audio.
+    const para = paraEls[paragraphAt(paraList, atMs / 1000)];
+    (para || p.li).scrollIntoView({ behavior: motion(), block: 'center' });
   }
+
+  // ---------- Texto que sigue al audio (0.15) ----------
+  let paraList = []; // párrafos pintados
+  let paraEls = []; // sus <article>, en el mismo orden
+  let playingIdx = -1;
+  let active = null; // { seg, audio }: lo que suena o sonó al último
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = () => (reduceMotion.matches ? 'auto' : 'smooth');
+
+  function markPlaying(idx, follow) {
+    if (idx === playingIdx) return;
+    const prev = paraEls[playingIdx];
+    const prevRect = prev && prev.isConnected ? prev.getBoundingClientRect() : null;
+    if (prev) { prev.classList.remove('is-playing'); prev.removeAttribute('aria-current'); }
+    playingIdx = idx;
+    const cur = paraEls[idx];
+    if (!cur) return;
+    cur.classList.add('is-playing');
+    cur.setAttribute('aria-current', 'true');
+    // Solo se mueve la pantalla si venías leyendo el párrafo anterior: si te fuiste
+    // a otra parte (a los apuntes, por ejemplo), no se te jala de regreso.
+    if (follow && prevRect && shouldFollow(prevRect, innerHeight)) cur.scrollIntoView({ behavior: motion(), block: 'center' });
+  }
+  const syncPlaying = (follow) => {
+    if (active) markPlaying(paragraphAt(paraList, classTime(active.seg, active.audio.currentTime)), follow);
+  };
+
+  const npIcon = h('span', { class: 'np-icon' });
+  const npToggle = h('button', { class: 'np-toggle', id: 'np-toggle', type: 'button', onclick: () => {
+    if (!active) return;
+    if (active.audio.paused) active.audio.play().catch(() => {});
+    else active.audio.pause();
+  } }, npIcon);
+  const npTime = h('span', { class: 'np-time mono', id: 'np-time' });
+  const npLocate = h('button', { class: 'np-locate', id: 'np-locate', type: 'button', onclick: () => {
+    const cur = paraEls[playingIdx];
+    if (cur) cur.scrollIntoView({ behavior: motion(), block: 'center' });
+    else { audioBox.open = true; if (active) players.get(active.seg.id).li.scrollIntoView({ behavior: motion(), block: 'center' }); }
+  } }, npTime, h('span', { class: 'np-label' }, 'Ver dónde va'));
+  const nowPlaying = h('div', { class: 'now-playing glass', id: 'now-playing', role: 'region', 'aria-label': 'Audio de la clase', hidden: true },
+    npToggle, npLocate,
+    h('button', { class: 'np-close', id: 'np-close', type: 'button', 'aria-label': 'Detener y cerrar el audio', onclick: () => {
+      if (active) active.audio.pause();
+      active = null;
+      markPlaying(-1, false);
+      nowPlaying.hidden = true;
+    } }, icon('close', 18)));
+  function paintBar() {
+    if (!active) return;
+    nowPlaying.hidden = false;
+    const paused = active.audio.paused;
+    npToggle.setAttribute('aria-label', paused ? 'Reanudar el audio' : 'Pausar el audio');
+    npIcon.replaceChildren(icon(paused ? 'play' : 'pause', 20));
+    nowPlaying.classList.toggle('is-paused', paused);
+    paintBarTime();
+  }
+  function paintBarTime() {
+    if (!active) return;
+    npTime.textContent = `${fmtDuration(classTime(active.seg, active.audio.currentTime) * 1000)} / ${fmtDuration(cls.durationMs || 0)}`;
+  }
+  // Cada parte avisa qué suena; al terminar una, sigue la siguiente.
+  segs.forEach((s, i) => {
+    const p = players.get(s.id);
+    const a = p && p.audio;
+    if (!a) return;
+    a.addEventListener('play', () => {
+      for (const o of players.values()) if (o.audio && o.audio !== a) o.audio.pause();
+      active = { seg: s, audio: a };
+      paintBar();
+      syncPlaying(false);
+    });
+    a.addEventListener('pause', () => { if (active && active.audio === a) paintBar(); });
+    a.addEventListener('timeupdate', () => {
+      if (!active || active.audio !== a) return;
+      paintBarTime();
+      syncPlaying(true);
+    });
+    a.addEventListener('ended', () => {
+      const next = segs.slice(i + 1).map((x) => players.get(x.id)).find((o) => o && o.audio);
+      if (!next) return;
+      next.audio.currentTime = 0;
+      // iOS puede negar reproducir sin un toque: entonces queda en pausa y el botón lo reanuda.
+      next.audio.play().catch(() => paintBar());
+    });
+  });
 
   // ---------- Transcripción ----------
   const trStatus = h('div', { class: 'tr-status', id: 'tr-status', role: 'status' });
@@ -133,7 +266,8 @@ export async function render(params) {
     paintStatus(summarize(closed), closed);
 
     const key = rows.map((r) => r.segmentId + ':' + r.createdAt).join('|') + '#' + marks.map((m) => m.id).join(',')
-      + '#' + (pics ? pics.list().map((p) => `${p.id}@${p.atMs}`).join(',') : '');
+      + '#' + (pics ? pics.list().map((p) => `${p.id}@${p.atMs}`).join(',') : '')
+      + '#' + jots.map((j) => `${j.id}:${j.text}`).join(',');
     if (key === textKey) return;
     textKey = key;
     paintText(rows);
@@ -188,6 +322,7 @@ export async function render(params) {
     const paragraphs = groupParagraphs(all);
     const starred = markedParagraphs(paragraphs, marks);
     const photoAt = photosByParagraph(paragraphs, pics ? pics.list() : []);
+    const jotAt = jotsByParagraph(paragraphs, jots);
     copyText = [
       `${subject ? subject.name + ' — ' : ''}${cls.title}`,
       `${capitalize(fmtDate(cls.startedAt))}, ${fmtTime(cls.startedAt)}`,
@@ -195,7 +330,7 @@ export async function render(params) {
       ...paragraphs.map((p, i) => `[${fmtDuration(p.start * 1000)}] ${starred.has(i) ? '⭐ ' : ''}${p.text}`).join('\n\n').split('\n'),
     ].join('\n');
 
-    if (!rows.length) { trText.replaceChildren(); return; }
+    if (!rows.length) { trText.replaceChildren(); paraList = []; paraEls = []; playingIdx = -1; return; }
     // replaceChildren escribe "null" como texto: se filtran los vacíos
     trText.replaceChildren(...[
       paragraphs.length
@@ -203,7 +338,9 @@ export async function render(params) {
           h('button', { class: 'para-time', 'aria-label': `Escuchar desde ${fmtDuration(p.start * 1000)}`, onclick: () => playFrom(p.start * 1000, 0) },
             starred.has(i) ? icon('star', 14) : icon('play', 14), fmtDuration(p.start * 1000)),
           h('p', {}, p.text),
-          photoAt.has(i) ? h('div', { class: 'para-photos' }, photoAt.get(i).map((ph) => photoThumb(ph, pics.open, 'para-photo'))) : null)))
+          photoAt.has(i) ? h('div', { class: 'para-photos' }, photoAt.get(i).map((ph) => photoThumb(ph, pics.open, 'para-photo'))) : null,
+          jotAt.has(i) ? h('ul', { class: 'para-jots', 'aria-label': 'Tus notas en este momento' }, jotAt.get(i).map((j) => h('li', { class: 'para-jot' },
+            icon('edit', 14), h('span', {}, j.text)))) : null)))
         : h('p', { class: 'muted' }, 'No se detectó voz en lo transcrito hasta ahora.'),
       paragraphs.length ? h('button', { class: 'btn btn-ghost', id: 'btn-copy', onclick: () => copy(copyText) }, icon('copy', 18), 'Copiar texto') : null,
       removed.length ? h('details', { class: 'removed' },
@@ -211,6 +348,11 @@ export async function render(params) {
         h('p', { class: 'muted small' }, 'Whisper a veces "inventa" frases en los silencios (como "Gracias por ver"). Se quitaron del texto, pero quedan aquí por si alguna era real.'),
         h('ul', {}, removed.map((r) => h('li', {}, h('span', { class: 'mono muted' }, fmtDuration(r.start * 1000)), ' ', r.text)))) : null,
     ].filter(Boolean));
+    // Lo que suena se vuelve a marcar en los párrafos nuevos (sin mover la pantalla).
+    paraList = paragraphs;
+    paraEls = [...trText.querySelectorAll('.para')];
+    playingIdx = -1;
+    syncPlaying(false);
     // La primera vez que hay texto, el audio se pliega (lo importante es leer).
     if (paragraphs.length && !autoClosed) { audioBox.open = false; autoClosed = true; }
   }
@@ -264,6 +406,7 @@ export async function render(params) {
       : null,
     cls.source === 'import' && cls.fileName ? h('p', { class: 'muted small' }, `Importada de "${cls.fileName}"`) : null,
     marksSection,
+    jotsSection,
     pics.el,
     notes.el,
     askBox.el,
@@ -276,6 +419,7 @@ export async function render(params) {
       toast('Clase borrada.');
       location.hash = '#/';
     } }, icon('trash', 18), 'Borrar clase'),
+    nowPlaying,
   );
 
   // Desde el buscador: ?t=segundos lleva al párrafo de ese minuto; ?ver=apuntes, a los apuntes.

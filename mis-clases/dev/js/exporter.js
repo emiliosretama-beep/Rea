@@ -47,6 +47,11 @@ export function buildDoc({ cls, subject, notes, items = [], paragraphs = [], inc
   if (r && r.preguntas && r.preguntas.length) {
     doc.push({ t: 'h2', text: 'Preguntas de repaso' }, { t: 'ol', items: r.preguntas.map((q) => ({ text: q.pregunta, sub: q.respuesta })) });
   }
+  // Mis notas (0.15): lo que escribiste durante la clase, en su minuto.
+  const jots = (cls.jots || []).slice().sort((a, b) => a.atMs - b.atMs);
+  if (jots.length) {
+    doc.push({ t: 'h2', text: 'Mis notas' }, { t: 'ul', items: jots.map((j) => ({ text: `[${mmss(j.atMs / 1000)}] ${j.text}` })) });
+  }
   // Pizarrón: solo el texto leído con IA (las fotos se quedan en la app).
   const read = photos.filter((p) => p.reading && p.reading.status === 'done' && p.reading.text);
   if (read.length) {

@@ -118,7 +118,7 @@ export async function render() {
       h('div', { class: 'btn-row' },
         fresh ? h('button', { class: 'btn btn-primary btn-sm', id: 'btn-ics', onclick: () => send('fresh') }, icon('calendar', 18), `Agregar ${fresh} al calendario`) : null,
         h('button', { class: 'btn btn-ghost btn-sm', id: 'btn-ics-all', onclick: () => send('all') }, `Exportar todos (${total})`)),
-      h('p', { class: 'muted small' }, 'Solo van los confirmados con fecha. Si mandas uno otra vez, puede repetirse en el calendario.'));
+      h('p', { class: 'muted small' }, 'Solo van los confirmados con fecha. Cada pendiente va siempre con el mismo identificador, así que si cambias la fecha y lo mandas otra vez, el calendario debería actualizarlo. Si aun así aparece dos veces, borra el viejo.'));
   }
 
   async function addDialog() {

@@ -42,6 +42,13 @@ const nextDay = (iso) => {
   return toISO(d);
 };
 
+/**
+ * Versión del evento (SEQUENCE). El UID es siempre el mismo para cada pendiente; si se
+ * vuelve a mandar con otra fecha, la versión sube para que el calendario lo tome como
+ * una actualización del mismo evento y no como uno nuevo.
+ */
+export const icsSequence = (it) => (it.calSeq || 0) + (it.calDue && it.calDue !== it.due ? 1 : 0);
+
 /** ¿Se puede poner en el calendario? Confirmado, con fecha y sin hacer. */
 export const exportable = (it) => it.status === 'confirmed' && !!it.due;
 
@@ -73,6 +80,8 @@ export function buildICS(items, { subjects = new Map(), classes = new Map(), now
       'BEGIN:VEVENT',
       `UID:${it.id}@mis-clases`,
       `DTSTAMP:${stamp(now)}`,
+      `LAST-MODIFIED:${stamp(now)}`,
+      `SEQUENCE:${icsSequence(it)}`,
       `DTSTART;VALUE=DATE:${ymd(it.due)}`,
       `DTEND;VALUE=DATE:${ymd(nextDay(it.due))}`,
       `SUMMARY:${escapeText(summary)}`,

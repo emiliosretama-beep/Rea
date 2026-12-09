@@ -5,7 +5,7 @@ import { h, icon, fmtDuration, fmtShortDate, toast, confirmDialog } from '../ui.
 import { ask, listAsks, deleteAsk, asksEvents, askState, scopeKey } from '../ask.js';
 import { answerParts, NOT_FOUND } from '../askCore.js';
 
-const KIND = { texto: 'dicho en clase', apuntes: 'apuntes', resumen: 'resumen', pizarron: 'pizarrón' };
+const KIND = { texto: 'dicho en clase', apuntes: 'apuntes', resumen: 'resumen', pizarron: 'pizarrón', nota: 'tu nota' };
 const EXAMPLES = {
   clase: 'Ej.: ¿Qué dijo del Plan de San Luis?',
   otro: 'Ej.: ¿Cuándo es el examen de francés?',

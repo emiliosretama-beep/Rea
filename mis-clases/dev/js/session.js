@@ -6,6 +6,7 @@ import { ClassRecorder } from './recorder.js';
 import { fmtShortDate } from './ui.js';
 import { enqueueSegment, enqueueClass } from './transcriber.js';
 import { maybeAutoNotes } from './notes.js';
+import { cleanJot } from './jots.js';
 
 export const session = new EventTarget();
 session.recorder = null;
@@ -153,6 +154,20 @@ export async function addMark() {
   if (!cls) return null;
   session.dispatchEvent(new CustomEvent('mark', { detail: { mark, count: cls.marks.length } }));
   return { mark, count: cls.marks.length };
+}
+
+/**
+ * Nota escrita (0.15). El minuto y la clase son los del toque en "Nota", no los de
+ * terminar de escribir: así la nota queda junto a lo que se estaba diciendo.
+ */
+export async function addJot({ classId, atMs, text }) {
+  const clean = cleanJot(text);
+  if (!clean || !classId) return null;
+  const jot = { id: db.uid(), atMs: Math.max(0, Math.round(atMs || 0)), text: clean, createdAt: Date.now() };
+  const cls = await db.update('classes', classId, (c) => ({ ...c, jots: [...(c.jots || []), jot] }));
+  if (!cls) return null;
+  session.dispatchEvent(new CustomEvent('jot', { detail: { classId, jot, count: cls.jots.length } }));
+  return { jot, count: cls.jots.length };
 }
 
 export function isActive() {

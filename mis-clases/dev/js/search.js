@@ -113,6 +113,9 @@ export function searchAll(query, data, { perClass = 6 } = {}) {
     for (const ph of photosBy.get(cls.id) || []) {
       if (has(ph.text)) hits.push({ kind: 'pizarron', photoId: ph.id, atS: ph.atMs / 1000, parts: snippet(ph.text, ts) });
     }
+    for (const j of cls.jots || []) {
+      if (has(j.text)) hits.push({ kind: 'nota', atS: j.atMs / 1000, parts: snippet(j.text, ts) });
+    }
     for (const p of data.paragraphsByClass.get(cls.id) || []) {
       if (has(p.text)) hits.push({ kind: 'texto', atS: p.start, parts: snippet(p.text, ts) });
     }
