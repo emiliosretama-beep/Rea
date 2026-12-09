@@ -1455,8 +1455,9 @@ body:has(#now-playing:not([hidden])) #toast { bottom: calc(var(--tabbar-h) + var
 /* 5. Mis notas: hermana de "Momentos importantes", en texto escrito */
 .jots { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .jot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 2px; padding: 4px 6px 12px 10px; background: var(--surface); border-radius: var(--r-md); box-shadow: var(--shadow), inset 4px 0 0 var(--jot-accent); }
-.jot-time { grid-column: 1; grid-row: 1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 10px; margin-left: 4px; border: 0; border-radius: 999px; background: var(--jot-accent); color: var(--jot-on); font: 600 16px var(--sans); font-variant-numeric: tabular-nums; cursor: pointer; }
-.jot-time .icon { fill: var(--jot-on); stroke: none; }
+.jot-time { grid-column: 1; grid-row: 1; justify-self: start; position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 12px 0 9px; margin: 6px 0 0 4px; border: 1.5px solid var(--jot-accent); border-radius: 999px; background: transparent; color: var(--accent-ink); font: 600 14px var(--sans); font-variant-numeric: tabular-nums; cursor: pointer; }
+.jot-time::after { content: ''; position: absolute; inset: -7px -4px; } /* zona de toque de 46 px sin agrandar la píldora */
+.jot-time .icon { fill: currentColor; stroke: none; }
 .jot-time:active { transform: scale(0.97); }
 .jot-text { grid-column: 1 / -1; grid-row: 2; margin: 0 4px 0 8px; font-size: 17px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .jot-actions { grid-column: 2; grid-row: 1; display: flex; align-items: center; }
