@@ -35,6 +35,8 @@ app/                    lo que se publica
   js/ask.js             preguntar: carga el alcance, llama a Groq y guarda la respuesta (store asks)
   js/guideCore.js       guía para el examen: rango, clases, apuntes para la IA y .md (puro)
   js/guide.js           guía para el examen: guardar (store guides), cargar y hacer el panorama
+  js/scheduleCore.js    horario: clase de ahora, título sugerido, encimados y unir respaldos (puro)
+  js/schedule.js        horario: guardar los bloques en ajustes ("schedule")
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -130,6 +132,16 @@ apuntes recortados a ~9 000 caracteres; si fallan internet o el límite, se
 conserva el anterior y aparece "Reintentar"; si cambian los apuntes, avisa que
 quedó viejo. Se comparte como .md. Las guías no van en el respaldo (se rehacen
 con un toque). `tests/fase13.test.mjs`.
+
+Horario semanal (ajuste `schedule`: bloques `{ id, subjectId, day 0–6, start, end }`):
+se arma en Ajustes → Horario (`#/horario`); no deja guardar bloques encimados.
+Al abrir Grabar sin `?materia=`, se elige la materia de la clase en curso o de
+la que empieza en los próximos 15 min (si la actual termina en ≤ 10 min y la
+siguiente empieza pronto, gana la siguiente). El título se sugiere como
+"Clase N · lun 7 dic" y cambia con la materia mientras no escribas uno. Es el
+único ajuste que va en el respaldo (`schedule` en data.json; uno por materia
+lleva solo sus bloques); al restaurar se agregan los bloques que falten y cuya
+materia exista. `tests/fase14.test.mjs` (usa `page.clock` para fijar la hora).
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
