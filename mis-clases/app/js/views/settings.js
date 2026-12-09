@@ -121,6 +121,15 @@ export async function render() {
     if (v === 'auto') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = v;
   };
+  // "Reducir transparencia": Safari no avisa a las webs de ese ajuste del iPhone.
+  const GLASS_KEY = `${db.DB_NAME}:glass`;
+  let glassOff = false;
+  try { glassOff = localStorage.getItem(GLASS_KEY) === 'off'; } catch { /* sin localStorage */ }
+  const setGlass = (off) => {
+    try { if (off) localStorage.setItem(GLASS_KEY, 'off'); else localStorage.removeItem(GLASS_KEY); } catch { /* sin localStorage */ }
+    if (off) document.documentElement.dataset.glass = 'off';
+    else delete document.documentElement.dataset.glass;
+  };
   const themeCard = h('section', { class: 'card stack' },
     h('h2', { class: 'card-title' }, 'Apariencia'),
     h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Tema' },
@@ -128,6 +137,10 @@ export async function render() {
         h('input', { type: 'radio', name: 'theme', value: v, checked: v === theme, onchange: () => setTheme(v) }),
         h('span', {}, label)))),
     h('p', { class: 'muted small' }, 'Automático sigue al iPhone (claro de día, oscuro de noche si así lo tienes).'),
+    h('label', { class: 'switch' },
+      h('input', { type: 'checkbox', id: 'glass-off', checked: glassOff, onchange: (e) => setGlass(e.target.checked) }),
+      h('span', {}, 'Reducir transparencia (barras y ventanas sólidas)')),
+    h('p', { class: 'muted small' }, 'Safari no le avisa a las páginas si activaste "Reducir transparencia" en Ajustes del iPhone (Accesibilidad › Pantalla y tamaño de texto). Si lo usas, actívalo también aquí.'),
   );
 
   // ---------- Materias (ya no es pestaña: la pestaña es Estudiar) ----------

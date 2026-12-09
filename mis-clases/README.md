@@ -27,7 +27,7 @@ app/                    lo que se publica
   js/exporter.js        apuntes de una clase → documento → Markdown (.md)
   js/zip.js             .zip sin compresión (escribir) y con o sin ella (leer), con CRC
   js/backup.js          respaldo completo: data.json + audio; restaurar solo AGREGA
-  js/theme.js           tema claro/oscuro antes de pintar (script clásico, sin módulo)
+  js/theme.js           tema claro/oscuro y "Reducir transparencia" antes de pintar (script clásico)
   js/study.js           estudiar: tarjetas con cajas de Leitner (1, 2, 4, 8, 16 días) y quiz
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
@@ -64,6 +64,22 @@ Estudiar no gasta Groq: las tarjetas son las "preguntas de repaso" y el quiz
 sale de los mismos apuntes. Solo se guarda el avance (store `study`); la llave
 de cada tarjeta es su texto, así que rehacer los apuntes no borra lo aprendido
 de las preguntas que se repiten.
+
+Vidrio (estilo inspirado en iOS 26): solo en la capa de navegación (barra de
+pestañas, barra superior, píldora "Grabando", diálogos y el botón "Empezar a
+grabar"), nunca en tarjetas ni listas. En `app.css` la clase `.glass` es sólida
+por defecto y solo se vuelve translúcida dentro de `@supports (backdrop-filter)`;
+`prefers-reduced-transparency` y el interruptor de Ajustes (`data-glass="off"`)
+la regresan a sólida. Los valores del filtro van escritos tal cual, con su
+`-webkit-`: Safari 18.2+ ignora `var()` dentro de `-webkit-backdrop-filter`.
+Safari todavía no avisa de "Reducir transparencia", por eso existe el interruptor.
+`tests/a11y.mjs` revisa el texto sobre vidrio con el peor fondo posible detrás
+(negro y blanco puros) y `tests/vidrio.test.mjs` comprueba dónde hay desenfoque,
+el respaldo sólido y la barra superior. `tests/perf-scroll.mjs` (aparte de
+`npm test`) mide el scroll en la transcripción larga: es Chromium en Linux, sirve
+para comparar, no como número del iPhone. Para capturas a 2x usa
+`--force-device-scale-factor=2` al abrir Chromium: con `deviceScaleFactor`
+emulado, Chromium sin pantalla solo desenfoca la parte de arriba de cada barra.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
