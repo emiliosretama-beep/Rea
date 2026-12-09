@@ -21,6 +21,7 @@ export async function render() {
     for (const c of classes) count.set(c.subjectId, (count.get(c.subjectId) || 0) + 1);
 
     root.replaceChildren(
+      h('a', { class: 'back', href: '#/ajustes' }, icon('back', 18), 'Ajustes'),
       h('h1', { class: 'page-title' }, 'Materias'),
       subjectForm({ onSaved: paint }),
       subjects.length

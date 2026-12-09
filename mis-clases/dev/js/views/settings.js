@@ -130,8 +130,14 @@ export async function render() {
     h('p', { class: 'muted small' }, 'Automático sigue al iPhone (claro de día, oscuro de noche si así lo tienes).'),
   );
 
-  // ---------- Respaldo ----------
+  // ---------- Materias (ya no es pestaña: la pestaña es Estudiar) ----------
   const subjects = (await db.getAll('subjects')).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  const subjectsCard = h('section', { class: 'card stack', id: 'subjects-card' },
+    h('h2', { class: 'card-title' }, 'Materias'),
+    h('p', { class: 'muted' }, subjects.length ? subjects.map((x) => x.name).join(', ') : 'Todavía no tienes materias.'),
+    h('a', { class: 'btn btn-ghost', id: 'btn-subjects', href: '#/materias' }, icon('subjects', 20), subjects.length ? 'Editar materias' : 'Crear materia'));
+
+  // ---------- Respaldo ----------
   const bSubject = h('select', { id: 'backup-subject', onchange: () => refreshEstimate() },
     h('option', { value: '' }, 'Todas las materias'), subjects.map((x) => h('option', { value: x.id }, x.name)));
   const bAudio = h('input', { type: 'checkbox', id: 'backup-audio', checked: true, onchange: () => refreshEstimate() });
@@ -234,7 +240,7 @@ export async function render() {
 
   root.append(
     h('h1', { class: 'page-title' }, 'Ajustes'),
-    keyCard, trCard, notesCard, recCard, themeCard, backupCard, storageCard,
+    keyCard, subjectsCard, trCard, notesCard, recCard, themeCard, backupCard, storageCard,
     h('p', { class: 'muted small center' }, `Mis Clases ${VERSION} · base de datos "${db.DB_NAME}"`),
   );
   return root;
