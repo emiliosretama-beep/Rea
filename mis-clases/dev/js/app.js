@@ -23,6 +23,11 @@ import { itemsEvents, todayISO } from './items.js';
 import { recoverImports } from './importer.js';
 import { resumeQueue, transcriber } from './transcriber.js';
 import { kick as resumeNotes, notesQueue } from './notes.js';
+import { startAutoSync, schedule as scheduleSync, syncEvents } from './sync.js';
+import { asksEvents } from './ask.js';
+import { guidesEvents } from './guide.js';
+import { photosEvents } from './photos.js';
+import { scheduleEvents } from './schedule.js';
 
 const ROUTES = [
   { re: /^\/$/, view: home, tab: 'clases' },
@@ -52,8 +57,9 @@ function parseHash() {
   return { path, query: Object.fromEntries(new URLSearchParams(qs || '')) };
 }
 
-async function navigate() {
+async function navigate({ keepScroll = false } = {}) {
   const token = ++navToken;
+  const scrollY = window.scrollY;
   const { path, query } = parseHash();
   let route = null;
   let m = null;
@@ -78,8 +84,8 @@ async function navigate() {
   const el = out instanceof Node ? out : out.el;
   current = out instanceof Node ? null : out;
   main.replaceChildren(el);
-  main.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  if (!keepScroll) main.focus({ preventScroll: true });
+  window.scrollTo(0, keepScroll ? scrollY : 0);
   bindTopbar();
   for (const a of document.querySelectorAll('.tabbar a')) {
     a.setAttribute('aria-current', a.dataset.tab === route.tab ? 'page' : 'false');
@@ -153,7 +159,7 @@ function updatePill() {
 session.addEventListener('change', updatePill);
 
 // Solo para las pruebas automáticas (?prueba en la URL).
-if (new URLSearchParams(location.search).has('prueba')) window.__mc = { session, transcriber, notesQueue };
+if (new URLSearchParams(location.search).has('prueba')) window.__mc = { session, transcriber, notesQueue, syncEvents };
 
 // Construye la barra de pestañas (los íconos se dibujan aquí).
 function buildTabbar() {
@@ -183,6 +189,24 @@ async function updateBadge() {
 }
 itemsEvents.addEventListener('change', () => updateBadge());
 notesQueue.addEventListener('class', () => updateBadge());
+
+// Sincronización: cada cambio pide una (se juntan en un solo envío unos segundos después).
+const askSync = () => scheduleSync();
+for (const [target, type] of [[itemsEvents, 'change'], [asksEvents, 'change'], [guidesEvents, 'change'], [photosEvents, 'change'],
+  [scheduleEvents, 'change'], [notesQueue, 'class'], [transcriber, 'segment'], [session, 'change']]) target.addEventListener(type, askSync);
+window.addEventListener('hashchange', askSync);
+
+// Si llegaron cambios de otro dispositivo, se actualiza la pantalla cuando no
+// interrumpe nada (sin diálogos abiertos, sin escribir, sin audio sonando).
+const REFRESHABLE = [/^\/$/, /^\/pendientes$/, /^\/materias$/, /^\/horario$/, /^\/clase\/[^/]+$/];
+syncEvents.addEventListener('pulled', () => {
+  updateBadge().catch(() => {});
+  const { path } = parseHash();
+  const busy = document.querySelector('dialog[open]') || document.activeElement?.matches?.('input, textarea, select, [contenteditable]')
+    || [...document.querySelectorAll('audio')].some((a) => !a.paused);
+  if (busy || !REFRESHABLE.some((re) => re.test(path))) return;
+  navigate({ keepScroll: true });
+});
 
 // Service worker: funciona sin internet y avisa cuando hay versión nueva.
 function registerSW() {
@@ -233,9 +257,10 @@ async function boot() {
   // La cola de transcripción sigue donde se quedó (sin bloquear el arranque).
   resumeQueue().catch((err) => console.error('Cola de transcripción', err));
   resumeNotes().catch((err) => console.error('Cola de apuntes', err));
-  window.addEventListener('hashchange', navigate);
+  window.addEventListener('hashchange', () => navigate());
   await navigate();
   registerSW();
+  startAutoSync();
   document.documentElement.dataset.ready = '1';
 }
 
