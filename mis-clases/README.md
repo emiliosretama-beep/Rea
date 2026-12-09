@@ -165,6 +165,15 @@ enviada). La idea es que el calendario actualice el evento en vez de duplicarlo;
 si iOS lo hace o no con un archivo abierto a mano no está comprobado.
 `tests/fase15.test.mjs`.
 
+Diseño (0.16, "Tinta y cristal"): todo el aspecto vive en `app/css/app.css` con
+tokens (`--bg`, `--surface`, `--ink`, `--pen`, `--mark-*`, `--glass-*`…). El
+contenido es sólido; el vidrio (Liquid Glass) solo está en la capa de
+navegación (`#tabbar`, `#topbar`, `#rec-pill`, `#now-playing`, `dialog.sheet`,
+`.btn-glass`), con respaldo sólido si no hay desenfoque o si se pide reducir
+transparencia. El detalle propio es el marcatextos (títulos, lo que suena,
+`mark` del buscador). Fuentes alojadas: Plus Jakarta Sans (texto) y Geist Mono
+(tiempos). Ningún texto, id ni clase cambió con el rediseño.
+
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
 
