@@ -3,6 +3,7 @@ import { h, icon, toast, fmtBytes, confirmDialog } from '../ui.js';
 import { testKey } from '../groq.js';
 import { WHISPER_MODELS, DEFAULT_WHISPER, kick } from '../transcriber.js';
 import { NOTES_MODELS, DEFAULT_NOTES_MODEL, kick as kickNotes } from '../notes.js';
+import { VISION_MODELS, DEFAULT_VISION } from '../photos.js';
 import { VERSION } from '../version.js';
 import { estimate, createBackup, inspectBackup, restoreBackup } from '../backup.js';
 import { shareFiles } from '../share.js';
@@ -99,6 +100,7 @@ export async function render(params = {}) {
   const autoNotes = await db.getSetting('autoNotes', true);
   const notesLang = await db.getSetting('notesLang', 'clase');
   const notesModel = await db.getSetting('notesModel', DEFAULT_NOTES_MODEL);
+  const visionModel = await db.getSetting('visionModel', DEFAULT_VISION);
   const notesCard = h('section', { class: 'card stack' },
     h('h2', { class: 'card-title' }, 'Apuntes'),
     h('label', { class: 'switch' },
@@ -111,6 +113,10 @@ export async function render(params = {}) {
       h('select', { id: 'notes-model', onchange: (e) => db.setSetting('notesModel', e.target.value) },
         Object.entries(NOTES_MODELS).map(([v, label]) => h('option', { value: v, selected: v === notesModel }, label)))),
     h('p', { class: 'muted small' }, 'Plan gratis de Groq: 8 000 tokens por minuto y 200 000 por día (unas 4 clases de 90 min diarias). Una clase larga tarda unos minutos porque se manda por partes, a ritmo.'),
+    h('label', { class: 'field' }, h('span', {}, 'Leer fotos del pizarrón con'),
+      h('select', { id: 'vision-model', onchange: (e) => db.setSetting('visionModel', e.target.value) },
+        Object.entries(VISION_MODELS).map(([v, label]) => h('option', { value: v, selected: v === visionModel }, label)))),
+    h('p', { class: 'muted small' }, 'Solo cuando tocas "Leer con IA" en una foto. Cada foto cuenta como unos 2 000 tokens. El modelo está en vista previa en Groq: si lo retiran, la foto se queda guardada igual.'),
   );
 
   // ---------- Apariencia ----------
@@ -216,13 +222,14 @@ export async function render(params = {}) {
         `${pl(c.classes.total, 'clase', 'clases')} (${c.classes.missing ? pl(c.classes.missing, 'nueva', 'nuevas') : 'ninguna nueva'})`,
         c.items.missing ? pl(c.items.missing, 'pendiente nuevo', 'pendientes nuevos') : '',
         c.audio.missing ? pl(c.audio.missing, 'parte de audio que no tienes', 'partes de audio que no tienes') : '',
+        c.photos && c.photos.missing ? pl(c.photos.missing, 'foto del pizarrón', 'fotos del pizarrón') : '',
       ].filter(Boolean);
       const ok = await confirmDialog('¿Agregar lo que falta?',
         `Respaldo del ${when}: ${news.join(', ')}. Lo que ya tienes no se cambia ni se borra.`, 'Agregar');
       if (!ok) { rOut.replaceChildren(); return; }
       const added = await restoreBackup(info, (d, t) => { status.textContent = `Agregando… clase ${Math.min(d + 1, t)} de ${t}`; });
       rOut.replaceChildren(h('p', { class: 'tr-line tr-ok' }, icon('check', 18),
-        `Listo: ${pl(added.classes, 'clase', 'clases')}, ${pl(added.subjects, 'materia', 'materias')}, ${pl(added.items, 'pendiente', 'pendientes')} y ${pl(added.audio, 'parte', 'partes')} de audio.`));
+        `Listo: ${pl(added.classes, 'clase', 'clases')}, ${pl(added.subjects, 'materia', 'materias')}, ${pl(added.items, 'pendiente', 'pendientes')}${added.photos ? `, ${pl(added.photos, 'foto', 'fotos')}` : ''} y ${pl(added.audio, 'parte', 'partes')} de audio.`));
       toast('Respaldo agregado.', { kind: 'ok' });
       refreshEstimate();
     } catch (err) {

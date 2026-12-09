@@ -5,7 +5,7 @@ import { groupParagraphs } from '../transcriber.js';
 import { searchAll } from '../search.js';
 import { KIND_LABEL } from '../items.js';
 
-const KIND = { clase: 'Clase', texto: 'Dicho en clase', apuntes: 'Apuntes', pendiente: 'Pendiente' };
+const KIND = { clase: 'Clase', texto: 'Dicho en clase', apuntes: 'Apuntes', pendiente: 'Pendiente', pizarron: 'Pizarrón' };
 
 export async function render(params = {}) {
   const input = h('input', {
@@ -20,8 +20,8 @@ export async function render(params = {}) {
     results);
 
   // Todo se carga una vez; buscar es en memoria (rápido aunque haya muchas clases).
-  const [classes, subjects, transcripts, notes, items] = await Promise.all([
-    db.getAll('classes'), db.getAll('subjects'), db.getAll('transcripts'), db.getAll('notes'), db.getAll('items'),
+  const [classes, subjects, transcripts, notes, items, photos] = await Promise.all([
+    db.getAll('classes'), db.getAll('subjects'), db.getAll('transcripts'), db.getAll('notes'), db.getAll('items'), db.getAll('photos'),
   ]);
   const byClass = new Map();
   for (const t of transcripts.sort((a, b) => a.index - b.index)) {
@@ -29,16 +29,17 @@ export async function render(params = {}) {
     byClass.get(t.classId).push(...(t.segments || []));
   }
   const paragraphsByClass = new Map([...byClass].map(([id, segs]) => [id, groupParagraphs(segs)]));
-  const data = { classes, subjects, paragraphsByClass, notes, items };
+  const data = { classes, subjects, paragraphsByClass, notes, items, photos };
 
   const marked = (parts) => parts.map((p) => (p.hit ? h('mark', {}, p.text) : p.text));
   const hitRow = (cls, hit) => {
     const href = hit.kind === 'texto' ? `#/clase/${encodeURIComponent(cls.id)}?t=${Math.floor(hit.atS)}`
       : hit.kind === 'apuntes' ? `#/clase/${encodeURIComponent(cls.id)}?ver=apuntes`
+      : hit.kind === 'pizarron' ? `#/clase/${encodeURIComponent(cls.id)}?foto=${encodeURIComponent(hit.photoId)}`
         : `#/clase/${encodeURIComponent(cls.id)}`;
     return h('li', {}, h('a', { class: 'hit', href },
       h('span', { class: 'hit-kind' }, hit.kind === 'pendiente' ? (KIND_LABEL[hit.item.kind] || KIND.pendiente) : KIND[hit.kind],
-        hit.kind === 'texto' ? h('span', { class: 'mono' }, ` · ${fmtDuration(hit.atS * 1000)}`) : null),
+        hit.kind === 'texto' || hit.kind === 'pizarron' ? h('span', { class: 'mono' }, ` · ${fmtDuration(hit.atS * 1000)}`) : null),
       h('span', { class: 'hit-text' }, marked(hit.parts))));
   };
 

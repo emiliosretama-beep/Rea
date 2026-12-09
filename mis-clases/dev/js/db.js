@@ -5,8 +5,9 @@
 
 // El canal dev usa otra base de datos para no mezclar pruebas con clases reales
 // (todas las páginas de emiliosretama-beep.github.io comparten origen).
-export const DB_NAME = location.pathname.includes('/dev/') ? 'mis-clases-dev' : 'mis-clases';
-const DB_VERSION = 3;
+// (typeof location: el módulo también se importa en las pruebas de Node, sin navegador)
+export const DB_NAME = typeof location !== 'undefined' && location.pathname.includes('/dev/') ? 'mis-clases-dev' : 'mis-clases';
+const DB_VERSION = 5;
 
 let dbPromise = null;
 
@@ -31,6 +32,17 @@ export function openDB() {
         items.createIndex('classId', 'classId');
         items.createIndex('status', 'status');
         db.createObjectStore('study', { keyPath: 'id' }).createIndex('classId', 'classId');
+      }
+      if (old < 4) {
+        // Fotos del pizarrón: la miniatura va en el registro; la foto grande, aparte.
+        db.createObjectStore('photos', { keyPath: 'id' }).createIndex('classId', 'classId');
+        db.createObjectStore('photoBlobs', { keyPath: 'photoId' });
+      }
+      if (old < 5) {
+        // Preguntas a tus clases (y sus respuestas con fuentes).
+        const asks = db.createObjectStore('asks', { keyPath: 'id' });
+        asks.createIndex('scopeKey', 'scopeKey');
+        asks.createIndex('classId', 'classId');
       }
     };
     req.onsuccess = () => {
@@ -224,7 +236,35 @@ export async function getSegmentAudio(segmentId) {
   return row ? row.data : null;
 }
 
-/** Borra una clase con todos sus segmentos, audio, trozos, texto, apuntes, pendientes y tarjetas. */
+// ---------- Fotos del pizarrón ----------
+
+/** Fotos de una clase, en orden de minuto. */
+export async function getPhotosOfClass(classId) {
+  const list = await getAll('photos', 'classId', classId);
+  return list.sort((a, b) => a.atMs - b.atMs || a.createdAt - b.createdAt);
+}
+
+export async function getPhotoBlob(photoId) {
+  const row = await get('photoBlobs', photoId);
+  return row ? row.data : null;
+}
+
+/** Guarda la foto y su imagen grande juntas: entran las dos o ninguna. */
+export function addPhoto(rec, data) {
+  return withTx(['photos', 'photoBlobs'], 'readwrite', (tx) => {
+    tx.objectStore('photos').put(rec);
+    tx.objectStore('photoBlobs').put({ photoId: rec.id, data });
+  });
+}
+
+export function deletePhoto(photoId) {
+  return withTx(['photos', 'photoBlobs'], 'readwrite', (tx) => {
+    tx.objectStore('photos').delete(photoId);
+    tx.objectStore('photoBlobs').delete(photoId);
+  });
+}
+
+/** Borra una clase con todos sus segmentos, audio, trozos, texto, apuntes, pendientes, tarjetas, fotos y preguntas. */
 export async function deleteClass(classId) {
   const segs = await getAll('segments', 'classId', classId);
   const chunkKeys = [];
@@ -232,8 +272,16 @@ export async function deleteClass(classId) {
     const db = await openDB();
     chunkKeys.push(...(await reqToPromise(db.transaction('chunks').objectStore('chunks').index('segmentId').getAllKeys(s.id))));
   }
-  const [items, cards] = await Promise.all([getAll('items', 'classId', classId), getAll('study', 'classId', classId)]);
-  await withTx(['classes', 'segments', 'audio', 'chunks', 'transcripts', 'notes', 'items', 'study'], 'readwrite', (tx) => {
+  const [items, cards, photoKeys, asks] = await Promise.all([
+    getAll('items', 'classId', classId), getAll('study', 'classId', classId),
+    getAll('photos', 'classId', classId).then((l) => l.map((x) => x.id)), getAll('asks', 'classId', classId),
+  ]);
+  await withTx(['classes', 'segments', 'audio', 'chunks', 'transcripts', 'notes', 'items', 'study', 'photos', 'photoBlobs', 'asks'], 'readwrite', (tx) => {
+    for (const a of asks) tx.objectStore('asks').delete(a.id);
+    for (const k of photoKeys) {
+      tx.objectStore('photos').delete(k);
+      tx.objectStore('photoBlobs').delete(k);
+    }
     for (const s of segs) {
       tx.objectStore('segments').delete(s.id);
       tx.objectStore('audio').delete(s.id);

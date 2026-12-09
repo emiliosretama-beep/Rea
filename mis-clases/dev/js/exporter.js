@@ -15,7 +15,7 @@ const longDate = (ms) => new Intl.DateTimeFormat('es-MX', { weekday: 'long', day
 /**
  * Bloques: { t: 'h1'|'h2'|'h3'|'meta'|'p'|'ul'|'ol'|'note', text?, items?: [{ text, sub? }] }
  */
-export function buildDoc({ cls, subject, notes, items = [], paragraphs = [], includeTranscript = false }) {
+export function buildDoc({ cls, subject, notes, items = [], paragraphs = [], includeTranscript = false, photos = [] }) {
   const doc = [
     { t: 'h1', text: cls.title },
     { t: 'meta', text: `${subject ? subject.name + ' · ' : ''}${longDate(cls.startedAt)}` },
@@ -46,6 +46,15 @@ export function buildDoc({ cls, subject, notes, items = [], paragraphs = [], inc
   }
   if (r && r.preguntas && r.preguntas.length) {
     doc.push({ t: 'h2', text: 'Preguntas de repaso' }, { t: 'ol', items: r.preguntas.map((q) => ({ text: q.pregunta, sub: q.respuesta })) });
+  }
+  // Pizarrón: solo el texto leído con IA (las fotos se quedan en la app).
+  const read = photos.filter((p) => p.reading && p.reading.status === 'done' && p.reading.text);
+  if (read.length) {
+    doc.push({ t: 'h2', text: 'Pizarrón' });
+    for (const p of read) {
+      doc.push({ t: 'h3', text: `Foto del minuto ${mmss(p.atMs / 1000)}` },
+        { t: 'ul', items: p.reading.text.split(/\r?\n/).map((l) => l.replace(/^\s*[-•*]\s+/, '').trim()).filter(Boolean).map((text) => ({ text })) });
+    }
   }
   if (includeTranscript && paragraphs.length) {
     doc.push({ t: 'h2', text: 'Transcripción' });

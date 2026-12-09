@@ -2,6 +2,7 @@ import * as db from '../db.js';
 import { h, icon, fmtDuration, toast, dialog, confirmDialog } from '../ui.js';
 import { session, startClass, continueClass, finishClass, isActive, addMark } from '../session.js';
 import { recordingSupported } from '../recorder.js';
+import { pickPhoto, savePhoto, photosEvents } from '../photos.js';
 
 export async function render(params) {
   const root = h('div', { class: 'page page-record' });
@@ -133,7 +134,8 @@ export async function render(params) {
         h('button', { class: 'btn btn-ghost-light', id: 'btn-stop', disabled: rec.state === 'stopping', onclick: async () => {
           if (await confirmDialog('¿Terminar la clase?', 'Se guardará el último segmento. Luego podrás transcribirla.', 'Terminar')) finish();
         } }, icon('stop', 18), 'Terminar'),
-        markButton('btn btn-mark btn-lg', 'btn-mark', viewListeners));
+        markButton('btn btn-mark btn-lg', 'btn-mark', viewListeners),
+        photoButton('btn btn-photo btn-lg', 'btn-photo', viewListeners));
     }
 
     const board = h('section', { class: `board board-live${interrupted ? ' is-interrupted' : ''}${paused ? ' is-paused' : ''}` },
@@ -266,6 +268,37 @@ export async function render(params) {
     const onMark = (e) => paintCount(e.detail.count);
     session.addEventListener('mark', onMark);
     listeners.push(() => session.removeEventListener('mark', onMark));
+    return btn;
+  }
+
+  // ---------- Botón "Foto" del pizarrón (0.11) ----------
+  function photoButton(cls, id, listeners) {
+    const count = h('span', { class: 'mark-count' });
+    const btn = h('button', { class: cls, id, type: 'button', onclick: (e) => {
+      e.stopPropagation();
+      // El minuto es el del toque (lo que estaba en el pizarrón), no el del disparo.
+      const classId = session.classId;
+      const atMs = session.recorder ? Math.round(session.recorder.elapsedMs) : 0;
+      // pickPhoto va directo en el toque: Safari solo abre la cámara así.
+      pickPhoto({ camera: true }).then(async (file) => {
+        if (!file) return;
+        try {
+          const ph = await savePhoto(file, { classId, atMs, source: 'camara' });
+          toast(`📷 Foto en ${fmtDuration(ph.atMs)}`, { ms: 1800 });
+        } catch (err) {
+          toast(err.message, { kind: 'warn', ms: 6000 });
+        }
+      });
+    } }, icon('camera', 20), 'Foto', count);
+    const paintCount = async () => {
+      const n = session.classId ? (await db.getPhotosOfClass(session.classId)).length : 0;
+      count.textContent = n ? String(n) : '';
+      count.hidden = !n;
+    };
+    paintCount();
+    const onPhoto = (e) => { if (e.detail && e.detail.classId === session.classId) paintCount(); };
+    photosEvents.addEventListener('change', onPhoto);
+    listeners.push(() => photosEvents.removeEventListener('change', onPhoto));
     return btn;
   }
 

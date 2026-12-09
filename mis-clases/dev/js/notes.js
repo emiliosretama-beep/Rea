@@ -151,15 +151,16 @@ async function waitForBudget(tokens) {
   }
 }
 
-async function chatJSON({ prompt, schema, name }) {
+/** Pide JSON al modelo de apuntes, respetando el límite por minuto (lo comparten apuntes y preguntas). */
+export async function chatJSON({ prompt, schema, name, maxCompletion = MAX_COMPLETION, temperature = 0.5 }) {
   const model = await db.getSetting('notesModel', DEFAULT_NOTES_MODEL);
-  const est = estimateTokens(prompt.length) + MAX_COMPLETION;
+  const est = estimateTokens(prompt.length) + maxCompletion;
   await waitForBudget(est);
   const body = {
     model,
     messages: [{ role: 'user', content: strictBroken ? `${prompt}\n\nResponde SOLO con un objeto JSON con esta forma (JSON Schema): ${JSON.stringify(schema)}` : prompt }],
-    temperature: 0.5,
-    max_completion_tokens: MAX_COMPLETION,
+    temperature,
+    max_completion_tokens: maxCompletion,
     reasoning_effort: 'low',
     include_reasoning: false,
     response_format: strictBroken ? { type: 'json_object' } : { type: 'json_schema', json_schema: { name, strict: true, schema } },
@@ -176,7 +177,7 @@ async function chatJSON({ prompt, schema, name }) {
     used.push({ at: Date.now(), tokens: err.kind === 'rate' ? TPM_BUDGET : est });
     if (err.kind === 'bad-request' && !strictBroken && /schema|response_format|json/i.test(err.message)) {
       strictBroken = true;
-      return chatJSON({ prompt, schema, name });
+      return chatJSON({ prompt, schema, name, maxCompletion, temperature });
     }
     throw err;
   } finally {

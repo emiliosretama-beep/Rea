@@ -9,6 +9,7 @@ import { recordingSupported, pickMimeType, extForMime } from '../recorder.js';
 import { getKey, testKey, transcribeAudio } from '../groq.js';
 import { DEFAULT_WHISPER } from '../transcriber.js';
 import { DEFAULT_NOTES_MODEL } from '../notes.js';
+import { DEFAULT_VISION } from '../photos.js';
 import { isActive } from '../session.js';
 import { formatReport, worst, lastBackupAt, backupReminder, daysAgo } from '../health.js';
 
@@ -163,6 +164,10 @@ export async function render() {
       set('groq', 'Conexión con Groq', missing.length ? 'warn' : 'ok', missing.length
         ? `La clave sirve, pero tu cuenta no tiene: ${missing.join(', ')}. Elige otro modelo en Ajustes.`
         : `La clave sirve y están los modelos que usas (${want.join(', ')}).`);
+      const vision = await db.getSetting('visionModel', DEFAULT_VISION);
+      set('vision', 'Leer fotos del pizarrón', ids.includes(vision) ? 'ok' : 'warn', ids.includes(vision)
+        ? `Disponible (${vision}).`
+        : `Tu cuenta no tiene ${vision}. Las fotos se guardan igual, pero no se pueden pasar a texto.`);
       groqOut.replaceChildren();
     } catch (err) {
       set('groq', 'Conexión con Groq', 'fail', err.message);

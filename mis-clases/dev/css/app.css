@@ -48,6 +48,14 @@
   --glass-shadow: 0 1px 2px rgba(22, 33, 28, 0.08), 0 12px 32px -14px rgba(22, 33, 28, 0.34);
   --glass-ink-2: #3f4a44;      /* texto secundario sobre vidrio (más oscuro que grafito) */
   --glass-pill: #fff;          /* pestaña activa: sólida, para que su texto no dependa del fondo */
+  --photo-accent: #a8d5ea;   /* botón Foto sobre la pizarra verde (siempre claro) */
+  --photo-on: #10202a;       /* texto sobre --photo-accent */
+  --viewer-bg: #0b100d;      /* visor de fotos: siempre oscuro, sólido */
+  --viewer-ink: #eef3ef;
+  --viewer-ink-2: #b9c5be;
+  --viewer-line: rgba(255, 255, 255, 0.16);
+  --viewer-accent: #8fd3b3;
+  --viewer-danger: #ff9f95;
   color-scheme: light;
 
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
@@ -96,6 +104,14 @@
     --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px -12px rgba(0, 0, 0, 0.75);
     --glass-ink-2: #c2cdc7;
     --glass-pill: #2a3831;
+    --photo-accent: #a8d5ea;   /* botón Foto sobre la pizarra verde (siempre claro) */
+    --photo-on: #10202a;       /* texto sobre --photo-accent */
+    --viewer-bg: #0b100d;      /* visor de fotos: siempre oscuro, sólido */
+    --viewer-ink: #eef3ef;
+    --viewer-ink-2: #b9c5be;
+    --viewer-line: rgba(255, 255, 255, 0.16);
+    --viewer-accent: #8fd3b3;
+    --viewer-danger: #ff9f95;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
     --soft-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
@@ -131,6 +147,14 @@
       --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px -12px rgba(0, 0, 0, 0.75);
       --glass-ink-2: #c2cdc7;
       --glass-pill: #2a3831;
+      --photo-accent: #a8d5ea;   /* botón Foto sobre la pizarra verde (siempre claro) */
+      --photo-on: #10202a;       /* texto sobre --photo-accent */
+      --viewer-bg: #0b100d;      /* visor de fotos: siempre oscuro, sólido */
+      --viewer-ink: #eef3ef;
+      --viewer-ink-2: #b9c5be;
+      --viewer-line: rgba(255, 255, 255, 0.16);
+      --viewer-accent: #8fd3b3;
+      --viewer-danger: #ff9f95;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
       --soft-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       color-scheme: dark;
@@ -306,6 +330,21 @@ p { margin: 0; }
 }
 .mark-count[hidden] { display: none; }
 
+/* Foto: hermano de Importante (misma altura y forma, otro acento: azul cielo de tiza).
+   Los dos van lado a lado debajo de Pausar/Terminar; el contador pasa a insignia en la
+   esquina para que la palabra quepa a 360 px sin apretarse. */
+.btn-photo { background: var(--photo-accent); color: var(--photo-on); }
+.btn-photo .icon { stroke: var(--photo-on); }
+.board-actions:has(.btn-photo) .btn-mark { grid-column: auto; }
+.board-actions .btn-mark, .board-actions .btn-photo {
+  position: relative; gap: 6px; padding: 10px 8px; font-size: 16px; white-space: nowrap;
+}
+.board-actions .btn-mark .mark-count, .board-actions .btn-photo .mark-count {
+  position: absolute; top: 4px; right: 6px;
+  min-width: 22px; padding: 0 6px; font-size: 13px; line-height: 20px; text-align: center;
+}
+.btn-photo .mark-count { color: var(--photo-accent); }
+
 /* ---------- Pantalla negra ---------- */
 .blackout {
   position: fixed; inset: 0; z-index: 70;
@@ -380,7 +419,7 @@ p { margin: 0; }
 .btn-rec .rec-dot { background: #fff; }
 .btn-ghost { background: var(--chalk); color: var(--ink); }
 .btn-ghost-light { background: rgba(255, 255, 255, 0.1); color: #f1f5f1; min-height: 52px; }
-.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger { background: var(--danger); color: var(--inverse-ink); } /* en oscuro --danger es claro: letra oscura (antes blanca: 3.4:1) */
 .btn-choice { background: var(--surface); color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--board); }
 .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .item-choose { display: grid; gap: 10px; }
@@ -774,6 +813,7 @@ body:has(.rec-pill:not([hidden])) .topbar { top: calc(var(--safe-t) + 54px); }
   .board-title { font-size: 44px; }
   .board-actions { grid-template-columns: 2fr 1fr; }
   .board-actions:has(.btn-mark) { grid-template-columns: 2fr 1fr; }
+  .board-actions:has(.btn-photo) { grid-template-columns: 1fr 1fr; }
   .btn-lg { width: auto; }
   .board .btn-lg { width: 100%; }
   .chip-row { gap: 12px; }
@@ -984,3 +1024,89 @@ mark { background: var(--highlight); color: #16211c; border-radius: 3px; padding
 .diag-item[data-status='ok'] .diag-label, .diag-item[data-status='info'] .diag-label { font-weight: 600; }
 .diag-details summary { padding: 0 14px; border-radius: var(--r-md); background: var(--chalk); color: var(--accent-ink); }
 .backup-nudge .btn-ghost { background: transparent; box-shadow: inset 0 0 0 1.5px var(--warn-ink); color: var(--warn-ink); }
+
+/* ---------- Fotos del pizarrón ----------
+   Contenido sólido: nada de vidrio, sombras ni filtros (se repiten en listas largas). */
+.photo-grid { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.photo-grid > li { min-width: 0; }
+.photo-thumb, .para-photo {
+  position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; min-height: 44px;
+  padding: 0; border: 0; border-radius: var(--r-sm); overflow: hidden;
+  background: var(--chalk); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.photo-thumb img, .para-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-thumb:active, .para-photo:active { opacity: 0.8; }
+.photo-thumb:focus-visible, .para-photo:focus-visible, .photo-viewer button:focus-visible, .photo-viewer a:focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
+.photo-time, .photo-badge {
+  position: absolute; left: 6px;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 999px;
+  background: var(--viewer-bg); color: var(--viewer-ink);
+  font: 700 12px/1.3 var(--sans);
+}
+.photo-time { bottom: 6px; }
+.photo-badge { top: 6px; color: var(--viewer-accent); }
+.photo-badge .icon { width: 12px; height: 12px; }
+.para-photos { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 6px; }
+.para-photo { width: calc((100% - 24px) / 4); }  /* 4 por fila: 5 fotos en un párrafo no se comen la pantalla */
+.para-photo .photo-time, .para-photo .photo-badge { left: 4px; font-size: 11px; padding: 1px 6px; }
+.para-photo .photo-time { bottom: 4px; }
+.para-photo .photo-badge { top: 4px; }
+@media (min-width: 700px) {
+  .photo-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .para-photo { width: 120px; }
+}
+
+/* Visor: sólido y oscuro (una foto se ve mejor sobre fondo neutro y sin desenfoque
+   detrás; además es más barato en el iPhone). A pantalla casi completa en el teléfono. */
+dialog.photo-viewer {
+  --graphite: var(--viewer-ink-2); --accent: var(--viewer-accent); --chalk-line: var(--viewer-line);
+  padding: 0; border: 0; margin: 0; inset: 0;
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  background: var(--viewer-bg); color: var(--viewer-ink);
+  overflow: hidden;
+}
+dialog.photo-viewer[open] { display: block; }
+dialog.photo-viewer::backdrop { background: rgba(0, 0, 0, 0.7); }
+.photo-viewer-inner {
+  height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: grid; align-content: start; gap: 14px;
+  padding: 0 max(14px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+}
+.photo-viewer-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(6px, env(safe-area-inset-top, 0px)) 0 6px;
+  background: var(--viewer-bg); border-bottom: 1px solid var(--viewer-line);
+}
+.photo-viewer-title { display: flex; align-items: center; gap: 8px; margin: 0; font: 650 17px/1.2 var(--sans); }
+.photo-viewer .icon-btn { color: var(--viewer-ink); }
+.photo-viewer .icon-btn:active { background: rgba(255, 255, 255, 0.14); }
+.photo-full { display: block; width: 100%; height: auto; max-height: 62dvh; object-fit: contain; border-radius: var(--r-md); background: var(--viewer-bg); }
+.photo-actions .btn:first-child { flex: 1 1 100%; }
+.photo-viewer .btn-primary { background: var(--viewer-accent); color: var(--viewer-bg); }
+.photo-viewer .btn-primary .icon { stroke: var(--viewer-bg); }
+.photo-viewer .btn-ghost { background: rgba(255, 255, 255, 0.12); color: var(--viewer-ink); }
+.photo-viewer .btn-danger-ghost { background: transparent; color: var(--viewer-danger); box-shadow: inset 0 0 0 1.5px var(--viewer-line); justify-self: auto; padding-left: 16px; }
+.photo-reading { padding: 16px; border-radius: var(--r-md); background: rgba(255, 255, 255, 0.07); }
+.photo-reading-title { font-family: var(--serif); font-weight: 400; font-size: 24px; }
+.photo-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.55; -webkit-user-select: text; user-select: text; }
+@media (min-width: 700px) {
+  dialog.photo-viewer {
+    margin: auto; width: min(920px, calc(100% - 48px)); height: auto; max-height: calc(100dvh - 48px);
+    border-radius: 28px; border: 1px solid var(--viewer-line);
+  }
+  .photo-viewer-inner { height: auto; max-height: calc(100dvh - 48px); padding-left: 24px; padding-right: 24px; }
+  .photo-viewer-head { padding-top: 14px; }
+  .photo-actions .btn:first-child { flex: 1 1 auto; }
+}
+
+/* iPad horizontal: foto grande a la izquierda, texto leído a la derecha (cada lado con su scroll). */
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1) {
+  dialog.photo-viewer { width: min(1180px, calc(100% - 48px)); }
+  .photo-viewer-inner { overflow: hidden; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); grid-template-rows: auto auto 1fr; column-gap: 20px; height: calc(100dvh - 48px); }
+  .photo-viewer-head { grid-column: 1 / -1; }
+  .photo-full { grid-column: 1; grid-row: 2; max-height: calc(100dvh - 48px - 170px); }
+  .photo-actions { grid-column: 1; grid-row: 3; align-self: start; }
+  .photo-reading { grid-column: 2; grid-row: 2 / 4; align-self: stretch; overflow-y: auto; align-content: start; overscroll-behavior: contain; margin-bottom: 4px; }
+}

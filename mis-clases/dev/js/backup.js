@@ -1,5 +1,6 @@
 // Respaldo completo en un .zip: data.json (materias, clases, partes, texto,
-// apuntes, pendientes, estudio) + audio/<parte>.<ext>.
+// apuntes, pendientes, estudio, fotos con su miniatura) + audio/<parte>.<ext>
+// + photos/<foto>.jpg (las fotos van siempre: pesan poco comparadas con el audio).
 // - La clave de Groq y los ajustes NO van en el respaldo.
 // - Restaurar solo AGREGA lo que falta: nunca reemplaza ni borra nada.
 
@@ -9,8 +10,9 @@ import { VERSION } from './version.js';
 
 export const FORMAT = 1;
 const NO_AUDIO = 'no-audio';
-const STORES = ['subjects', 'classes', 'segments', 'transcripts', 'notes', 'items', 'study'];
-const KEY = { subjects: 'id', classes: 'id', segments: 'id', transcripts: 'segmentId', notes: 'classId', items: 'id', study: 'id' };
+const STORES = ['subjects', 'classes', 'segments', 'transcripts', 'notes', 'items', 'study', 'photos'];
+const KEY = { subjects: 'id', classes: 'id', segments: 'id', transcripts: 'segmentId', notes: 'classId', items: 'id', study: 'id', photos: 'id' };
+const photoName = (ph) => `photos/${ph.id}.jpg`;
 const audioName = (seg) => `audio/${seg.id}.${(seg.ext || 'm4a').replace(/[^a-z0-9]/gi, '')}`;
 
 /** Lo que entraría en el respaldo (todo o una materia). */
@@ -28,13 +30,15 @@ export async function collect(subjectId = null) {
     notes: all.notes.filter(ofClass),
     items: all.items.filter((i) => ofClass(i) || (!i.classId && (!subjectId || i.subjectId === subjectId))),
     study: all.study.filter((x) => ofClass(x) || (!x.classId && (!subjectId || x.subjectId === subjectId))),
+    photos: all.photos.filter(ofClass),
   };
 }
 
 export async function estimate(subjectId = null, withAudio = true) {
   const d = await collect(subjectId);
   const audio = withAudio ? d.segments.reduce((n, s) => n + (s.sizeBytes || 0), 0) : 0;
-  return { classes: d.classes.length, items: d.items.length, bytes: audio + JSON.stringify(d).length };
+  const photos = d.photos.reduce((n, p) => n + (p.bytes || 0), 0);
+  return { classes: d.classes.length, items: d.items.length, photos: d.photos.length, bytes: audio + photos + JSON.stringify(d).length };
 }
 
 /** Arma el .zip. onProgress(hechas, total) mientras lee el audio. */
@@ -51,6 +55,10 @@ export async function createBackup({ subjectId = null, withAudio = true, onProgr
       if (buf) entries.push({ name: audioName(seg), data: new Uint8Array(buf), date: new Date(seg.startedAt || now) });
     }
     onProgress(data.segments.length, data.segments.length);
+  }
+  for (const ph of data.photos) {
+    const buf = await db.getPhotoBlob(ph.id);
+    if (buf) entries.push({ name: photoName(ph), data: new Uint8Array(buf), date: new Date(ph.createdAt || now) });
   }
   const blob = makeZip(entries);
   const p = (n) => String(n).padStart(2, '0');
@@ -81,11 +89,12 @@ export async function inspectBackup(file) {
   const haveAudio = new Set(await db.getAllKeys('audio'));
   const segs = (Array.isArray(manifest.stores.segments) ? manifest.stores.segments : []).filter((s) => s && s.id != null && audio.has(audioName(s)));
   counts.audio = { total: segs.length, missing: segs.filter((s) => !haveAudio.has(s.id)).length };
-  return { file, manifest, counts, audio };
+  const photoFiles = new Map(entries.filter((e) => e.name.startsWith('photos/')).map((e) => [e.name, e]));
+  return { file, manifest, counts, audio, photoFiles };
 }
 
 /** Agrega lo que falta, clase por clase (cada clase en una transacción: entra completa o no entra). */
-export async function restoreBackup({ file, manifest, audio }, onProgress = () => {}) {
+export async function restoreBackup({ file, manifest, audio, photoFiles = new Map() }, onProgress = () => {}) {
   const st = manifest.stores;
   const list = (s) => (Array.isArray(st[s]) ? st[s].filter((r) => r && r[KEY[s]] != null) : []);
   const have = Object.fromEntries(await Promise.all([...STORES, 'audio'].map(async (s) => [s, new Set(await db.getAllKeys(s))])));
@@ -105,7 +114,7 @@ export async function restoreBackup({ file, manifest, audio }, onProgress = () =
     for (const r of list(s)) { if (!m.has(r.classId)) m.set(r.classId, []); m.get(r.classId).push(r); }
     return m;
   };
-  const rel = Object.fromEntries(['segments', 'transcripts', 'notes', 'items', 'study'].map((s) => [s, byClass(s)]));
+  const rel = Object.fromEntries(['segments', 'transcripts', 'notes', 'items', 'study', 'photos'].map((s) => [s, byClass(s)]));
   let done = 0;
   for (const cls of classes) {
     onProgress(done++, classes.length);
@@ -121,15 +130,25 @@ export async function restoreBackup({ file, manifest, audio }, onProgress = () =
         audioRecs.push({ segmentId: seg.id, data: u8.byteOffset === 0 && u8.byteLength === u8.buffer.byteLength ? u8.buffer : u8.slice().buffer });
       }
     }
+    // Imagen grande de las fotos nuevas (si el .zip la trae; si no, queda la miniatura)
+    const photoRecs = [];
+    for (const ph of recs.photos) {
+      const e = photoFiles.get(photoName(ph));
+      if (e) {
+        const u8 = await readEntry(file, e);
+        photoRecs.push({ photoId: ph.id, data: u8.byteOffset === 0 && u8.byteLength === u8.buffer.byteLength ? u8.buffer : u8.slice().buffer });
+      }
+    }
     const withAudio = new Set(audioRecs.map((a) => a.segmentId));
     recs.segments = recs.segments.map((seg) => (withAudio.has(seg.id) || have.audio.has(seg.id) || seg.transcriptStatus === 'done' ? seg
       : { ...seg, transcriptStatus: 'error', transcriptError: { message: 'El respaldo no traía el audio de esta parte.', kind: NO_AUDIO, at: Date.now() } }));
     recs.notes = recs.notes.map((n) => (n.status === 'working' ? { ...n, status: 'queued' } : n));
     const n = Object.values(recs).reduce((a, r) => a + r.length, 0) + audioRecs.length;
     if (!n) continue;
-    await db.withTx([...STORES.filter((s) => s !== 'subjects'), 'audio'], 'readwrite', (tx) => {
+    await db.withTx([...STORES.filter((s) => s !== 'subjects'), 'audio', 'photoBlobs'], 'readwrite', (tx) => {
       for (const [s, rs] of Object.entries(recs)) for (const r of rs) tx.objectStore(s).put(r);
       for (const a of audioRecs) tx.objectStore('audio').put(a);
+      for (const b of photoRecs) tx.objectStore('photoBlobs').put(b);
     });
     for (const [s, rs] of Object.entries(recs)) added[s] += rs.length;
     added.audio += audioRecs.length;

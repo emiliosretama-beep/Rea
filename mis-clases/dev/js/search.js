@@ -61,7 +61,8 @@ export function snippet(text, ts, radius = 70) {
 }
 
 /**
- * Busca en todo. data: { classes, subjects, paragraphsByClass: Map(classId → [{start, text}]), notes, items }.
+ * Busca en todo. data: { classes, subjects, paragraphsByClass: Map(classId → [{start, text}]), notes, items, photos? }.
+ * Las fotos cuentan solo si ya se leyeron con IA (reading.text).
  * Devuelve grupos por clase (la más nueva primero) y pendientes sin clase.
  */
 export function searchAll(query, data, { perClass = 6 } = {}) {
@@ -81,6 +82,13 @@ export function searchAll(query, data, { perClass = 6 } = {}) {
     }
   }
   const has = (text) => !!text && findAll(fold(text), ts) >= 0;
+  const photosBy = new Map();
+  for (const ph of data.photos || []) {
+    const text = ph.reading && ph.reading.status === 'done' ? ph.reading.text : '';
+    if (!text) continue;
+    if (!photosBy.has(ph.classId)) photosBy.set(ph.classId, []);
+    photosBy.get(ph.classId).push({ ...ph, text });
+  }
   let total = loose.length;
   const groups = [];
   for (const cls of [...data.classes].sort((a, b) => b.startedAt - a.startedAt)) {
@@ -101,6 +109,9 @@ export function searchAll(query, data, { perClass = 6 } = {}) {
         ...(r.preguntas || []).map((q) => `${q.pregunta} ${q.respuesta}`),
       ];
       for (const b of blocks) if (has(b)) hits.push({ kind: 'apuntes', parts: snippet(b, ts) });
+    }
+    for (const ph of photosBy.get(cls.id) || []) {
+      if (has(ph.text)) hits.push({ kind: 'pizarron', photoId: ph.id, atS: ph.atMs / 1000, parts: snippet(ph.text, ts) });
     }
     for (const p of data.paragraphsByClass.get(cls.id) || []) {
       if (has(p.text)) hits.push({ kind: 'texto', atS: p.start, parts: snippet(p.text, ts) });

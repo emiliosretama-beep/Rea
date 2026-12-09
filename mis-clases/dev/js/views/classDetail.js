@@ -4,6 +4,8 @@ import { h, icon, fmtDuration, fmtBytes, fmtDate, fmtTime, confirmDialog, toast 
 import { session } from '../session.js';
 import { capitalize } from './home.js';
 import { notesSection } from './notesView.js';
+import { photosSection, photoThumb } from './photosView.js';
+import { photosByParagraph } from '../photos.js';
 import {
   transcriber, enqueueClass, summarize, getClassTranscripts, groupParagraphs, markedParagraphs,
 } from '../transcriber.js';
@@ -110,6 +112,7 @@ export async function render(params) {
   const trSection = h('section', { class: 'section', id: 'transcript' },
     h('h2', { class: 'section-title' }, 'Transcripción'), trStatus, trText);
   let trToken = 0;
+  let pics = null; // sección de fotos (se crea más abajo)
   let textKey = '';
   let copyText = '';
   let autoClosed = false;
@@ -128,7 +131,8 @@ export async function render(params) {
     }
     paintStatus(summarize(closed), closed);
 
-    const key = rows.map((r) => r.segmentId + ':' + r.createdAt).join('|') + '#' + marks.map((m) => m.id).join(',');
+    const key = rows.map((r) => r.segmentId + ':' + r.createdAt).join('|') + '#' + marks.map((m) => m.id).join(',')
+      + '#' + (pics ? pics.list().map((p) => `${p.id}@${p.atMs}`).join(',') : '');
     if (key === textKey) return;
     textKey = key;
     paintText(rows);
@@ -182,6 +186,7 @@ export async function render(params) {
     const removed = rows.flatMap((r) => r.removed || []);
     const paragraphs = groupParagraphs(all);
     const starred = markedParagraphs(paragraphs, marks);
+    const photoAt = photosByParagraph(paragraphs, pics ? pics.list() : []);
     copyText = [
       `${subject ? subject.name + ' — ' : ''}${cls.title}`,
       `${capitalize(fmtDate(cls.startedAt))}, ${fmtTime(cls.startedAt)}`,
@@ -196,7 +201,8 @@ export async function render(params) {
         ? h('div', { class: 'paras' }, paragraphs.map((p, i) => h('article', { class: 'para', dataset: { starred: starred.has(i) ? '1' : '0', start: String(p.start) } },
           h('button', { class: 'para-time', 'aria-label': `Escuchar desde ${fmtDuration(p.start * 1000)}`, onclick: () => playFrom(p.start * 1000, 0) },
             starred.has(i) ? icon('star', 14) : icon('play', 14), fmtDuration(p.start * 1000)),
-          h('p', {}, p.text))))
+          h('p', {}, p.text),
+          photoAt.has(i) ? h('div', { class: 'para-photos' }, photoAt.get(i).map((ph) => photoThumb(ph, pics.open, 'para-photo'))) : null)))
         : h('p', { class: 'muted' }, 'No se detectó voz en lo transcrito hasta ahora.'),
       paragraphs.length ? h('button', { class: 'btn btn-ghost', id: 'btn-copy', onclick: () => copy(copyText) }, icon('copy', 18), 'Copiar texto') : null,
       removed.length ? h('details', { class: 'removed' },
@@ -213,6 +219,8 @@ export async function render(params) {
   transcriber.addEventListener('segment', onSegment);
   transcriber.addEventListener('change', onChange);
   audioBox.open = true; // se cierra solo si hay texto que leer
+  // Fotos del pizarrón (0.11): galería arriba y miniaturas en su párrafo.
+  pics = await photosSection({ cls, playFrom, onChange: () => paintTranscript() });
   await paintTranscript();
 
   // ---------- Apuntes (fase 4) ----------
@@ -242,6 +250,7 @@ export async function render(params) {
       : null,
     cls.source === 'import' && cls.fileName ? h('p', { class: 'muted small' }, `Importada de "${cls.fileName}"`) : null,
     marksSection,
+    pics.el,
     notes.el,
     trSection,
     audioBox,
@@ -255,6 +264,12 @@ export async function render(params) {
   );
 
   // Desde el buscador: ?t=segundos lleva al párrafo de ese minuto; ?ver=apuntes, a los apuntes.
+  if (params.foto) {
+    setTimeout(() => {
+      const ph = el.isConnected && pics.list().find((p) => p.id === params.foto);
+      if (ph) { pics.el.scrollIntoView({ block: 'start' }); pics.open(ph); }
+    }, 60);
+  }
   if (params.t != null || params.ver === 'apuntes') {
     setTimeout(() => {
       if (!el.isConnected) return;
@@ -275,6 +290,7 @@ export async function render(params) {
     cleanup: () => {
       trToken++;
       notes.cleanup();
+      pics.cleanup();
       transcriber.removeEventListener('segment', onSegment);
       transcriber.removeEventListener('change', onChange);
       for (const p of players.values()) if (p.audio) p.audio.pause();
