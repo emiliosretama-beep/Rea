@@ -30,6 +30,7 @@ app/                    lo que se publica
   js/theme.js           tema claro/oscuro y "Reducir transparencia" antes de pintar (script clásico)
   js/study.js           estudiar: tarjetas con cajas de Leitner (1, 2, 4, 8, 16 días) y quiz
   js/health.js          recordatorio de respaldo e informe del diagnóstico (puro, sin DOM)
+  js/photos.js          fotos del pizarrón: reducir a JPEG, minuto de la clase, leer con IA (visión)
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -93,6 +94,15 @@ Recordatorio de respaldo: se anota la fecha cuando el respaldo se comparte o se
 descarga (cerrar el menú no cuenta), por materia o completo (`backupTimes` en
 ajustes). La portada avisa cuando la clase más vieja que no está en ningún
 respaldo cumple 14 días; "Recordar en 3 días" lo pospone. `tests/fase10.test.mjs`.
+
+Fotos del pizarrón (store `photos` con la miniatura como data URL + `photoBlobs`
+con la foto de 1600 px; base de datos versión 4): el botón "Foto" de la pizarra
+guarda la foto en el minuto del toque. El `<input type=file capture>` vive fuera
+de las pantallas para que un redibujo con la cámara abierta no lo pierda. Leer
+con IA es opcional, una foto a la vez (Qwen 3.8 27B, vista previa en Groq,
+`reasoning_effort: 'none'`; si Groq no lo acepta, se manda sin él). Si falla, la
+foto no se toca y se puede reintentar. El texto leído entra al buscador y al .md;
+las fotos van siempre en el respaldo (`photos/<id>.jpg`). `tests/fase11.test.mjs`.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.

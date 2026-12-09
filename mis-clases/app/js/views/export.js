@@ -19,8 +19,9 @@ function renderDoc(doc) {
 export async function render(params) {
   const cls = await db.get('classes', params.clase || '');
   if (!cls) return h('div', { class: 'page empty' }, h('p', {}, 'Esta clase ya no existe.'), h('a', { class: 'btn btn-ghost', href: '#/' }, 'Volver'));
-  const [subject, notes, items, rows] = await Promise.all([
+  const [subject, notes, items, rows, photos] = await Promise.all([
     db.get('subjects', cls.subjectId), db.get('notes', cls.id), db.getAll('items', 'classId', cls.id), getClassTranscripts(cls.id),
+    db.getPhotosOfClass(cls.id),
   ]);
   const paragraphs = groupParagraphs(rows.flatMap((r) => r.segments || []));
   const preview = h('article', { class: 'print-doc', id: 'export-doc' });
@@ -29,7 +30,7 @@ export async function render(params) {
 
   const withText = h('input', { type: 'checkbox', id: 'export-transcript', onchange: () => build() });
   function build() {
-    const doc = buildDoc({ cls, subject, notes, items, paragraphs, includeTranscript: withText.checked });
+    const doc = buildDoc({ cls, subject, notes, items, paragraphs, includeTranscript: withText.checked, photos });
     md = toMarkdown(doc);
     // Listo antes del toque: Safari solo abre el menú de compartir en el mismo toque.
     file = new File([md], `${safeName(`${subject ? subject.name + ' - ' : ''}${cls.title}`)}.md`, { type: 'text/plain' });

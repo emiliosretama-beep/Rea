@@ -295,7 +295,7 @@ test('respaldo: crea un .zip válido sin la clave y lo restaura en otro disposit
   assert.ok(!buf.includes('gsk_'), 'la clave de Groq no va en el respaldo');
   const data = JSON.parse(execFileSync('unzip', ['-p', path, 'data.json']).toString());
   assert.equal(data.app, 'mis-clases');
-  assert.deepEqual(Object.keys(data.stores).sort(), ['classes', 'items', 'notes', 'segments', 'study', 'subjects', 'transcripts']);
+  assert.deepEqual(Object.keys(data.stores).sort(), ['classes', 'items', 'notes', 'photos', 'segments', 'study', 'subjects', 'transcripts']);
   assert.deepEqual(data.stores.classes.map((c) => c.title), ['La Revolución'], 'sin la clase que se está grabando');
   assert.equal(data.stores.items.length, 3);
   assert.deepEqual([...execFileSync('unzip', ['-p', path, `audio/${audio.segId}.m4a`]).subarray(0, 64)], audio.bytes);
