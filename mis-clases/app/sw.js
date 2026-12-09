@@ -1,6 +1,6 @@
 // Service worker de Mis Clases: guarda la app para que abra sin internet.
 // Sube VERSION en cada publicación (igual que js/version.js).
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const CACHE = `mis-clases-${VERSION}`;
 const ASSETS = [
   './',
@@ -17,6 +17,7 @@ const ASSETS = [
   './js/recorder.js',
   './js/session.js',
   './js/ui.js',
+  './js/theme.js',
   './js/version.js',
   './js/wakelock.js',
   './js/mp4.js',
@@ -27,9 +28,15 @@ const ASSETS = [
   './js/items.js',
   './js/ics.js',
   './js/share.js',
+  './js/search.js',
+  './js/exporter.js',
+  './js/zip.js',
+  './js/backup.js',
   './js/views/notesView.js',
   './js/views/itemCard.js',
   './js/views/pending.js',
+  './js/views/search.js',
+  './js/views/export.js',
   './js/views/import.js',
   './js/views/home.js',
   './js/views/record.js',

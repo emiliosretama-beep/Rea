@@ -4,6 +4,11 @@ import { testKey } from '../groq.js';
 import { WHISPER_MODELS, DEFAULT_WHISPER, kick } from '../transcriber.js';
 import { NOTES_MODELS, DEFAULT_NOTES_MODEL, kick as kickNotes } from '../notes.js';
 import { VERSION } from '../version.js';
+import { estimate, createBackup, inspectBackup, restoreBackup } from '../backup.js';
+import { shareFiles } from '../share.js';
+
+/** "1 clase", "2 clases". */
+const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export async function render() {
   const root = h('div', { class: 'page' });
@@ -107,6 +112,102 @@ export async function render() {
     h('p', { class: 'muted small' }, 'Plan gratis de Groq: 8 000 tokens por minuto y 200 000 por día (unas 4 clases de 90 min diarias). Una clase larga tarda unos minutos porque se manda por partes, a ritmo.'),
   );
 
+  // ---------- Apariencia ----------
+  const THEME_KEY = `${db.DB_NAME}:theme`;
+  let theme = 'auto';
+  try { theme = localStorage.getItem(THEME_KEY) || 'auto'; } catch { /* automático */ }
+  const setTheme = (v) => {
+    try { if (v === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, v); } catch { /* sin localStorage */ }
+    if (v === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = v;
+  };
+  const themeCard = h('section', { class: 'card stack' },
+    h('h2', { class: 'card-title' }, 'Apariencia'),
+    h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Tema' },
+      [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([v, label]) => h('label', { class: 'seg' },
+        h('input', { type: 'radio', name: 'theme', value: v, checked: v === theme, onchange: () => setTheme(v) }),
+        h('span', {}, label)))),
+    h('p', { class: 'muted small' }, 'Automático sigue al iPhone (claro de día, oscuro de noche si así lo tienes).'),
+  );
+
+  // ---------- Respaldo ----------
+  const subjects = (await db.getAll('subjects')).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  const bSubject = h('select', { id: 'backup-subject', onchange: () => refreshEstimate() },
+    h('option', { value: '' }, 'Todas las materias'), subjects.map((x) => h('option', { value: x.id }, x.name)));
+  const bAudio = h('input', { type: 'checkbox', id: 'backup-audio', checked: true, onchange: () => refreshEstimate() });
+  const bInfo = h('p', { class: 'muted small', id: 'backup-size' }, 'Calculando…');
+  const bOut = h('div', { class: 'stack', id: 'backup-out' });
+  let ready = null; // el .zip listo: compartir debe ser en el mismo toque
+  async function refreshEstimate() {
+    ready = null;
+    bOut.replaceChildren(makeBtn);
+    const e = await estimate(bSubject.value || null, bAudio.checked);
+    bInfo.textContent = `${e.classes} ${e.classes === 1 ? 'clase' : 'clases'} · ≈ ${fmtBytes(e.bytes)}`
+      + (e.bytes > 400 * 1024 * 1024 ? '. Es grande: si falla, haz un respaldo por materia.' : '');
+  }
+  const makeBtn = h('button', { class: 'btn btn-primary', id: 'btn-backup', onclick: async () => {
+    makeBtn.disabled = true;
+    const label = h('p', { class: 'muted small', role: 'status' }, 'Preparando…');
+    bOut.replaceChildren(label);
+    try {
+      const file = await createBackup({ subjectId: bSubject.value || null, withAudio: bAudio.checked, onProgress: (d, t) => { label.textContent = `Leyendo el audio… ${d} de ${t}`; } });
+      ready = file;
+      bOut.replaceChildren(
+        h('p', { class: 'tr-line tr-ok' }, icon('check', 18), `Listo: ${fmtBytes(file.size)}`),
+        h('button', { class: 'btn btn-primary', id: 'btn-backup-save', onclick: () => shareFiles([ready], 'Respaldo de Mis Clases') }, icon('share', 20), 'Guardar respaldo'),
+        h('p', { class: 'muted small' }, 'En el menú, elige "Guardar en Archivos" (mejor en iCloud Drive o Google Drive, fuera del iPhone).'));
+    } catch (err) {
+      bOut.replaceChildren(h('p', { class: 'inline-alert card-alert' }, `No se pudo preparar: ${err.message}`), makeBtn);
+    } finally {
+      makeBtn.disabled = false;
+    }
+  } }, icon('download', 20), 'Preparar respaldo');
+
+  const restoreInput = h('input', { type: 'file', id: 'restore-file', accept: '.zip,application/zip', class: 'visually-hidden', onchange: async () => {
+    const f = restoreInput.files[0];
+    restoreInput.value = '';
+    if (!f) return;
+    const status = h('p', { class: 'muted small', role: 'status' }, 'Revisando el respaldo…');
+    rOut.replaceChildren(status);
+    try {
+      const info = await inspectBackup(f);
+      const c = info.counts;
+      const when = new Date(info.manifest.createdAt).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+      const newOnes = Object.values(c).reduce((n, x) => n + x.missing, 0);
+      if (!newOnes) { rOut.replaceChildren(h('p', { class: 'tr-line tr-ok' }, icon('check', 18), `Todo lo del respaldo del ${when} ya está en este dispositivo.`)); return; }
+      const news = [
+        `${pl(c.classes.total, 'clase', 'clases')} (${c.classes.missing ? pl(c.classes.missing, 'nueva', 'nuevas') : 'ninguna nueva'})`,
+        c.items.missing ? pl(c.items.missing, 'pendiente nuevo', 'pendientes nuevos') : '',
+        c.audio.missing ? pl(c.audio.missing, 'parte de audio que no tienes', 'partes de audio que no tienes') : '',
+      ].filter(Boolean);
+      const ok = await confirmDialog('¿Agregar lo que falta?',
+        `Respaldo del ${when}: ${news.join(', ')}. Lo que ya tienes no se cambia ni se borra.`, 'Agregar');
+      if (!ok) { rOut.replaceChildren(); return; }
+      const added = await restoreBackup(info, (d, t) => { status.textContent = `Agregando… clase ${Math.min(d + 1, t)} de ${t}`; });
+      rOut.replaceChildren(h('p', { class: 'tr-line tr-ok' }, icon('check', 18),
+        `Listo: ${pl(added.classes, 'clase', 'clases')}, ${pl(added.subjects, 'materia', 'materias')}, ${pl(added.items, 'pendiente', 'pendientes')} y ${pl(added.audio, 'parte', 'partes')} de audio.`));
+      toast('Respaldo agregado.', { kind: 'ok' });
+      refreshEstimate();
+    } catch (err) {
+      rOut.replaceChildren(h('p', { class: 'inline-alert card-alert' }, err.message));
+    }
+  } });
+  const rOut = h('div', { class: 'stack', id: 'restore-out' });
+  const backupCard = h('section', { class: 'card stack', id: 'backup-card' },
+    h('h2', { class: 'card-title' }, 'Respaldo'),
+    h('p', { class: 'muted' }, 'Todo en un archivo .zip: materias, clases, texto, apuntes, pendientes y audio. Tu clave de Groq no se incluye.'),
+    h('label', { class: 'field' }, h('span', {}, 'Qué guardar'), bSubject),
+    h('label', { class: 'switch' }, bAudio, h('span', {}, 'Con audio (si no, solo texto y apuntes: mucho más ligero)')),
+    bInfo,
+    bOut,
+    h('hr', { class: 'sep' }),
+    h('label', { class: 'btn btn-ghost file-btn', for: 'restore-file' }, icon('plus', 20), 'Restaurar un respaldo'),
+    restoreInput,
+    h('p', { class: 'muted small' }, 'Restaurar solo agrega lo que falta: nunca reemplaza ni borra nada.'),
+    rOut,
+  );
+  refreshEstimate();
+
   // ---------- Almacenamiento ----------
   const storageInfo = h('p', { id: 'storage-info' }, 'Calculando…');
   const persistBtn = h('button', { class: 'btn btn-ghost', id: 'btn-persist', onclick: async () => {
@@ -133,7 +234,7 @@ export async function render() {
 
   root.append(
     h('h1', { class: 'page-title' }, 'Ajustes'),
-    keyCard, trCard, notesCard, recCard, storageCard,
+    keyCard, trCard, notesCard, recCard, themeCard, backupCard, storageCard,
     h('p', { class: 'muted small center' }, `Mis Clases ${VERSION} · base de datos "${db.DB_NAME}"`),
   );
   return root;

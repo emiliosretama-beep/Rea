@@ -23,6 +23,11 @@ app/                    lo que se publica
   js/items.js           pendientes: propuestos → confirmados → hechos (o descartados)
   js/ics.js             calendario .ics (RFC 5545) de los pendientes confirmados con fecha
   js/share.js           menú de compartir de iOS (o descarga si no hay)
+  js/search.js          buscar sin acentos en títulos, apuntes, pendientes y texto
+  js/exporter.js        apuntes de una clase → documento → Markdown (.md)
+  js/zip.js             .zip sin compresión (escribir) y con o sin ella (leer), con CRC
+  js/backup.js          respaldo completo: data.json + audio; restaurar solo AGREGA
+  js/theme.js           tema claro/oscuro antes de pintar (script clásico, sin módulo)
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -46,7 +51,13 @@ versión nueva agrega stores o índices y nunca borra datos. La prueba
 Regla de los apuntes: la IA solo copia lo que dijo el profe ("cuando",
 "cita"); las fechas las calcula `dates.js` y se muestran con la frase original
 para que las confirmes. Si la IA escribe una fecha o una cita que no está en la
-transcripción, se marca y no se usa. `tests/fechas.test.mjs` y `tests/ics.test.mjs` corren solo en Node.
+transcripción, se marca y no se usa. `tests/fechas.test.mjs`, `tests/ics.test.mjs` y
+`tests/fase7-unit.test.mjs` corren solo en Node (el .zip se comprueba con `unzip`).
+
+El respaldo nunca incluye la clave de Groq ni los ajustes, y restaurar nunca
+reemplaza ni borra: agrega solo lo que falta (clase por clase, en una transacción).
+`tests/fase7.test.mjs` revisa además el contraste (WCAG AA) de todas las
+pantallas en claro y en oscuro.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
