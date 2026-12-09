@@ -1,12 +1,13 @@
 // Respaldo completo en un .zip: data.json (materias, clases, partes, texto,
 // apuntes, pendientes, estudio, fotos con su miniatura) + audio/<parte>.<ext>
 // + photos/<foto>.jpg (las fotos van siempre: pesan poco comparadas con el audio).
-// - La clave de Groq y los ajustes NO van en el respaldo.
+// - La clave de Groq y los ajustes NO van en el respaldo (salvo el horario semanal).
 // - Restaurar solo AGREGA lo que falta: nunca reemplaza ni borra nada.
 
 import * as db from './db.js';
 import { makeZip, readZip, readEntry } from './zip.js';
 import { VERSION } from './version.js';
+import { mergeSchedule } from './scheduleCore.js';
 
 export const FORMAT = 1;
 const NO_AUDIO = 'no-audio';
@@ -45,7 +46,10 @@ export async function estimate(subjectId = null, withAudio = true) {
 export async function createBackup({ subjectId = null, withAudio = true, onProgress = () => {} } = {}) {
   const data = await collect(subjectId);
   const now = new Date();
-  const manifest = { app: 'mis-clases', format: FORMAT, appVersion: VERSION, createdAt: now.getTime(), withAudio, subjectId, stores: data };
+  // El horario va aparte de los stores (vive en ajustes); uno por materia lleva solo sus bloques.
+  const subjectIds = new Set(data.subjects.map((s) => s.id));
+  const schedule = ((await db.getSetting('schedule', [])) || []).filter((s) => s && subjectIds.has(s.subjectId));
+  const manifest = { app: 'mis-clases', format: FORMAT, appVersion: VERSION, createdAt: now.getTime(), withAudio, subjectId, stores: data, schedule };
   const entries = [{ name: 'data.json', data: new TextEncoder().encode(JSON.stringify(manifest)), date: now }];
   if (withAudio) {
     let i = 0;
@@ -90,6 +94,9 @@ export async function inspectBackup(file) {
   const segs = (Array.isArray(manifest.stores.segments) ? manifest.stores.segments : []).filter((s) => s && s.id != null && audio.has(audioName(s)));
   counts.audio = { total: segs.length, missing: segs.filter((s) => !haveAudio.has(s.id)).length };
   const photoFiles = new Map(entries.filter((e) => e.name.startsWith('photos/')).map((e) => [e.name, e]));
+  const incoming = Array.isArray(manifest.schedule) ? manifest.schedule : [];
+  const known = new Set([...(await db.getAllKeys('subjects')), ...(Array.isArray(manifest.stores.subjects) ? manifest.stores.subjects.map((s) => s && s.id) : [])]);
+  counts.schedule = { total: incoming.length, missing: mergeSchedule((await db.getSetting('schedule', [])) || [], incoming, new Map(), known).added };
   return { file, manifest, counts, audio, photoFiles };
 }
 
@@ -169,5 +176,10 @@ export async function restoreBackup({ file, manifest, audio, photoFiles = new Ma
     if (loose.length) await db.withTx(s, 'readwrite', (tx) => { for (const r of loose) tx.objectStore(s).put(r); });
     added[s] += loose.length;
   }
+
+  // 4) Horario: se agregan los bloques que no estén (lo tuyo no cambia).
+  const merged = mergeSchedule((await db.getSetting('schedule', [])) || [], manifest.schedule, new Map(), new Set(await db.getAllKeys('subjects')));
+  if (merged.added) await db.setSetting('schedule', merged.slots);
+  added.schedule = merged.added;
   return added;
 }

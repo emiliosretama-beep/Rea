@@ -6,6 +6,7 @@ import { NOTES_MODELS, DEFAULT_NOTES_MODEL, kick as kickNotes } from '../notes.j
 import { VISION_MODELS, DEFAULT_VISION } from '../photos.js';
 import { VERSION } from '../version.js';
 import { estimate, createBackup, inspectBackup, restoreBackup } from '../backup.js';
+import { getSchedule } from '../schedule.js';
 import { shareFiles } from '../share.js';
 import { recordBackup, lastBackupAt, daysAgo } from '../health.js';
 
@@ -157,6 +158,16 @@ export async function render(params = {}) {
     h('p', { class: 'muted' }, subjects.length ? subjects.map((x) => x.name).join(', ') : 'Todavía no tienes materias.'),
     h('a', { class: 'btn btn-ghost', id: 'btn-subjects', href: '#/materias' }, icon('subjects', 20), subjects.length ? 'Editar materias' : 'Crear materia'));
 
+  // ---------- Horario ----------
+  const slots = await getSchedule();
+  const days = new Set(slots.map((s) => s.day)).size;
+  const scheduleCard = h('section', { class: 'card stack', id: 'schedule-card' },
+    h('h2', { class: 'card-title' }, 'Horario'),
+    h('p', { class: 'muted' }, slots.length
+      ? `${pl(slots.length, 'clase', 'clases')} a la semana, en ${pl(days, 'día', 'días')}. Grabar elige sola la materia de esa hora.`
+      : 'Anota qué materia tienes cada día y a qué hora: Grabar elegirá sola la materia y sugerirá el título.'),
+    h('a', { class: 'btn btn-ghost', id: 'btn-schedule', href: '#/horario' }, icon('calendar', 20), slots.length ? 'Editar horario' : 'Agregar horario'));
+
   // ---------- Respaldo ----------
   const bSubject = h('select', { id: 'backup-subject', onchange: () => refreshEstimate() },
     h('option', { value: '' }, 'Todas las materias'), subjects.map((x) => h('option', { value: x.id }, x.name)));
@@ -223,13 +234,14 @@ export async function render(params = {}) {
         c.items.missing ? pl(c.items.missing, 'pendiente nuevo', 'pendientes nuevos') : '',
         c.audio.missing ? pl(c.audio.missing, 'parte de audio que no tienes', 'partes de audio que no tienes') : '',
         c.photos && c.photos.missing ? pl(c.photos.missing, 'foto del pizarrón', 'fotos del pizarrón') : '',
+        c.schedule && c.schedule.missing ? pl(c.schedule.missing, 'clase del horario', 'clases del horario') : '',
       ].filter(Boolean);
       const ok = await confirmDialog('¿Agregar lo que falta?',
         `Respaldo del ${when}: ${news.join(', ')}. Lo que ya tienes no se cambia ni se borra.`, 'Agregar');
       if (!ok) { rOut.replaceChildren(); return; }
       const added = await restoreBackup(info, (d, t) => { status.textContent = `Agregando… clase ${Math.min(d + 1, t)} de ${t}`; });
       rOut.replaceChildren(h('p', { class: 'tr-line tr-ok' }, icon('check', 18),
-        `Listo: ${pl(added.classes, 'clase', 'clases')}, ${pl(added.subjects, 'materia', 'materias')}, ${pl(added.items, 'pendiente', 'pendientes')}${added.photos ? `, ${pl(added.photos, 'foto', 'fotos')}` : ''} y ${pl(added.audio, 'parte', 'partes')} de audio.`));
+        `Listo: ${pl(added.classes, 'clase', 'clases')}, ${pl(added.subjects, 'materia', 'materias')}, ${pl(added.items, 'pendiente', 'pendientes')}${added.photos ? `, ${pl(added.photos, 'foto', 'fotos')}` : ''}${added.schedule ? `, ${pl(added.schedule, 'clase del horario', 'clases del horario')}` : ''} y ${pl(added.audio, 'parte', 'partes')} de audio.`));
       toast('Respaldo agregado.', { kind: 'ok' });
       refreshEstimate();
     } catch (err) {
@@ -292,7 +304,7 @@ export async function render(params = {}) {
 
   root.append(
     h('h1', { class: 'page-title' }, 'Ajustes'),
-    keyCard, subjectsCard, trCard, notesCard, recCard, themeCard, backupCard, storageCard, diagCard,
+    keyCard, subjectsCard, scheduleCard, trCard, notesCard, recCard, themeCard, backupCard, storageCard, diagCard,
     h('p', { class: 'muted small center' }, `Mis Clases ${VERSION} · base de datos "${db.DB_NAME}"`),
   );
   return root;

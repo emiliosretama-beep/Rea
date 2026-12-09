@@ -98,7 +98,7 @@ export async function render() {
       today.length
         ? h('ul', { class: 'schedule-today-list' }, today.map((s) => h('li', { class: current && current.id === s.id ? 'is-now' : null, style: { '--dot': (byId.get(s.subjectId) || {}).color } },
           h('span', { class: 'dot', 'aria-hidden': 'true' }), h('span', { class: 'schedule-time' }, slotRange(s)), ' ', h('span', {}, name(s)),
-          current && current.id === s.id ? h('span', { class: 'badge' }, 'Ahora') : null)))
+          current && current.id === s.id ? [' ', h('span', { class: 'badge' }, 'Ahora')] : null)))
         : h('p', { class: 'muted' }, 'Hoy no tienes clases en tu horario.'),
       current ? h('a', { class: 'btn btn-rec', id: 'btn-record-now', href: `#/grabar?materia=${enc(current.subjectId)}` }, icon('mic', 20), `Grabar ${name(current)}`) : null);
 

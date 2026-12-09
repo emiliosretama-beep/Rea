@@ -2,6 +2,8 @@ import * as db from '../db.js';
 import { h, icon, fmtDuration, toast, dialog, confirmDialog } from '../ui.js';
 import { session, startClass, continueClass, finishClass, isActive, addMark } from '../session.js';
 import { recordingSupported } from '../recorder.js';
+import { getSchedule } from '../schedule.js';
+import { slotAt, slotRange, suggestTitle } from '../scheduleCore.js';
 import { pickPhoto, savePhoto, photosEvents } from '../photos.js';
 
 export async function render(params) {
@@ -33,9 +35,25 @@ export async function render(params) {
         h('p', {}, 'Para grabar, primero crea una materia. Así cada clase queda en su lugar y sabremos si es en español o en francés.'),
         h('a', { class: 'btn btn-primary btn-lg', href: '#/materias' }, icon('plus'), 'Crear materia'));
     }
+    // Horario: si no vienes de una materia, se elige la de esta hora y se sugiere el título.
+    const [slots, classes] = await Promise.all([getSchedule(), db.getAll('classes')]);
+    const now = new Date();
+    const slot = slotAt(slots, now);
+    const pick = materia || (slot && slot.subjectId) || null;
     const select = h('select', { id: 'rec-subject', required: true },
-      subjects.map((s) => h('option', { value: s.id, selected: s.id === materia }, s.name)));
-    const title = h('input', { id: 'rec-title', type: 'text', placeholder: 'Opcional: tema de hoy', autocomplete: 'off', maxLength: 120 });
+      subjects.map((s) => h('option', { value: s.id, selected: s.id === pick }, s.name)));
+    let touched = false;
+    const title = h('input', { id: 'rec-title', type: 'text', placeholder: 'Opcional: tema de hoy', autocomplete: 'off', maxLength: 120,
+      oninput: () => { touched = true; }, onfocus: (e) => { if (!touched) e.target.select(); } });
+    const suggest = () => { if (!touched) title.value = suggestTitle({ subjectId: select.value, classes, now }); };
+    select.addEventListener('change', suggest);
+    suggest();
+    const slotSubject = slot ? subjects.find((s) => s.id === slot.subjectId) : null;
+    const hint = slot && !materia && slotSubject
+      ? h('p', { class: 'muted small rec-hint', id: 'rec-schedule-hint' }, icon('calendar', 16), `Según tu horario: ${slotSubject.name}, ${slotRange(slot)}.`)
+      : !slots.length
+        ? h('p', { class: 'muted small rec-hint', id: 'rec-schedule-hint' }, h('a', { href: '#/horario' }, 'Agrega tu horario'), ' y la materia se elegirá sola.')
+        : null;
     const startBtn = h('button', { class: 'btn btn-rec btn-glass glass btn-lg', type: 'submit' }, h('span', { class: 'rec-dot', 'aria-hidden': 'true' }), 'Empezar a grabar');
 
     const form = h('form', { class: 'stack', onsubmit: async (e) => {
@@ -55,6 +73,7 @@ export async function render(params) {
       }
     } },
     h('label', { class: 'field' }, h('span', {}, 'Materia'), select),
+    hint,
     h('label', { class: 'field' }, h('span', {}, 'Tema'), title),
     startBtn,
     );
