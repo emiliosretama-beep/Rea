@@ -17,6 +17,7 @@ import * as studyView from './views/study.js';
 import * as diagnosticView from './views/diagnostic.js';
 import * as askView from './views/ask.js';
 import * as guideView from './views/guide.js';
+import * as scheduleView from './views/schedule.js';
 import * as db from './db.js';
 import { itemsEvents, todayISO } from './items.js';
 import { recoverImports } from './importer.js';
@@ -35,6 +36,7 @@ const ROUTES = [
   { re: /^\/guia$/, view: guideView, tab: 'estudiar' },
   { re: /^\/guia\/([^/]+)$/, view: guideView, tab: 'estudiar', params: (m) => ({ id: decodeURIComponent(m[1]) }) },
   { re: /^\/materias$/, view: subjects, tab: 'ajustes' },
+  { re: /^\/horario$/, view: scheduleView, tab: 'ajustes' },
   { re: /^\/ajustes$/, view: settings, tab: 'ajustes' },
   { re: /^\/diagnostico$/, view: diagnosticView, tab: 'ajustes' },
   { re: /^\/clase\/([^/]+)$/, view: classDetail, tab: 'clases', params: (m) => ({ id: decodeURIComponent(m[1]) }) },
