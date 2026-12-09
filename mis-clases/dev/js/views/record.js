@@ -7,6 +7,9 @@ import { getSchedule } from '../schedule.js';
 import { slotAt, slotRange, suggestTitle } from '../scheduleCore.js';
 import { pickPhoto, savePhoto, photosEvents } from '../photos.js';
 
+// Color original de cada <meta theme-color>, anotado la primera vez (un redibujo puede ocurrir con la pantalla negra puesta).
+const themeBase = new WeakMap();
+
 export async function render(params) {
   const root = h('div', { class: 'page page-record' });
   let paintToken = 0;
@@ -198,12 +201,14 @@ export async function render(params) {
     h('p', { class: 'blackout-hint' }, 'Toca la pantalla para volver'));
 
     let shiftTimer = 0;
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    // 0.16: hay un theme-color por tema (claro/oscuro); se tiñen todos y se restauran sus valores originales.
+    const themeMetas = [...document.querySelectorAll('meta[name="theme-color"]')];
+    themeMetas.forEach((m) => { if (!themeBase.has(m)) themeBase.set(m, m.getAttribute('content')); });
     function enterBlack() {
       if (!overlay) return;
       blackMode = true;
       document.body.append(overlay);
-      themeMeta && themeMeta.setAttribute('content', '#000000');
+      themeMetas.forEach((m) => m.setAttribute('content', '#000000'));
       stopLoop();
       // Mover el reloj unos píxeles cada minuto para no marcar la pantalla.
       shiftTimer = setInterval(() => {
@@ -216,7 +221,7 @@ export async function render(params) {
       if (!keepMode) blackMode = false;
       clearInterval(shiftTimer);
       if (overlay) overlay.remove();
-      themeMeta && themeMeta.setAttribute('content', '#1f4a3c');
+      themeMetas.forEach((m) => m.setAttribute('content', themeBase.get(m)));
       if (!keepMode) startLoop();
     }
 

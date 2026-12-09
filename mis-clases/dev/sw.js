@@ -1,16 +1,20 @@
 // Service worker de Mis Clases: guarda la app para que abra sin internet.
 // Sube VERSION en cada publicación (igual que js/version.js).
-const VERSION = '0.15.0';
+const VERSION = '0.16.0';
 const CACHE = `mis-clases-${VERSION}`;
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/app.css',
-  './fonts/instrument-serif-400.woff2',
+  './fonts/plus-jakarta-sans-latin-wght.woff2',
+  './fonts/plus-jakarta-sans-latin-ext-wght.woff2',
+  './fonts/geist-mono-latin-wght.woff2',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/icon.svg',
   './js/app.js',
   './js/db.js',
   './js/groq.js',
