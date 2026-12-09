@@ -1385,3 +1385,91 @@ dialog.photo-viewer::backdrop { background: rgba(0, 0, 0, 0.7); }
   .schedule-page .row { padding: 12px 18px; }
 }
 /* ── fin 0.14 ── */
+
+/* ---------- 0.15: texto que sigue al audio y notas ---------- */
+:root {
+  --jot-accent: #f0b8a4;   /* color de "Nota": tiza salmón, claro en los dos temas (como --photo-accent) */
+  --jot-on: #2a140d;       /* texto sobre --jot-accent: 11:1 */
+  --play-tint: rgba(38, 140, 98, 0.11);
+}
+:root[data-theme='dark'] { --play-tint: rgba(143, 211, 179, 0.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --play-tint: rgba(143, 211, 179, 0.12); } }
+
+/* 1. Párrafo que suena: franja + tinte en pseudo-elementos (cero cambio de caja, sin desenfoque) */
+.para.is-playing { position: relative; isolation: isolate; }
+.para.is-playing::before, .para.is-playing::after { content: ''; position: absolute; pointer-events: none; animation: play-in 220ms var(--ease); }
+.para.is-playing::before { z-index: -1; inset: 2px -12px; border-radius: 12px; background: var(--play-tint); }
+.para.is-playing::after { left: -12px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--accent); }
+.para[data-starred='1'].is-playing::before, .para.is-hit.is-playing::before { inset: 0; border-radius: 0; }
+.para[data-starred='1'].is-playing::after, .para.is-hit.is-playing::after { left: 6px; }
+.para.is-playing .para-time { color: var(--accent-ink); }
+@keyframes play-in { from { opacity: 0; } }
+
+/* 2. Barra "ahora suena": vidrio flotante sobre la barra de pestañas */
+.now-playing {
+  position: fixed; z-index: 19;
+  left: 10px; right: 10px; bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 8px);
+  max-width: 520px; margin: 0 auto;
+  display: flex; align-items: center; gap: 4px;
+  min-height: 56px; padding: 6px;
+  border-radius: 999px;
+  color: var(--ink);
+  animation: np-in 260ms var(--ease);
+}
+.now-playing[hidden] { display: none; }
+@keyframes np-in { from { opacity: 0; transform: translateY(10px); } }
+.now-playing button { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.now-playing .np-toggle { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--inverse-ink); transition: transform 140ms var(--ease); }
+.np-icon { display: grid; place-items: center; }
+.np-icon svg { width: 20px; height: 20px; fill: currentColor; stroke: currentColor; }
+.now-playing .np-locate { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border-radius: 999px; text-align: left; }
+.np-time { font-size: 16px; font-weight: 650; white-space: nowrap; }
+.np-label { font-size: 14px; font-weight: 600; color: var(--accent-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-label::after { content: ' ›'; }
+.now-playing .np-close { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--graphite); }
+.np-close svg { width: 20px; height: 20px; }
+.now-playing .np-toggle:active, .now-playing .np-close:active { transform: scale(0.92); }
+.now-playing .np-locate:active { background: var(--glass-pill); }
+.now-playing button:focus-visible { outline: 3px solid var(--highlight); outline-offset: 1px; }
+.now-playing.is-paused .np-time { color: var(--glass-ink-2); }
+.page:has(> #now-playing:not([hidden])) { padding-bottom: 72px; }
+body:has(#now-playing:not([hidden])) #toast { bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 78px); }
+@media (max-width: 380px) { .np-label { font-size: 13px; } .np-time { font-size: 15px; } }
+
+/* 3. Grabar: Pausar | Terminar, Importante a todo el ancho, Foto | Nota (en iPad, las tres en fila) */
+.board-actions:has(.btn-jot) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.board-actions:has(.btn-jot) > #btn-pause, .board-actions:has(.btn-jot) > #btn-stop { grid-column: span 3; }
+.board-actions:has(.btn-jot) > .btn-mark { grid-column: 1 / -1; }
+.board-actions:has(.btn-jot) > .btn-photo, .board-actions:has(.btn-jot) > .btn-jot { grid-column: span 3; }
+.btn-jot { background: var(--jot-accent); color: var(--jot-on); }
+.btn-jot .icon { stroke: var(--jot-on); }
+.board-actions .btn-jot { position: relative; gap: 6px; padding: 10px 8px; font-size: 16px; white-space: nowrap; }
+.board-actions .btn-jot .mark-count { position: absolute; top: 4px; right: 6px; min-width: 22px; padding: 0 6px; font-size: 13px; line-height: 20px; text-align: center; color: var(--jot-accent); }
+@media (min-width: 700px) {
+  .board-actions:has(.btn-jot) > .btn-mark, .board-actions:has(.btn-jot) > .btn-photo, .board-actions:has(.btn-jot) > .btn-jot { grid-column: span 2; }
+}
+
+/* 4. Diálogo de nota */
+.jot-input { display: block; width: 100%; min-height: 128px; padding: 12px 14px; font: 17px/1.45 var(--sans); resize: vertical; }
+
+/* 5. Mis notas: hermana de "Momentos importantes", en texto escrito */
+.jots { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.jot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 2px; padding: 4px 6px 12px 10px; background: var(--surface); border-radius: var(--r-md); box-shadow: var(--shadow), inset 4px 0 0 var(--jot-accent); }
+.jot-time { grid-column: 1; grid-row: 1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 10px; margin-left: 4px; border: 0; border-radius: 999px; background: var(--jot-accent); color: var(--jot-on); font: 600 16px var(--sans); font-variant-numeric: tabular-nums; cursor: pointer; }
+.jot-time .icon { fill: var(--jot-on); stroke: none; }
+.jot-time:active { transform: scale(0.97); }
+.jot-text { grid-column: 1 / -1; grid-row: 2; margin: 0 4px 0 8px; font-size: 17px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jot-actions { grid-column: 2; grid-row: 1; display: flex; align-items: center; }
+.jot-actions .icon-btn:last-child { color: var(--danger); }
+
+/* 6. Tu nota dentro del párrafo: apunte propio, aparte del texto del profe */
+.para-jots { list-style: none; margin: 4px 0 2px; padding: 0; display: grid; gap: 6px; }
+.para-jot { display: flex; align-items: flex-start; gap: 8px; padding: 2px 0 2px 10px; border-left: 3px solid var(--jot-accent); font-size: 15px; line-height: 1.45; color: var(--accent-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.para-jot svg { flex: none; width: 14px; height: 14px; margin-top: 3px; stroke: currentColor; fill: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .para.is-playing::before, .para.is-playing::after, .now-playing { animation: none; }
+  .np-toggle, .np-close, .jot-time { transition: none; }
+  .np-toggle:active, .np-close:active, .jot-time:active { transform: none; }
+}
+/* ── fin 0.15 ── */
