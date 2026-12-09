@@ -4,6 +4,7 @@
 // solo: lo que confirmaste, hiciste o descartaste se respeta al rehacer apuntes.
 
 import * as db from './db.js';
+import { icsSequence } from './ics.js';
 
 export const KIND_LABEL = { entrega: 'Entrega', examen: 'Examen', tarea: 'Tarea', aviso: 'Aviso' };
 export const itemsEvents = new EventTarget();
@@ -41,7 +42,8 @@ export const needsCalendar = (it) => it.status === 'confirmed' && !!it.due && it
 /** Recuerda qué fecha se mandó al calendario, para no repetirlo la próxima vez. */
 export async function markSentToCalendar(ids) {
   const at = Date.now();
-  for (const id of ids) await db.update('items', id, (x) => ({ ...x, calDue: x.due, calAt: at }));
+  // Se guarda la versión que llevó el .ics, para que el próximo cambio de fecha la suba.
+  for (const id of ids) await db.update('items', id, (x) => ({ ...x, calDue: x.due, calAt: at, calSeq: icsSequence(x) }));
   itemsEvents.dispatchEvent(new CustomEvent('change', { detail: null }));
 }
 
