@@ -15,6 +15,7 @@ import * as searchView from './views/search.js';
 import * as exportView from './views/export.js';
 import * as studyView from './views/study.js';
 import * as diagnosticView from './views/diagnostic.js';
+import * as askView from './views/ask.js';
 import * as db from './db.js';
 import { itemsEvents, todayISO } from './items.js';
 import { recoverImports } from './importer.js';
@@ -27,6 +28,7 @@ const ROUTES = [
   { re: /^\/importar$/, view: importView, tab: 'grabar' },
   { re: /^\/pendientes$/, view: pending, tab: 'pendientes' },
   { re: /^\/buscar$/, view: searchView, tab: 'clases' },
+  { re: /^\/preguntar$/, view: askView, tab: 'clases' },
   { re: /^\/exportar$/, view: exportView, tab: 'clases' },
   { re: /^\/estudiar$/, view: studyView, tab: 'estudiar' },
   { re: /^\/materias$/, view: subjects, tab: 'ajustes' },

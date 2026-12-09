@@ -6,6 +6,7 @@ import { capitalize } from './home.js';
 import { notesSection } from './notesView.js';
 import { photosSection, photoThumb } from './photosView.js';
 import { photosByParagraph } from '../photos.js';
+import { askPanel } from './askView.js';
 import {
   transcriber, enqueueClass, summarize, getClassTranscripts, groupParagraphs, markedParagraphs,
 } from '../transcriber.js';
@@ -226,6 +227,19 @@ export async function render(params) {
   // ---------- Apuntes (fase 4) ----------
   const notes = await notesSection({ cls, subject, playFrom, live });
 
+  // ---------- Pregúntale a esta clase (0.12) ----------
+  const askBox = await askPanel({
+    scope: { kind: 'clase', classId: id },
+    title: 'Pregúntale a esta clase',
+    // Dentro de la clase la cita suena aquí mismo (el toque permite reproducir en iOS).
+    onCite: (s) => {
+      const ph = s.photoId && pics.list().find((p) => p.id === s.photoId);
+      if (ph) pics.open(ph);
+      else if (s.atS != null) playFrom(s.atS * 1000, 2);
+      else notes.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+  });
+
   // ---------- Guardar en Archivos ----------
   const saveCard = files.length && !live ? h('section', { class: 'card save-card' },
     h('h2', { class: 'card-title' }, 'Copia de seguridad'),
@@ -252,6 +266,7 @@ export async function render(params) {
     marksSection,
     pics.el,
     notes.el,
+    askBox.el,
     trSection,
     audioBox,
     saveCard,
@@ -291,6 +306,7 @@ export async function render(params) {
       trToken++;
       notes.cleanup();
       pics.cleanup();
+      askBox.cleanup();
       transcriber.removeEventListener('segment', onSegment);
       transcriber.removeEventListener('change', onChange);
       for (const p of players.values()) if (p.audio) p.audio.pause();
