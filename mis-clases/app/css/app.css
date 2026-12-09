@@ -1335,3 +1335,53 @@ dialog.photo-viewer::backdrop { background: rgba(0, 0, 0, 0.7); }
   .guide-stats strong { font-size: 40px; }
 }
 /* ── fin 0.13 ── */
+
+/* ── 0.14 Horario semanal ── */
+/* Hoy: columna de horas alineada (cifras tabulares); la clase de ahora se marca con fondo y etiqueta sólida */
+.schedule-today-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.schedule-today-list li {
+  display: grid; grid-template-columns: 10px 6.9rem minmax(0, 1fr) auto; align-items: center; column-gap: 10px;
+  min-height: 48px; padding: 6px 10px; margin: 0 -10px; border-radius: var(--r-md);
+  font-size: 16px; line-height: 1.3; overflow-wrap: anywhere;
+}
+.schedule-time { font-variant-numeric: var(--mono-nums); font-weight: 600; color: var(--graphite); white-space: nowrap; }
+.schedule-today-list li.is-now { background: var(--ok-bg); font-weight: 650; }
+.schedule-today-list li.is-now .schedule-time { color: var(--ink); }
+.schedule-today-list li.is-now .badge { background: var(--board); color: #fff; font-size: 13px; padding: 3px 10px; white-space: nowrap; }
+:root[data-theme='dark'] .schedule-today-list li.is-now .badge { background: var(--accent); color: #0f1512; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .schedule-today-list li.is-now .badge { background: var(--accent); color: #0f1512; } }
+#schedule-today > .muted { padding: 4px 0; }
+#btn-record-now { justify-self: stretch; min-height: 52px; margin-top: 4px; }
+
+.schedule-page .page-head { display: grid; gap: 6px; }
+
+/* Listas por día: la hora manda (arriba, grande, tabular); la materia va debajo */
+.schedule-page .section-title { margin-top: 10px; }
+.schedule-page #btn-add-slot { width: 100%; }
+.schedule-page .row-main .row-sub {
+  order: -1; font-size: 17px; font-weight: 650; color: var(--ink); font-variant-numeric: var(--mono-nums);
+}
+.schedule-page .row-main .row-title { font-weight: 500; color: var(--graphite); font-size: 15px; }
+.schedule-page .row .icon-btn { min-width: 44px; min-height: 44px; }
+.schedule-page .row-end { margin-right: -6px; }
+
+/* Formulario del bloque: las dos horas lado a lado sin cortarse a 360 px */
+.slot-form .field-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.slot-form input[type='time'] {
+  min-width: 0; padding: 10px 6px 10px 12px; font-size: 16px; font-variant-numeric: var(--mono-nums); text-align: left;
+  -webkit-appearance: none; appearance: none;
+}
+.slot-form input[type='time']::-webkit-calendar-picker-indicator { display: none; }
+.slot-form input[type='time']::-webkit-date-and-time-value { text-align: left; min-width: 0; }
+
+/* Aviso en Grabar: cuelga de la materia, no parece un párrafo suelto */
+.rec-hint {
+  margin: -8px 0 0; padding: 0 2px; line-height: 1.4;
+}
+.rec-hint .icon { display: inline-block; vertical-align: -3px; margin-right: 6px; color: var(--accent); }
+.rec-hint a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; padding: 11px 0; }
+@media (min-width: 700px) {
+  .schedule-today-list li { font-size: 17px; }
+  .schedule-page .row { padding: 12px 18px; }
+}
+/* ── fin 0.14 ── */
