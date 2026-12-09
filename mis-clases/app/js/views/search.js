@@ -15,7 +15,9 @@ export async function render(params = {}) {
   const results = h('div', { class: 'search-results', id: 'search-results', 'aria-live': 'polite' });
   const page = h('div', { class: 'page' },
     h('a', { class: 'back', href: '#/' }, icon('back', 18), 'Clases'),
-    h('h1', { class: 'page-title' }, 'Buscar'),
+    h('header', { class: 'page-head' },
+      h('h1', { class: 'page-title' }, 'Buscar'),
+      h('a', { class: 'btn btn-ghost btn-sm', id: 'btn-ask-all', href: '#/preguntar' }, icon('text', 18), 'Preguntar')),
     h('label', { class: 'search-box' }, icon('search', 20), input),
     results);
 

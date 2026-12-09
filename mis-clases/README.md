@@ -31,6 +31,8 @@ app/                    lo que se publica
   js/study.js           estudiar: tarjetas con cajas de Leitner (1, 2, 4, 8, 16 días) y quiz
   js/health.js          recordatorio de respaldo e informe del diagnóstico (puro, sin DOM)
   js/photos.js          fotos del pizarrón: reducir a JPEG, minuto de la clase, leer con IA (visión)
+  js/askCore.js         preguntar: trozos, búsqueda de fuentes, prompt y revisión de citas (puro)
+  js/ask.js             preguntar: carga el alcance, llama a Groq y guarda la respuesta (store asks)
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -103,6 +105,17 @@ con IA es opcional, una foto a la vez (Qwen 3.8 27B, vista previa en Groq,
 `reasoning_effort: 'none'`; si Groq no lo acepta, se manda sin él). Si falla, la
 foto no se toca y se puede reintentar. El texto leído entra al buscador y al .md;
 las fotos van siempre en el respaldo (`photos/<id>.jpg`). `tests/fase11.test.mjs`.
+
+Pregúntale a tu clase (store `asks`, base de datos versión 5): en una clase, en
+una materia o en todas (`#/preguntar`, desde Buscar). Antes de llamar a Groq se
+buscan los trozos que se parecen a la pregunta (texto con su minuto, resumen,
+temas, lo que recalcó y lo leído en el pizarrón), hasta ~12 000 caracteres para
+no pasar el límite de tokens por minuto. Si nada se parece, responde "No lo
+encontré en tus clases." sin gastar Groq. Groq responde solo con esas fuentes y
+cita `[n]`; las citas que no existen se quitan. Tocar una cita reproduce el audio
+2 s antes, abre la foto o los apuntes. Las preguntas se guardan en el dispositivo;
+si falla internet o el límite, la pregunta queda con "Reintentar". No van en el
+respaldo (se pueden volver a hacer). `tests/fase12.test.mjs`.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.
