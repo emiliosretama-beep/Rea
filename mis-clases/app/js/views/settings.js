@@ -295,6 +295,9 @@ export async function render(params = {}) {
     h('p', { class: 'muted' }, '¿Algo no graba, no transcribe o no se comparte? Revisa qué puede hacer este dispositivo.'),
     h('a', { class: 'btn btn-ghost', id: 'btn-diagnostic', href: '#/diagnostico' }, icon('list', 20), 'Abrir diagnóstico'));
 
+  // Antes del setTimeout de abajo: cuando corra, la página ya debe estar armada.
+  const sync = await syncCard();
+
   if (params.ir === 'respaldo') {
     // navigate() sube al inicio al terminar; esto corre después.
     setTimeout(() => {
@@ -303,7 +306,6 @@ export async function render(params = {}) {
     }, 0);
   }
 
-  const sync = await syncCard();
   root.append(
     h('h1', { class: 'page-title' }, 'Ajustes'),
     keyCard, sync.el, subjectsCard, scheduleCard, trCard, notesCard, recCard, themeCard, backupCard, storageCard, diagCard,
