@@ -33,6 +33,8 @@ app/                    lo que se publica
   js/photos.js          fotos del pizarrón: reducir a JPEG, minuto de la clase, leer con IA (visión)
   js/askCore.js         preguntar: trozos, búsqueda de fuentes, prompt y revisión de citas (puro)
   js/ask.js             preguntar: carga el alcance, llama a Groq y guarda la respuesta (store asks)
+  js/guideCore.js       guía para el examen: rango, clases, apuntes para la IA y .md (puro)
+  js/guide.js           guía para el examen: guardar (store guides), cargar y hacer el panorama
   js/views/*.js         pantallas
 tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 ```
@@ -116,6 +118,18 @@ cita `[n]`; las citas que no existen se quitan. Tocar una cita reproduce el audi
 2 s antes, abre la foto o los apuntes. Las preguntas se guardan en el dispositivo;
 si falla internet o el límite, la pregunta queda con "Reintentar". No van en el
 respaldo (se pueden volver a hacer). `tests/fase12.test.mjs`.
+
+Guía para el examen (store `guides`, base de datos versión 6): desde un examen
+confirmado en Pendientes ("Guía") o en Estudiar → "Nueva guía" (materia y
+fechas). La de un examen va del día después del examen anterior de esa materia
+hasta el día del examen, y se recalcula si cambias la fecha. Junta los apuntes
+que ya existen clase por clase, avisa qué clases no tienen apuntes y abre
+tarjetas y quiz solo de esas clases (`#/estudiar?guia=ID`, con su propio
+registro de quiz). El "panorama con IA" es opcional: una sola llamada con los
+apuntes recortados a ~9 000 caracteres; si fallan internet o el límite, se
+conserva el anterior y aparece "Reintentar"; si cambian los apuntes, avisa que
+quedó viejo. Se comparte como .md. Las guías no van en el respaldo (se rehacen
+con un toque). `tests/fase13.test.mjs`.
 
 Chromium no es Safari: el formato de grabación, los cortes al bloquear el
 iPhone y el Wake Lock se comprueban a mano en el iPhone.

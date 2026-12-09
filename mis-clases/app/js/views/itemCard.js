@@ -104,7 +104,10 @@ export function itemCard(item, opts = {}) {
       h('label', { class: 'check' },
         h('input', { type: 'checkbox', checked: item.status === 'done', onchange: async (e) => after(await setDone(item.id, e.target.checked)) }),
         h('span', {}, 'Hecho')),
-      item.status === 'done' ? null : h('button', { class: 'btn btn-ghost btn-sm', onclick: changeDate }, icon('calendar', 18), 'Cambiar fecha'));
+      item.status === 'done' ? null : h('button', { class: 'btn btn-ghost btn-sm', onclick: changeDate }, icon('calendar', 18), 'Cambiar fecha'),
+      item.kind === 'examen' && item.status === 'confirmed'
+        ? h('a', { class: 'btn btn-ghost btn-sm btn-guide', href: `#/guia?examen=${encodeURIComponent(item.id)}` }, icon('list', 18), 'Guía')
+        : null);
   }
 
   el = h('article', { class: 'item', dataset: { status: item.status, kind: item.kind, id: item.id } },

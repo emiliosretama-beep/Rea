@@ -29,7 +29,7 @@ export function hash(text) {
 export const cardId = (classId, pregunta) => `card:${classId}:${hash(pregunta)}`;
 export const quizQId = (classId, pregunta) => `quizq:${classId}:${hash(pregunta)}`;
 /** Récord del quiz de una clase, una materia o de todo. */
-export const quizRunId = ({ classId, subjectId } = {}) => `quiz:${classId ? `clase:${classId}` : subjectId ? `materia:${subjectId}` : 'todo'}`;
+export const quizRunId = ({ classId, subjectId, guideId } = {}) => `quiz:${guideId ? `guia:${guideId}` : classId ? `clase:${classId}` : subjectId ? `materia:${subjectId}` : 'todo'}`;
 
 export function addDays(iso, n) {
   const d = fromISO(iso);
