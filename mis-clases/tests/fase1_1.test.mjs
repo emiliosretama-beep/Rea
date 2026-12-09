@@ -41,7 +41,10 @@ async function finish(page) {
 
 test('marcas Importante + pantalla negra (sobrevive a un aviso, sale con una interrupción)', async () => {
   const { ctx, page } = await setup('?segundos=4&prueba');
-  const theme = () => page.locator('meta[name="theme-color"]').getAttribute('content');
+  // 0.16: hay dos <meta theme-color> (claro y oscuro); se leen todas.
+  const theme = () => page.locator('meta[name="theme-color"]').evaluateAll((ms) => ms.map((m) => m.getAttribute('content')));
+  const themeInicial = await theme();
+  assert.equal(themeInicial.length, 2, 'un theme-color para claro y otro para oscuro');
 
   await page.waitForTimeout(1500);
   await page.locator('#btn-mark').click();
@@ -55,7 +58,7 @@ test('marcas Importante + pantalla negra (sobrevive a un aviso, sale con una int
   assert.equal(await overlay.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
   const box = await overlay.boundingBox();
   assert.ok(box.width >= 390 && box.height >= 844, 'cubre toda la pantalla');
-  assert.equal(await theme(), '#000000');
+  assert.deepEqual(await theme(), ['#000000', '#000000']);
   // El reloj sigue avanzando dentro de la pantalla negra
   const t0 = await page.locator('.blackout-timer').textContent();
   await page.waitForTimeout(2200);
@@ -72,14 +75,14 @@ test('marcas Importante + pantalla negra (sobrevive a un aviso, sale con una int
   await page.evaluate(() => window.__mc.session.recorder.stream.getAudioTracks()[0].dispatchEvent(new Event('mute')));
   await page.locator('#blackout .blackout-warn').waitFor();
   assert.equal(await page.locator('#blackout').count(), 1, 'una sola capa negra');
-  assert.equal(await theme(), '#000000');
+  assert.deepEqual(await theme(), ['#000000', '#000000']);
   await page.evaluate(() => window.__mc.session.recorder.stream.getAudioTracks()[0].dispatchEvent(new Event('unmute')));
   await page.locator('#blackout .blackout-warn').waitFor({ state: 'detached' });
 
   // Tocar la pantalla te devuelve
   await page.locator('.blackout-hint').click();
   await overlay.waitFor({ state: 'detached' });
-  assert.equal(await theme(), '#1f4a3c');
+  assert.deepEqual(await theme(), themeInicial);
 
   // Volver a negro y que una interrupción te saque
   await page.getByRole('button', { name: 'Pantalla negra' }).click();
@@ -87,7 +90,7 @@ test('marcas Importante + pantalla negra (sobrevive a un aviso, sale con una int
   await page.evaluate(() => window.__mc.session.recorder.stream.getAudioTracks()[0].dispatchEvent(new Event('ended')));
   await page.getByRole('heading', { name: 'Se cortó la grabación' }).waitFor();
   assert.equal(await page.locator('#blackout').count(), 0);
-  assert.equal(await theme(), '#1f4a3c');
+  assert.deepEqual(await theme(), themeInicial);
 
   await page.getByRole('button', { name: 'Terminar clase' }).click();
   await page.waitForURL(/#\/clase\//);

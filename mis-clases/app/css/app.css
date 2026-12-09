@@ -897,7 +897,8 @@ div.row .row-end { flex-direction: row; gap: 0; }
 .tabbar a[aria-current='page'] .icon { stroke-width: 1.9; }
 .tabbar .tab-rec[aria-current='page'] { color: var(--rec-ink); }
 .tabbar a:active { transform: scale(0.94); transition: transform 120ms var(--ease); }
-@keyframes lens-in { from { transform: scale(0.84); opacity: 0.4; } }
+/* solo se aplasta en vertical: el ancho de la pestaña no cambia mientras anima */
+@keyframes lens-in { from { transform: scale(1, 0.82); opacity: 0.4; } }
 .tab-badge {
   position: absolute; top: 3px; left: calc(50% + 6px);
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill);
