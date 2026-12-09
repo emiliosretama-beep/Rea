@@ -7,7 +7,7 @@
 // (todas las páginas de emiliosretama-beep.github.io comparten origen).
 // (typeof location: el módulo también se importa en las pruebas de Node, sin navegador)
 export const DB_NAME = typeof location !== 'undefined' && location.pathname.includes('/dev/') ? 'mis-clases-dev' : 'mis-clases';
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 let dbPromise = null;
 
@@ -43,6 +43,10 @@ export function openDB() {
         const asks = db.createObjectStore('asks', { keyPath: 'id' });
         asks.createIndex('scopeKey', 'scopeKey');
         asks.createIndex('classId', 'classId');
+      }
+      if (old < 6) {
+        // Guías para el examen (rango de clases de una materia y su panorama con IA).
+        db.createObjectStore('guides', { keyPath: 'id' }).createIndex('examId', 'examId');
       }
     };
     req.onsuccess = () => {

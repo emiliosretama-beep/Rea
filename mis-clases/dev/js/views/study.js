@@ -1,6 +1,6 @@
 // Estudiar: tarjetas (repaso espaciado) y quiz con las preguntas de los apuntes.
 //   #/estudiar                       resumen: lo de hoy y por materia
-//   #/estudiar?clase=ID|materia=ID|todo=1
+//   #/estudiar?clase=ID|materia=ID|todo=1|guia=ID (las clases de una guía para el examen)
 //   …&modo=tarjetas (&todas=1: repasar todas sin cambiar el avance) | &modo=quiz
 // El avance se guarda tarjeta por tarjeta: si cierras la app a la mitad, no se pierde.
 
@@ -8,6 +8,9 @@ import * as db from '../db.js';
 import { h, icon, toast, confirmDialog } from '../ui.js';
 import { todayISO } from '../items.js';
 import { fmtDay } from '../dates.js';
+import { loadGuide, listGuides } from '../guide.js';
+import { rangeText } from '../guideCore.js';
+import { relativeDue } from './itemCard.js';
 import { buildDeck, deckStats, sessionQueue, grade, quizPool, prepareQuiz, quizRunId, verdict, shuffle, SESSION_MAX, QUIZ_MAX } from '../study.js';
 
 const enc = encodeURIComponent;
@@ -55,10 +58,21 @@ function resolveScope(params, all) {
   return null;
 }
 
+/** Alcance de una guía para el examen: solo sus clases. */
+async function guideScope(id, all) {
+  const data = await loadGuide(id);
+  if (!data) return null;
+  const ids = new Set(data.classes.map((c) => c.id));
+  return {
+    kind: 'guia', guideId: id, subjectId: data.guide.subjectId, subject: data.subject, title: data.title,
+    classes: all.classes.filter((c) => ids.has(c.id)), qs: `guia=${enc(id)}`, back: `#/guia/${enc(id)}`, backLabel: 'Volver a la guía',
+  };
+}
+
 export async function render(params = {}) {
   const all = await load();
-  if (!params.clase && !params.materia && !params.todo) return overview(all);
-  const scope = resolveScope(params, all);
+  if (!params.clase && !params.materia && !params.todo && !params.guia) return overview(all, await guidesInfo(all));
+  const scope = params.guia ? await guideScope(params.guia, all) : resolveScope(params, all);
   if (!scope) {
     return h('div', { class: 'page empty' }, h('p', {}, 'Esto ya no existe.'), h('a', { class: 'btn btn-ghost', href: '#/estudiar' }, 'Ir a Estudiar'));
   }
@@ -98,7 +112,42 @@ function quizCard(scope, pool, run, primary = true) {
     h('a', { class: `btn ${primary ? 'btn-primary' : 'btn-ghost'} btn-lg`, id: 'btn-quiz', href: `#/estudiar?${scope.qs}&modo=quiz` }, icon('quiz', 20), 'Hacer el quiz'));
 }
 
-function overview(all) {
+/** Guías guardadas y exámenes próximos, para el resumen de Estudiar. */
+async function guidesInfo(all) {
+  const today = todayISO();
+  const [guides, items] = await Promise.all([listGuides(), db.getAll('items')]);
+  const exams = items.filter((i) => i.kind === 'examen' && i.status === 'confirmed' && i.due && i.due >= today)
+    .sort((a, b) => a.due.localeCompare(b.due));
+  return { guides: guides.filter((g) => !g.examId), exams, withGuide: new Set(guides.map((g) => g.examId).filter(Boolean)), hasClasses: all.classes.length > 0 };
+}
+
+/** "Para tus exámenes": exámenes próximos (un toque arma su guía) y guías propias. */
+function guidesSection(info, subjects) {
+  if (!info || (!info.hasClasses && !info.guides.length)) return null;
+  const name = (id) => (subjects.find((s) => s.id === id) || {}).name || '';
+  const rows = [
+    ...info.exams.map((x) => ({
+      href: `#/guia?examen=${enc(x.id)}`, title: x.title,
+      sub: [name(x.subjectId), relativeDue(x.due).text].filter(Boolean).join(' · '),
+      end: info.withGuide.has(x.id) ? 'Ver guía' : 'Preparar guía', id: x.id,
+    })),
+    ...info.guides.slice(0, 6).map((g) => ({
+      href: `#/guia/${enc(g.id)}`, title: `Repaso de ${name(g.subjectId) || 'la materia'}`,
+      sub: rangeText({ from: g.from, to: g.to }), end: 'Ver guía', id: g.id,
+    })),
+  ];
+  return h('section', { class: 'study-guides', id: 'study-guides' },
+    h('div', { class: 'section-head' },
+      h('h2', { class: 'section-title' }, 'Para tus exámenes'),
+      h('a', { class: 'btn btn-ghost btn-sm', id: 'btn-new-guide', href: '#/guia' }, icon('plus', 18), 'Nueva guía')),
+    rows.length
+      ? h('ul', { class: 'list', id: 'guides-list' }, rows.map((r) => h('li', {}, h('a', { class: 'row', href: r.href, dataset: { id: r.id } },
+        h('span', { class: 'row-main' }, h('span', { class: 'row-title' }, r.title), h('span', { class: 'row-sub' }, r.sub)),
+        h('span', { class: 'row-end' }, r.end, icon('list', 18))))))
+      : h('p', { class: 'muted small' }, 'Junta los apuntes de varias clases en una guía, con tarjetas y quiz solo de esas clases. Si confirmas un examen en Pendientes, aparece aquí.'));
+}
+
+function overview(all, info = null) {
   const today = todayISO();
   const deck = buildDeck(all);
   const st = deckStats(deck, today);
@@ -109,9 +158,13 @@ function overview(all) {
       h('p', {}, 'Aquí vas a repasar con tarjetas y con quiz.'),
       h('p', { class: 'muted' }, 'Salen de las preguntas de repaso de los apuntes. Cuando una clase tenga apuntes, aparecerá aquí.'),
       h('a', { class: 'btn btn-ghost', href: '#/' }, icon('classes', 20), 'Ver mis clases')));
+    const g = guidesSection(info, all.subjects);
+    if (g) page.append(g);
     return page;
   }
   if (st.total) page.append(todayCard(st, 'todo=1'));
+  const g = guidesSection(info, all.subjects);
+  if (g) page.append(g);
 
   const rows = all.subjects.slice().sort((a, b) => a.name.localeCompare(b.name, 'es')).map((s) => {
     const ids = new Set(all.classes.filter((c) => c.subjectId === s.id).map((c) => c.id));
@@ -190,7 +243,7 @@ function scopePage(scope) {
 
 function cardsSession(scope, all, practice) {
   const today = todayISO();
-  const backHref = `#/estudiar?${scope.qs}`;
+  const backHref = scope.kind === 'guia' ? scope.back : `#/estudiar?${scope.qs}`;
   const deck = buildDeck({ ...all, classes: scope.classes });
   const queue = practice ? shuffle(deck.filter((c) => !c.hidden)) : sessionQueue(deck, today);
   const root = h('div', { class: 'page study-page' });
@@ -303,7 +356,7 @@ function cardsSession(scope, all, practice) {
 // ---------- Quiz ----------
 
 function quizSession(scope, all) {
-  const backHref = `#/estudiar?${scope.qs}`;
+  const backHref = scope.kind === 'guia' ? scope.back : `#/estudiar?${scope.qs}`;
   const pool = quizPool({ ...all, classes: scope.classes, hidden: hiddenQuiz(all) });
   const classSubject = new Map(all.classes.map((c) => [c.id, c.subjectId]));
   const root = h('div', { class: 'page study-page' });
