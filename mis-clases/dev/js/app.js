@@ -71,12 +71,59 @@ async function navigate() {
   main.replaceChildren(el);
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
+  bindTopbar();
   for (const a of document.querySelectorAll('.tabbar a')) {
     a.setAttribute('aria-current', a.dataset.tab === route.tab ? 'page' : 'false');
   }
   updatePill();
   updateBadge().catch(() => {});
 }
+
+// Barra superior de vidrio: aparece cuando el título de la pantalla se va hacia
+// arriba. IntersectionObserver en vez de escuchar el scroll: no trabaja en cada cuadro.
+const topbar = document.getElementById('topbar');
+const topTitle = topbar.querySelector('.topbar-title');
+const topBack = topbar.querySelector('.topbar-back');
+const topAction = topbar.querySelector('.topbar-action');
+let topObserver = null;
+let watchedTitle = null;
+const titleText = (h1) => h1.dataset.topbar || h1.textContent.trim();
+function setTitle(h1) {
+  const text = titleText(h1);
+  if (topTitle.textContent === text) return;
+  topTitle.textContent = text;
+  topTitle.setAttribute('aria-label', `${text}. Volver arriba`);
+}
+function bindTopbar() {
+  const h1 = main.querySelector('h1');
+  if (h1 === watchedTitle) { if (h1) setTitle(h1); return; }
+  if (topObserver) topObserver.disconnect();
+  watchedTitle = h1;
+  topbar.classList.remove('is-shown');
+  if (!h1) return;
+  setTitle(h1);
+  // "Volver" de la pantalla, como botón redondo (en 360 px no cabe el texto)
+  const back = main.querySelector('.back');
+  const svgOf = (el) => { const s = el.querySelector('svg'); return s ? s.cloneNode(true) : el.textContent.trim(); };
+  const hasBack = back && back.tagName === 'A' && back.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING;
+  topBack.replaceChildren(...(hasBack ? [h('a', { class: 'icon-btn topbar-btn', href: back.getAttribute('href'), 'aria-label': back.textContent.trim() }, svgOf(back))] : []));
+  // La acción principal junto al título (p. ej. "Agregar" en Pendientes) sigue a la mano.
+  const action = h1.closest('.page-head') && h1.closest('.page-head').querySelector('.btn');
+  topAction.replaceChildren(...(action ? [h('button', {
+    type: 'button', class: 'icon-btn topbar-btn', 'aria-label': action.textContent.trim(),
+    onclick: () => action.click(),
+  }, svgOf(action))] : []));
+  topObserver = new IntersectionObserver(([e]) => {
+    topbar.classList.toggle('is-shown', !e.isIntersecting && e.boundingClientRect.bottom < 120);
+  }, { rootMargin: '-20px 0px 0px 0px' });
+  topObserver.observe(h1);
+}
+// Algunas pantallas cambian su contenido sin cambiar de ruta (empezar a grabar, estudiar).
+new MutationObserver(() => bindTopbar()).observe(main, { childList: true, subtree: true });
+topTitle.addEventListener('click', () => {
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+});
 
 // Píldora "Grabando 12:34" visible fuera de la pantalla de grabar.
 const pill = document.getElementById('rec-pill');

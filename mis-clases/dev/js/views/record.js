@@ -35,7 +35,7 @@ export async function render(params) {
     const select = h('select', { id: 'rec-subject', required: true },
       subjects.map((s) => h('option', { value: s.id, selected: s.id === materia }, s.name)));
     const title = h('input', { id: 'rec-title', type: 'text', placeholder: 'Opcional: tema de hoy', autocomplete: 'off', maxLength: 120 });
-    const startBtn = h('button', { class: 'btn btn-rec btn-lg', type: 'submit' }, h('span', { class: 'rec-dot', 'aria-hidden': 'true' }), 'Empezar a grabar');
+    const startBtn = h('button', { class: 'btn btn-rec btn-glass glass btn-lg', type: 'submit' }, h('span', { class: 'rec-dot', 'aria-hidden': 'true' }), 'Empezar a grabar');
 
     const form = h('form', { class: 'stack', onsubmit: async (e) => {
       e.preventDefault();

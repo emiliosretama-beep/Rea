@@ -36,9 +36,18 @@
   --kind-entrega-bg: #e2ecf8; --kind-entrega-ink: #1f4f80;
   --inverse-bg: #16211c;      /* toast, píldora: oscuro en claro y al revés */
   --inverse-ink: #fff;
-  --tabbar-bg: rgba(245, 246, 242, 0.88);
   --hairline: rgba(22, 33, 28, 0.08);
   --soft-shadow: 0 1px 2px rgba(22, 33, 28, 0.05);
+  /* Vidrio (solo barras, píldora, diálogos y botón de grabar). La opacidad del
+     tinte sale de la prueba de contraste: con negro puro detrás, el texto sigue en AA. */
+  --glass-tint: rgba(249, 250, 247, 0.8);
+  --glass-tint-sheet: rgba(250, 251, 249, 0.86);
+  --glass-solid: #f9faf7;
+  --glass-line: rgba(22, 33, 28, 0.1);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 1px 2px rgba(22, 33, 28, 0.08), 0 12px 32px -14px rgba(22, 33, 28, 0.34);
+  --glass-ink-2: #3f4a44;      /* texto secundario sobre vidrio (más oscuro que grafito) */
+  --glass-pill: #fff;          /* pestaña activa: sólida, para que su texto no dependa del fondo */
   color-scheme: light;
 
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
@@ -51,6 +60,7 @@
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --shadow: 0 1px 2px rgba(22, 33, 28, 0.05), 0 8px 24px -12px rgba(22, 33, 28, 0.18);
   --tabbar-h: 64px;
+  --tabbar-gap: max(10px, calc(env(safe-area-inset-bottom, 0px) - 8px)); /* flota sobre la barra de inicio */
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 }
@@ -77,8 +87,15 @@
     --kind-entrega-bg: #1c2b3f; --kind-entrega-ink: #acc9f5;
     --inverse-bg: #e7ede9;
     --inverse-ink: #16211c;
-    --tabbar-bg: rgba(15, 21, 18, 0.9);
     --hairline: rgba(255, 255, 255, 0.09);
+    --glass-tint: rgba(22, 30, 26, 0.8);
+    --glass-tint-sheet: rgba(24, 33, 28, 0.86);
+    --glass-solid: #1b2520;
+    --glass-line: rgba(255, 255, 255, 0.12);
+    --glass-edge: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px -12px rgba(0, 0, 0, 0.75);
+    --glass-ink-2: #c2cdc7;
+    --glass-pill: #2a3831;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
     --soft-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
@@ -105,8 +122,15 @@
       --kind-entrega-bg: #1c2b3f; --kind-entrega-ink: #acc9f5;
       --inverse-bg: #e7ede9;
       --inverse-ink: #16211c;
-      --tabbar-bg: rgba(15, 21, 18, 0.9);
       --hairline: rgba(255, 255, 255, 0.09);
+      --glass-tint: rgba(22, 30, 26, 0.8);
+      --glass-tint-sheet: rgba(24, 33, 28, 0.86);
+      --glass-solid: #1b2520;
+      --glass-line: rgba(255, 255, 255, 0.12);
+      --glass-edge: rgba(255, 255, 255, 0.14);
+      --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px -12px rgba(0, 0, 0, 0.75);
+      --glass-ink-2: #c2cdc7;
+      --glass-pill: #2a3831;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
       --soft-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       color-scheme: dark;
@@ -120,6 +144,9 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--paper);
+  /* Al saltar a un campo o botón, que no quede debajo de las barras flotantes */
+  scroll-padding-top: calc(var(--safe-t) + 66px);
+  scroll-padding-bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 12px);
 }
 
 body {
@@ -134,7 +161,7 @@ body {
 
 main, main:focus-visible {
   outline: none; /* recibe el foco al cambiar de pantalla (lectores de pantalla), sin dibujar borde */
-  padding: calc(var(--safe-t) + 16px) 16px calc(var(--tabbar-h) + var(--safe-b) + 28px);
+  padding: calc(var(--safe-t) + 16px) 16px calc(var(--tabbar-h) + var(--tabbar-gap) + 28px);
   max-width: 760px;
   margin: 0 auto;
 }
@@ -601,29 +628,31 @@ input[type='datetime-local'] {
 .kind-tarea { background: var(--ok-bg); color: var(--ok); }
 .date-input { width: 100%; min-height: 48px; padding: 10px 14px; font: 17px var(--sans); color: var(--ink); background: var(--paper); border: 1.5px solid var(--chalk-line); border-radius: var(--r-md); }
 
-/* ---------- Barra inferior ---------- */
+/* ---------- Barra inferior: cápsula de vidrio flotante ---------- */
 .tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--tabbar-h) + var(--safe-b));
-  padding-bottom: var(--safe-b);
-  background: var(--tabbar-bg);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  backdrop-filter: saturate(1.4) blur(14px);
-  border-top: 1px solid var(--hairline);
+  position: fixed; z-index: 20;
+  left: 10px; right: 10px; bottom: var(--tabbar-gap);
+  max-width: 520px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+  height: var(--tabbar-h);
+  padding: 5px;
+  border-radius: 999px;
 }
 .tabbar a {
-  display: grid; place-items: center; align-content: center; gap: 2px;
+  position: relative;
+  display: grid; place-items: center; align-content: center; gap: 1px;
+  border-radius: 999px;
   color: var(--graphite);
   text-decoration: none;
-  font-size: 11px; font-weight: 600;
+  font-size: 11px; font-weight: 600; letter-spacing: -0.01em;
+  transition: background-color 220ms var(--ease), color 220ms var(--ease);
 }
-.tabbar a[aria-current='page'] { color: var(--accent); }
+.tabbar a[aria-current='page'] { color: var(--accent); background: var(--glass-pill); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .tabbar a[aria-current='page'] .icon { stroke-width: 2; }
 .tabbar .tab-rec[aria-current='page'] { color: var(--rec-ink); }
-.tabbar a { position: relative; }
+.tabbar a:active { transform: scale(0.94); transition: transform 120ms var(--ease); }
 .tab-badge {
-  position: absolute; top: 6px; left: calc(50% + 6px);
+  position: absolute; top: 3px; left: calc(50% + 6px);
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
   background: var(--rec); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
 }
@@ -634,26 +663,25 @@ input[type='datetime-local'] {
   top: calc(var(--safe-t) + 8px); left: 50%;
   transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 14px;
+  padding: 8px 16px 8px 14px;
   border-radius: 999px;
-  background: var(--inverse-bg); color: var(--inverse-ink);
   font-size: 14px; font-weight: 600;
   text-decoration: none;
-  box-shadow: var(--shadow);
 }
-.rec-pill[data-state='interrupted'] { background: var(--warn-ink); }
+/* Interrumpida: aviso sólido (el estado importa más que el efecto) */
+.rec-pill[data-state='interrupted'] { --glass-tint: var(--warn-ink); --glass-solid: var(--warn-ink); color: var(--inverse-ink); }
 .rec-pill[data-state='interrupted'] .rec-dot { animation: none; background: var(--highlight); }
 .rec-pill[hidden] { display: none; }
 body:has(.rec-pill:not([hidden])) main { padding-top: calc(var(--safe-t) + 60px); }
 
 /* ---------- Diálogos y avisos ---------- */
 dialog.sheet {
-  border: 0; padding: 0;
+  --glass-tint: var(--glass-tint-sheet);
+  padding: 0;
   width: min(520px, calc(100% - 24px));
   max-height: calc(100dvh - 48px);
-  border-radius: var(--r-lg);
-  background: var(--surface); color: var(--ink);
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
+  border-radius: 28px;
+  color: var(--ink);
 }
 dialog.sheet::backdrop { background: rgba(22, 33, 28, 0.45); }
 .sheet-inner { display: grid; gap: 14px; padding: 22px 20px 18px; }
@@ -663,7 +691,7 @@ dialog.sheet::backdrop { background: rgba(22, 33, 28, 0.45); }
 
 #toast {
   position: fixed; z-index: 60;
-  left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-b) + 14px);
+  left: 50%; bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 12px);
   transform: translate(-50%, 20px);
   width: max-content; max-width: calc(100% - 32px);
   padding: 12px 16px;
@@ -677,6 +705,67 @@ dialog.sheet::backdrop { background: rgba(22, 33, 28, 0.45); }
 #toast[data-kind='warn'] { background: var(--warn-ink); }
 #toast[data-kind='ok'] { background: #1f6b45; color: #fff; }
 
+/* ---------- Barra superior: aparece al bajar (la activa app.js) ---------- */
+.topbar {
+  position: fixed; z-index: 25;
+  top: calc(var(--safe-t) + 8px); left: 10px; right: 10px;
+  max-width: 740px; margin: 0 auto;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center;
+  height: 50px; padding: 0 2px;
+  border-radius: 999px;
+  opacity: 0; visibility: hidden; transform: translateY(-10px);
+  transition: opacity 200ms var(--ease), transform 260ms var(--ease), visibility 0s linear 260ms;
+}
+.topbar.is-shown { opacity: 1; visibility: visible; transform: none; transition: opacity 200ms var(--ease), transform 260ms var(--ease), visibility 0s; }
+.topbar-title {
+  grid-column: 2; min-width: 0; min-height: 44px;
+  border: 0; background: none; padding: 0 6px; cursor: pointer;
+  font: 650 16px/1.2 var(--sans); color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.topbar-back, .topbar-action { display: grid; place-items: center; }
+.topbar-btn { color: var(--accent); }
+.topbar-btn .icon { width: 22px; height: 22px; stroke-width: 2; }
+body:has(.rec-pill:not([hidden])) .topbar { top: calc(var(--safe-t) + 54px); }
+
+/* ---------- Vidrio (solo la capa de navegación) ----------
+   Sólido por defecto: así se ve si el navegador no sabe desenfocar, si activaste
+   "Reducir transparencia" en Ajustes de la app, o si el sistema lo pide.
+   Los valores del filtro van escritos tal cual, sin var(): Safari 18.2+ ignora
+   var() dentro de -webkit-backdrop-filter. */
+.glass {
+  --graphite: var(--glass-ink-2);
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html:not([data-glass='off']) .glass {
+    background: var(--glass-tint);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+  }
+}
+/* Chrome y Edge avisan de "Reducir transparencia"; Safari todavía no (por eso hay interruptor en Ajustes) */
+@media (prefers-reduced-transparency: reduce) {
+  html:not([data-glass='off']) .glass {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Botón de grabar y píldora "Grabando": vidrio teñido de rojo
+   (letra blanca en AA aunque detrás haya blanco puro) */
+.btn-glass.btn-rec, .rec-pill {
+  --glass-tint: rgba(179, 38, 30, 0.86);
+  --glass-solid: #b3261e;
+  --glass-line: rgba(255, 255, 255, 0.22);
+  --glass-edge: rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 1px 2px rgba(120, 20, 14, 0.25), 0 14px 30px -14px rgba(179, 38, 30, 0.6);
+  color: #fff;
+}
+.rec-pill .rec-dot { background: #fff; }
+
 /* ---------- iPad y pantallas grandes ---------- */
 @media (min-width: 700px) {
   main { padding-left: 32px; padding-right: 32px; }
@@ -688,8 +777,7 @@ dialog.sheet::backdrop { background: rgba(22, 33, 28, 0.45); }
   .btn-lg { width: auto; }
   .board .btn-lg { width: 100%; }
   .chip-row { gap: 12px; }
-  .tabbar { left: 50%; right: auto; transform: translateX(-50%); width: min(560px, 100%); bottom: calc(12px + var(--safe-b)); border-radius: 20px; border: 1px solid var(--hairline); height: var(--tabbar-h); padding-bottom: 0; }
-  main { padding-bottom: calc(var(--tabbar-h) + 48px); }
+  .topbar { left: 24px; right: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -753,7 +841,7 @@ mark { background: var(--highlight); color: #16211c; border-radius: 3px; padding
   :root:not(#imprimir) {
     --paper: #fff; --surface: #fff; --ink: #000; --graphite: #444; --chalk-line: #bbb; --shadow: none; color-scheme: light;
   }
-  .tabbar, .rec-pill, #toast, .skip, .export-controls, .export-page > .back, .export-page > .page-title, .export-page > .section-title { display: none !important; }
+  .tabbar, .topbar, .rec-pill, #toast, .skip, .export-controls, .export-page > .back, .export-page > .page-title, .export-page > .section-title { display: none !important; }
   main { padding: 0 !important; max-width: none; }
   .print-doc { box-shadow: none; padding: 0; border-radius: 0; }
   .print-doc h2, .print-doc h3 { break-after: avoid; }

@@ -20,7 +20,7 @@ export async function render() {
 
   const hero = h('section', { class: 'board' },
     h('p', { class: 'board-date' }, capitalize(fmtDate(Date.now()))),
-    h('h1', { class: 'board-title' }, isActive() ? 'Tienes una clase en curso' : '¿Qué clase toca?'),
+    h('h1', { class: 'board-title', dataset: { topbar: 'Clases' } }, isActive() ? 'Tienes una clase en curso' : '¿Qué clase toca?'),
     isActive()
       ? h('a', { class: 'btn btn-chalk btn-lg', href: '#/grabar' }, icon('mic'), 'Volver a la grabación')
       : subjects.length

@@ -123,7 +123,7 @@ export function toast(message, { kind = 'info', ms = 3500 } = {}) {
  */
 export function dialog({ title, body = [], buttons = [{ label: 'Aceptar', value: true, kind: 'primary' }] }) {
   return new Promise((resolve) => {
-    const dlg = h('dialog', { class: 'sheet' },
+    const dlg = h('dialog', { class: 'sheet glass' },
       h('form', { method: 'dialog', class: 'sheet-inner' },
         h('h2', { class: 'sheet-title' }, title),
         ...[].concat(body).map((b) => (typeof b === 'string' ? h('p', {}, b) : b)),
