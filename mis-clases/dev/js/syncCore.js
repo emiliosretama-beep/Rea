@@ -11,7 +11,12 @@
 // - Lo que está "en proceso" (grabando, transcribiendo, haciendo apuntes…)
 //   no se sube ni se pisa hasta que termina.
 
-export const ROOT = 'mis-clases';
+// Cada canal usa su propia carpeta en el repo de datos, para que la DEV y la
+// estable no se mezclen aunque las conectes al mismo repositorio. La DEV se
+// queda con "mis-clases" (la que ya usaba): cambiarla haría creer a quien ya
+// sincronizaba que todo se borró en el repo.
+export const IS_DEV = typeof location !== 'undefined' && location.pathname.includes('/dev/');
+export const ROOT = IS_DEV ? 'mis-clases' : 'mis-clases-estable';
 export const FORMAT = 1;
 
 /** Stores que viajan (todo menos el audio, sus trozos y los ajustes de cada dispositivo). */

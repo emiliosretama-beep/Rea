@@ -1,7 +1,15 @@
 // Service worker de Mis Clases: guarda la app para que abra sin internet.
 // Sube VERSION en cada publicación (igual que js/version.js).
-const VERSION = '0.17.0';
-const CACHE = `mis-clases-${VERSION}`;
+const VERSION = '0.17.1';
+// La DEV (/mis-clases/dev/) y la estable (/mis-clases/) viven en el mismo sitio
+// y comparten las cachés: cada canal usa su propio prefijo y solo borra las suyas.
+const IS_DEV = self.location.pathname.includes('/dev/');
+const PREFIX = IS_DEV ? 'mis-clases-dev-' : 'mis-clases-estable-';
+const CACHE = PREFIX + VERSION;
+// Hasta la 0.17.0 la caché se llamaba "mis-clases-<versión>" (solo existía la DEV).
+const LEGACY = /^mis-clases-\d/;
+// La carpeta de la DEV está dentro del alcance de la estable: la estable no la atiende.
+const DEV_PATH = new URL('./dev/', self.location).pathname;
 const ASSETS = [
   './',
   './index.html',
@@ -77,7 +85,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('mis-clases-') && k !== CACHE).map((k) => caches.delete(k)));
+    const old = (k) => (k.startsWith(PREFIX) && k !== CACHE) || (IS_DEV && LEGACY.test(k));
+    await Promise.all(keys.filter(old).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -91,6 +100,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // Solo archivos propios (nunca las llamadas a Groq).
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (!IS_DEV && url.pathname.startsWith(DEV_PATH)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // Navegación: la app es una sola página.
