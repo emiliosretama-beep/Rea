@@ -55,7 +55,7 @@ export const Karaoke: React.FC = () => {
         const a = p.desde * FPS;
         const b = p.hasta * FPS;
         const cantada = f >= a;
-        const actual = f >= a && f < b + 2;
+        const actual = f >= a && f < b;
         const pop = interpolate(f, [a, a + 3, a + 7], [1, 1.08, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
