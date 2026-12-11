@@ -1,0 +1,8 @@
+Son las 3 a.m., el carro atraviesa la pared y el juego no compila… ese es el plan 😅🏁
+
+Born to Rally: rally contra el crono en 3D, hecho en el navegador con un motor propio. El bug del video es real (apagué la colisión con los muros a propósito para enseñarlo) y el arreglo también.
+
+🎮 Juégalo gratis en itch.io → link en la bio
+💬 ¿Cuál es el bug más raro que te ha pasado programando?
+
+#gamedev #indiedev #programacion #javascript #webgl #videojuegos #juegosindie #rally #claude #ia #devlog #codinghumor #itchio #eragames
