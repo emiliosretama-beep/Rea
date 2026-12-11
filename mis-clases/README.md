@@ -50,6 +50,18 @@ tests/                  Playwright (Chromium, micrófono falso, Groq simulado)
 - `…/Rea/mis-clases/dev/` → versión de desarrollo (base de datos `mis-clases-dev`).
 - `…/Rea/mis-clases/` → versión estable (base `mis-clases`), solo con autorización.
 
+Los dos canales viven en el mismo sitio, así que se separan a propósito
+(desde la 0.17.1; lo revisa `tests/canales.test.mjs`):
+- **Caché sin internet:** `sw.js` usa `mis-clases-dev-<versión>` o
+  `mis-clases-estable-<versión>` y cada canal borra solo las suyas.
+- **Alcance:** la carpeta `dev/` queda dentro del alcance del service worker
+  de la estable; la estable no atiende esas páginas.
+- **Sincronización:** carpeta `mis-clases/` (DEV, la de siempre) o
+  `mis-clases-estable/` (estable) en el repo de datos; un canal no ve los
+  archivos del otro aunque uses el mismo repositorio.
+- **Datos:** cada canal tiene su base; para pasar tus clases de la DEV a la
+  estable usa el respaldo (restaurar solo agrega).
+
 ## Pruebas
 
 ```

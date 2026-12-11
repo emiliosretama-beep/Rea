@@ -4,7 +4,8 @@
 // - Viaja todo menos el audio: materias, clases, texto, apuntes, pendientes,
 //   estudio, fotos, preguntas, guías y el horario.
 // - Cada sincronización es un solo commit: archivos JSON por clase
-//   (mis-clases/clases/<id>.json), uno general y las fotos (mis-clases/fotos/).
+//   (<carpeta>/clases/<id>.json), uno general y las fotos (<carpeta>/fotos/).
+//   La carpeta es ROOT (syncCore.js): una por canal, la DEV y la estable no se mezclan.
 // - Si falla internet o GitHub pone límite, no se borra nada: se reintenta.
 // Documentación usada (REST de GitHub, API de Git): refs, commits, trees, blobs y contents.
 
