@@ -52,3 +52,24 @@ propia ERA Studio.
   quedó pendiente"): usa la skill `relevo`. Actualiza la nota del proyecto y
   añade una entrada en `memoria/sesiones/`.
 - No inventes: lo que no sepas, escríbelo `❓ por confirmar` y pregúntalo.
+
+## Trabajos pesados: modo bucle
+
+Cuando Emilio da instrucciones para un trabajo grande (un juego, una función
+con varios archivos, un video, una web, una investigación larga), trabaja en
+bucle hasta terminarlo de verdad:
+
+1. Antes de empezar, escribe la lista de "terminado" con criterios que se
+   puedan comprobar (pruebas, capturas a 360 px y en táctil, consola sin
+   errores, el MP4 se reproduce...).
+2. Bucle: un paso pequeño → compruébalo de verdad (ejecuta, prueba, mira la
+   captura) → corrige → repite. No avances con algo roto.
+3. Punto de control: commit en la rama correcta cada vez que algo funcione.
+4. No digas "listo" sin evidencia: cada criterio se marca solo con su prueba.
+5. Si el mismo problema falla 3 veces con enfoques distintos, para, explica
+   qué intentaste y pregunta. Nada de bucles infinitos.
+6. Pregunta solo lo que le toca decidir a Emilio; lo demás, resuélvelo y sigue.
+7. Al final, entrega la lista con ✅/❌ y su evidencia, y qué debe probar él en
+   su iPhone o iPad.
+8. `/loop` (repetir algo cada cierto tiempo) solo si Emilio lo pide para
+   vigilar algo; no es para esto.
