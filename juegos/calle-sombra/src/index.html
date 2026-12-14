@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d1220">
 <title>Calle Sombra · v__VERSION__ · ERAGames</title>
-<meta name="claude:search" content="Videojuego 3D de mundo abierto low-poly de ERAGames, ambientado en una versión estilizada del sur de la Ciudad de México. Caminas con joystick táctil, compras mercancía ficticia, la vendes a clientes, pagas una deuda en siete días y escapas de la policía. Estilo noir urbano con ciclo de día y noche, minimapa y versión para iPhone.">
+<meta name="claude:search" content="Videojuego 3D de mundo abierto low-poly de ERAGames en una Ciudad de México estilizada: Coapa, Coyoacán y el Centro. Historia de doce misiones con deuda que pagar, clientes, persecuciones a pie y en auto, vocho manejable y taxis. Estilo noir urbano con día y noche, minimapa y controles táctiles para iPhone.">
 <style>__CSS__</style>
 </head>
 <body>
@@ -19,12 +19,17 @@
   <div class="stat" id="st-hora"><span class="et">Día 1</span><b>08:00</b></div>
   <div id="calor"><span class="et">Calor</span><div class="barra"><i></i></div></div>
 </div>
+<button id="btn-pausa" aria-label="Pausa">II</button>
+<div id="mision" class="oculto"><span class="et">Misión 1/12</span><b class="titulo"></b><p class="objetivo"></p><span class="tiempo"></span></div>
 <canvas id="minimapa"></canvas>
 <div id="zona"></div>
 <div id="mensajes"></div>
 <div id="joystick"><div class="perilla"></div></div>
 <div id="acciones"><button class="btn-accion" id="btn-accion">·</button><button class="btn-accion sec" id="btn-correr">Correr</button></div>
 <div id="panel" class="oculto"><div class="panel-titulo"></div><div class="panel-texto"></div><div class="panel-opciones"></div></div>
+<div id="velocimetro" class="oculto"><b>0</b><span>km/h</span></div>
+<div id="menu-pausa" class="oculto"><h2>Pausa</h2><button id="mp-seguir">Seguir</button><button id="mp-sonido" class="sec">Sonido: sí</button><button id="mp-calidad" class="sec">Calidad: alta</button><button id="mp-ayuda" class="sec">Cómo jugar</button><button id="mp-reiniciar" class="sec peligro">Reiniciar partida</button><p class="ayuda oculto"></p></div>
+<div id="viaje" class="oculto"><p class="destino"></p><p class="sub"></p></div>
 <div id="pantalla-inicio"><h1>Calle <span>Sombra</span></h1><p class="sub"></p><button id="btn-jugar">Jugar</button><button id="btn-continuar" class="sec">Continuar</button><p class="nota"></p><p class="marca">ERAGames · v__VERSION__ · Mapa © colaboradores de OpenStreetMap</p></div>
 <div id="pantalla-fin" class="oculto"><h2></h2><p></p><button id="btn-reiniciar">Otra vez</button></div>
 <script>__JS__</script>

@@ -76,6 +76,7 @@ export function crearControles({ joystick, perilla, btnAccion, btnCorrer, lienzo
       const accion = estado.accion; estado.accion = false;
       return { x, y, correr: estado.correr || correrTecla, giro: estado.giro, accion };
     },
+    fijarGiro(v) { estado.giro = v; },
     soltarTodo() { dedoJoy = null; moverPerilla(0, 0); estado.correr = false; teclas.clear(); },
   };
 }

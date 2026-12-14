@@ -51,6 +51,7 @@ function disco(x, z, r, y, pos, idx, lados = 10) {
 
 function geometria(pos, idx) {
   const g = new THREE.BufferGeometry();
+  geometria.creadas && geometria.creadas.push(g);
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
@@ -142,16 +143,33 @@ class IndiceCalles {
   }
 }
 
-export function construirMundo(escena, mapa) {
+// Qué modelo de visual.js corresponde a cada tipo de lugar del mapa.
+const CONSTRUCTORES = {
+  estadio: () => V.crearEstadio(),
+  plaza: (l) => V.crearPlazaComercial({ ancho: l.sx, fondo: l.sz, nombre: l.nombre }),
+  zocalo: () => V.crearZocalo(), catedral: () => V.crearCatedral(), palacio: () => V.crearPalacioNacional(),
+  torreLatino: () => V.crearTorreLatino(), bellasArtes: () => V.crearBellasArtes(), angel: () => V.crearAngel(),
+  castillo: () => V.crearCastillo(), piramide: () => V.crearPiramide(), rectoria: () => V.crearRectoria(),
+  biblioteca: () => V.crearBibliotecaCentral(), olimpico: () => V.crearEstadioOlimpico(), parroquia: () => V.crearParroquia(),
+};
+
+export function construirMundo(escenaPadre, mapa) {
   const M = V.crearMateriales();
+  // todo lo de la zona cuelga de esta raíz para poder descargarla al viajar
+  const escena = new THREE.Group();
+  escenaPadre.add(escena);
+  const propias = []; // geometrías creadas aquí (las de visual.js son compartidas y no se liberan)
+  geometria.creadas = propias;
   const [x0, x1, z0, z1] = mapa.limites;
   const ancho = x1 - x0, fondo = z1 - z0;
 
   // suelo de la ciudad (banqueta/concreto) y un borde de tierra alrededor
-  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(ancho + 400, fondo + 400), M.tierra);
+  const gSuelo = new THREE.PlaneGeometry(ancho + 400, fondo + 400), gCiudad = new THREE.PlaneGeometry(ancho, fondo);
+  propias.push(gSuelo, gCiudad);
+  const suelo = new THREE.Mesh(gSuelo, M.tierra);
   suelo.rotation.x = -Math.PI / 2; suelo.position.y = -0.05;
   escena.add(suelo);
-  const ciudad = new THREE.Mesh(new THREE.PlaneGeometry(ancho, fondo), M.banqueta);
+  const ciudad = new THREE.Mesh(gCiudad, M.banqueta);
   ciudad.rotation.x = -Math.PI / 2; ciudad.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
   escena.add(ciudad);
 
@@ -164,13 +182,17 @@ export function construirMundo(escena, mapa) {
     g.rotateX(-Math.PI / 2); g.translate(0, 0.02, 0);
     geosParque.push(g);
   }
-  if (geosParque.length) escena.add(new THREE.Mesh(mergeGeometries(geosParque), M.parque));
+  if (geosParque.length) {
+    const g = mergeGeometries(geosParque); propias.push(g); geosParque.forEach((x) => x.dispose());
+    escena.add(new THREE.Mesh(g, M.parque));
+  }
 
   // calles: dos mallas (vías rápidas y normales) + líneas centrales
   const rap = { pos: [], idx: [] }, nor = { pos: [], idx: [] }, lin = { pos: [], idx: [] };
   const radioNodo = new Float32Array(mapa.nodos.length / 2);
   const indice = new IndiceCalles();
   const adyacencia = Array.from({ length: mapa.nodos.length / 2 }, () => []);
+  const adyVehicular = Array.from({ length: mapa.nodos.length / 2 }, () => []);
   for (const t of mapa.tramos) {
     const [a, b, tipo, w, n] = t;
     const P = puntosTramo(mapa, t);
@@ -179,6 +201,10 @@ export function construirMundo(escena, mapa) {
     if (tipo >= 2 && tipo <= 4) cinta(P, 0.15, 0.07, lin.pos, lin.idx);
     radioNodo[a] = Math.max(radioNodo[a], w / 2); radioNodo[b] = Math.max(radioNodo[b], w / 2);
     for (let i = 0; i < P.length - 1; i++) indice.agregar(P[i], P[i + 1], w / 2, n >= 0 ? mapa.nombres[n] : null, tipo);
+    if (tipo !== 7) {
+      adyVehicular[a].push({ tramo: t, hacia: b, P });
+      adyVehicular[b].push({ tramo: t, hacia: a, P: P.slice().reverse() });
+    }
     if (tipo >= PEATONAL_MIN && tipo !== ES_ENLACE) {
       adyacencia[a].push({ tramo: t, hacia: b, P });
       adyacencia[b].push({ tramo: t, hacia: a, P: P.slice().reverse() });
@@ -210,7 +236,7 @@ export function construirMundo(escena, mapa) {
   // edificios: una sola InstancedMesh
   const col = new Rejilla(mapa.limites);
   const E = mapa.edificios, nE = E.length / 7;
-  const caja = new THREE.BoxGeometry(1, 1, 1); caja.translate(0, 0.5, 0);
+  const caja = new THREE.BoxGeometry(1, 1, 1); caja.translate(0, 0.5, 0); propias.push(caja);
   const edif = new THREE.InstancedMesh(caja, M.edificio, nE);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
   for (let i = 0; i < nE; i++) {
@@ -265,24 +291,24 @@ export function construirMundo(escena, mapa) {
   const zonasLugar = [];
   for (const l of mapa.lugares) {
     let g = null, radio = 0;
-    if (l.tipo === 'estadio') {
-      g = V.crearEstadio();
-      col.elipse(l.x, l.z, l.sx / 2, l.sz / 2); radio = Math.max(l.sx, l.sz) / 2 + 30;
-    } else if (l.tipo === 'plaza') {
-      g = V.crearPlazaComercial({ ancho: l.sx, fondo: l.sz, nombre: l.nombre });
-      col.rect(l.x, l.z, l.sx, l.sz, 0); radio = Math.max(l.sx, l.sz) / 2 + 25;
-    } else if (l.tipo === 'estacion') {
-      g = V.crearEstacionTren(l.nombre.replace('Tren Ligero ', ''));
+    if (l.tipo === 'estacion') {
+      g = V.crearEstacionTren(l.nombre.replace(/^(Tren Ligero|Estación) /, ''));
       g.rotation.y = l.r; radio = 30;
     } else if (l.tipo === 'letrero') {
       g = V.crearLetreroVia(l.nombre);
       g.rotation.y = l.r;
-      // a un costado de la vía para no estorbar
-      const off = l.sx / 2 + 2.5;
+      const off = l.sx / 2 + 2.5; // a un costado de la vía para no estorbar
       g.position.set(Math.cos(l.r) * off, 0, -Math.sin(l.r) * off);
     } else if (l.tipo === 'parque') {
       radio = Math.max(l.sx, l.sz) / 2;
+    } else if (CONSTRUCTORES[l.tipo]) {
+      g = CONSTRUCTORES[l.tipo](l);
+      g.rotation.y = l.r || 0;
+      radio = Math.max(l.sx, l.sz) / 2 + 25;
     }
+    if (l.col === 'rect') col.rect(l.x, l.z, l.sx, l.sz, 0);
+    else if (l.col === 'elipse') col.elipse(l.x, l.z, l.sx / 2, l.sz / 2);
+    if (l.tipo === 'zocalo') col.rect(l.x, l.z, 2, 2, 0); // asta bandera
     if (g) { g.position.x += l.x; g.position.z += l.z; escena.add(g); }
     if (radio) zonasLugar.push({ id: l.id, nombre: l.nombre, x: l.x, z: l.z, r: radio });
   }
@@ -361,7 +387,14 @@ export function construirMundo(escena, mapa) {
     return s ? { lugar: null, nombre: s.nombre, tipo: s.tipo } : { lugar: null, nombre: '' };
   }
 
+  function destruir() {
+    escenaPadre.remove(escena);
+    for (const g of propias) g.dispose();
+    escena.traverse((o) => { if (o.isInstancedMesh) o.dispose(); });
+  }
+
   return {
+    raiz: escena, destruir, lugares: zonasLugar, adyVehicular,
     materiales: M, colision: col, adyacencia, nodos: mapa.nodos,
     nodoCercano, nodosEnAnillo, zonaEn,
     minimapa: { canvas: mini, escala: ESC_MINI, x0, z0 },

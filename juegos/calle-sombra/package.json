@@ -1,11 +1,11 @@
 {
   "name": "calle-sombra",
-  "version": "0.2.0-dev",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Calle Sombra - simulador ficticio en 3D, Coapa (CDMX) estilizada. ERAGames.",
   "scripts": {
-    "mapa": "python3 -I tools/osm_a_mapa.py tools/osm/coapa_ways.json src/mapa-coapa.json",
+    "mapa": "for z in coapa coyoacan centro; do python3 -I tools/osm_a_mapa.py $z; done",
     "build": "node build.mjs"
   },
   "dependencies": {

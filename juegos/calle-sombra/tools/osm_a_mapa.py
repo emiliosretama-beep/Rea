@@ -1,6 +1,7 @@
 # Convierte los datos de OpenStreetMap de Coapa en el mapa del juego.
 # Datos (c) colaboradores de OpenStreetMap, licencia ODbL.
-# Uso: python3 -I tools/osm_a_mapa.py tools/osm/coapa_ways.json src/mapa-coapa.json
+# Uso: python3 -I tools/osm_a_mapa.py ZONA   (coapa | coyoacan | centro)
+#   lee tools/osm/ZONA_ways.json y escribe src/mapas/ZONA.json
 #
 # Coordenadas del juego: metros, X = este, Z = sur (norte es -Z), origen en ORIGEN.
 # El mapa se comprime ESCALA veces respecto a la realidad para que caminarlo
@@ -8,10 +9,15 @@
 import json, math, random, sys
 from collections import defaultdict
 
-ENTRADA, SALIDA = sys.argv[1], sys.argv[2]
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from zonas import ZONAS
+ZONA = sys.argv[1]
+CFG = ZONAS[ZONA]
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ENTRADA, SALIDA = f'{RAIZ}/tools/osm/{ZONA}_ways.json', f'{RAIZ}/src/mapas/{ZONA}.json'
 ESCALA = 3.0
-ORIGEN = (19.297, -99.1365)          # lat, lon (cerca de Paseo Acoxpa)
-LIM = (19.282, 19.312, -99.158, -99.115)  # S, N, O, E
+LIM = CFG['lim']                      # S, N, O, E
+ORIGEN = ((LIM[0] + LIM[1]) / 2, (LIM[2] + LIM[3]) / 2)
 random.seed(7)
 
 KX = 111320 * math.cos(math.radians(ORIGEN[0])) / ESCALA
@@ -143,43 +149,45 @@ def ang_tren(p):
     return ang
 
 lugares = []
-cx, cz, sx, sz = centro('Estadio Banorte (Estadio Azteca)', lambda t: t.get('leisure') == 'stadium')
-lugares.append({'id': 'estadio', 'tipo': 'estadio', 'nombre': 'Estadio Azteca', 'x': cx, 'z': cz, 'sx': sx, 'sz': sz, 'r': 0})
-cx, cz, sx, sz = centro('Galerías Coapa', lambda t: t.get('shop') == 'mall')
-lugares.append({'id': 'plazaCoapa', 'tipo': 'plaza', 'nombre': 'Plaza Coapa', 'x': cx, 'z': cz, 'sx': sx, 'sz': sz, 'r': 0})
-cx, cz, sx, sz = centro('Paseo Acoxpa', lambda t: t.get('landuse') == 'retail')
-lugares.append({'id': 'acoxpa', 'tipo': 'plaza', 'nombre': 'Paseo Acoxpa', 'x': cx, 'z': cz, 'sx': 60, 'sz': 80, 'r': 0})
-cx, cz, sx, sz = centro('Alameda del Sur', lambda t: t.get('leisure') == 'park')
-lugares.append({'id': 'alameda', 'tipo': 'parque', 'nombre': 'Alameda del Sur', 'x': cx, 'z': cz, 'sx': sx, 'sz': sz, 'r': 0})
+for L in CFG['lugares']:
+    if 'osm' in L:
+        nombre_osm, k, v = L['osm']
+        cx, cz, sx, sz = centro(nombre_osm, lambda t, k=k, v=v: t.get(k) == v)
+    else:
+        cx, cz = xy(*L['ll']); sx, sz = 0, 0
+    lugares.append({'id': L['id'], 'tipo': L['tipo'], 'nombre': L['nombre'], 'x': cx + L.get('dx', 0), 'z': cz + L.get('dz', 0),
+                    'sx': L.get('sx', sx), 'sz': L.get('sz', sz), 'r': L.get('r', 0), 'col': L.get('col', 'rect')})
+for P in CFG.get('parquesExtra', []):
+    pts = [xy(*q) for q in P['ll']]
+    parques.append({'n': P['n'], 'p': [round(v, 1) for q in pts for v in q]})
+    parques_pts.append(pts)
 vistas = set()
 for w in ways:
     t = w['tags']
-    if t.get('railway') == 'platform' and t.get('name') and t['name'] not in vistas:
+    if CFG.get('estaciones') and t.get('railway') == 'platform' and t.get('name') and t['name'] not in vistas:
         vistas.add(t['name'])
         P = [xy(*p) for p in w['pts']]
         c = (sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P))
-        lugares.append({'id': 'tren', 'tipo': 'estacion', 'nombre': 'Tren Ligero ' + t['name'], 'x': c[0], 'z': c[1], 'sx': 10, 'sz': 40, 'r': ang_tren(c)})
+        lugares.append({'id': 'tren', 'tipo': 'estacion', 'col': 'none', 'nombre': CFG.get('prefijoEstacion', 'Estación ') + t['name'], 'x': c[0], 'z': c[1], 'sx': 10, 'sz': 40, 'r': ang_tren(c)})
 
 # letreros viales a media vía de las avenidas famosas
-for nombre, texto in [('Anillo Periférico', 'Periférico Sur'), ('Calzada de Tlalpan', 'Calz. de Tlalpan'),
-                      ('Calzada Acoxpa', 'Calz. Acoxpa'), ('Calzada del Hueso', 'Calz. del Hueso'),
-                      ('Avenida Canal de Miramontes', 'Canal de Miramontes'), ('Avenida División del Norte', 'División del Norte')]:
+for nombre, texto in CFG['letreros']:
     if nombre not in idx_nombre: continue
     cand = [s for s in segs if s[3] == idx_nombre[nombre] and dentro(*s[0], -60)]
     if not cand: continue
     a, b, hw, _, _ = max(cand, key=lambda s: math.dist(s[0], s[1]))
     m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-    lugares.append({'id': 'letrero', 'tipo': 'letrero', 'nombre': texto, 'x': m[0], 'z': m[1], 'sx': hw * 2, 'sz': 0,
+    lugares.append({'id': 'letrero', 'tipo': 'letrero', 'col': 'none', 'nombre': texto, 'x': m[0], 'z': m[1], 'sx': hw * 2, 'sz': 0,
                     'r': math.atan2(b[0] - a[0], b[1] - a[1])})
 
 for l in lugares:
-    for k in ('x', 'z', 'sx', 'sz'): l[k] = round(l[k], 1)
+    for k in ('x', 'z', 'sx', 'sz'): l[k] = round(float(l[k]), 1)
     l['r'] = round(l['r'], 3)
 
 def ocupado(p, margen):
     for l in lugares:
-        if l['tipo'] in ('letrero',): continue
-        if l['tipo'] == 'estacion':
+        if l['tipo'] in ('letrero',) or l['col'] == 'none' and l['tipo'] not in ('estacion', 'angel', 'zocalo', 'parque'): continue
+        if l['tipo'] in ('estacion', 'angel'):
             if math.dist(p, (l['x'], l['z'])) < 24 + margen: return True
             continue
         if abs(p[0] - l['x']) < l['sx'] / 2 + margen and abs(p[1] - l['z']) < l['sz'] / 2 + margen: return True
@@ -242,14 +250,16 @@ def punto_en_calle(objetivo, clase_max=6, clase_min=4):
     _, a, b, hw, n = mejor
     L = math.dist(a, b); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
-    return {'x': round(m[0] + nx * (hw + 2), 1), 'z': round(m[1] + nz * (hw + 2), 1), 'calle': nombres[n]}
+    return {'x': m[0] + nx * (hw + 2), 'z': m[1] + nz * (hw + 2), 'calle': nombres[n], 'nx': nx, 'nz': nz, 'hw': hw,
+            'r': round(math.atan2(b[0] - a[0], b[1] - a[1]), 3)}
 
-puntos = {
-    'inicio': punto_en_calle((60, -40)),        # junto a Paseo Acoxpa
-    'escondite': punto_en_calle((160, 60)),     # Villa Coapa
-    'proveedor': punto_en_calle((-560, 120)),   # Santa Úrsula / Huipulco
-    'flaco': punto_en_calle((560, 120)),        # Narciso Mendoza / CTM
-}
+puntos = {k: punto_en_calle(xy(*ll), 6, 2) for k, ll in CFG['puntos'].items()}
+# el vocho se estaciona sobre la calle junto al escondite
+e = puntos['escondite']; puntos['auto'] = {'x': e['x'], 'z': e['z'], 'calle': e['calle'], 'r': e['r']}
+puntos['auto']['x'] -= e['nx'] * (e['hw'] + 2 - e['hw'] * 0.5); puntos['auto']['z'] -= e['nz'] * (e['hw'] + 2 - e['hw'] * 0.5)
+for p in puntos.values():
+    for k in ('nx', 'nz', 'hw'): p.pop(k, None)
+    p['x'] = round(p['x'], 1); p['z'] = round(p['z'], 1)
 
 # despejar edificios que tapen los puntos
 def lejos_de_puntos(x, z): return all(math.dist((x, z), (p['x'], p['z'])) > 9 for p in puntos.values())
@@ -266,7 +276,7 @@ salida = {
     'nodos': [round(v, 1) for p in nodos for v in p],
     'tramos': [[t['a'], t['b'], t['t'], t['w'], t['n'], t['p']] for t in tramos],
     'tren': tren, 'parques': parques, 'lugares': lugares, 'puntos': puntos,
-    'edificios': edificios, 'arboles': arboles,
+    'edificios': edificios, 'arboles': arboles, 'zona': ZONA,
 }
 json.dump(salida, open(SALIDA, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('nodos', len(nodos), 'tramos', len(tramos), 'edificios', len(edificios) // 7, 'arboles', len(arboles) // 2,

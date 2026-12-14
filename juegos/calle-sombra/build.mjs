@@ -3,7 +3,7 @@
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
-const version = JSON.parse(readFileSync('package.json', 'utf8')).version.replace('.0-dev', '-dev');
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version.replace(/\.0$/, '').replace('.0-dev', '-dev');
 const res = await build({
   entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: ['safari15'],
   write: false, legalComments: 'eof', loader: { '.json': 'json' },
