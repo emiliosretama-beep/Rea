@@ -1,12 +1,12 @@
-# Calle Sombra 1.1
+# Calle Sombra 1.2
 
 Simulador 3D ficticio de ERAGames (Three.js) en una Ciudad de México estilizada:
 Coapa, Coyoacán/CU y el Centro, con calles reales de OpenStreetMap.
 Todos los productos, personajes y organizaciones son inventados; el juego solo
 tiene mecánicas de comercio, deuda y persecución.
 
-- **Jugar sin internet:** abrir `dist/calle-sombra-1.1.html` (Three.js va dentro del archivo).
-- **Respaldos anteriores:** `dist/calle-sombra-1.0.html` y `dist/calle-sombra-0.2-dev.html`.
+- **Jugar sin internet:** abrir `dist/calle-sombra-1.2.html` (Three.js va dentro del archivo).
+- **Respaldos anteriores:** `dist/calle-sombra-1.1.html`, `dist/calle-sombra-1.0.html` y `dist/calle-sombra-0.2-dev.html`.
 - **Compilar:** `npm install` y luego `npm run build`.
 - **Regenerar mapas:** descargar con
   `python3 -I tools/descargar_osm.py S N W E tools/osm/<zona>_ways.json`
@@ -23,6 +23,11 @@ tiene mecánicas de comercio, deuda y persecución.
 - **Policía:** sube el "calor"; si te atrapan 3 veces, pierdes.
 - **Día y noche** (el proveedor solo vende de 20:00 a 05:00) e intereses diarios.
 - **Sonido** sintetizado, menú de pausa (sonido, calidad, ayuda, reiniciar) y guardado automático.
+
+## Novedades de la 1.2 (protagonista)
+- Protagonista nuevo con modelo propio: sudadera con capucha, cangurera cruzada, gorra, tenis, cara y manos con forma.
+- Esqueleto con codos y rodillas: animación de reposo, caminar y correr con balanceo de cadera y hombros.
+- Sombra de contacto suave bajo los pies y bordes suavizados (antialias) siempre activos.
 
 ## Novedades de la 1.1 (pasada visual)
 - Casas y edificios pegados a la banqueta, alineados con la calle, con fachadas dibujadas: 8 estilos (rosa mexicano, añil, ladrillo, colonial del Centro…), tienditas con letrero, zaguanes, ventanas que se encienden de noche.

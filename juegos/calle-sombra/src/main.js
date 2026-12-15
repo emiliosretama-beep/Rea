@@ -1025,7 +1025,7 @@ $('#btn-reiniciar').addEventListener('click', () => empezar(null));
 // fondo del menú: Coapa al anochecer
 estado = estadoNuevo(); estado.hora = 20.5; cargarZona('coapa', null);
 jugador.grupo.position.copy(pos);
-window.__calleSombra = { // para las pruebas automáticas
+window.__calleSombra = { jugador, // para las pruebas automáticas
   get estado() { return estado; }, pos, vocho, get mundo() { return mundo; }, renderer, camara, escena, clientes, policias, trafico, patrullas,
   get enAuto() { return enAuto; }, misiones: MISIONES, evento, cargarZona, viajar, subirAuto, version: VERSION, fijarYaw: (y) => { camYaw = y; controles.fijarGiro(y); },
   punto: (z, id) => MAPAS[z].puntos[id], lugar,

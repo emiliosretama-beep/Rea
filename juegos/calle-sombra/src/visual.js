@@ -2477,3 +2477,205 @@ export function crearCielo() {
   actualizar(12, 0, 0);
   return { grupo, actualizar };
 }
+
+/* ================================================================== */
+/* V4. PROTAGONISTA (solo el jugador): esqueleto articulado, 10 mallas */
+/*   Frente = -Z (igual que crearPersonaje). Origen en los pies, ~1.8 m.*/
+/*   Sombreado suave; hook de noche compartido (setNochePersonajes).   */
+/* ================================================================== */
+const MAT_PROT = new THREE.MeshLambertMaterial({ vertexColors: true });
+MAT_PROT.onBeforeCompile = (sh) => {
+  sh.uniforms.uNochePers = _uNochePers;
+  sh.fragmentShader = sh.fragmentShader
+    .replace('void main() {', 'uniform float uNochePers;\nvoid main() {')
+    .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive + vColor.rgb * (0.45 * uNochePers);');
+};
+
+// Transforma una geometría (escala -> rotación -> traslación) y la pinta.
+function Zg(geo, c, o = {}) {
+  if (o.sx !== undefined || o.sy !== undefined || o.sz !== undefined) geo.scale(o.sx ?? 1, o.sy ?? 1, o.sz ?? 1);
+  if (o.rz) geo.rotateZ(o.rz);
+  if (o.rx) geo.rotateX(o.rx);
+  if (o.ry) geo.rotateY(o.ry);
+  return pintar(geo.translate(o.x ?? 0, o.y ?? 0, o.z ?? 0), c);
+}
+const ELIPSE = (r, w, h, c, sx, sy, sz, x, y, z, rot = {}) => Zg(new THREE.SphereGeometry(r, w, h), c, { sx, sy, sz, x, y, z, ...rot });
+
+let _geoProt = null;
+function geosProtagonista() {
+  if (_geoProt) return _geoProt;
+  const PIEL = 0xa86f48, PIEL_OSC = 0x8f5c3a, SUD = 0x34343a, SUD_OSC = 0x232327, CAP = 0xf04e23, PELO = 0x1a1410;
+  const JEAN = 0x5b7fa8, JEAN_CLARO = 0x93b4d6, BLANCO_T = 0xf3f0e8, SUELA = 0xd6d1c3, TINTA = 0xd0b886;
+
+  /* ---------- torso (origen en la cadera) ---------- */
+  const radioY = (y) => 0.175 + 0.025 * Math.min(1, Math.max(0, (y + 0.01) / 0.52));
+  const surf = (x, y) => { const r = radioY(y); return 0.68 * r * Math.sqrt(Math.max(0, 1 - (x / (1.12 * r)) ** 2)); };
+  const T = [];
+  T.push(Zg(new THREE.CylinderGeometry(0.2, 0.175, 0.52, 12), SUD, { sx: 1.12, sz: 0.68, y: 0.25 }));       // cuerpo de la sudadera
+  T.push(ELIPSE(0.2, 12, 4, SUD, 1.12, 0.3, 0.68, 0, 0.5, 0));                                              // hombros redondeados
+  T.push(Zg(new THREE.CylinderGeometry(0.18, 0.186, 0.07, 12), SUD_OSC, { sx: 1.12, sz: 0.69, y: 0.03 })); // resorte del dobladillo
+  T.push(Zg(new THREE.CylinderGeometry(0.165, 0.178, 0.17, 12), JEAN, { sx: 1.1, sz: 0.7, y: -0.1 }));     // pelvis (jeans)
+  // capucha caída en la espalda
+  T.push(Zg(new THREE.TorusGeometry(0.115, 0.045, 5, 10, Math.PI * 1.3).rotateZ(-0.15 * Math.PI).rotateX(Math.PI / 2), SUD_OSC, { sz: 0.9, y: 0.49, z: 0.02 }));
+  T.push(ELIPSE(0.1, 8, 5, 0x2c2c31, 1.35, 0.85, 0.7, 0, 0.455, 0.125));
+  // cordones y puntas
+  for (const sx of [-1, 1]) {
+    T.push(Zg(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 4), CAP, { x: sx * 0.05, y: 0.39, z: -0.132, rz: -sx * 0.05 }));
+  }
+  // bolsillo canguro
+  T.push(Zg(new THREE.BoxGeometry(0.23, 0.12, 0.04), 0x2c2c31, { y: 0.14, z: -0.117 }));
+  T.push(Zg(new THREE.BoxGeometry(0.235, 0.012, 0.045), CAP, { y: 0.2, z: -0.117 }));
+  for (const sx of [-1, 1]) T.push(Zg(new THREE.BoxGeometry(0.075, 0.016, 0.02), SUD_OSC, { x: sx * 0.095, y: 0.172, z: -0.136, rz: -sx * 0.5 }));
+  // cangurera cruzada: correa (espalda y frente) y bolsa en la espalda
+  const correa = (lado) => {
+    const pts = [];
+    for (let i = 0; i <= 8; i++) { const t = i / 8, x = 0.13 - 0.3 * t, y = 0.47 - 0.42 * t; pts.push(new THREE.Vector3(x, y, lado * (surf(x, y) + 0.012))); }
+    return Zg(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.017, 3, false), TINTA, {});
+  };
+  T.push(correa(1), correa(-1));
+  T.push(ELIPSE(0.11, 8, 5, 0x9c7d4a, 1, 0.62, 0.42, -0.12, 0.1, 0.128));
+  T.push(Zg(new THREE.BoxGeometry(0.15, 0.012, 0.012), 0x2a2a2e, { x: -0.12, y: 0.128, z: 0.168, rz: 0.03 }));
+  T.push(Zg(new THREE.BoxGeometry(0.045, 0.02, 0.012), 0x2d2e36, { x: 0.12, y: 0.3, z: surf(0.12, 0.3) + 0.016 })); // hebilla
+  // (la hebilla va al frente, sobre la correa)
+  T[T.length - 1] = Zg(new THREE.BoxGeometry(0.045, 0.02, 0.012), 0xf04e23, { x: 0.02, y: 0.255, z: -(surf(0.02, 0.255) + 0.02), rz: -0.62 });
+
+  /* ---------- cabeza (origen en la base del cuello) ---------- */
+  const H = [];
+  const cy = 0.21;
+  H.push(Zg(new THREE.CylinderGeometry(0.052, 0.058, 0.1, 6), PIEL, { y: 0.03 }));                           // cuello
+  H.push(ELIPSE(0.15, 12, 9, PIEL, 1, 1.1, 1, 0, cy, 0));                                                    // cráneo / cara
+  H.push(ELIPSE(0.058, 6, 4, PIEL, 1.15, 0.7, 0.85, 0, cy - 0.095, -0.075));                                  // mentón
+  for (const sx of [-1, 1]) {
+    H.push(ELIPSE(0.03, 5, 4, PIEL, 0.5, 1, 0.8, sx * 0.15, cy - 0.01, 0.012));                               // orejas
+    H.push(ELIPSE(0.028, 5, 4, 0xf2efe8, 1, 0.95, 0.45, sx * 0.058, cy + 0.015, -0.137));                     // ojo blanco
+    H.push(ELIPSE(0.016, 4, 3, 0x1a1210, 1, 1.15, 0.45, sx * 0.058, cy + 0.012, -0.145));                     // pupila
+    H.push(Zg(new THREE.BoxGeometry(0.056, 0.014, 0.012), PELO, { x: sx * 0.058, y: cy + 0.055, z: -0.134, rz: -sx * 0.14 })); // ceja
+    H.push(Zg(new THREE.BoxGeometry(0.04, 0.07, 0.03), PELO, { x: sx * 0.138, y: cy + 0.01, z: -0.045 }));    // patilla
+    H.push(Zg(new THREE.BoxGeometry(0.02, 0.01, 0.01), 0x6b2c22, { x: sx * 0.028, y: cy - 0.067, z: -0.134, rz: sx * 0.3 })); // comisura
+  }
+  H.push(ELIPSE(0.026, 5, 4, PIEL_OSC, 0.95, 1.1, 1.1, 0, cy - 0.024, -0.15));                                // nariz
+  H.push(Zg(new THREE.BoxGeometry(0.05, 0.009, 0.01), 0x6b2c22, { y: cy - 0.074, z: -0.133 }));              // boca
+  // cabello asomando por los lados y la nuca
+  H.push(Zg(new THREE.SphereGeometry(0.158, 10, 4, -0.3, Math.PI + 0.6, Math.PI * 0.34, Math.PI * 0.34), PELO, { sy: 1.1, y: cy }));
+  // gorra naranja ERA
+  const domo = new THREE.SphereGeometry(0.172, 12, 4, 0, Math.PI * 2, 0, Math.PI * 0.43).scale(1, 1.08, 1.05).rotateX(0.2);
+  H.push(pintar(domo.translate(0, cy + 0.005, 0.004), CAP));
+  H.push(Zg(new THREE.CylinderGeometry(0.173, 0.175, 0.03, 12, 1, true), 0xd9440f, { sz: 1.05, y: cy + 0.04, z: 0.01, rx: 0.2 })); // banda
+  H.push(ELIPSE(0.014, 4, 3, 0xd9440f, 1, 0.8, 1, 0, cy + 0.19, 0.03));                                       // botón
+  const vis = new THREE.Shape();
+  vis.moveTo(-0.115, 0); vis.lineTo(0.115, 0); vis.lineTo(0.118, -0.1); vis.lineTo(0.07, -0.165); vis.lineTo(0, -0.18); vis.lineTo(-0.07, -0.165); vis.lineTo(-0.118, -0.1);
+  H.push(Zg(new THREE.ExtrudeGeometry(vis, { depth: 0.014, bevelEnabled: false }).rotateX(Math.PI / 2).rotateX(-0.1), 0xe0480f, { y: cy + 0.062, z: -0.1 }));
+  H.push(Zg(new THREE.BoxGeometry(0.08, 0.052, 0.012), 0xf4e8c8, { y: cy + 0.152, z: -0.128, rx: 0.62 }));     // parche
+  H.push(Zg(new THREE.BoxGeometry(0.034, 0.022, 0.006), SUD, { y: cy + 0.155, z: -0.135, rx: 0.62 }));        // logo del parche
+
+  /* ---------- brazos (origen en hombro / codo) ---------- */
+  const brazoSup = [Zg(new THREE.SphereGeometry(0.066, 8, 5), SUD, {}),
+    Zg(new THREE.CylinderGeometry(0.06, 0.052, 0.27, 8), SUD, { y: -0.135 })];
+  const brazoInf = (lado) => {
+    const L = [ELIPSE(0.052, 6, 4, SUD, 1, 1, 1, 0, 0, 0),
+      Zg(new THREE.CylinderGeometry(0.052, 0.049, 0.16, 8), SUD, { y: -0.08 }),
+      Zg(new THREE.CylinderGeometry(0.054, 0.054, 0.05, 8), SUD_OSC, { y: -0.185 }),
+      Zg(new THREE.CylinderGeometry(0.056, 0.056, 0.012, 8), CAP, { y: -0.17 }),                          // puño
+      Zg(new THREE.CylinderGeometry(0.034, 0.034, 0.03, 6), PIEL, { y: -0.225 }),                              // muñeca
+      ELIPSE(0.04, 6, 5, PIEL, 1.05, 1.25, 0.65, 0, -0.275, 0),                                               // palma
+      ELIPSE(0.038, 6, 4, PIEL, 1, 1.1, 0.6, 0, -0.318, -0.01, { rx: -0.25 }),                                // dedos
+      Zg(new THREE.CylinderGeometry(0.012, 0.015, 0.05, 5), PIEL, { x: -lado * 0.036, y: -0.26, z: -0.022, rz: -lado * 0.35, rx: -0.5 }), // pulgar
+      ELIPSE(0.014, 4, 3, PIEL, 1, 1, 1, -lado * 0.047, -0.282, -0.043)];
+    return L;
+  };
+  /* ---------- piernas (origen en cadera / rodilla) ---------- */
+  const muslo = [ELIPSE(0.09, 8, 5, JEAN, 1, 1, 1, 0, 0, 0),
+    Zg(new THREE.CylinderGeometry(0.09, 0.07, 0.45, 8), JEAN, { y: -0.225 }),
+    ELIPSE(0.07, 6, 4, JEAN, 1, 1, 1, 0, -0.45, 0)];
+  const espinilla = (lado) => [
+    Zg(new THREE.CylinderGeometry(0.068, 0.054, 0.37, 8), JEAN, { y: -0.185 }),
+    Zg(new THREE.CylinderGeometry(0.061, 0.061, 0.045, 8), JEAN_CLARO, { y: -0.375 }),                        // dobladillo
+    ELIPSE(0.06, 8, 5, BLANCO_T, 1, 0.8, 2.0, 0, -0.43, -0.045),                                              // tenis
+    ELIPSE(0.05, 6, 4, BLANCO_T, 1, 0.9, 1.0, 0, -0.415, 0.04),                                                // talón
+    ELIPSE(0.062, 8, 4, SUELA, 1, 0.38, 2.35, 0, -0.455, -0.04),                                              // suela
+    Zg(new THREE.BoxGeometry(0.05, 0.012, 0.075), 0xd0ccc2, { y: -0.395, z: -0.07, rx: 0.45 }),               // lengüeta
+    Zg(new THREE.BoxGeometry(0.01, 0.035, 0.09), CAP, { x: lado * 0.058, y: -0.43, z: -0.03 }),               // acento ERA
+    Zg(new THREE.BoxGeometry(0.01, 0.035, 0.09), CAP, { x: -lado * 0.058, y: -0.43, z: -0.03 }),
+  ];
+  _geoProt = {
+    torso: unir(T), cabeza: unir(H), brazoSup: unir(brazoSup),
+    brazoInfL: unir(brazoInf(-1)), brazoInfR: unir(brazoInf(1)),
+    muslo: unir(muslo), espinillaL: unir(espinilla(-1)), espinillaR: unir(espinilla(1)),
+  };
+  return _geoProt;
+}
+
+export function crearProtagonista() {
+  const G = geosProtagonista();
+  const M = (g) => { const m = new THREE.Mesh(g, MAT_PROT); return m; };
+  const grupo = new THREE.Group();
+  grupo.name = 'Protagonista';
+  const caderas = new THREE.Group(); caderas.position.y = 0.92; grupo.add(caderas);
+  const torsoG = new THREE.Group(); caderas.add(torsoG);
+  torsoG.add(M(G.torso));
+  const cabezaG = new THREE.Group(); cabezaG.position.set(0, 0.5, 0); cabezaG.scale.setScalar(1.08); torsoG.add(cabezaG); cabezaG.add(M(G.cabeza));
+  const brazo = (lado) => {
+    const hombro = new THREE.Group(); hombro.position.set(lado * 0.235, 0.455, 0); torsoG.add(hombro);
+    hombro.add(M(G.brazoSup));
+    const codo = new THREE.Group(); codo.position.y = -0.27; hombro.add(codo);
+    codo.add(M(lado < 0 ? G.brazoInfL : G.brazoInfR));
+    return { hombro, codo };
+  };
+  const pierna = (lado) => {
+    const cadera = new THREE.Group(); cadera.position.set(lado * 0.095, 0, 0); caderas.add(cadera);
+    cadera.add(M(G.muslo));
+    const rodilla = new THREE.Group(); rodilla.position.y = -0.45; cadera.add(rodilla);
+    rodilla.add(M(lado < 0 ? G.espinillaL : G.espinillaR));
+    return { cadera, rodilla };
+  };
+  const bI = brazo(-1), bD = brazo(1), pI = pierna(-1), pD = pierna(1);
+
+  let fase = 0, t = Math.random() * 10, m = 0, r = 0;
+  const ss = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  const flexion = (f, kmax) => 0.1 + kmax * Math.pow(Math.max(0, Math.cos(f + 0.3)), 1.4);
+
+  // velocidad: 0 parado, ~4.2 caminando, ~7 corriendo. La fase avanza con la distancia recorrida.
+  function animar(dt, velocidad = 0) {
+    const v = Math.max(0, velocidad);
+    m += (Math.min(1, v / 1.2) - m) * Math.min(1, dt * 7);
+    r += (ss((v - 4.8) / 1.8) - r) * Math.min(1, dt * 5);
+    const paso = 1.8 + 0.65 * r;                   // longitud de zancada (2 pasos), m
+    fase += dt * v * Math.PI * 2 / paso;
+    t += dt;
+    const sL = Math.sin(fase), sR = -sL;
+    const A = (0.5 + 0.22 * r) * m;               // amplitud del muslo
+    const kmax = 0.9 + 0.9 * r;
+    const thL = A * sL, thR = A * sR;
+    const fL = flexion(fase, kmax) * m, fR = flexion(fase + Math.PI, kmax) * m;
+    pI.cadera.rotation.x = thL; pI.rodilla.rotation.x = -fL;
+    pD.cadera.rotation.x = thR; pD.rodilla.rotation.x = -fR;
+    // altura de la cadera: sigue a la pierna de apoyo (mezclado) + rebote al correr
+    const alto = (th, f) => 0.45 * Math.cos(th) + 0.4 * Math.cos(th - f);
+    const objetivo = Math.max(alto(thL, fL), alto(thR, fR)) + 0.07;
+    const respira = Math.sin(t * 1.8) * (1 - m);
+    caderas.position.y = 0.92 - 0.6 * (0.92 - objetivo) + r * m * 0.035 * Math.abs(Math.sin(fase)) + respira * 0.004;
+    caderas.position.x = Math.sin(t * 0.7) * 0.008 * (1 - m);
+    // brazos contra las piernas, codos doblados (a ~90 grados al correr)
+    const Aa = (0.45 + 0.45 * r) * m;
+    const aL = -Aa * sL, aR = -Aa * sR;
+    const base = (0.12 + 1.43 * r) * m + 0.1 * (1 - m);
+    bI.hombro.rotation.x = aL; bD.hombro.rotation.x = aR;
+    bI.codo.rotation.x = base + 0.35 * m * Math.max(0, aL / (Aa || 1));
+    bD.codo.rotation.x = base + 0.35 * m * Math.max(0, aR / (Aa || 1));
+    const abre = 0.07 * (1 - r * m) + respira * 0.012;
+    bI.hombro.rotation.z = -abre; bD.hombro.rotation.z = abre;
+    // torso: inclinación al frente (-Z), contragiro de hombros y cabeza estable
+    const lean = 0.04 * m + 0.17 * r * m;
+    torsoG.rotation.x = -lean + respira * 0.006;
+    const giro = 0.14 * m * sL * (0.6 + 0.4 * r);
+    caderas.rotation.y = -giro * 0.33;
+    torsoG.rotation.y = giro * 0.66 + Math.sin(t * 0.7) * 0.02 * (1 - m);
+    torsoG.rotation.z = Math.sin(t * 0.7) * 0.015 * (1 - m) + Math.sin(fase) * 0.025 * m;
+    torsoG.scale.y = 1 + respira * 0.012;
+    cabezaG.rotation.x = lean * 0.85 - respira * 0.01;
+    cabezaG.rotation.y = -(torsoG.rotation.y + caderas.rotation.y) * 0.85 + Math.sin(t * 0.5) * 0.05 * (1 - m);
+    cabezaG.rotation.z = -torsoG.rotation.z * 0.8;
+  }
+  animar(0, 0);
+  return { grupo, animar };
+}
