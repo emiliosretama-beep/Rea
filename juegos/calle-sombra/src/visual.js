@@ -322,7 +322,7 @@ function memoPers(clave, fn) { let g = _geoPartes.get(clave); if (!g) { g = fn()
 
 function cabezaGeo(conGorra) {
   return memoPers('cabeza' + conGorra, () => {
-    const cr = new THREE.SphereGeometry(0.19, 8, 6).scale(1, 1.05, 0.97);
+    const cr = new THREE.CylinderGeometry(0.18, 0.15, 0.33, 8).rotateY(Math.PI / 8).translate(0, -0.02, 0);
     const piel = [cr, caja(0.04, 0.07, 0.06, -0.19, 0, 0), caja(0.04, 0.07, 0.06, 0.19, 0, 0)];
     const ojos = [caja(0.045, 0.05, 0.03, -0.07, 0.015, -0.175), caja(0.045, 0.05, 0.03, 0.07, 0.015, -0.175)];
     const pelo = conGorra
@@ -486,34 +486,60 @@ function materialesEstadio() {
 }
 
 let _geoEst = null;
+// Marquesina: auto-iluminada un poco para que su cara inferior no se vea negra desde la calle.
+const MAT_MARQUESINA = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, emissive: 0x4a4a52 });
+
+// Rampa helicoidal (caracol): cinta con parapeto, alrededor de un eje vertical en (0,0).
+function rampaCaracol(rIn, rOut, y0, y1, vueltas, segPorVuelta, dir) {
+  const n = Math.round(vueltas * segPorVuelta), pos = [], col = [];
+  const c = new THREE.Color();
+  const tri = (a, b, d, hex) => { c.set(hex); for (const v of [a, b, d]) { pos.push(v[0], v[1], v[2]); col.push(c.r, c.g, c.b); } };
+  const quad = (a, b, d, e, hex) => { tri(a, b, d, hex); tri(a, d, e, hex); };
+  const P = (r, ang, y) => [Math.cos(ang) * r, y, Math.sin(ang) * r];
+  const g = 0.45, par = 0.75;
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n;
+    const a0 = dir * t0 * vueltas * Math.PI * 2, a1 = dir * t1 * vueltas * Math.PI * 2;
+    const h0 = y0 + (y1 - y0) * t0, h1 = y0 + (y1 - y0) * t1;
+    quad(P(rIn, a0, h0), P(rOut, a0, h0), P(rOut, a1, h1), P(rIn, a1, h1), 0xa9a59a);               // piso de la rampa
+    quad(P(rOut, a0, h0 - g), P(rOut, a0, h0 + par), P(rOut, a1, h1 + par), P(rOut, a1, h1 - g), i % 2 ? 0xf3eee0 : 0xe2dccb); // parapeto/faldón
+    quad(P(rIn, a0, h0 - g), P(rOut, a0, h0 - g), P(rOut, a1, h1 - g), P(rIn, a1, h1 - g), 0xb9b4a6); // cara inferior
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
+  return geo;
+}
+
 export function crearEstadio() {
   const M = materialesEstadio();
   if (!_geoEst) {
-    const K = 1.125; // proporción Z/X (90/80)
+    const K = 1.125; // proporción Z/X (90/80); huella máxima ~40 x 45
     const el = (g) => { g.scale(1, 1, K); return g; };
     const anillo = (rBase, rTope, y0, y1, seg = 40) =>
       el(new THREE.CylinderGeometry(rTope, rBase, y1 - y0, seg, 1, true).translate(0, (y0 + y1) / 2, 0));
     const ang = (x, z) => Math.atan2(z / K, x);
+    const franja = (x, z, n) => Math.floor((ang(x, z) + Math.PI) / (Math.PI / n)) % 2;
+    const RW = 36.4; // radio (en X) del muro
     const L = [];
-    L.push(pintar(anillo(38.5, 38.5, 1.5, 15.6), 0x7b7e88));                  // muro (sombra entre columnas)
-    L.push(pintar(anillo(39.3, 39.3, 0, 1.6), 0xa8a498));                     // zócalo
-    L.push(pintar(anillo(39.4, 39.4, 15.5, 15.9), 0xd6d0c2));                 // cornisa
-    L.push(pintarCaras(anillo(38.8, 38.8, 15.8, 19.4), (x, y, z) => (Math.floor((ang(x, z) + Math.PI) / (Math.PI / 20)) % 2 ? 0x2f58b8 : 0xeeeadf)));
-    L.push(pintar(anillo(28, 40, 17.6, 20.2), 0xefebe0));                     // techo
-    L.push(pintar(anillo(40, 40, 19.4, 21), PALETA.acento));                  // visera / borde
-    L.push(pintar(anillo(37.5, 40, 16.8, 17.6), 0xcfc9bb));                   // vuelo bajo la marquesina
-    L.push(pintarCaras(anillo(21, 29.5, 0.6, 8), (x, y, z) => ((Math.floor((ang(x, z) + Math.PI) / (Math.PI / 12)) % 2) ? 0x2f58b8 : 0x3a6bd0)));
-    L.push(pintarCaras(anillo(31, 37.5, 10, 18), (x, y, z) => ((Math.floor((ang(x, z) + Math.PI) / (Math.PI / 12)) % 2) ? 0xe3b53a : 0xf0c850)));
-    L.push(pintar(anillo(30, 30, 8, 10), 0x23304f));
-    L.push(pintar(el(new THREE.CircleGeometry(21, 40).rotateX(-Math.PI / 2).translate(0, 0.45, 0)), 0x2d6a33));
-    // columnas exteriores
-    const N = 48;
+    L.push(pintar(anillo(RW, RW, 1.5, 20), 0xcdc6b6));                          // muro de concreto claro
+    L.push(pintar(anillo(RW + 0.5, RW + 0.5, 0, 1.6), 0x9d9686));               // zócalo
+    for (const y of [6.2, 11.8]) L.push(pintar(anillo(RW + 0.45, RW + 0.45, y, y + 0.7), 0xf4efe2)); // cornisas claras
+    L.push(pintar(anillo(RW + 0.4, RW + 0.4, 8.6, 9.6), 0xe07a3c));             // franja naranja de acento
+    L.push(pintarCaras(anillo(RW + 0.6, RW + 0.6, 14.4, 19.9), (x, y, z) => (franja(x, z, 24) ? 0x2f58b8 : 0xeeeadf))); // banda azul/blanca
+    L.push(pintar(anillo(38.8, 38.8, 19.9, 21.4), PALETA.acento));              // visera naranja
+    // columnas / marcos de concreto claro
+    const torres = [35, 145, 215, 325, 0, 180].map((d) => { const a = d * Math.PI / 180; return [(RW - 0.1) * Math.cos(a), K * (RW - 0.1) * Math.sin(a)]; });
+    const N = 52;
     for (let k = 0; k < N; k++) {
       const a = (k / N) * Math.PI * 2;
-      const x = 38.9 * Math.cos(a), z = K * 38.9 * Math.sin(a);
+      const x = (RW + 0.35) * Math.cos(a), z = K * (RW + 0.35) * Math.sin(a);
       if (Math.abs(x) < 14.5 && Math.abs(z) > 20) continue; // huecos para los portales
+      if (torres.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 5.2)) continue;
       const th = Math.atan2(Math.cos(a), Math.sin(a) / K);
-      L.push(Bx(0xeae4d6, 0.95, 14, 0.8, x, 1.5, z, th));
+      L.push(Bx(0xf1ece0, 1.1, 14.2, 0.9, x, 1.5, z, th));
     }
     // portales con letrero (+Z y -Z)
     for (const s of [-1, 1]) {
@@ -521,33 +547,34 @@ export function crearEstadio() {
       L.push(Bx(0xd6d0c2, 16, 10.4, 2.4, 0, 0, s * 42.3));
       L.push(Bx(0x0b1230, 8, 6.5, 0.2, 0, 0, s * 43.55));
     }
-    // rampas laterales (cuñas) en 4 puntos, inclinadas hacia el muro
-    const perfil = new THREE.Shape();
-    perfil.moveTo(0, 0); perfil.lineTo(8, 0); perfil.lineTo(0, 7.5); perfil.closePath();
-    for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-      const a = 35 * Math.PI / 180;
-      const x = 38.5 * Math.cos(a) * sx, z = K * 38.5 * Math.sin(a) * sz;
-      const nx = (x / (38.5 * 38.5)), nz = (z / (43.3 * 43.3));
-      const th = Math.atan2(nx, nz);
-      // perfil en (z = alejándose del muro, y); extruido 4.4 en X
-      const g = new THREE.ExtrudeGeometry(perfil, { depth: 4.4, bevelEnabled: false }).translate(0, 0, -2.2).rotateY(-Math.PI / 2);
-      // tras rotateY(-PI/2): x_perfil -> +z local (alejarse del muro), cuña alta junto al origen.
-      L.push(pintar(g.rotateY(th).translate(x, 0, z), 0xc9c3b4));
-      const g2 = new THREE.BoxGeometry(0.25, 0.7, 8.4).translate(0, 0, 0);
-      g2.rotateX(Math.atan2(7.5, 8)).translate(2.1, 4.0, 4.0).rotateY(th).translate(x, 0, z);
-      L.push(pintar(g2, 0x8d919a));
-    }
-    // torres de luz
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) L.push(Cy(0x8d919a, 0.45, 0.7, 27, 6, sx * 34, 0, sz * 40));
+    // rampas helicoidales (caracol) pegadas al muro
+    torres.forEach(([tx, tz], i) => {
+      const dir = i % 2 ? 1 : -1;
+      const th = Math.atan2(tx, tz / K / K) ; // orientación irrelevante: la espiral es de revolución
+      L.push(Cy(0xe9e3d4, 2.0, 2.1, 17.6, 10, tx, 0, tz));
+      L.push(Cy(0xf3eee0, 3.5, 3.5, 0.5, 12, tx, 14.9, tz));
+      L.push(Cy(0xe07a3c, 3.55, 3.55, 0.25, 12, tx, 15.4, tz));
+      L.push(rampaCaracol(2.0, 3.25, 0.8, 14.4, 2.25, 14, dir).translate(tx, 0, tz));
+    });
+    // interior (apenas visible desde fuera)
+    L.push(pintar(anillo(28, 30, 17.6, 20.2), 0xefebe0));
+    L.push(pintarCaras(anillo(21, 29.5, 0.6, 8), (x, y, z) => (franja(x, z, 12) ? 0x2f58b8 : 0x3a6bd0)));
+    L.push(pintarCaras(anillo(30, 35.4, 10, 18), (x, y, z) => (franja(x, z, 12) ? 0xe3b53a : 0xf0c850)));
+    L.push(pintar(anillo(30, 30, 8, 10), 0x23304f));
+    L.push(pintar(el(new THREE.CircleGeometry(21, 40).rotateX(-Math.PI / 2).translate(0, 0.45, 0)), 0x2d6a33));
+    // torres de luz sobre la marquesina (dentro de la huella)
+    const TL = [[-27, -30], [27, -30], [-27, 30], [27, 30]];
+    for (const [x, z] of TL) L.push(Cy(0x8d919a, 0.45, 0.7, 27, 6, x, 0, z));
     _geoEst = {
       estructura: unir(L),
+      marquesina: unir([
+        pintar(anillo(25, 38.8, 18.6, 20.4, 40), 0xf6f2e8),          // techo blanco visible desde afuera
+        pintar(anillo(36.4, 38.8, 19.3, 20.4, 40), 0xffffff),
+      ]),
       cancha: new THREE.PlaneGeometry(30, 44).rotateX(-Math.PI / 2).translate(0, 0.7, 0),
       luces: (() => {
         const l = [];
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-          const x = sx * 34, z = sz * 40, an = Math.atan2(-x, -z);
-          l.push(new THREE.BoxGeometry(6, 2.6, 0.5).rotateY(an).translate(x, 27.6, z));
-        }
+        for (const [x, z] of TL) { const an = Math.atan2(-x, -z); l.push(new THREE.BoxGeometry(6, 2.6, 0.5).rotateY(an).translate(x, 27.6, z)); }
         return fusionar(l);
       })(),
       letrero: fusionar([
@@ -560,6 +587,7 @@ export function crearEstadio() {
   grupo.name = 'EstadioAzteca';
   grupo.add(
     dMalla(_geoEst.estructura, MATV2, 'estructura'),
+    dMalla(_geoEst.marquesina, MAT_MARQUESINA, 'marquesina'),
     dMalla(_geoEst.cancha, M.cancha, 'cancha'),
     dMalla(_geoEst.luces, M.lampara, 'luces'),
     dMalla(_geoEst.letrero, materialLetrero('Estadio Azteca', 1024, 175, 0x1b2a5a, 0xffffff, PALETA.acento), 'letrero'),

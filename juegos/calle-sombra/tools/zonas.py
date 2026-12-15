@@ -11,7 +11,7 @@ ZONAS = {
     'lim': (19.282, 19.312, -99.158, -99.115),
     'estaciones': True, 'prefijoEstacion': 'Tren Ligero ',
     'lugares': [
-      {'id': 'estadio', 'tipo': 'estadio', 'nombre': 'Estadio Azteca', 'osm': ('Estadio Banorte (Estadio Azteca)', 'leisure', 'stadium'), 'col': 'elipse'},
+      {'id': 'estadio', 'tipo': 'estadio', 'nombre': 'Estadio Azteca', 'osm': ('Estadio Banorte (Estadio Azteca)', 'leisure', 'stadium'), 'col': 'elipse', 'libre': 22},
       {'id': 'plazaCoapa', 'tipo': 'plaza', 'nombre': 'Plaza Coapa', 'osm': ('Galerías Coapa', 'shop', 'mall')},
       {'id': 'acoxpa', 'tipo': 'plaza', 'nombre': 'Paseo Acoxpa', 'osm': ('Paseo Acoxpa', 'landuse', 'retail'), 'sx': 60, 'sz': 80},
       {'id': 'alameda', 'tipo': 'parque', 'nombre': 'Alameda del Sur', 'osm': ('Alameda del Sur', 'leisure', 'park'), 'col': 'none'},

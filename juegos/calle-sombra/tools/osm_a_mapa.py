@@ -156,7 +156,8 @@ for L in CFG['lugares']:
     else:
         cx, cz = xy(*L['ll']); sx, sz = 0, 0
     lugares.append({'id': L['id'], 'tipo': L['tipo'], 'nombre': L['nombre'], 'x': cx + L.get('dx', 0), 'z': cz + L.get('dz', 0),
-                    'sx': L.get('sx', sx), 'sz': L.get('sz', sz), 'r': L.get('r', 0), 'col': L.get('col', 'rect')})
+                    'sx': L.get('sx', sx), 'sz': L.get('sz', sz), 'r': L.get('r', 0), 'col': L.get('col', 'rect'),
+                    **({'libre': L['libre']} if 'libre' in L else {})})
 for P in CFG.get('parquesExtra', []):
     pts = [xy(*q) for q in P['ll']]
     parques.append({'n': P['n'], 'p': [round(v, 1) for q in pts for v in q]})
@@ -190,7 +191,8 @@ def ocupado(p, margen):
         if l['tipo'] in ('estacion', 'angel'):
             if math.dist(p, (l['x'], l['z'])) < 24 + margen: return True
             continue
-        if abs(p[0] - l['x']) < l['sx'] / 2 + margen and abs(p[1] - l['z']) < l['sz'] / 2 + margen: return True
+        m = margen + l.get('libre', 0)   # espacio abierto alrededor (estacionamientos, explanadas)
+        if abs(p[0] - l['x']) < l['sx'] / 2 + m and abs(p[1] - l['z']) < l['sz'] / 2 + m: return True
     return False
 
 def en_tren(p, margen):

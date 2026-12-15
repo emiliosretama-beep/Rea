@@ -42,12 +42,12 @@ const MOD_PERSONALIDAD = {
 };
 // apariencia de los personajes con nombre
 const NPC = {
-  pulgas: { piel: 0x8d5a3b, ropa: 0x1f3d2b, pantalon: 0x222222, cabello: 0x111111, gorra: 0x111111 },
-  flaco: { piel: 0xc68b5e, ropa: 0xe8e2d0, pantalon: 0x2a2a2a, cabello: 0x111111, gorra: null },
-  tuercas: { piel: 0xa86f48, ropa: 0x2f6a3a, pantalon: 0x3b3b3b, cabello: 0x111111, gorra: 0xe0e0e0 },
-  maestra: { piel: 0xc68b5e, ropa: 0x7a2e5a, pantalon: 0x2a2a3a, cabello: 0x6a6a6a, gorra: null },
-  cuca: { piel: 0xa86f48, ropa: 0xd8a33a, pantalon: 0x4a3a5a, cabello: 0x9a9a9a, gorra: null },
-  ramiro: { piel: 0xd9a47a, ropa: 0x1c1c22, pantalon: 0x1c1c22, cabello: 0xbbbbbb, gorra: null },
+  pulgas: { estilo: 2, piel: 0x8d5a3b, ropa: 0x1f3d2b, pantalon: 0x222222, cabello: 0x111111, gorra: 0x111111 },
+  flaco: { estilo: 2, piel: 0xc68b5e, ropa: 0xe8e2d0, pantalon: 0x2a2a2a, cabello: 0x111111, gorra: null },
+  tuercas: { estilo: 0, piel: 0xa86f48, ropa: 0x2f6a3a, pantalon: 0x3b3b3b, cabello: 0x111111, gorra: 0xe0e0e0 },
+  maestra: { estilo: 2, piel: 0xc68b5e, ropa: 0x7a2e5a, pantalon: 0x2a2a3a, cabello: 0x6a6a6a, gorra: null },
+  cuca: { estilo: 0, piel: 0xa86f48, ropa: 0xd8a33a, pantalon: 0x4a3a5a, cabello: 0x9a9a9a, gorra: null },
+  ramiro: { estilo: 2, piel: 0xd9a47a, ropa: 0x1c1c22, pantalon: 0x1c1c22, cabello: 0xbbbbbb, gorra: null },
 };
 // sitios de cada zona: [id, punto del mapa, color del marcador, personaje, misión en la que aparece]
 const SITIOS = {
@@ -114,9 +114,9 @@ const ROPAS = [0x3f6e8c, 0x9a3b3b, 0x4f7a4a, 0xc9a23f, 0x6b4f8a, 0xd06a3a, 0x2f2
 const PANTS = [0x2b3445, 0x3b3b3b, 0x5a4a3a, 0x24324a];
 const COLORES_AUTO = [0x9a3b3b, 0x3f6e8c, 0xe0d6c2, 0x2f2f38, 0x4f7a4a, 0xc9a23f, 0x8a8f99];
 const personajeAzar = () => V.crearPersonaje({ piel: azar(PIELES), ropa: azar(ROPAS), pantalon: azar(PANTS), cabello: 0x1a1410, gorra: Math.random() < 0.25 ? azar(ROPAS) : null });
-const policiaPie = () => V.crearPersonaje({ piel: azar(PIELES), ropa: 0x1b2a4a, pantalon: 0x141c2e, cabello: 0x111111, gorra: 0x10182b });
+const policiaPie = () => V.crearPersonaje({ estilo: 2, piel: azar(PIELES), ropa: 0x1b2a4a, pantalon: 0x141c2e, cabello: 0x111111, gorra: 0x10182b });
 
-const jugador = V.crearPersonaje({ piel: 0xa86f48, ropa: 0x3d5a80, pantalon: 0x1d2433, cabello: 0x1a1410, gorra: 0xf04e23 });
+const jugador = V.crearPersonaje({ estilo: 1, piel: 0xa86f48, ropa: 0x3d5a80, pantalon: 0x1d2433, cabello: 0x1a1410, gorra: 0xf04e23 });
 escena.add(sombra(jugador.grupo));
 const vocho = { obj: V.crearAuto('vocho', 0xf04e23), x: 0, z: 0, h: 0, v: 0 };
 escena.add(sombra(vocho.obj.grupo));
@@ -1015,7 +1015,7 @@ estado = estadoNuevo(); estado.hora = 20.5; cargarZona('coapa', null);
 jugador.grupo.position.copy(pos);
 window.__calleSombra = { // para las pruebas automáticas
   get estado() { return estado; }, pos, vocho, get mundo() { return mundo; }, renderer, camara, escena, clientes, policias, trafico, patrullas,
-  get enAuto() { return enAuto; }, misiones: MISIONES, evento, cargarZona, viajar, subirAuto, version: VERSION,
+  get enAuto() { return enAuto; }, misiones: MISIONES, evento, cargarZona, viajar, subirAuto, version: VERSION, fijarYaw: (y) => { camYaw = y; controles.fijarGiro(y); },
   punto: (z, id) => MAPAS[z].puntos[id], lugar,
 };
 cuadro();
