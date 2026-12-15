@@ -12,8 +12,8 @@ import { configurarCiudad } from './ciudad.js';
 import { crearControles } from './controles.js';
 import { audio } from './audio.js';
 
-const VERSION = '1.1';
-const GUARDADOS_COMPATIBLES = ['1.0', '1.1']; // misma estructura de partida
+const VERSION = '1.2';
+const GUARDADOS_COMPATIBLES = ['1.0', '1.1', '1.2']; // misma estructura de partida
 const CLAVE_GUARDADO = 'calle-sombra:v1';
 const CLAVE_AJUSTES = 'calle-sombra:ajustes';
 const MAPAS = { coapa, coyoacan, centro };
@@ -73,7 +73,8 @@ const redondear5 = (n) => Math.round(n / 5) * 5;
 // ================= render =================
 const lienzo = $('#juego');
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
-const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: dpr < 2, powerPreference: 'high-performance' });
+// antialias siempre: en GPUs de iPhone (por mosaicos) el MSAA cuesta poco y quita los bordes dentados
+const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
 const ajustes = (() => { try { return { sonido: true, calidad: 'alta', ...JSON.parse(localStorage.getItem(CLAVE_AJUSTES)) }; } catch (e) { return { sonido: true, calidad: 'alta' }; } })();
 let calidad = ajustes.calidad === 'baja' ? 1 : dpr;
 renderer.setPixelRatio(calidad);
@@ -105,7 +106,7 @@ sol.shadow.camera.updateProjectionMatrix();
 sol.shadow.bias = -0.0008; sol.shadow.normalBias = 0.05;
 const cielo = V.crearCielo();
 escena.add(cielo.grupo);
-const sombra = (o) => { o.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return o; };
+const sombra = (o) => { o.traverse((m) => { if (m.isMesh && !m.userData.sinSombra) m.castShadow = true; }); return o; };
 audio.fijar(ajustes.sonido);
 
 // ================= personajes =================
@@ -116,8 +117,18 @@ const COLORES_AUTO = [0x9a3b3b, 0x3f6e8c, 0xe0d6c2, 0x2f2f38, 0x4f7a4a, 0xc9a23f
 const personajeAzar = () => V.crearPersonaje({ piel: azar(PIELES), ropa: azar(ROPAS), pantalon: azar(PANTS), cabello: 0x1a1410, gorra: Math.random() < 0.25 ? azar(ROPAS) : null });
 const policiaPie = () => V.crearPersonaje({ estilo: 2, piel: azar(PIELES), ropa: 0x1b2a4a, pantalon: 0x141c2e, cabello: 0x111111, gorra: 0x10182b });
 
-const jugador = V.crearPersonaje({ estilo: 1, piel: 0xa86f48, ropa: 0x3d5a80, pantalon: 0x1d2433, cabello: 0x1a1410, gorra: 0xf04e23 });
+const jugador = typeof V.crearProtagonista === 'function' ? V.crearProtagonista() : V.crearPersonaje({ estilo: 1, piel: 0xa86f48, ropa: 0x3d5a80, pantalon: 0x1d2433, cabello: 0x1a1410, gorra: 0xf04e23 });
 escena.add(sombra(jugador.grupo));
+// sombra suave de contacto bajo los pies (asienta al jugador aunque esté a la sombra de un edificio)
+const sombraPies = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(0,0,0,0.5)'); r.addColorStop(0.55, 'rgba(0,0,0,0.22)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3).rotateX(-Math.PI / 2), mat);
+  m.renderOrder = 3; escena.add(m); return m;
+})();
 const vocho = { obj: V.crearAuto('vocho', 0xf04e23), x: 0, z: 0, h: 0, v: 0 };
 escena.add(sombra(vocho.obj.grupo));
 const baliza = V.crearBaliza(0xf0c23a);
@@ -886,6 +897,7 @@ function cuadro() {
   for (const s of Object.values(sitios)) { s.marcador.animar(t); if (s.pj) s.pj.animar(dt, 0); }
   for (const c of clientes) if (c.rombo) c.rombo.rotation.y = t * 2;
   vocho.obj.grupo.position.set(vocho.x, 0, vocho.z); vocho.obj.grupo.rotation.y = vocho.h;
+  sombraPies.visible = !enAuto && jugador.grupo.visible; sombraPies.position.set(pos.x, 0.1, pos.z);
   const meta = jugando ? metaActual() : null;
   // la baliza se apaga cuando ya estás encima del objetivo, para no tapar la vista
   baliza.grupo.visible = !!meta && Math.hypot(meta.x - ox, meta.z - oz) > 14;
