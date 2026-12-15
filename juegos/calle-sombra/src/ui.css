@@ -350,34 +350,68 @@ body:has(#panel:not(.oculto)) #acciones { opacity: 0.25; pointer-events: none; }
 }
 #pantalla-inicio {
   z-index: 50;
+  /* semitransparente: deja ver la ciudad 3D girando detrás */
   background:
-    radial-gradient(ellipse at 50% 100%, rgba(240, 78, 35, 0.75), transparent 60%),
-    linear-gradient(180deg, #070b20 0%, #141d4a 42%, #7a2f55 74%, #e0653a 100%);
+    radial-gradient(ellipse at 50% 108%, rgba(240, 78, 35, 0.55), transparent 62%),
+    linear-gradient(180deg, rgba(5, 8, 24, 0.5) 0%, rgba(8, 12, 34, 0.72) 38%, rgba(10, 14, 36, 0.6) 66%, rgba(120, 40, 40, 0.42) 100%);
 }
-/* silueta de ciudad */
+/* banderines de papel picado (la silueta ya no hace falta: detrás está la ciudad) */
+#pantalla-inicio::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(env(safe-area-inset-top), 0px);
+  height: 30px;
+  background: repeating-linear-gradient(90deg, #e0517a 0 36px, #f2c230 36px 72px, #2f50a4 72px 108px, #8fd8b6 108px 144px, #f04e23 144px 180px, #f7ecd8 180px 216px);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 36px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 36px 100%;
+  opacity: 0.92;
+  pointer-events: none;
+}
 #pantalla-inicio::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 26%;
-  background: #05070f;
-  clip-path: polygon(0 100%, 0 46%, 6% 46%, 6% 24%, 12% 24%, 12% 52%, 18% 52%, 18% 12%, 25% 12%, 25% 40%, 31% 40%, 31% 58%, 38% 58%, 38% 28%, 44% 28%, 44% 8%, 50% 8%, 50% 44%, 57% 44%, 57% 20%, 64% 20%, 64% 54%, 70% 54%, 70% 30%, 77% 30%, 77% 14%, 83% 14%, 83% 48%, 90% 48%, 90% 26%, 96% 26%, 96% 50%, 100% 50%, 100% 100%);
+  height: 34%;
+  background: linear-gradient(180deg, transparent, rgba(4, 6, 16, 0.78));
   pointer-events: none;
 }
 #pantalla-inicio > * { position: relative; z-index: 1; }
 #pantalla-inicio h1 {
-  margin: 0;
-  font-size: clamp(46px, 15vw, 104px);
-  line-height: 0.92;
+  margin: 0 0 6px;
+  font-size: clamp(50px, 16.5vw, 112px);
+  line-height: 0.88;
   font-weight: 900;
   font-style: italic;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 0 30px rgba(240, 78, 35, 0.35);
+  color: #fff7e6;
+  transform: rotate(-4deg) skewX(-4deg);
+  /* rotulado pintado a mano: contorno oscuro y sombra extruida en naranja */
+  -webkit-text-stroke: 2px #1a0d12;
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 #e0517a, 6px 6px 0 #1a0d12, 0 0 36px rgba(240, 78, 35, 0.45);
 }
-#pantalla-inicio h1 span { display: block; color: var(--acento); }
+#pantalla-inicio h1 span {
+  display: block;
+  margin-left: 0.35em;
+  color: var(--acento);
+  text-shadow: 3px 3px 0 #ffd166, 6px 6px 0 #1a0d12, 0 0 40px rgba(240, 78, 35, 0.6);
+}
+#pantalla-inicio .sub {
+  padding: 8px 14px;
+  border-radius: 12px;
+  color: #f4efe6;
+  background: rgba(6, 9, 26, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid var(--acento);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
 .sub {
   margin: 0 0 10px;
   max-width: 34ch;
@@ -909,3 +943,162 @@ body.manejando #btn-correr::after {
 #zona { max-width: calc(var(--mm) + 8px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #mensajes { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 172px); }
 @media (max-height: 480px) { #mensajes { bottom: calc(env(safe-area-inset-bottom, 0px) + 118px); width: min(60vw, 420px); } }
+
+/* ================================================================== */
+/* VERSIÓN 2.0 - HUD compacto estilo mundo abierto (diseñador)         */
+/* Fila superior: efectivo | deuda | mercancía | hora, y barra de      */
+/* calor delgada. Ocupa ~9% del alto en iPhone vertical.               */
+/* Minimapa chico bajo la fila, a la derecha; misión a la izquierda.   */
+/* ================================================================== */
+:root {
+  --mm: 100px;      /* lado CSS del minimapa (el JS dibuja a 120: se reescala sin perder nitidez) */
+  --hud-h: 54px;    /* alto de la fila superior + calor */
+  --izq-mision: 46px;
+}
+#hud {
+  top: var(--sup);
+  left: var(--izq);
+  right: var(--der);
+  width: auto;
+  max-width: none;
+  display: grid;
+  grid-template-columns: 1.45fr 1.1fr 0.95fr 1fr;
+  gap: 4px;
+  pointer-events: none;
+}
+.stat {
+  position: relative;
+  padding: 3px 6px 3px 9px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(14, 20, 48, 0.78), rgba(6, 9, 24, 0.7));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.stat::before { /* barrita de color a la izquierda = icono mínimo */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--chip, #fff);
+}
+#st-dinero { --chip: var(--verde); }
+#st-deuda { --chip: var(--acento-2); }
+#st-merca { --chip: #ffd166; }
+#st-hora { --chip: #8aa4ff; }
+.stat .et {
+  font-size: 8px;
+  line-height: 10px;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
+}
+.stat b {
+  font-size: 15px;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+#calor {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  height: 12px;
+}
+#calor .et {
+  font-size: 8px;
+  line-height: 12px;
+  color: #ffc9a8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+#calor .et::before { content: "\25B2\00a0"; color: var(--acento-2); } /* triángulo de alerta */
+#calor .barra {
+  height: 5px;
+  background: rgba(5, 8, 22, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+#minimapa {
+  top: calc(var(--sup) + var(--hud-h) + 6px);
+  right: var(--der);
+  width: var(--mm);
+  height: var(--mm);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(240, 78, 35, 0.55);
+}
+#zona {
+  top: calc(var(--sup) + var(--hud-h) + 6px + var(--mm) + 7px);
+  right: var(--der);
+  max-width: calc(var(--mm) + 24px);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  padding: 1px 8px;
+  background: rgba(6, 9, 24, 0.62);
+}
+
+#btn-pausa {
+  top: calc(var(--sup) + var(--hud-h) + 6px);
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+  background: rgba(6, 9, 24, 0.62);
+}
+#mision {
+  top: calc(var(--sup) + var(--hud-h) + 6px);
+  left: calc(var(--izq) + var(--izq-mision));
+  width: auto;
+  max-width: min(60vw, calc(100vw - var(--izq) - var(--izq-mision) - var(--der) - var(--mm) - 8px), 250px);
+  min-height: 40px;
+  padding: 3px 8px 4px;
+  background: rgba(6, 9, 24, 0.55);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+#mision .et { font-size: 8px; line-height: 10px; }
+#mision .titulo { font-size: 13px; line-height: 15px; }
+#mision .objetivo { font-size: 11px; line-height: 13px; -webkit-line-clamp: 2; }
+#mision .tiempo { font-size: 13px; line-height: 15px; margin-top: 1px; }
+
+/* teléfono apaisado: todo aún más compacto */
+@media (max-height: 480px) {
+  :root { --mm: 84px; --hud-h: 46px; --izq-mision: 42px; }
+  #hud { left: var(--izq); right: auto; width: min(520px, 62vw); max-width: none; grid-template-columns: 1.45fr 1.1fr 0.95fr 1fr; }
+  .stat b { font-size: 14px; line-height: 16px; }
+  .stat .et { font-size: 7px; line-height: 9px; }
+  #calor { height: 10px; }
+  #btn-pausa { width: 36px; height: 36px; }
+  #mision { max-width: min(48vw, 300px); }
+}
+/* iPad / pantallas grandes */
+@media (min-width: 768px) and (min-height: 481px) {
+  :root { --mm: 150px; --hud-h: 74px; --izq-mision: 58px; }
+  #hud { max-width: 560px; right: auto; left: var(--izq); gap: 6px; }
+  .stat { padding: 4px 10px 5px 13px; border-radius: 12px; }
+  .stat .et { font-size: 10px; line-height: 12px; }
+  .stat b { font-size: 21px; line-height: 25px; }
+  #calor { height: 16px; }
+  #calor .et { font-size: 10px; line-height: 16px; }
+  #calor .barra { height: 8px; }
+  #zona { font-size: 12px; line-height: 17px; }
+  #btn-pausa { width: 50px; height: 50px; font-size: 18px; }
+  #mision { max-width: 340px; padding: 5px 12px 7px; }
+  #mision .et { font-size: 10px; line-height: 12px; }
+  #mision .titulo { font-size: 17px; line-height: 21px; }
+  #mision .objetivo { font-size: 14px; line-height: 18px; }
+  #mision .tiempo { font-size: 17px; line-height: 20px; }
+}
+
+/* Con la pantalla de inicio o de fin abierta, el HUD y los controles no deben asomar por el fondo semitransparente */
+body:has(#pantalla-inicio:not(.oculto)) :is(#hud, #minimapa, #mision, #zona, #mensajes, #joystick, #acciones, #btn-pausa, #velocimetro),
+body:has(#pantalla-fin:not(.oculto)) :is(#hud, #minimapa, #mision, #zona, #mensajes, #joystick, #acciones, #btn-pausa, #velocimetro) { visibility: hidden; }
+#pantalla-inicio .marca { letter-spacing: 0.22em; font-size: 11px; text-align: center; max-width: 94vw; }

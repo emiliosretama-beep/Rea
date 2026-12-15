@@ -7,6 +7,7 @@ OESTE = -math.pi / 2   # el frente del modelo (+Z) mira al oeste
 
 ZONAS = {
   'coapa': {
+    'estilos': [0, 1, 2, 3, 4, 5, 6, 6], 'pisos': [1, 2, 2, 2, 3, 3], 'pisosAvenida': [3, 4, 4, 5, 6],
     'lim': (19.282, 19.312, -99.158, -99.115),
     'estaciones': True, 'prefijoEstacion': 'Tren Ligero ',
     'lugares': [
@@ -25,6 +26,7 @@ ZONAS = {
     },
   },
   'coyoacan': {
+    'estilos': [0, 1, 2, 3, 4, 5, 6, 7, 7], 'pisos': [1, 2, 2, 2, 3], 'pisosAvenida': [3, 4, 5, 6, 8],
     'lim': (19.298, 19.356, -99.197, -99.158),
     'lugares': [
       {'id': 'perisur', 'tipo': 'plaza', 'nombre': 'Perisur', 'osm': ('Perisur', 'shop', 'mall')},
@@ -46,6 +48,7 @@ ZONAS = {
     },
   },
   'centro': {
+    'estilos': [7, 7, 7, 4, 5, 6, 1, 0], 'pisos': [3, 3, 4, 4, 5], 'pisosAvenida': [4, 5, 6, 8, 10, 14],
     'lim': (19.416, 19.440, -99.187, -99.128),
     'lugares': [
       {'id': 'zocalo', 'tipo': 'zocalo', 'nombre': 'Zócalo', 'll': (19.43264, -99.13319), 'sx': 70, 'sz': 70, 'col': 'none'},

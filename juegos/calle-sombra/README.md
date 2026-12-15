@@ -1,12 +1,12 @@
-# Calle Sombra 1.0
+# Calle Sombra 1.1
 
 Simulador 3D ficticio de ERAGames (Three.js) en una Ciudad de México estilizada:
 Coapa, Coyoacán/CU y el Centro, con calles reales de OpenStreetMap.
 Todos los productos, personajes y organizaciones son inventados; el juego solo
 tiene mecánicas de comercio, deuda y persecución.
 
-- **Jugar sin internet:** abrir `dist/calle-sombra-1.0.html` (Three.js va dentro del archivo).
-- **Respaldo anterior:** `dist/calle-sombra-0.2-dev.html`.
+- **Jugar sin internet:** abrir `dist/calle-sombra-1.1.html` (Three.js va dentro del archivo).
+- **Respaldos anteriores:** `dist/calle-sombra-1.0.html` y `dist/calle-sombra-0.2-dev.html`.
 - **Compilar:** `npm install` y luego `npm run build`.
 - **Regenerar mapas:** descargar con
   `python3 -I tools/descargar_osm.py S N W E tools/osm/<zona>_ways.json`
@@ -24,15 +24,24 @@ tiene mecánicas de comercio, deuda y persecución.
 - **Día y noche** (el proveedor solo vende de 20:00 a 05:00) e intereses diarios.
 - **Sonido** sintetizado, menú de pausa (sonido, calidad, ayuda, reiniciar) y guardado automático.
 
+## Novedades de la 1.1 (pasada visual)
+- Casas y edificios pegados a la banqueta, alineados con la calle, con fachadas dibujadas: 8 estilos (rosa mexicano, añil, ladrillo, colonial del Centro…), tienditas con letrero, zaguanes, ventanas que se encienden de noche.
+- Banquetas con textura, guarniciones (algunas amarillas), pasos de cebra, rayas de carril, asfalto con grietas.
+- Postes con cables, faroles con charco de luz de noche, autos estacionados, puestos con lona, bancas, botes, jardineras, tinacos y antenas en las azoteas.
+- Cielo con volcanes (Popocatépetl e Iztaccíhuatl), Ajusco, nubes, sol, luna y estrellas; sombras en tiempo real y tono de color cinematográfico.
+- Cámara más baja que mira la calle y HUD compacto.
+- Rendimiento: la ciudad se divide en bloques de 160 m y solo se dibuja lo cercano (~300k triángulos por cuadro con sombras).
+
 ## Estructura
 | Archivo | Qué hace | Quién |
 |---|---|---|
 | `src/main.js` | Ciclo de juego, economía, misiones, clientes, policía, autos, zonas, HUD, guardado | Director |
-| `src/mundo.js` | Construye calles, edificios, árboles, lugares, colisiones, grafo peatonal y vehicular, y el minimapa | Director |
+| `src/mundo.js` | Construye calles, árboles, lugares, colisiones, grafo peatonal y vehicular, y el minimapa | Director |
+| `src/ciudad.js` | Edificios con fachadas (shader), banquetas, cruces, postes, cables y objetos de calle por bloques | Director |
 | `src/controles.js` | Joystick táctil, arrastrar para girar la cámara, teclado | Director |
 | `src/audio.js` | Efectos, sirena y motor con Web Audio | Director |
 | `tools/zonas.py`, `tools/osm_a_mapa.py` | Configuran y convierten OSM → `src/mapas/<zona>.json` (escala comprimida ×3) | Director |
-| `src/visual.js`, `src/ui.css` | Paleta, luces, modelos low-poly, autos, monumentos, interfaz | Sonnet |
+| `src/visual.js`, `src/ui.css` | Paleta, luces, cielo, atlas de fachadas, texturas de suelo, objetos de calle, autos, monumentos, interfaz | Sonnet |
 | `src/textos.js` | Diálogos, misiones, nombres, avisos | Haiku |
 
 Mapa: datos © colaboradores de OpenStreetMap (ODbL), simplificados. Los parques

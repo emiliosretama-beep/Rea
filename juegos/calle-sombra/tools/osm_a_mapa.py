@@ -200,23 +200,97 @@ def en_tren(p, margen):
             if dist_seg(p, a, b)[0] < margen: return True
     return False
 
-# ---------- edificios procedurales en las manzanas ----------
+# ---------- edificios: casas y edificios pegados a la banqueta ----------
+# Formato por edificio: x, z, ancho (a lo largo de la calle), fondo, alto, ángulo, estilo (columna del atlas)
+# El ángulo hace que el eje X local del edificio siga la calle; así las fachadas dan a la banqueta.
 edificios = []
-PASO = 13
+OCU = 1.0
+ocupadas = set()
+ESTILOS = CFG.get('estilos', [0, 1, 2, 3, 4, 5, 6])   # columnas del atlas de fachadas que usa la zona
+PISO = 3.2
+
+def celdas_rect(c, ux, uz, f, d):
+    """muestras dentro del rectángulo (centro c, eje u a lo largo de la calle, eje n hacia adentro)"""
+    nx, nz = -uz, ux
+    pts = []
+    na, nb = max(2, int(f / OCU) + 1), max(2, int(d / OCU) + 1)
+    for i in range(na):
+        for j in range(nb):
+            a = -(f / 2 - 0.55) + (f - 1.1) * i / (na - 1); b = -(d / 2 - 0.55) + (d - 1.1) * j / (nb - 1)
+            pts.append((c[0] + ux * a + nx * b, c[1] + uz * a + nz * b))
+    return pts
+
+def cabe(pts, acera):
+    for q in pts:
+        if not dentro(*q, -2): return False
+        if (int(q[0] // OCU), int(q[1] // OCU)) in ocupadas: return False
+        if libre(q)[0] < acera: return False
+    c = pts[len(pts) // 2]
+    if any(ocupado(q, 3) for q in (c, pts[0], pts[-1])) or en_tren(c, 6) or any(en_poligono(q, P) for q in (pts[0], pts[-1], c) for P in parques_pts): return False
+    return True
+
+def poner(c, ux, uz, f, d, h, estilo, pts):
+    for q in pts: ocupadas.add((int(q[0] // OCU), int(q[1] // OCU)))
+    ang = math.atan2(-uz, ux)
+    edificios.extend([round(c[0], 1), round(c[1], 1), round(f, 1), round(d, 1), round(h, 1), round(ang, 3), estilo])
+
+def fondo_libre(p, nx, nz, acera):
+    """cuánto se puede avanzar desde la banqueta hacia adentro de la manzana sin llegar a otra calle"""
+    t = 0.75
+    while t < 34:
+        q = (p[0] + nx * t, p[1] + nz * t)
+        if libre(q)[0] < acera - 0.3: return t - 0.75
+        t += 0.75
+    return 34
+
+orden = sorted(range(len(segs)), key=lambda i: segs[i][4])   # primero las avenidas: se quedan las esquinas
+for si in orden:
+    a, b, hw, n, t = segs[si]
+    if t in (5, 7): continue
+    L = math.dist(a, b)
+    if L < 6: continue
+    ux, uz = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+    avenida = t <= 3
+    acera = 3.0 if avenida else 2.2
+    for lado in (1, -1):
+        nx, nz = -uz * lado, ux * lado
+        u = 0.5
+        while u < L - 3:
+            f = random.uniform(8, 14) if avenida else random.uniform(5, 9)
+            f = min(f, L - u)
+            if f < 3.5: break
+            if random.random() < 0.04: u += f; continue   # lote baldío / estacionamiento
+            hecho = False
+            for ff in (f, f * 0.6):
+                if ff < 3.5: continue
+                m = (a[0] + ux * (u + ff / 2) + nx * (hw + acera), a[1] + uz * (u + ff / 2) + nz * (hw + acera))
+                D = fondo_libre(m, nx, nz, acera)
+                if D < 3.5: continue
+                dmax = random.uniform(10, 16) if avenida else random.uniform(8, 12)
+                d = min(dmax, D if D < 13 else D / 2 - 0.3)
+                for dd in (d, d * 0.7):
+                    if dd < 3.5: continue
+                    c = (m[0] + nx * dd / 2, m[1] + nz * dd / 2)
+                    pts = celdas_rect(c, ux, uz, ff, dd)
+                    if cabe(pts, acera - 0.3):
+                        pisos = random.choice(CFG.get('pisosAvenida', [3, 4, 4, 5, 6, 8]) if avenida else CFG.get('pisos', [1, 2, 2, 2, 3, 3, 4]))
+                        poner(c, ux, uz, ff, dd, pisos * PISO + 0.6, random.choice(ESTILOS), pts)
+                        hecho = True; f = ff
+                        break
+                if hecho: break
+            u += f if hecho else 1.2
+
+# relleno del interior de las manzanas (se ve de lejos, en el horizonte)
+PASO = 12
 x = MINX
 while x < MAXX:
     z = MINZ
     while z < MAXZ:
-        p = (x + random.uniform(-2.5, 2.5), z + random.uniform(-2.5, 2.5))
-        d, ang = libre(p)
-        if d > 5.5 and not ocupado(p, 6) and not en_tren(p, 10) and not any(en_poligono(p, P) for P in parques_pts):
-            lado = min(PASO - 1.5, 2 * (d - 3.0) / 1.42)
-            if lado >= 6:
-                sx = round(random.uniform(0.75, 1.0) * lado, 1); sz = round(random.uniform(0.75, 1.0) * lado, 1)
-                cerca_avenida = any(segs[s][4] <= 3 for s in rejilla.get((int(math.floor(p[0] / CEL)), int(math.floor(p[1] / CEL))), [])
-                                     if dist_seg(p, segs[s][0], segs[s][1])[0] < 40)
-                h = random.choice([4, 4, 6, 6, 7, 9]) if not cerca_avenida else random.choice([7, 9, 12, 15, 18])
-                edificios += [round(p[0], 1), round(p[1], 1), sx, sz, h, round(ang, 2), random.randrange(8)]
+        p = (x + random.uniform(-2, 2), z + random.uniform(-2, 2))
+        lado = random.uniform(6, 10)
+        pts = celdas_rect(p, 1, 0, lado, lado)
+        if cabe(pts, 6):
+            poner(p, 1, 0, lado, lado, random.choice(CFG.get('pisos', [1, 2, 2, 3])) * PISO + 0.6, random.choice(ESTILOS), pts)
         z += PASO
     x += PASO
 

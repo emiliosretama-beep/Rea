@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as V from './visual.js';
+import { construirCiudad, materialesSuelo } from './ciudad.js';
 
 const VIA_RAPIDA = 1;     // códigos 0 y 1: Periférico y vías de acceso controlado
 const PEATONAL_MIN = 2;   // los peatones caminan por primarias en adelante (no por vías rápidas ni enlaces)
@@ -53,6 +54,9 @@ function geometria(pos, idx) {
   const g = new THREE.BufferGeometry();
   geometria.creadas && geometria.creadas.push(g);
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const uv = new Float32Array((pos.length / 3) * 2);
+  for (let i = 0, j = 0; i < pos.length; i += 3, j += 2) { uv[j] = pos[i] / 8; uv[j + 1] = pos[i + 2] / 8; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   // las cintas pueden salir con normales invertidas según el sentido; forzar hacia arriba
@@ -87,12 +91,14 @@ class Rejilla {
     if (cx < 0 || cz < 0 || cx >= this.w || cz >= this.h) return -1;
     return cz * this.w + cx;
   }
-  bloqueado(x, z) { const i = this.i(x, z); return i < 0 || this.c[i] === 1; }
+  bloqueado(x, z) { const i = this.i(x, z); return i < 0 || this.c[i] !== 0; }
+  // solo muros (edificios y monumentos), no objetos chicos de calle: para la cámara
+  muro(x, z) { const i = this.i(x, z); return i >= 0 && this.c[i] === 1; }
   // ¿un círculo de radio r cabe en (x,z)?
   libre(x, z, r) {
     return !this.bloqueado(x + r, z) && !this.bloqueado(x - r, z) && !this.bloqueado(x, z + r) && !this.bloqueado(x, z - r);
   }
-  rect(cx, cz, sx, sz, ang) {
+  rect(cx, cz, sx, sz, ang, v = 1) {
     const c = Math.cos(ang), s = Math.sin(ang), R = Math.hypot(sx, sz) / 2;
     for (let z = Math.floor(cz - R); z <= cz + R; z++) {
       for (let x = Math.floor(cx - R); x <= cx + R; x++) {
@@ -100,7 +106,7 @@ class Rejilla {
         // al marco local del rectángulo (rotación alrededor de Y)
         const lx = dx * c - dz * s, lz = dx * s + dz * c;
         if (Math.abs(lx) <= sx / 2 && Math.abs(lz) <= sz / 2) {
-          const i = this.i(x + 0.5, z + 0.5); if (i >= 0) this.c[i] = 1;
+          const i = this.i(x + 0.5, z + 0.5); if (i >= 0 && this.c[i] !== 1) this.c[i] = v;
         }
       }
     }
@@ -169,7 +175,10 @@ export function construirMundo(escenaPadre, mapa) {
   const suelo = new THREE.Mesh(gSuelo, M.tierra);
   suelo.rotation.x = -Math.PI / 2; suelo.position.y = -0.05;
   escena.add(suelo);
-  const ciudad = new THREE.Mesh(gCiudad, M.banqueta);
+  const MS = materialesSuelo();
+  { const u = gCiudad.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * ancho / 4, u.getY(i) * fondo / 4); }
+  const ciudad = new THREE.Mesh(gCiudad, MS.banqueta);
+  ciudad.receiveShadow = true;
   ciudad.rotation.x = -Math.PI / 2; ciudad.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
   escena.add(ciudad);
 
@@ -212,8 +221,9 @@ export function construirMundo(escenaPadre, mapa) {
   }
   for (let i = 0; i < radioNodo.length; i++)
     if (radioNodo[i] > 0) disco(mapa.nodos[i * 2], mapa.nodos[i * 2 + 1], radioNodo[i], 0.05, nor.pos, nor.idx);
-  escena.add(new THREE.Mesh(geometria(nor.pos, nor.idx), M.asfalto));
-  escena.add(new THREE.Mesh(geometria(rap.pos, rap.idx), M.asfaltoVia));
+  for (const [g, m] of [[geometria(nor.pos, nor.idx), MS.asfalto], [geometria(rap.pos, rap.idx), MS.asfaltoVia]]) {
+    const malla = new THREE.Mesh(g, m); malla.receiveShadow = true; escena.add(malla);
+  }
   escena.add(new THREE.Mesh(geometria(lin.pos, lin.idx), M.linea));
 
   // Tren Ligero: balasto + dos rieles
@@ -233,23 +243,9 @@ export function construirMundo(escenaPadre, mapa) {
   escena.add(new THREE.Mesh(geometria(bal.pos, bal.idx), M.tierra));
   escena.add(new THREE.Mesh(geometria(rie.pos, rie.idx), M.riel));
 
-  // edificios: una sola InstancedMesh
+  // edificios, banquetas, cruces y objetos de calle (por bloques, ver ciudad.js)
   const col = new Rejilla(mapa.limites);
-  const E = mapa.edificios, nE = E.length / 7;
-  const caja = new THREE.BoxGeometry(1, 1, 1); caja.translate(0, 0.5, 0); propias.push(caja);
-  const edif = new THREE.InstancedMesh(caja, M.edificio, nE);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
-  for (let i = 0; i < nE; i++) {
-    const [x, z, sx, sz, h, ang, c] = E.slice(i * 7, i * 7 + 7);
-    q.setFromAxisAngle(eje, ang);
-    m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(sx, h, sz));
-    edif.setMatrixAt(i, m4);
-    edif.setColorAt(i, color.setHex(V.PALETA.edificios[c % V.PALETA.edificios.length]));
-    col.rect(x, z, sx + 0.6, sz + 0.6, ang);
-  }
-  edif.instanceMatrix.needsUpdate = true; if (edif.instanceColor) edif.instanceColor.needsUpdate = true;
-  edif.computeBoundingSphere();
-  escena.add(edif);
 
   // árboles
   const A = mapa.arboles, nA = A.length / 2;
@@ -265,27 +261,9 @@ export function construirMundo(escenaPadre, mapa) {
       tronco.setMatrixAt(i, m4); copa.setMatrixAt(i, m4);
       copa.setColorAt(i, color.setHex(verdes[i % 7 === 0 ? 3 : i % 3]));
     }
-    for (const im of [tronco, copa]) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); escena.add(im); }
+    for (const im of [tronco, copa]) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = true; im.receiveShadow = true; escena.add(im); }
     if (copa.instanceColor) copa.instanceColor.needsUpdate = true;
   }
-
-  // faroles en avenidas (instanciados)
-  const mats = [];
-  for (const t of mapa.tramos) {
-    if (t[2] < 2 || t[2] > 4) continue;
-    const P = puntosTramo(mapa, t);
-    for (let i = 0; i < P.length - 1; i++) {
-      const [a, b] = [P[i], P[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      for (let d = 15; d < L; d += 45) {
-        const u = d / L, dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
-        const x = a[0] + dx * d + -dz * (t[3] / 2 + 0.8), z = a[1] + dz * d + dx * (t[3] / 2 + 0.8);
-        if (col.bloqueado(x, z) || u > 1) continue;
-        q.setFromAxisAngle(eje, Math.atan2(dx, dz) + Math.PI / 2);
-        mats.push(new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(1, 1, 1)));
-      }
-    }
-  }
-  if (mats.length) instanciarGrupo(V.crearFarol(), mats.slice(0, 600), escena);
 
   // lugares reconocibles
   const zonasLugar = [];
@@ -312,6 +290,8 @@ export function construirMundo(escenaPadre, mapa) {
     if (g) { g.position.x += l.x; g.position.z += l.z; escena.add(g); }
     if (radio) zonasLugar.push({ id: l.id, nombre: l.nombre, x: l.x, z: l.z, r: radio });
   }
+  // va después de los lugares para no poner puestos o autos encima de un monumento
+  const ciudadViva = construirCiudad(escena, mapa, { col, radioNodo, puntosTramo, propias });
 
   // bordes del mapa
   const B = col;
@@ -396,7 +376,7 @@ export function construirMundo(escenaPadre, mapa) {
   return {
     raiz: escena, destruir, lugares: zonasLugar, adyVehicular,
     materiales: M, colision: col, adyacencia, nodos: mapa.nodos,
-    nodoCercano, nodosEnAnillo, zonaEn,
+    nodoCercano, nodosEnAnillo, zonaEn, ciudad: ciudadViva,
     minimapa: { canvas: mini, escala: ESC_MINI, x0, z0 },
   };
 }

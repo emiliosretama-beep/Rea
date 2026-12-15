@@ -8,10 +8,12 @@ import coapa from './mapas/coapa.json';
 import coyoacan from './mapas/coyoacan.json';
 import centro from './mapas/centro.json';
 import { construirMundo } from './mundo.js';
+import { configurarCiudad } from './ciudad.js';
 import { crearControles } from './controles.js';
 import { audio } from './audio.js';
 
-const VERSION = '1.0';
+const VERSION = '1.1';
+const GUARDADOS_COMPATIBLES = ['1.0', '1.1']; // misma estructura de partida
 const CLAVE_GUARDADO = 'calle-sombra:v1';
 const CLAVE_AJUSTES = 'calle-sombra:ajustes';
 const MAPAS = { coapa, coyoacan, centro };
@@ -24,7 +26,7 @@ const REGLAS = {
   velCaminar: 4.2, velCorrer: 7.0, aguanteGasto: 22, aguanteRecupera: 12,
   velPolicia: 5.6, velPeaton: 1.4,
   autoMax: 19, autoReversa: 6, patrullaMax: 17.5, traficoVel: [8, 12],
-  clientesMax: 14, traficoMax: 9, policiasDia: 5, policiasNoche: 3,
+  clientesMax: 18, traficoMax: 12, policiasDia: 5, policiasNoche: 3,
   radioInteraccion: 3.5, costoViaje: 80,
   proveedorAbre: 20, proveedorCierra: 5,
 };
@@ -75,20 +77,35 @@ const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: dpr < 2, p
 const ajustes = (() => { try { return { sonido: true, calidad: 'alta', ...JSON.parse(localStorage.getItem(CLAVE_AJUSTES)) }; } catch (e) { return { sonido: true, calidad: 'alta' }; } })();
 let calidad = ajustes.calidad === 'baja' ? 1 : dpr;
 renderer.setPixelRatio(calidad);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+configurarCiudad({ anisotropia: Math.min(4, renderer.capabilities.getMaxAnisotropy()) });
 const escena = new THREE.Scene();
-const camara = new THREE.PerspectiveCamera(55, 1, 0.5, 380);
+const camara = new THREE.PerspectiveCamera(55, 1, 0.3, 1000);
 const minimapa = $('#minimapa');
 const ctxMini = minimapa.getContext('2d');
 function ajustarTamano() {
   const w = window.innerWidth, h = window.innerHeight;
-  renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix();
-  const lado = Math.min(w, h) < 600 ? (h < 480 ? 96 : 120) : 160;
+  renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = w < h ? 68 : 52; camara.updateProjectionMatrix();
+  const lado = Math.min(w, h) < 600 ? (h < 480 ? 84 : 100) : 150;
   minimapa.width = lado * dpr; minimapa.height = lado * dpr;
 }
 window.addEventListener('resize', ajustarTamano);
 ajustarTamano();
 V.crearMateriales();
 const luces = V.crearLuces(escena);
+// sombras: un solo mapa que sigue al jugador
+const sol = luces.sol, dirSol = new THREE.Vector3();
+sol.castShadow = ajustes.calidad !== 'baja';
+sol.shadow.mapSize.set(1024, 1024);
+Object.assign(sol.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 260 });
+sol.shadow.camera.updateProjectionMatrix();
+sol.shadow.bias = -0.0008; sol.shadow.normalBias = 0.05;
+const cielo = V.crearCielo();
+escena.add(cielo.grupo);
+const sombra = (o) => { o.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return o; };
 audio.fijar(ajustes.sonido);
 
 // ================= personajes =================
@@ -100,9 +117,9 @@ const personajeAzar = () => V.crearPersonaje({ piel: azar(PIELES), ropa: azar(RO
 const policiaPie = () => V.crearPersonaje({ piel: azar(PIELES), ropa: 0x1b2a4a, pantalon: 0x141c2e, cabello: 0x111111, gorra: 0x10182b });
 
 const jugador = V.crearPersonaje({ piel: 0xa86f48, ropa: 0x3d5a80, pantalon: 0x1d2433, cabello: 0x1a1410, gorra: 0xf04e23 });
-escena.add(jugador.grupo);
+escena.add(sombra(jugador.grupo));
 const vocho = { obj: V.crearAuto('vocho', 0xf04e23), x: 0, z: 0, h: 0, v: 0 };
-escena.add(vocho.obj.grupo);
+escena.add(sombra(vocho.obj.grupo));
 const baliza = V.crearBaliza(0xf0c23a);
 escena.add(baliza.grupo);
 const geoRombo = new THREE.OctahedronGeometry(0.22, 0);
@@ -127,7 +144,7 @@ function guardar() {
   try { localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(estado)); } catch (e) { /* modo privado */ }
 }
 function cargar() {
-  try { const s = JSON.parse(localStorage.getItem(CLAVE_GUARDADO)); return s && s.version === VERSION && !s.fin ? s : null; } catch (e) { return null; }
+  try { const s = JSON.parse(localStorage.getItem(CLAVE_GUARDADO)); return s && GUARDADOS_COMPATIBLES.includes(s.version) && !s.fin ? { ...s, version: VERSION } : null; } catch (e) { return null; }
 }
 const horasTotales = () => estado.dia * 24 + estado.hora;
 
@@ -157,6 +174,8 @@ function cargarZona(zona, llegada) {
   }
   const A = llegada && llegada.auto ? llegada.auto : mapa.puntos.auto;
   vocho.x = A.x; vocho.z = A.z; vocho.h = A.h !== undefined ? A.h : A.r; vocho.v = 0;
+  // la ciudad pudo cambiar entre versiones: si el auto guardado quedó dentro de algo, regresa a su lugar
+  if (!colision.libre(vocho.x, vocho.z, 1.2)) { const B = mapa.puntos.auto; vocho.x = B.x; vocho.z = B.z; vocho.h = B.r; }
   const P = llegada && llegada.x != null ? llegada : mapa.puntos.inicio;
   pos.set(P.x, 0, P.z);
   if (!colision.libre(pos.x, pos.z, 0.35)) pos.set(mapa.puntos.inicio.x, 0, mapa.puntos.inicio.z);
@@ -227,7 +246,7 @@ function poblar() {
     const ns = mundo.nodosEnAnillo(pos.x, pos.z, 45, 150).filter((n) => mundo.adyacencia[n].length);
     if (!ns.length) break;
     const ag = nuevoAgente(azar(ns), personajeAzar(), mundo.adyacencia, false);
-    ag.datos = azar(Z.clientes()); ag.interesado = Math.random() < 0.6;
+    ag.datos = azar(Z.clientes()); ag.interesado = Math.random() < 0.47;
     ag.quiere = azar(['p1', 'p1', 'p2', 'p2', 'p3']); ag.atendido = false;
     if (ag.interesado) { ag.rombo = new THREE.Mesh(geoRombo, matRombo); ag.rombo.position.y = 2.3; ag.g.add(ag.rombo); }
     clientes.push(ag);
@@ -245,7 +264,7 @@ function poblar() {
       const tipo = Math.random() < 0.4 ? 'taxi' : 'sedan';
       const ag = nuevoAgente(azar(ns), V.crearAuto(tipo, azar(COLORES_AUTO)), mundo.adyVehicular, true);
       ag.velMax = REGLAS.traficoVel[0] + Math.random() * (REGLAS.traficoVel[1] - REGLAS.traficoVel[0]); ag.vel = ag.velMax;
-      trafico.push(ag);
+      sombra(ag.g); trafico.push(ag);
     }
   }
   // patrullas en auto: solo cuando te persiguen y vas manejando
@@ -255,7 +274,7 @@ function poblar() {
       const n = azar(ns), obj = V.crearAuto('patrulla');
       const p = { obj, g: obj.grupo, x: mundo.nodos[n * 2], z: mundo.nodos[n * 2 + 1], h: 0, v: 0, atorado: 0, desvio: null };
       p.h = Math.atan2(-(pos.x - p.x), -(pos.z - p.z));
-      escena.add(p.g); patrullas.push(p);
+      escena.add(sombra(p.g)); patrullas.push(p);
     }
   }
 }
@@ -841,19 +860,29 @@ function cuadro() {
   if (!estado || !mundo) return;
   if (!jugando) camYaw += dt * 0.05; // menú: la cámara gira despacio sobre Coapa
   const ox = enAuto ? vocho.x : pos.x, oz = enAuto ? vocho.z : pos.z;
-  let D = enAuto ? 13 : 11, H = enAuto ? 6.5 : 7;
+  const D0 = !jugando ? 30 : enAuto ? 10 : 7.4;
+  let D = D0, H = !jugando ? 13 : enAuto ? 4.4 : 3.4;
   // Si hay un muro entre el jugador y la cámara, acercarla para no ver el interior del edificio.
   if (jugando) {
     const sx = Math.sin(camYaw), sz = Math.cos(camYaw);
     for (let d = 1.5; d <= D; d += 1) {
-      if (!colision.libre(ox + sx * d, oz + sz * d, 0.4)) { D = Math.max(3, d - 1.2); H = Math.max(3.2, H * D / 11); break; }
+      if (colision.muro(ox + sx * d, oz + sz * d)) { D = Math.max(2.4, d - 1); H = Math.max(2.3, H * (0.45 + 0.55 * D / D0)); break; }
     }
   }
   camPos.set(ox + Math.sin(camYaw) * D, H, oz + Math.cos(camYaw) * D);
   camara.position.lerp(camPos, Math.min(1, dt * 6));
-  mira.set(ox - Math.sin(camYaw) * 6, 2.2, oz - Math.cos(camYaw) * 6);
+  mira.set(ox - Math.sin(camYaw) * 5, !jugando ? 3 : enAuto ? 1.7 : 1.9, oz - Math.cos(camYaw) * 5);
   camara.lookAt(mira);
   luces.actualizar(estado.hora);
+  const noche = V.factorNoche(estado.hora);
+  mundo.ciudad.actualizar(camara.position.x, camara.position.z, noche);
+  cielo.actualizar(estado.hora, camara.position.x, camara.position.z);
+  if (sol.castShadow) {
+    dirSol.copy(sol.position).normalize(); // crearLuces lo coloca relativo al origen en cada cuadro
+    sol.target.position.set(ox, 0, oz);
+    sol.position.set(ox + dirSol.x * 120, dirSol.y * 120, oz + dirSol.z * 120);
+    sol.target.updateMatrixWorld();
+  }
   for (const s of Object.values(sitios)) { s.marcador.animar(t); if (s.pj) s.pj.animar(dt, 0); }
   for (const c of clientes) if (c.rombo) c.rombo.rotation.y = t * 2;
   vocho.obj.grupo.position.set(vocho.x, 0, vocho.z); vocho.obj.grupo.rotation.y = vocho.h;
@@ -949,7 +978,7 @@ const guardarAjustes = () => { try { localStorage.setItem(CLAVE_AJUSTES, JSON.st
 btnSonido.addEventListener('click', () => { ajustes.sonido = audio.alternar(); pintarAjustes(); guardarAjustes(); });
 btnCalidad.addEventListener('click', () => {
   ajustes.calidad = ajustes.calidad === 'alta' ? 'baja' : 'alta';
-  calidad = ajustes.calidad === 'baja' ? 1 : dpr; renderer.setPixelRatio(calidad); ajustarTamano(); pintarAjustes(); guardarAjustes();
+  calidad = ajustes.calidad === 'baja' ? 1 : dpr; renderer.setPixelRatio(calidad); sol.castShadow = ajustes.calidad !== 'baja'; ajustarTamano(); pintarAjustes(); guardarAjustes();
 });
 $('#mp-ayuda').addEventListener('click', () => { const a = $('#menu-pausa .ayuda'); a.textContent = TEXTOS.ayuda.join('\n'); a.classList.toggle('oculto'); });
 $('#mp-reiniciar').addEventListener('click', () => { pausar(false); empezar(null); });
@@ -965,7 +994,7 @@ function empezar(partida) {
   ui.velo.classList.add('oculto'); ui.btnCorrer.textContent = 'Correr';
   persecucion = false; audio.sirena(false); colaPaneles.length = 0;
   cargarZona(estado.zona, partida ? { x: estado.x, z: estado.z, auto: estado.auto } : null);
-  if (partida && estado.enAuto) { vocho.x = estado.auto.x; vocho.z = estado.auto.z; pos.set(vocho.x, 0, vocho.z); subirAuto(); }
+  if (partida && estado.enAuto && colision.libre(estado.auto.x, estado.auto.z, 1.2)) { vocho.x = estado.auto.x; vocho.z = estado.auto.z; pos.set(vocho.x, 0, vocho.z); subirAuto(); }
   camYaw = enAuto ? vocho.h : 0; controles.fijarGiro(camYaw);
   camara.position.set(pos.x, 7, pos.z + 11);
   $('#pantalla-inicio').classList.add('oculto'); $('#pantalla-fin').classList.add('oculto');
