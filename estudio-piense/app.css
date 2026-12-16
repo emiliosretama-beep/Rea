@@ -351,3 +351,78 @@ body[data-view=exam] main:has(.exam.page){padding-bottom:calc(32px + env(safe-ar
   .areas li{grid-template-columns:5rem 1fr 3rem;gap:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ---- plan de estudio, aviso de instalación, respaldo ---- */
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px}
+@media(pointer:coarse){.btn.sm{min-height:44px}}
+.btn:focus-visible,.plancard:focus-visible,.tick:focus-visible,.install .x:focus-visible,.pday summary:focus-visible,input[type=date]:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.hero .plancard:focus-visible,.hero .install .x:focus-visible,.hero .resume:focus-visible{outline-color:#fff}
+
+.plancard{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;width:100%;margin-top:20px;padding:14px 16px 14px 18px;border:0;border-left:6px solid var(--red);border-radius:18px;background:#fff;color:var(--ink);text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .12s}
+.plancard:active{transform:translateY(3px)}
+.plancard span{grid-column:1;font-size:14px;font-weight:600;color:var(--cob-d)}
+.plancard b{grid-column:1;font:700 18px/1.25 var(--disp)}
+.plancard em{grid-column:2;grid-row:1/3;font-style:normal;font-weight:700;background:var(--cob);color:#fff;border-radius:999px;padding:12px 18px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.plancard+.resume{margin-top:14px}
+@media(hover:hover){.plancard:hover{background:#eef1ff}}
+
+.install{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:12px;margin-top:20px;padding:14px 6px 14px 16px;border:1.5px solid rgba(255,255,255,.45);border-radius:18px;background:rgba(255,255,255,.08);color:#fff}
+.install svg{width:26px;height:26px;margin-top:2px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.install p{margin:0;font-size:15px;line-height:1.45;color:rgba(255,255,255,.92)}
+.install p b{color:#fff}
+.install .x{width:44px;height:44px;margin:-8px 0 0;border:0;border-radius:50%;background:transparent;color:#fff;font:400 28px/1 var(--disp);display:grid;place-items:center}
+.install .x:active{background:rgba(255,255,255,.18)}
+@media(hover:hover){.install .x:hover{background:rgba(255,255,255,.18)}}
+
+input[type=date]{appearance:none;-webkit-appearance:none;display:block;width:100%;min-height:46px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background-color:var(--paper);border:2px solid var(--line);border-radius:14px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.7}
+input[type=date]:hover{border-color:var(--cob-t)}
+
+.band.plan{max-width:780px;margin-inline:auto}
+.band.plan .setup{margin-top:10px}
+.pday{margin:16px 0;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh-s)}
+.pday.today{padding:18px 16px 8px;border:2px solid var(--cob-t)}
+.pday.today h2{margin:0 0 2px;font-size:22px}
+.pday .meta{margin:0 0 6px}
+.pday>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 16px;list-style:none;cursor:pointer;border-radius:22px;font:700 17px/1.25 var(--disp)}
+.pday>summary::-webkit-details-marker{display:none}
+.pday>summary span{flex:1}
+.pday>summary small{font:500 14px/1.2 var(--body);color:var(--mut)}
+.pday>summary::after{content:"";flex:none;width:10px;height:10px;margin:0 4px 3px 4px;border:solid var(--mut);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
+.pday[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+.pday[open]>summary{border-bottom:1px dotted var(--line);border-radius:22px 22px 0 0}
+.pday>.tasks,.pday>.setup,.pday>.row{margin-inline:16px}
+.pday>.row{margin-bottom:16px}
+.pday>.setup{margin-top:12px}
+h2+.pday,.band.plan>h2{margin-top:14px}
+.tasks{list-style:none;margin:0;padding:0}
+.task{display:flex;align-items:flex-start;gap:12px;padding:14px 0}
+.task+.task{border-top:1px dotted var(--line)}
+.tick{flex:none;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid var(--ink);background:var(--paper);transition:transform .12s,background .12s}
+.tick svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .2s}
+.tick:active:not(:disabled){transform:scale(.92)}
+.tick[aria-pressed=true],.task.done .tick{background:var(--grn);border-color:var(--grn)}
+.tick[aria-pressed=true] svg,.task.done .tick svg{stroke-dashoffset:0}
+.tick:disabled{border-color:var(--mut);border-style:dashed;opacity:.45;cursor:default}
+.tick:disabled[aria-pressed=true]{border-style:solid;opacity:.85}
+.tick::after{content:"";position:absolute;inset:-4px}
+.tick{position:relative}
+.tbody{flex:1;padding-top:6px}
+.tbody p{margin:0;font-weight:600;line-height:1.4}
+.tbody small{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--mut)}
+.tbody .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tbody .row{margin-top:10px}
+.task.done .tbody p{color:var(--mut);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--mut) 60%,transparent)}
+@media(hover:hover){.pday>summary:hover{background:var(--cob-s)}.tick:hover:not(:disabled){border-color:var(--grn)}}
+
+.dlg{overflow-y:auto}
+.dlg-box.wide{width:min(100%,560px);max-height:calc(100dvh - 40px);overflow-y:auto}
+.dlg-box h2{margin:0 0 10px;font-size:22px}
+.dlg-box h3{margin:18px 0 8px;font-size:17px}
+.dlg-box.wide p{font:400 15.5px/1.5 var(--body);color:var(--mut)}
+.dlg-box.wide p.note{font-size:14px;min-height:0}
+.dlg-box textarea{display:block;width:100%;padding:10px 12px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;resize:vertical;overflow-wrap:anywhere}
+.dlg-box textarea#bakin{font-size:16px;background:var(--paper)}
+.dlg-box textarea:focus{border-color:var(--cob-t)}
+.dlg-box.wide .row{justify-content:flex-start}

@@ -6,7 +6,8 @@ const AB = Object.fromEntries(AREAS.map(a => [a.id, a]));
 const $ = s => document.querySelector(s);
 const V = $('#v');
 const KEY = 'piense2:v1';
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => ymd(new Date());
 const pct = (o, n) => (n ? Math.round(o / n * 100) : 0);
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const yt = (canal, q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(canal + ' ' + q)}`;
@@ -14,7 +15,7 @@ const CANALES = ['Julioprofe', 'Math2me', 'Khan Academy Español'];
 const OFICIAL = 'https://latam.collegeboard.org/piense/';
 
 /* ---------- Estado guardado ---------- */
-const blank = () => ({ st: {}, n: 0, ok: 0, days: [], hist: [], wrong: [], cur: null });
+const blank = () => ({ st: {}, n: 0, ok: 0, days: [], hist: [], wrong: [], cur: null, plan: null });
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = blank(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sin almacenamiento: sigue en memoria */ } };
@@ -67,8 +68,8 @@ function go(v, opt = {}) {
   document.body.dataset.view = v;
   render(); window.scrollTo(0, 0);
 }
-const tabOf = v => ({ topic: 'temas', exam: 'exams', res: 'exams' }[v] || v);
-function render() { V.innerHTML = ({ home, temas, topic, prac, exams, exam, res, prog })[view](); if (view === 'exam') tick(true); }
+const tabOf = v => ({ topic: 'temas', exam: 'exams', res: 'exams', plan: 'home' }[v] || v);
+function render() { V.innerHTML = ({ home, temas, topic, prac, exams, exam, res, prog, plan })[view](); if (view === 'exam') tick(true); }
 
 const bar = (p, lbl) => `<div class="meter" role="img" aria-label="${lbl}: ${p}%"><i style="--w:${p}%"></i></div>`;
 const pill = p => (p == null ? '<span class="pill">Sin intentos</span>' : `<span class="pill ${p >= 80 ? 'hi' : p >= 60 ? 'mid' : 'lo'}">${p}%</span>`);
@@ -95,6 +96,8 @@ function home() {
     <div class="hero-text"><h1>Prepárate para el PIENSE II</h1>
       <p>Ejercicios ilimitados sin calculadora, como en el examen: ${TOPICS.length} temas de matemáticas y razonamiento, con explicación paso a paso y simulacros cronometrados.</p>
       <div class="row"><button class="btn pri big" data-act="start" data-k="mat">Simulacro de matemáticas · 35 preguntas</button><button class="btn" data-act="go" data-v="prac">Práctica rápida</button></div>
+      ${planCard()}
+      ${installCard()}
       ${S.cur ? `<button class="resume" data-act="resume"><span>Tienes un examen a medias</span><b>${S.cur.title} · pregunta ${S.cur.i + 1} de ${S.cur.qs.length}</b><em>Continuar</em></button>` : ''}
     </div>
     <div class="hero-q"><h2 class="lbl">Ejercicio para calentar</h2>${card(D, 'D')}</div>
@@ -114,6 +117,107 @@ function home() {
       ${hist.length ? `<h3>Últimos exámenes</h3><ul class="hist">${hist.map(h => `<li><span>${h.title}<small>${h.d}</small></span><b>${h.ok}/${h.n}</b></li>`).join('')}</ul>` : ''}
     </div>
   </section>`;
+}
+
+
+/* ---------- Plan para el examen ---------- */
+// Tareas por día según lo que tiene evidencia: ponerse a prueba, mezclar temas,
+// repasar errores en días distintos y dormir antes del examen.
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const addDays = (a, n) => { const d = new Date(a + 'T12:00'); d.setDate(d.getDate() + n); return ymd(d); };
+function nextFri() { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7)); return ymd(d); }
+const longDay = a => new Date(a + 'T12:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+function weakArea() {
+  let best = null;
+  for (const a of AREAS) { const r = areaAcc(a.id); if (r.n && (!best || r.p < best.p)) best = { id: a.id, p: r.p }; }
+  return best ? best.id : 'alg';
+}
+function tasksFor(off) {
+  if (off === 0) return [
+    { id: 'cal', t: 'Calienta con 5 ejercicios fáciles. Hoy no estudies temas nuevos.', btn: 'Calentar', a: 'practice', sel: 'all' },
+    { id: 'esc', t: 'Si estás nervioso, escribe 10 minutos lo que te preocupa del examen antes de entrar.', why: 'Evidencia mixta: en un estudio de Science (2011) subió las calificaciones de los alumnos nerviosos; una réplica de 2021 no encontró efecto. No hace daño.' },
+    { id: 'lle', t: 'Desayuna y lleva lo que pide el Tec (identificación, lápiz y lo que diga tu convocatoria).' },
+    { id: 'reg', t: 'En el examen: si una pregunta te toma más de 2 minutos, márcala y sigue. Prueba sustituir las opciones.' },
+  ];
+  const ar = weakArea();
+  if (off === 1) return [
+    { id: 'err', t: 'Repasa los ejercicios que fallaste.', btn: 'Repasar', a: 'start', k: 'err', auto: 'err', need: 'wrong' },
+    { id: 'mix', t: '20 ejercicios en Todo mezclado, para entrenar a reconocer qué método usar.', btn: 'Practicar', a: 'practice', sel: 'all' },
+    { id: 'cor', t: `Examen corto de ${AB[ar].short.toLowerCase()} (15 preguntas), tu área más baja.`, btn: 'Empezar', a: 'start', k: 'area', ar, n: 15, auto: 'area' },
+    { id: 'dor', t: 'Deja listas tus cosas y no te desveles: dormir ayuda a fijar lo que estudiaste.' },
+  ];
+  if (off === 2) return [
+    { id: 'sim', t: 'Simulacro completo con tiempo, todas las preguntas en una página, como en el Tec.', btn: 'Empezar', a: 'start', k: 'full', fmt: 'pag', auto: 'full' },
+    { id: 'deb', t: 'Practica 10 ejercicios de cada uno de tus 3 temas más débiles. Lee la teoría o ve un video solo si no entiendes.', weak: 3 },
+  ];
+  const r = [
+    { id: 'mix', t: '10 ejercicios en Todo mezclado.', btn: 'Practicar', a: 'practice', sel: 'all' },
+    { id: 'deb', t: '10 ejercicios de tu tema más débil.', weak: 1 },
+  ];
+  if (off % 3 === 0) r.push({ id: 'err', t: 'Repasa los ejercicios que fallaste.', btn: 'Repasar', a: 'start', k: 'err', auto: 'err', need: 'wrong' });
+  if (off % 7 === 0) r.push({ id: 'sim', t: 'Simulacro de matemáticas con tiempo (35 preguntas).', btn: 'Empezar', a: 'start', k: 'mat', fmt: 'pag', auto: 'mat' });
+  return r;
+}
+// Una tarea cuenta como hecha si la palomeaste o si terminaste ese examen ese día.
+const isDone = (date, t) => !!(S.plan && S.plan.done[`${date}:${t.id}`]) || (!!t.auto && S.hist.some(h => h.d === date && h.k === t.auto));
+function planDays() {
+  if (!S.plan) return [];
+  const ex = S.plan.date, from = today(), n = dayDiff(from, ex);
+  if (n < 0) return [];
+  const out = [];
+  for (let off = Math.min(n, 13); off >= 0; off--) { const date = addDays(ex, -off); out.push({ date, off, tasks: tasksFor(off) }); }
+  return out;
+}
+function todayPlan() {
+  const d = planDays().find(x => x.date === today());
+  return d ? { ...d, ok: d.tasks.filter(t => isDone(d.date, t)).length } : null;
+}
+const dayName = off => (off === 0 ? 'Día del examen' : off === 1 ? 'Un día antes' : `Faltan ${off} días`);
+function taskRow(date, t, live) {
+  const done = isDone(date, t), w = t.weak ? weak(t.weak) : [];
+  const act = !live ? '' : t.a === 'practice' ? `<button class="btn sm" data-act="practice" data-sel="${t.sel}">${t.btn}</button>`
+    : t.a === 'start' ? `<button class="btn sm" data-act="start" data-k="${t.k}"${t.ar ? ` data-ar="${t.ar}" data-n="${t.n}"` : ''}${t.fmt ? ` data-fmt="${t.fmt}"` : ''}${t.need === 'wrong' && !S.wrong.length ? ' disabled' : ''}>${t.btn}</button>` : '';
+  return `<li class="task${done ? ' done' : ''}">
+    <button class="tick" data-act="ptask" data-day="${date}" data-id="${t.id}" aria-pressed="${done}" aria-label="${done ? 'Hecho' : 'Marcar como hecho'}"${live ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <div class="tbody"><p>${t.t}</p>${t.why ? `<small>${t.why}</small>` : ''}
+      ${t.need === 'wrong' && !S.wrong.length && live ? '<small>No tienes errores guardados todavía: si no hay, márcala como hecha.</small>' : ''}
+      ${t.weak && live ? (w.length ? `<div class="chips">${w.map(x => `<button class="btn sm" data-act="practice" data-sel="${x.id}">${x.name} · ${acc(x.id)}%</button>`).join('')}</div>`
+        : '<small>Aún no sé cuáles son tus temas débiles: haz primero el simulacro o unos ejercicios en Práctica.</small>') : ''}
+      ${act ? `<div class="row">${act}</div>` : ''}</div></li>`;
+}
+function plan() {
+  const p = S.plan, ds = planDays(), td = today();
+  const left = p ? dayDiff(td, p.date) : null;
+  const dateField = `<label class="field"><span>Fecha de tu examen</span><input type="date" id="pdate" value="${p ? p.date : nextFri()}" min="${td}"></label>`;
+  if (!p) return `<section class="band plan"><h1>Plan para tu examen</h1>
+    <p class="lead">Dime cuándo es tu examen y te armo las tareas de cada día: simulacro, tus temas débiles, repaso de errores y qué hacer el día del examen.</p>
+    <div class="setup">${dateField}</div><div class="row"><button class="btn pri big" data-act="pset">Armar mi plan</button></div></section>`;
+  if (left < 0) return `<section class="band plan"><h1>Plan para tu examen</h1>
+    <p class="lead">Tu examen fue el ${longDay(p.date)}. ¿Tienes otro? Cambia la fecha y armo un plan nuevo.</p>
+    <div class="setup">${dateField}</div><div class="row"><button class="btn pri" data-act="pset">Armar plan nuevo</button><button class="btn ghost" data-act="pdel">Quitar el plan</button></div></section>`;
+  const cur = ds.find(d => d.date === td), rest = ds.filter(d => d.date !== td);
+  return `<section class="band plan"><h1>Plan para tu examen</h1>
+    <p class="lead"><b>${left === 0 ? 'Tu examen es hoy.' : left === 1 ? 'Tu examen es mañana.' : `Faltan ${left} días.`}</b> Examen: ${longDay(p.date)}. Las tareas con examen se palomean solas cuando lo terminas.</p>
+    ${cur ? `<div class="pday today"><h2>Hoy · ${dayName(cur.off)}</h2><p class="meta">${cur.tasks.filter(t => isDone(cur.date, t)).length} de ${cur.tasks.length} hechas</p><ul class="tasks">${cur.tasks.map(t => taskRow(cur.date, t, true)).join('')}</ul></div>` : ''}
+    ${rest.length ? `<h2>Lo que sigue</h2>${rest.map(d => `<details class="pday"><summary><span>${dayName(d.off)}</span><small>${longDay(d.date)}</small></summary><ul class="tasks">${d.tasks.map(t => taskRow(d.date, t, false)).join('')}</ul></details>`).join('')}` : ''}
+    <details class="pday"><summary><span>Cambiar la fecha</span></summary><div class="setup">${dateField}</div><div class="row"><button class="btn" data-act="pset">Guardar fecha</button><button class="btn ghost" data-act="pdel">Quitar el plan</button></div></details>
+    <p class="note">Por qué estas tareas: hacer ejercicios sin ver la respuesta, mezclar temas y repasar en días distintos son las técnicas con más evidencia (Dunlosky 2013; Rohrer 2014). Releer y subrayar rinden poco.</p>
+  </section>`;
+}
+// Aviso para instalarla: solo fuera de la vista previa de Claude (que va dentro de un iframe) y si no está instalada ya.
+let topLevel = false; try { topLevel = window.top === window; } catch (e) { topLevel = false; }
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function installCard() {
+  if (!topLevel || installed() || S.noInstall) return '';
+  return `<div class="install" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg>
+    <p><b>Instálala en tu iPhone o iPad.</b> En Safari toca <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>. Se abre como app y funciona sin internet.</p>
+    <button class="x" data-act="noinst" aria-label="Ocultar este aviso">×</button></div>`;
+}
+function planCard() {
+  const p = S.plan;
+  if (!p || dayDiff(today(), p.date) < 0) return `<button class="plancard" data-act="go" data-v="plan"><span>¿Cuándo es tu examen?</span><b>Arma tu plan día por día</b><em>Armar plan</em></button>`;
+  const left = dayDiff(today(), p.date), tp = todayPlan();
+  return `<button class="plancard" data-act="go" data-v="plan"><span>${left === 0 ? 'Hoy es tu examen' : left === 1 ? 'Tu examen es mañana' : `Faltan ${left} días para tu examen`}</span><b>${tp ? `Hoy: ${tp.ok} de ${tp.tasks.length} tareas hechas` : 'Ver mi plan'}</b><em>Ver plan</em></button>`;
 }
 
 function temas() {
@@ -190,12 +294,12 @@ function start(k, opt = {}) {
   const limSel = $('#lim')?.value || 'auto';
   let qs, title, min;
   if (KINDS[k]) { qs = KINDS[k].build(); title = KINDS[k].title; min = KINDS[k].min; }
-  else if (k === 'area') { const ar = $('#ar').value, n = +$('#cnt').value; qs = pool(n, ofArea(ar)); title = `Examen de ${AB[ar].short.toLowerCase()}`; min = Math.round(n * 1.6); }
+  else if (k === 'area') { const ar = opt.ar || $('#ar').value, n = +(opt.n || $('#cnt').value); qs = pool(n, ofArea(ar)); title = `Examen de ${AB[ar].short.toLowerCase()}`; min = Math.round(n * 1.6); }
   else if (k === 'act') { const ar = $('#ar2').value; qs = pool(10, ofArea(ar)); title = `Actividad de ${AB[ar].short.toLowerCase()}`; min = 0; }
   else if (k === 'topic') { qs = pool(10, [opt.t]); title = `Examen: ${TB[opt.t].name}`; min = 16; }
   else { qs = S.wrong.slice(0, 20).map(q => ({ ...q })); title = 'Repaso de errores'; min = Math.round(qs.length * 1.6); }
   const lim = limSel === 'auto' ? min : +limSel;
-  const act = k === 'act', page = act || ($('#fmt')?.value || S.fmt) === 'pag';
+  const act = k === 'act', page = act || (opt.fmt || $('#fmt')?.value || S.fmt) === 'pag';
   E = { k, title, qs, ans: qs.map(() => null), flag: qs.map(() => false), chk: qs.map(() => false), i: 0, lim: act && limSel === 'auto' ? 0 : lim * 60, el: 0, grid: false, page, act };
   S.cur = E; save(); go('exam');
 }
@@ -269,7 +373,7 @@ function finish() {
     if (E.k === 'err' && good) S.wrong = S.wrong.filter(w => w.q !== q.q);
   });
   last = { title: E.title, qs, ans: E.ans.slice(), ok, n: qs.length, el: E.el, by };
-  S.hist.push({ title: E.title, d: today(), ok, n: qs.length, el: E.el });
+  S.hist.push({ title: E.title, d: today(), ok, n: qs.length, el: E.el, k: E.k });
   S.hist = S.hist.slice(-50);
   S.cur = null; E = null; save(); go('res');
 }
@@ -307,6 +411,7 @@ function prog() {
       : '<p class="empty">Aún no hay datos. Resuelve algunos ejercicios en Práctica.</p>'}
     ${S.hist.length ? `<h2>Historial de exámenes</h2><ul class="hist">${S.hist.slice().reverse().map(h => `<li><span>${h.title}<small>${h.d} · ${mmss(h.el)} min</small></span><b>${h.ok}/${h.n} · ${pct(h.ok, h.n)}%</b></li>`).join('')}</ul>` : ''}
     <p class="note">Tu progreso se guarda solo en este navegador y dispositivo.</p>
+    <div class="row"><button class="btn" data-act="bak">Pasar mi progreso a otro lugar</button><button class="btn" data-act="go" data-v="plan">Plan para tu examen</button></div>
     <button class="btn ghost danger" data-act="reset">Borrar mi progreso</button>
   </section>`;
 }
@@ -316,6 +421,19 @@ function ask(msg, yes, onYes) {
   const d = $('#dlg');
   d.innerHTML = `<div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><p id="dlg-t">${msg}</p><div class="row"><button class="btn" data-act="dno">Cancelar</button><button class="btn pri" data-act="dyes">${yes}</button></div></div>`;
   d.hidden = false; d._yes = onYes; d.querySelector('[data-act=dyes]').focus();
+}
+function backup() {
+  const d = $('#dlg');
+  d.innerHTML = `<div class="dlg-box wide" role="dialog" aria-modal="true" aria-labelledby="bak-t"><h2 id="bak-t">Pasar tu progreso a otro lugar</h2>
+    <p>Cada versión de la app (la del link de Claude y la instalada en tu iPhone) guarda su propio progreso. Para pasarlo: aquí copia el código; en la otra, abre este mismo cuadro, pega el código y toca Cargar.</p>
+    <h3>1. Copia tu progreso de aquí</h3>
+    <textarea id="baktxt" rows="3" readonly spellcheck="false" aria-label="Código de tu progreso">${JSON.stringify({ ...S, cur: null }).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>
+    <div class="row"><button class="btn" data-act="bakcopy">Copiar código</button></div>
+    <h3>2. O pega aquí el código que copiaste en la otra versión</h3>
+    <textarea id="bakin" rows="3" spellcheck="false" aria-label="Pega aquí el código" placeholder="Pega aquí el código"></textarea>
+    <p id="bakmsg" class="note" role="status"></p>
+    <div class="row"><button class="btn pri" data-act="bakload">Cargar (reemplaza el progreso de aquí)</button><button class="btn ghost" data-act="dno">Cerrar</button></div></div>`;
+  d.hidden = false;
 }
 const closeDlg = () => { const d = $('#dlg'); d.hidden = true; d.innerHTML = ''; };
 
@@ -340,8 +458,8 @@ document.addEventListener('click', e => {
     render(); if (c === P) V.querySelector('.qcard')?.scrollIntoView({ block: 'start' });
   }
   else if (a === 'start') {
-    if (S.cur) ask('Tienes un examen sin terminar. Si empiezas otro, se perderá. ¿Continuar?', 'Empezar nuevo', () => start(ds.k, { t: ds.t }));
-    else start(ds.k, { t: ds.t });
+    if (S.cur) ask('Tienes un examen sin terminar. Si empiezas otro, se perderá. ¿Continuar?', 'Empezar nuevo', () => start(ds.k, { t: ds.t, ar: ds.ar, n: ds.n, fmt: ds.fmt }));
+    else start(ds.k, { t: ds.t, ar: ds.ar, n: ds.n, fmt: ds.fmt });
   }
   else if (a === 'resume') { E = S.cur; go('exam'); }
   else if (a === 'ans') {
@@ -361,6 +479,19 @@ document.addEventListener('click', e => {
   else if (a === 'pause') { S.cur = E; save(); E = null; go('home'); }
   else if (a === 'quit') ask('¿Salir del examen sin calificarlo? Se borrará este intento.', 'Salir', () => { S.cur = null; E = null; save(); go('exams'); });
   else if (a === 'reset') ask('¿Borrar todo tu progreso, historial y errores guardados? No se puede deshacer.', 'Borrar todo', () => { S = blank(); save(); go('prog'); });
+  else if (a === 'pset') { const v = $('#pdate')?.value; if (!v) return; S.plan = { date: v, done: (S.plan && S.plan.done) || {} }; save(); go('plan'); }
+  else if (a === 'pdel') ask('¿Quitar tu plan de estudio? Tu progreso no se borra.', 'Quitar plan', () => { S.plan = null; save(); go('plan'); });
+  else if (a === 'ptask') {
+    const key = `${ds.day}:${ds.id}`; S.plan.done[key] = !S.plan.done[key]; if (!S.plan.done[key]) delete S.plan.done[key];
+    save(); const y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+  else if (a === 'noinst') { S.noInstall = true; save(); render(); }
+  else if (a === 'bak') backup();
+  else if (a === 'bakcopy') { const t = $('#baktxt'); t.select(); navigator.clipboard?.writeText(t.value).then(() => { b.textContent = '¡Copiado!'; }, () => { b.textContent = 'Selecciona y copia el texto'; }); }
+  else if (a === 'bakload') {
+    try { const d = JSON.parse($('#bakin').value.trim()); if (!d || typeof d.st !== 'object' || !Array.isArray(d.hist)) throw 0; S = Object.assign(blank(), d, { cur: null }); save(); closeDlg(); go('prog'); }
+    catch (err) { $('#bakmsg').textContent = 'Ese texto no es un respaldo válido. Copia el código completo desde la otra versión de la app.'; }
+  }
   else if (a === 'dno') closeDlg();
   else if (a === 'dyes') { const f = $('#dlg')._yes; closeDlg(); f && f(); }
 });
@@ -394,6 +525,7 @@ const timer = setInterval(() => tick(false), 1000);
 void timer;
 
 /* ---------- Inicio ---------- */
+if (topLevel && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo sin conexión */ });
 window.claude?.hot?.snapshot?.(() => ({ view, tid, P, last }));
 const boot = d => {
   if (d && d.view) { tid = d.tid; Object.assign(P, d.P || {}); last = d.last || null; view = d.view === 'exam' && !S.cur ? 'home' : d.view; if (view === 'exam') E = S.cur; }
