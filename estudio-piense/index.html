@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estudio PIENSE II</title>
+<meta name="claude:search" content="App para estudiar matemáticas para el examen PIENSE II: ejercicios ilimitados de opción múltiple con explicación paso a paso, teoría por tema, enlaces a videos de apoyo y simulacros cronometrados por área. Cubre numeración, álgebra, geometría, estadística y razonamiento con series. Parecida a una guía de estudio o simulador de examen de admisión.">
+<meta name="description" content="Estudia para el PIENSE II: 50 temas, ejercicios ilimitados sin calculadora, simulacros cronometrados y progreso por área.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="theme-color" content="#1f3fd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PIENSE II">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-view="home">
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7"/><path d="M10 21V11h5.5a3.5 3.5 0 0 1 0 7H10M19 21h4"/></svg><span>Estudio <b>PIENSE II</b></span></div>
+  <p class="disc">Herramienta de práctica independiente; no está afiliada a College Board ni a ninguna escuela.</p>
+</header>
+<main id="v" tabindex="-1"><p class="loading">Cargando ejercicios…</p></main>
+<nav class="tabs" aria-label="Secciones">
+  <button data-act="go" data-v="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Inicio</span></button>
+  <button data-act="go" data-v="temas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 10h7M9 14h7M9 18h4"/></svg><span>Temas</span></button>
+  <button data-act="go" data-v="prac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l4-1L19 8l-3-3L6 15zM14 7l3 3"/></svg><span>Práctica</span></button>
+  <button data-act="go" data-v="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M10 3h4"/></svg><span>Exámenes</span></button>
+  <button data-act="go" data-v="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Progreso</span></button>
+</nav>
+<div id="dlg" class="dlg" hidden></div>
+<script src="gens.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
