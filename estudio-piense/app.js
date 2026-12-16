@@ -163,7 +163,10 @@ function exams() {
   const box = (k, n, txt) => `<article class="exam-card"><h2>${KINDS[k].title}</h2><p>${txt}</p><p class="meta">${n} preguntas · ${KINDS[k].min} min sugeridos</p><button class="btn pri" data-act="start" data-k="${k}">Empezar</button></article>`;
   return `<section class="band"><h1>Exámenes y simulacros</h1>
     <p class="lead">En un simulacro no ves si acertaste hasta terminar, igual que en el examen real. Puedes marcar preguntas para revisarlas y saltar entre ellas.</p>
-    ${lim}
+    <div class="setup">${lim}
+    <label class="field"><span>Formato</span><select id="fmt">
+      <option value="una"${S.fmt === 'pag' ? '' : ' selected'}>Una pregunta a la vez</option>
+      <option value="pag"${S.fmt === 'pag' ? ' selected' : ''}>Todas en una página (como el curso del Tec)</option></select></label></div>
     <p class="note">El tiempo sugerido es una referencia para practicar a buen ritmo, no el tiempo oficial. Revisa el de tu convocatoria.</p>
     <div class="grid">
       ${box('mat', 35, 'Las cuatro áreas de la prueba de Matemáticas, mezcladas: numeración, álgebra, geometría y estadística.')}
@@ -173,6 +176,9 @@ function exams() {
         <label class="field"><span>Área</span><select id="ar">${AREAS.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}</select></label>
         <label class="field"><span>Preguntas</span><select id="cnt">${[10, 15, 20, 30].map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>
         <button class="btn pri" data-act="start" data-k="area">Empezar</button></article>
+      <article class="exam-card"><h2>Actividad con Comprobar</h2><p>10 preguntas en una página. Respondes, tocas Comprobar y ves al momento si acertaste y el paso a paso.</p>
+        <label class="field"><span>Área</span><select id="ar2">${AREAS.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}</select></label>
+        <button class="btn pri" data-act="start" data-k="act">Empezar actividad</button></article>
       <article class="exam-card"><h2>Repasar mis errores</h2><p>${S.wrong.length ? `Tienes ${S.wrong.length} ejercicio${S.wrong.length > 1 ? 's' : ''} que fallaste. Si lo aciertas aquí, sale de la lista.` : 'Todavía no hay errores guardados. Aparecerán aquí cuando falles un ejercicio.'}</p>
         <button class="btn pri" data-act="start" data-k="err" ${S.wrong.length ? '' : 'disabled'}>Repasar</button></article>
     </div>
@@ -185,14 +191,49 @@ function start(k, opt = {}) {
   let qs, title, min;
   if (KINDS[k]) { qs = KINDS[k].build(); title = KINDS[k].title; min = KINDS[k].min; }
   else if (k === 'area') { const ar = $('#ar').value, n = +$('#cnt').value; qs = pool(n, ofArea(ar)); title = `Examen de ${AB[ar].short.toLowerCase()}`; min = Math.round(n * 1.6); }
+  else if (k === 'act') { const ar = $('#ar2').value; qs = pool(10, ofArea(ar)); title = `Actividad de ${AB[ar].short.toLowerCase()}`; min = 0; }
   else if (k === 'topic') { qs = pool(10, [opt.t]); title = `Examen: ${TB[opt.t].name}`; min = 16; }
   else { qs = S.wrong.slice(0, 20).map(q => ({ ...q })); title = 'Repaso de errores'; min = Math.round(qs.length * 1.6); }
   const lim = limSel === 'auto' ? min : +limSel;
-  E = { k, title, qs, ans: qs.map(() => null), flag: qs.map(() => false), i: 0, lim: lim * 60, el: 0, grid: false };
+  const act = k === 'act', page = act || ($('#fmt')?.value || S.fmt) === 'pag';
+  E = { k, title, qs, ans: qs.map(() => null), flag: qs.map(() => false), chk: qs.map(() => false), i: 0, lim: act && limSel === 'auto' ? 0 : lim * 60, el: 0, grid: false, page, act };
   S.cur = E; save(); go('exam');
 }
 
+// Formato de página completa (como el curso del Tec) y actividad con Comprobar
+const secH = i => (E.k === 'full' && (i === 0 || i === 20) ? `<h2 class="sec">${i ? 'Matemáticas' : 'Razonamiento'}</h2>` : '');
+function pq(i) {
+  const q = E.qs[i], t = TB[q.t], a = E.ans[i], ck = E.act && E.chk[i];
+  return `<article class="qcard pq" id="q${i}">
+    <header><span class="chip">${i + 1}</span><span class="tname">${E.act ? t.name : AB[t.ar].short}</span>
+      ${E.act ? '' : `<button class="flag${E.flag[i] ? ' on' : ''}" data-act="flag" data-n="${i}" aria-pressed="${E.flag[i]}">${E.flag[i] ? 'Marcada' : 'Marcar'}</button>`}</header>
+    <div class="q">${q.q}</div>
+    <div class="opts">${q.ch.map((c, j) => `<button class="opt${ck ? (j === q.a ? ' right' : j === a ? ' wrong' : ' dim') : a === j ? ' sel' : ''}" data-act="ans" data-n="${i}" data-i="${j}" aria-pressed="${a === j}" ${ck ? 'disabled' : ''}><b>${'ABCD'[j]}</b><span>${c}</span></button>`).join('')}</div>
+    ${E.act ? (ck ? `<div class="fb ${a === q.a ? 'good' : 'bad'}" role="status"><strong>${a === q.a ? '¡Correcto!' : `La respuesta es la ${'ABCD'[q.a]}.`}</strong><div class="ex"><h3>Paso a paso</h3>${q.ex}</div><details class="more"><summary>Videos de apoyo sobre ${t.name.toLowerCase()}</summary>${vids(t)}</details></div>`
+      : `<div class="row"><button class="btn pri chk" data-act="chk" data-n="${i}" ${a == null ? 'disabled' : ''}>Comprobar</button></div>`) : ''}
+  </article>`;
+}
+function examPage() {
+  const n = E.qs.length, done = E.ans.filter(a => a != null).length;
+  return `<section class="band exam page">
+    <div class="exam-bar">
+      <div><b>${E.title}</b><span id="cnt">${done} de ${n} respondidas</span></div>
+      <div class="timer" id="tm" aria-live="off">${E.lim ? mmss(Math.max(0, E.lim - E.el)) : mmss(E.el)}</div>
+    </div>
+    <div class="progress" id="pg" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}"><i style="--w:${pct(done, n)}%"></i></div>
+    <div class="plist">${E.qs.map((_, i) => secH(i) + pq(i)).join('')}</div>
+    <div class="row end"><button class="btn pri" data-act="fin">${E.act ? 'Terminar actividad' : 'Terminar y calificar'}</button><button class="btn ghost" data-act="pause">Pausar y salir</button><button class="btn ghost" data-act="quit">Salir sin calificar</button></div>
+  </section>`;
+}
+function paint(i) {
+  const el = $('#q' + i); if (el) el.outerHTML = pq(i);
+  const n = E.qs.length, done = E.ans.filter(a => a != null).length;
+  const c = $('#cnt'); if (c) c.textContent = `${done} de ${n} respondidas`;
+  const g = $('#pg'); if (g) { g.setAttribute('aria-valuenow', done); g.firstElementChild.style.setProperty('--w', pct(done, n) + '%'); }
+}
+
 function exam() {
+  if (E.page) return examPage();
   const q = E.qs[E.i], t = TB[q.t], n = E.qs.length, done = E.ans.filter(a => a != null).length;
   const sec = E.k === 'full' ? (E.i < 20 ? 'Parte 1 · Razonamiento' : 'Parte 2 · Matemáticas') : '';
   return `<section class="band exam">
@@ -303,8 +344,12 @@ document.addEventListener('click', e => {
     else start(ds.k, { t: ds.t });
   }
   else if (a === 'resume') { E = S.cur; go('exam'); }
-  else if (a === 'ans') { E.ans[E.i] = E.ans[E.i] === +ds.i ? null : +ds.i; S.cur = E; save(); render(); }
-  else if (a === 'flag') { E.flag[E.i] = !E.flag[E.i]; render(); }
+  else if (a === 'ans') {
+    const n = ds.n != null ? +ds.n : E.i; if (E.act && E.chk[n]) return;
+    E.ans[n] = E.ans[n] === +ds.i ? null : +ds.i; S.cur = E; save(); E.page ? paint(n) : render();
+  }
+  else if (a === 'flag') { const n = ds.n != null ? +ds.n : E.i; E.flag[n] = !E.flag[n]; S.cur = E; save(); E.page ? paint(n) : render(); }
+  else if (a === 'chk') { const n = +ds.n; if (E.ans[n] == null) return; E.chk[n] = true; S.cur = E; save(); paint(n); }
   else if (a === 'mv') { E.i = Math.max(0, Math.min(E.qs.length - 1, E.i + +ds.d)); S.cur = E; save(); render(); }
   else if (a === 'jump') { E.i = +ds.i; render(); }
   else if (a === 'grid') { E.grid = !E.grid; render(); }
@@ -320,11 +365,12 @@ document.addEventListener('click', e => {
   else if (a === 'dyes') { const f = $('#dlg')._yes; closeDlg(); f && f(); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'fmt') { S.fmt = e.target.value; save(); return; }
   if (e.target.id === 'sel') { P.sel = e.target.value; P.pick = null; P.q = P.sel === 'err' ? { ...S.wrong[0] } : null; render(); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#dlg').hidden) closeDlg();
-  if (view !== 'exam' || !E || !$('#dlg').hidden || /SELECT|INPUT/.test(e.target.tagName)) return;
+  if (view !== 'exam' || !E || E.page || !$('#dlg').hidden || /SELECT|INPUT/.test(e.target.tagName)) return;
   const k = e.key.toUpperCase();
   if ('ABCD'.includes(k) && k.length === 1) { E.ans[E.i] = 'ABCD'.indexOf(k); S.cur = E; save(); render(); }
   else if (e.key === 'ArrowRight' && E.i < E.qs.length - 1) { E.i++; render(); }

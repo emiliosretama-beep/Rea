@@ -269,6 +269,32 @@ body[data-view=exam] main{padding-bottom:40px}
 .qgrid .cur{background:var(--cob);border-color:var(--cob);color:#fff}
 .qgrid .fl::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--red)}
 .row.end{justify-content:center;margin:26px 0 8px}
+/* ---- formato de pagina completa ---- */
+.setup{display:grid;gap:4px;margin:6px 0 0}
+@media(min-width:640px){.setup{grid-template-columns:1fr 1fr;gap:6px 16px;align-items:end}}
+.exam.page{--barh:74px;--top:env(safe-area-inset-top)}
+.exam.page .exam-bar{min-height:calc(var(--barh) + var(--top));padding-block:calc(10px + var(--top)) 10px;z-index:8}
+.exam.page .progress{position:sticky;top:calc(var(--barh) + var(--top));z-index:8;height:10px;margin:0;border-radius:0;
+  background:color-mix(in srgb,#fff 26%,var(--cob));box-shadow:0 0 0 100vmax var(--cob);clip-path:inset(0 -100vmax);overflow:visible}
+.exam.page .progress i{background:#fff;border-radius:0 99px 99px 0;transition:width .2s}
+.exam.page .exam-bar+.progress::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(rgba(14,21,48,.22),transparent);pointer-events:none}
+.exam-card>.field+.btn,.exam-card>.field+.field{margin-top:14px}
+.exam-card>.field+.btn{margin-top:16px}
+.plist{display:grid;gap:18px;margin-top:20px}
+.pq{scroll-margin-top:calc(var(--barh) + var(--top) + 22px);padding:18px 16px 20px;box-shadow:var(--sh-s)}
+.pq>header{flex-wrap:nowrap;margin-bottom:14px}
+.pq>header .chip{flex:none;justify-content:center;min-width:42px;height:42px;padding:0 8px;border-radius:50%;background:var(--cob);color:#fff;font:700 19px/1 var(--disp)}
+.pq>header .tname{flex:1;min-width:0}
+.pq .flag{min-height:38px;padding:0 12px;font-size:13.5px;margin-left:auto;flex:none}
+.pq .q{font-size:clamp(18px,5vw,21px);line-height:1.5}
+.pq .row{margin-top:16px}
+.pq .btn.chk{min-height:50px;width:100%}
+.pq .fb{margin-top:16px}
+h2.sec{margin:14px 0 -2px;padding:14px 18px;border-radius:18px;background:light-dark(#0e1530,#1a31a8);color:#fff;font-size:21px;letter-spacing:.01em;display:flex;align-items:center;gap:10px;scroll-margin-top:calc(var(--barh) + var(--top) + 14px)}
+h2.sec::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.plist>h2.sec:first-child{margin-top:0}
+body[data-view=exam] main:has(.exam.page){padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+
 
 /* ---- resultados ---- */
 .band.res{padding-top:26px}
