@@ -77,6 +77,38 @@ const figTri = (b, h) => svg('Triángulo con su altura', `<polygon points="25,13
 const figTrap = (B, b, h) => svg('Trapecio', `<polygon points="20,130 220,130 165,36 70,36"/><path class="aux" d="M70,36 V130"/>${T(120, 152, B)}${T(118, 28, b)}${T(78, 90, h, 'start')}`);
 const figCirc = (lbl) => svg('Círculo con su radio', `<circle cx="120" cy="80" r="62"/><path d="M120,80 H182"/><circle class="dot" cx="120" cy="80" r="3"/>${T(151, 72, lbl)}`);
 
+const NOF = 'style="fill:none"';
+const arrowsAt = ys => ys.map(y => `<path ${NOF} d="M214,${y - 5} l8,5 l-8,5"/>`).join('');
+function figParal(th, tr, tl, br, bl) {
+  const r = th * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), y1 = 42, y2 = 122, x1 = 92, x2 = x1 + (y2 - y1) * c / s, ext = 34 / s;
+  const B = { LR: [1 + c, s], UL: [-1 - c, -s], LL: [-1 + c, s], UR: [1 - c, -s] };
+  const lab = (x, y, reg, t) => { const [u, v] = B[reg], n = Math.hypot(u, v); const k = 30 + t.length * 2.2; return T((x + u / n * k).toFixed(1), (y + v / n * k * 0.75 + 5).toFixed(1), t); };
+  return svg('Dos rectas paralelas m y n cortadas por una transversal', `<path ${NOF} d="M12,${y1} H220 M12,${y2} H220 M${(x1 - c * ext).toFixed(1)},${(y1 - s * ext).toFixed(1)} L${(x2 + c * ext).toFixed(1)},${(y2 + s * ext).toFixed(1)}"/>${arrowsAt([y1, y2])}${T(232, y1 + 5, 'm')}${T(232, y2 + 5, 'n')}${lab(x1, y1, tr, tl)}${lab(x2, y2, br, bl)}`);
+}
+function figTriPar(al, ga) {
+  const A = [120, 38], y = 125, h = y - A[1], Bx = A[0] - h / Math.tan(al * Math.PI / 180), Cx = A[0] + h / Math.tan(ga * Math.PI / 180);
+  const u = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; };
+  const inner = (p, q1, q2, k) => { const a = u(p, q1), b = u(p, q2), n = Math.hypot(a[0] + b[0], a[1] + b[1]); return [p[0] + (a[0] + b[0]) / n * k, p[1] + (a[1] + b[1]) / n * k + 5]; };
+  const xA = inner(A, [Bx, y], [Cx, y], 30), gC = inner([Cx, y], A, [Bx, y], 30);
+  return svg('Triángulo ABC entre dos rectas paralelas', `<path ${NOF} d="M12,${A[1]} H220 M12,${y} H220"/>${arrowsAt([A[1], y])}<polygon points="${A[0]},${A[1]} ${Bx.toFixed(1)},${y} ${Cx.toFixed(1)},${y}"/>${T(232, A[1] + 5, 'm')}${T(232, y + 5, 'n')}${T(A[0], A[1] - 8, 'A')}${T(Bx.toFixed(1), y + 18, 'B')}${T(Cx.toFixed(1), y + 18, 'C')}${T(A[0] - 30, A[1] + 17, al + '°', 'end')}${T(xA[0].toFixed(1), xA[1].toFixed(1), 'x')}${T(gC[0].toFixed(1), gC[1].toFixed(1), ga + '°')}`);
+}
+const figTriAlg = (a, b, c) => svg('Triángulo con ángulos expresados con x', `<polygon points="28,132 216,132 92,34"/>${T(92, 24, a)}${T(44, 124, b, 'start')}${T(184, 124, c, 'end')}`);
+function figAng(total, v2, l1, l2) {
+  const O = total === 90 ? [52, 128] : [120, 118], r = v2 * Math.PI / 180, R2 = total === 90 ? 120 : 92;
+  const tip = [O[0] + Math.cos(r) * R2, O[1] - Math.sin(r) * R2];
+  const pos = (a, k) => [O[0] + Math.cos(a) * k, O[1] - Math.sin(a) * k + 5];
+  const p2 = pos(r / 2, total === 90 ? 72 : 56), p1 = total === 90 ? [O[0] + 9, O[1] - Math.max(56, Math.min(104, 84 * Math.tan(r))) + 5] : pos((r + Math.PI) / 2, 56);
+  const base = total === 90 ? `M${O[0]},16 V${O[1]} H220 M${O[0]},${O[1] - 14} h14 v14` : `M14,${O[1]} H226`;
+  return svg(total === 90 ? 'Ángulo recto dividido en dos ángulos' : 'Ángulo llano dividido en dos ángulos', `<path ${NOF} d="${base} M${O[0]},${O[1]} L${tip[0].toFixed(1)},${tip[1].toFixed(1)}"/>${T(p1[0].toFixed(1), p1[1].toFixed(1), l1, total === 90 ? 'start' : 'end')}${T(p2[0].toFixed(1), p2[1].toFixed(1), l2, 'start')}`);
+}
+function figPlane(m, b, pts) {
+  const U = 16, X = v => 120 + v * U, Y = v => 80 - v * U, L = 4.4;
+  let lo = -L, hi = L; if (m) { const xa = (L - b) / m, xb = (-L - b) / m; lo = Math.max(-L, Math.min(xa, xb)); hi = Math.min(L, Math.max(xa, xb)); }
+  const ticks = [-4, -3, -2, -1, 1, 2, 3, 4].map(v => `M${X(v)},77 v6 M117,${Y(v)} h6`).join(' ');
+  return svg('Recta en el plano cartesiano', `<path ${NOF} class="aux2" d="M${X(-4.8)},80 H${X(4.8)} M120,${Y(-4.8)} V${Y(4.8)} ${ticks}"/><path ${NOF} d="M${X(4.8) - 6},75 l7,5 l-7,5 M115,${Y(4.8) + 6} l5,-7 l5,7"/>${T(X(4.8) + 2, 96, 'x')}${T(130, Y(4.8) + 6, 'y')}<path ${NOF} class="ln" d="M${X(lo).toFixed(1)},${Y(m * lo + b).toFixed(1)} L${X(hi).toFixed(1)},${Y(m * hi + b).toFixed(1)}"/>${pts.map(([px, py]) => { const nx = m < 0 ? 1 : -1, ny = -1, an = nx > 0 ? 'start' : 'end'; return `<circle class="dot" cx="${X(px)}" cy="${Y(py)}" r="3.5"/>${T(X(px) + nx * 9, Y(py) + ny * 9 + (px === 0 && nx < 0 ? 0 : 0), `(${neg(px)}, ${neg(py)})`, an)}`; }).join('')}`);
+}
+const monoS = (c, e) => (c === 1 ? '' : c === -1 ? M : neg(c)) + Object.entries(e).filter(([, k]) => k).map(([l, k]) => l + (k > 1 ? `<sup>${k}</sup>` : '')).join('');
+
 /* ---------- Áreas y temas ---------- */
 const AREAS = [
   { id: 'num', name: 'Numeración y operaciones', short: 'Numeración' },
@@ -90,7 +122,7 @@ const TOPICS = [
   ['fsum', 'num', 'Suma y resta de fracciones', 'suma y resta de fracciones con diferente denominador',
     `Para sumar o restar fracciones necesitas el <b>mismo denominador</b>. Busca el mcm de los denominadores, convierte cada fracción y opera solo los numeradores. Al final, simplifica.<p class="ej">Ejemplo: ${frU(1, 4)} + ${frU(1, 6)} = ${frU(3, 12)} + ${frU(2, 12)} = ${frU(5, 12)}</p>`],
   ['fmul', 'num', 'Multiplicación y división de fracciones', 'multiplicación y división de fracciones',
-    `Multiplicar: numerador por numerador y denominador por denominador. Dividir: multiplica por el <b>recíproco</b> de la segunda fracción (voltéala).<p class="ej">Ejemplo: ${frU(2, 3)} ÷ ${frU(4, 5)} = ${frU(2, 3)} × ${frU(5, 4)} = ${frU(10, 12)} = ${frU(5, 6)}</p>`],
+    `Multiplicar: numerador por numerador y denominador por denominador. Dividir: multiplica por el <b>recíproco</b> de la segunda fracción (voltéala). Una fracción <i>de</i> una cantidad: divide entre el denominador y multiplica por el numerador (${frU(5, 6)} de 120 = 120 ÷ 6 × 5 = 100).<p class="ej">Ejemplo: ${frU(2, 3)} ÷ ${frU(4, 5)} = ${frU(2, 3)} × ${frU(5, 4)} = ${frU(10, 12)} = ${frU(5, 6)}</p>`],
   ['jer', 'num', 'Jerarquía de operaciones', 'jerarquía de operaciones',
     `Orden: 1) paréntesis, 2) potencias y raíces, 3) multiplicaciones y divisiones de izquierda a derecha, 4) sumas y restas de izquierda a derecha.<p class="ej">Ejemplo: 5 + 3 × 4 = 5 + 12 = 17 (no 32)</p>`],
   ['sig', 'num', 'Leyes de los signos', 'leyes de los signos multiplicación división suma resta',
@@ -115,6 +147,10 @@ const TOPICS = [
     `Sustituye la letra por el número <b>entre paréntesis</b> y respeta la jerarquía. Un negativo al cuadrado es positivo: (${M}3)<sup>2</sup> = 9.<p class="ej">Ejemplo: si x = ${M}2, x<sup>2</sup> + 3x = 4 ${M} 6 = ${M}2</p>`],
   ['sem', 'alg', 'Términos semejantes', 'reducción de términos semejantes',
     `Solo se suman términos con la <b>misma letra y el mismo exponente</b>. Suma sus coeficientes y conserva la parte literal.<p class="ej">Ejemplo: 5x + 2y ${M} 3x + y = 2x + 3y</p>`],
+  ['polsum', 'alg', 'Suma y resta de polinomios', 'suma y resta de polinomios',
+    `Agrupa términos semejantes (misma letra y mismo exponente). Al restar, el signo menos cambia el signo de <b>todos</b> los términos del segundo paréntesis.<p class="ej">Ejemplo: (2x<sup>2</sup> + 3x) ${M} (x<sup>2</sup> ${M} 5x) = 2x<sup>2</sup> + 3x ${M} x<sup>2</sup> + 5x = x<sup>2</sup> + 8x</p>`],
+  ['mono', 'alg', 'Multiplicación y división de monomios', 'multiplicación y división de monomios',
+    `Multiplicar: multiplica los coeficientes y suma los exponentes de cada letra (una letra sin exponente tiene exponente 1). Dividir: divide coeficientes y resta exponentes.<p class="ej">Ejemplo: (6p<sup>2</sup>q)(9pr) = 54p<sup>3</sup>qr</p>`],
   ['polm', 'alg', 'Multiplicación de polinomios', 'multiplicación de monomio por polinomio',
     `Multiplica el monomio por <b>cada</b> término: coeficientes se multiplican y exponentes de la misma letra se suman.<p class="ej">Ejemplo: 2x(3x ${M} 4) = 6x<sup>2</sup> ${M} 8x</p>`],
   ['prod', 'alg', 'Productos notables', 'productos notables binomio al cuadrado binomios conjugados',
@@ -131,10 +167,14 @@ const TOPICS = [
     `Llama x a lo que te preguntan, traduce el texto (“el doble” = 2x, “aumentado en” = +, “consecutivos” = x, x + 1, x + 2) y resuelve. Comprueba con el enunciado.<p class="ej">Ejemplo: el triple de un número menos 4 es 11 → 3x ${M} 4 = 11 → x = 5</p>`],
   ['pend', 'alg', 'Pendiente y recta', 'pendiente de una recta dados dos puntos',
     `Pendiente: m = ${fracH(`y<sub>2</sub> ${M} y<sub>1</sub>`, `x<sub>2</sub> ${M} x<sub>1</sub>`)}. En y = mx + b, m es la pendiente y b la ordenada al origen (donde corta al eje y).<p class="ej">Ejemplo: (1, 2) y (3, 8) → m = ${frU(6, 2)} = 3</p>`],
+  ['recta', 'alg', 'Ecuación de la recta en una gráfica', 'ecuación de la recta a partir de su gráfica pendiente y ordenada',
+    `Busca dónde corta la recta al eje y: esa es b. Toma dos puntos y calcula la pendiente m = ${fracH('cambio en y', 'cambio en x')}. Si baja de izquierda a derecha, m es negativa. Escribe y = mx + b.<p class="ej">Ejemplo: pasa por (0, 1) y (1, ${M}1) → m = ${M}2, b = 1 → y = ${M}2x + 1</p>`],
   ['ang', 'geo', 'Ángulos complementarios y suplementarios', 'ángulos complementarios y suplementarios',
-    `Complementarios suman 90°. Suplementarios suman 180°. Opuestos por el vértice son iguales.<p class="ej">Ejemplo: el suplemento de 65° es 115°</p>`],
+    `Complementarios suman 90°. Suplementarios suman 180°. Opuestos por el vértice son iguales. Si los ángulos tienen x, suma las expresiones, iguala a 90 o 180 y despeja.<p class="ej">Ejemplo: el suplemento de 65° es 115°</p>`],
   ['tri', 'geo', 'Ángulos de un triángulo', 'suma de ángulos interiores de un triángulo',
-    `Los ángulos interiores de un triángulo suman 180°. En un isósceles, los dos ángulos de la base son iguales. Un ángulo exterior es igual a la suma de los dos interiores no adyacentes.<p class="ej">Ejemplo: 50° y 70° → el tercero mide 60°</p>`],
+    `Los ángulos interiores de un triángulo suman 180° (si traen x, suma las expresiones e iguala a 180). En un isósceles, los dos ángulos de la base son iguales. Un ángulo exterior es igual a la suma de los dos interiores no adyacentes.<p class="ej">Ejemplo: 50° y 70° → el tercero mide 60°</p>`],
+  ['paral', 'geo', 'Paralelas cortadas por una transversal', 'ángulos entre rectas paralelas cortadas por una transversal',
+    `Cuando una transversal corta dos paralelas se forman 8 ángulos: <b>todos los agudos miden lo mismo y todos los obtusos también</b> (correspondientes, alternos internos, alternos externos y opuestos por el vértice). Un agudo y un obtuso siempre suman 180°.<p class="ej">Ejemplo: si un ángulo mide 72° y su alterno interno mide 2x, entonces 2x = 72 → x = 36</p>`],
   ['pit', 'geo', 'Teorema de Pitágoras', 'teorema de pitágoras problemas',
     `En un triángulo rectángulo: c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> (c es la hipotenusa, el lado opuesto al ángulo recto). Memoriza las ternas 3-4-5, 5-12-13, 8-15-17, 7-24-25 y sus múltiplos.<p class="ej">Ejemplo: catetos 6 y 8 → c = ${rad(100)} = 10</p>`],
   ['area', 'geo', 'Áreas de figuras planas', 'área de triángulo rectángulo trapecio',
@@ -185,7 +225,8 @@ const TOPICS = [
 const G = {
 fsum() {
   const b = pick([2, 3, 4, 5, 6, 8, 10, 12]), d = pick([2, 3, 4, 5, 6, 8, 9, 10]);
-  const a = R(1, b + 3), c = R(1, d + 3), plus = Math.random() < 0.6;
+  let a, c; do { a = R(1, b + 3); c = R(1, d + 3); } while (gcd(a, b) > 1 || gcd(c, d) > 1);
+  const plus = Math.random() < 0.6;
   const L = lcm(b, d), A = a * (L / b), C = c * (L / d), N = plus ? A + C : A - C, op = plus ? '+' : M;
   const ans = fr(N, L);
   const r = mc(ans, [fr(plus ? a + c : a - c, b + d), fr(a * c, b * d), fr(plus ? a + c : a - c, L)], () => fr(N + pick([-1, 1]) * R(1, 4), L));
@@ -196,7 +237,16 @@ fsum() {
     `Simplifica: <b>${ans}</b>.`]);
 },
 fmul() {
-  const a = R(1, 9), b = R(2, 9), c = R(1, 9), d = R(2, 9), mul = Math.random() < 0.5;
+  if (Math.random() < 0.3) {
+    const [n, d] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]]), N = d * R(3, 25), ans = N / d * n;
+    const txt = pick([
+      `La biblioteca recibió ${N} libros y ${frU(n, d)} son novelas gráficas. ¿Cuántas novelas gráficas recibió?`,
+      `En una escuela hay ${N} alumnos y ${frU(n, d)} llegan en camión. ¿Cuántos alumnos llegan en camión?`,
+      `Un tinaco de ${N} litros está lleno a ${frU(n, d)} de su capacidad. ¿Cuántos litros tiene?`]);
+    return Q(txt, mcn(ans, [N / d, N - ans, N * d / n], neg), [`${frU(n, d)} de ${N} = ${N} ÷ ${d} × ${n}.`, `${N} ÷ ${d} = ${N / d}; ${N / d} × ${n} = <b>${ans}</b>.`]);
+  }
+  let a, b, c, d; do { a = R(1, 9); b = R(2, 9); c = R(1, 9); d = R(2, 9); } while (gcd(a, b) > 1 || gcd(c, d) > 1);
+  const mul = Math.random() < 0.5;
   const ans = mul ? fr(a * c, b * d) : fr(a * d, b * c);
   const ds = mul ? [fr(a * d, b * c), fr(a + c, b + d), fr(a * c, b + d)] : [fr(a * c, b * d), fr(b * c, a * d), fr(a + c, b + d)];
   const r = mc(ans, ds, () => fr(R(1, 30), R(2, 30)));
@@ -250,6 +300,11 @@ pot() {
     return Q(`Simplifica: ${fracH(E(m), E(n))}`, mc(ans, [E(m + n), m % n === 0 ? E(m / n) : E(m * n), E(m - n + 1)], () => E(R(1, 20))), [
       'Al dividir potencias de la misma base se <b>restan</b> los exponentes.', `${m} ${M} ${n} = ${m - n} → <b>${ans}</b>.`]);
   }
+  if (t === 3 && Math.random() < 0.5) {
+    const b = pick([2, 3, 5, 7]), p = R(2, 6), q = R(2, 5), P = (x, y) => `${x}<sup>${y}</sup>`, ans = P(b, p + q);
+    return Q(`¿Cuál es el resultado de ${P(b, p)} × ${P(b, q)}?`, mc(ans, [P(b * b, p + q), P(b, p * q), P(b * b, p * q)], () => P(b, R(2, 30))), [
+      'Misma base: se conserva la base y se suman los exponentes. ¡La base no se multiplica!', `${p} + ${q} = ${p + q} → <b>${ans}</b>.`]);
+  }
   if (t === 3) {
     const b = pick([2, 3]), mx = b === 2 ? 8 : 5, p = R(1, mx - 1), q = R(1, mx - p), ans = b ** (p + q);
     return Q(`¿Cuánto vale ${b}<sup>${p}</sup> × ${b}<sup>${q}</sup>?`, mcn(ans, [b ** (p * q) <= 99999 ? b ** (p * q) : null, b * (p + q), b ** (p + q - 1)]), [
@@ -260,7 +315,12 @@ pot() {
     `Todo número distinto de cero elevado a la 0 vale 1: ${k}<sup>0</sup> = 1.`, `${b}<sup>2</sup> = ${b * b}. Suma: 1 + ${b * b} = <b>${ans}</b>.`]);
 },
 raiz() {
-  const t = R(0, 2);
+  const t = R(0, 3);
+  if (t === 3) {
+    const a = R(2, 9), c = R(a + 1, a + 4), k = c * c - a * a;
+    return Q(`Si √x = ${a}, ¿cuál es el valor de ${rad('x + ' + k)}?`, mcn(c, [a + Math.round(Math.sqrt(k)) === c ? null : a + Math.round(Math.sqrt(k)), c * c, a + 1 === c ? a + 2 : a + 1]), [
+      `Si √x = ${a}, entonces x = ${a}<sup>2</sup> = ${a * a}.`, `${rad(`${a * a} + ${k}`)} = ${rad(c * c)} = <b>${c}</b>.`]);
+  }
   if (t === 0) {
     const k = R(2, 9), m = pick([2, 3, 5, 6, 7]), n = k * k * m, S = (a, b) => `${a}√${b}`, ans = S(k, m);
     return Q(`Simplifica: ${rad(n)}`, mc(ans, [S(m, k), S(k + 1, m), S(k, m + 1 === 4 ? 10 : m + 1)], () => S(R(2, 12), pick([2, 3, 5, 6, 7, 10]))), [
@@ -311,7 +371,16 @@ mcd() {
     `Buscas el primer múltiplo común: el mcm.`, `${a} = ${factor(a)} y ${b} = ${factor(b)}.`, `Todos los factores con mayor exponente: mcm = <b>${L} min</b>.`]);
 },
 prop() {
-  const t = R(0, 2);
+  const t = R(0, 3);
+  if (t === 3) {
+    const [txt, u1, u2] = pick([['Una impresora imprime {A} hojas en {T} minutos. Al mismo ritmo, ¿cuántos minutos tarda en imprimir {B} hojas?', 'hojas', 'minutos'],
+      ['Un automóvil recorre {A} km con {T} litros de gasolina. ¿Cuántos litros necesita para recorrer {B} km?', 'km', 'litros'],
+      ['Una llave llena {A} litros en {T} minutos. ¿Cuántos minutos tarda en llenar {B} litros?', 'litros', 'minutos']]);
+    let r, T0, k; do { r = R(2, 15); T0 = R(4, 20); k = R(T0 + 1, 3 * T0); } while (k === T0 || (r * T0) % 10 && Math.random() < 0.7);
+    const A = r * T0, B = r * k, f = v => v + ' ' + u2;
+    return Q(txt.replace('{A}', A).replace('{T}', T0).replace('{B}', B), mcn(k, [B / T0, k + T0, Math.round(B * T0 / A / 2)], f), [
+      `Ritmo: ${A} ${u1} ÷ ${T0} ${u2} = ${r} ${u1} por cada ${u2.replace(/s$/, '')}.`, `${B} ÷ ${r} = <b>${k} ${u2}</b>.`]);
+  }
   if (t === 0) {
     const n1 = R(2, 8), u = R(3, 25); let n2; do { n2 = R(2, 15); } while (n2 === n1);
     const c1 = n1 * u, ans = n2 * u;
@@ -382,6 +451,54 @@ sem() {
     `Términos con x: ${poly([[a, 'x'], [c, 'x']])} = ${poly([[a + c, 'x']])}.`,
     `Términos con y: ${poly([[b, 'y'], [d, 'y']])} = ${poly([[b + d, 'y']])}.`, `Resultado: <b>${ans}</b>.`]);
 },
+polsum() {
+  const P = [R(1, 5), R(-6, 6), R(-9, 9), R(-9, 9)], Qc = [0, R(1, 5) * pick([1, -1]), R(-9, 9) || 2, R(-9, 9) || 3], minus = Math.random() < 0.65;
+  const V4 = [X3, X2, 'x', ''], f = a => poly(a.map((c, i) => [c, V4[i]])), r = P.map((c, i) => (minus ? c - Qc[i] : c + Qc[i]));
+  const ans = f(r);
+  const ds = minus ? [f(P.map((c, i) => c + Qc[i])), f(P.map((c, i) => (i === 1 ? c - Qc[i] : c + Qc[i]))), f(r.map((c, i) => (i === 3 ? P[3] + Qc[3] : c)))]
+    : [f(P.map((c, i) => c - Qc[i])), f(r.map((c, i) => (i === 2 ? P[2] - Qc[2] : c))), f(r.map((c, i) => (i === 3 ? c + 2 : c)))];
+  const deg = ['x<sup>3</sup>', 'x<sup>2</sup>', 'x', 'números'];
+  return Q(`Simplifica: (${f(P)}) ${minus ? M : '+'} (${f(Qc)})`, mc(ans, ds, () => f(r.map((c, i) => (i === 1 ? c + pick([-1, 1]) : c)))), [
+    minus ? `El signo menos cambia el signo de <b>todos</b> los términos del segundo paréntesis: ${f(P)} + (${f(Qc.map(c => -c))}).` : 'Quita los paréntesis (el signo + no cambia nada).',
+    'Agrupa términos semejantes: ' + r.map((c, i) => (P[i] || Qc[i] ? `${deg[i]}: ${neg(P[i])} ${minus ? M : '+'} ${par(Qc[i])} = ${neg(c)}` : '')).filter(Boolean).join(' · ') + '.',
+    `Resultado: <b>${ans}</b>.`]);
+},
+mono() {
+  const L = pick([['a', 'b', 'c'], ['p', 'q', 'r', 's'], ['x', 'y', 'z']]);
+  const mk = () => { let e; do { e = Object.fromEntries(L.map(l => [l, R(0, 3)])); } while (Object.values(e).filter(Boolean).length < 2); return { c: R(2, 9) * (Math.random() < 0.25 ? -1 : 1), e }; };
+  const A = mk(), B = mk(), add = (x, y) => Object.fromEntries(L.map(l => [l, x[l] + y[l]]));
+  if (Math.random() < 0.65) {
+    const pe = add(A.e, B.e), ans = monoS(A.c * B.c, pe);
+    const mul = Object.fromEntries(L.map(l => [l, A.e[l] && B.e[l] ? A.e[l] * B.e[l] : A.e[l] + B.e[l]]));
+    const drop = Object.assign({}, pe); drop[L.find(l => pe[l])] = 0;
+    return Q(`Multiplica: (${monoS(A.c, A.e)})(${monoS(B.c, B.e)})`, mc(ans, [monoS(A.c + B.c, pe), monoS(A.c * B.c, mul), monoS(A.c * B.c, drop)], () => monoS(A.c * B.c + pick([-2, 2]), pe)), [
+      `Coeficientes: ${par(A.c)} × ${par(B.c)} = ${neg(A.c * B.c)}.`, `Exponentes, letra por letra, se suman: ${L.filter(l => pe[l]).map(l => `${l}: ${A.e[l]} + ${B.e[l]} = ${pe[l]}`).join(' · ')}.`, `Resultado: <b>${ans}</b>.`]);
+  }
+  const N = { c: A.c * B.c, e: add(A.e, B.e) }, ans = monoS(A.c, A.e), sub = Object.fromEntries(L.map(l => [l, N.e[l] + B.e[l]]));
+  return Q(`Divide: ${fracH(monoS(N.c, N.e), monoS(B.c, B.e))}`, mc(ans, [monoS(N.c - B.c, A.e), monoS(A.c, sub), monoS(-A.c, A.e)], () => monoS(A.c + pick([-1, 1]), A.e)), [
+    `Coeficientes: ${neg(N.c)} ÷ ${par(B.c)} = ${neg(A.c)}.`, `Exponentes se restan: ${L.filter(l => N.e[l]).map(l => `${l}: ${N.e[l]} ${M} ${B.e[l]} = ${A.e[l]}`).join(' · ')}.`, `Resultado: <b>${ans}</b>.`]);
+},
+recta() {
+  let m, b, x2; do { m = pick([-3, -2, -1, 1, 2, 3]); b = R(-3, 3); x2 = pick([1, 2, -1]); } while (Math.abs(b + m * x2) > 4 || (b === 0 && x2 === -1));
+  const y2 = b + m * x2, Y = (mm, bb) => `y = ${poly([[mm, 'x'], [bb, '']])}`, ans = Y(m, b);
+  return Q(`¿Cuál es la ecuación de la recta que se muestra en la gráfica?${figPlane(m, b, [[0, b], [x2, y2]])}`, mc(ans, [Y(-m, b), b ? Y(m, -b) : Y(m, 1), b && b !== m ? Y(b, m) : Y(m, b + 2)], () => Y(m, b + pick([-2, -1, 1, 2]))), [
+    `Corta al eje y en (0, ${neg(b)}): b = ${neg(b)}.`, `Pendiente con (0, ${neg(b)}) y (${neg(x2)}, ${neg(y2)}): m = ${fracH(`${neg(y2)} ${M} ${par(b)}`, `${neg(x2)} ${M} 0`)} = ${neg(m)}.`, `Ecuación: <b>${ans}</b>.`]);
+},
+paral() {
+  if (Math.random() < 0.65) {
+    const th = R(9, 15) * 5, regs = ['LR', 'UL', 'LL', 'UR'], tr = pick(regs), br = pick(regs), ac = r => r === 'LR' || r === 'UL';
+    const vt = ac(tr) ? th : 180 - th, vb = ac(br) ? th : 180 - th, same = ac(tr) === ac(br);
+    let k, c, x; do { k = pick([1, 2, 2, 3, 4, 5]); c = Math.random() < 0.5 ? 0 : R(-20, 30); x = (vb - c) / k; } while (!Number.isInteger(x) || x <= 0 || (k === 1 && !c));
+    const ex = c ? `(${poly([[k, 'x'], [c, '']])})°` : `${poly([[k, 'x']])}°`, eq = `${poly([[k, 'x'], [c, '']])} = ${same ? vt : `180 ${M} ${vt}`}`;
+    return Q(`En la figura, las rectas m y n son paralelas. ¿Cuál es el valor de x?${figParal(th, tr, vt + '°', br, ex)}`, mcn(x, [(same ? 180 - vt - c : vt - c) / k, vb, x * 2]), [
+      'Con paralelas, todos los ángulos agudos de la figura miden lo mismo y todos los obtusos también; un agudo y un obtuso suman 180°.',
+      `${vt}° es ${ac(tr) ? 'agudo' : 'obtuso'} y ${ex} es ${ac(br) ? 'agudo' : 'obtuso'}: ${same ? 'son iguales' : 'suman 180°'} → ${eq}.`,
+      `${poly([[k, 'x']])} = ${vb - c} → x = <b>${x}</b>.`]);
+  }
+  let al, ga, x; do { al = R(40, 70); ga = R(50, 85); x = 180 - al - ga; } while (x < 25);
+  return Q(`En la figura, las rectas m y n son paralelas, el vértice A está sobre m y el lado BC sobre n. ¿Cuánto mide el ángulo x?${figTriPar(al, ga)}`, mcn(x, [ga, 180 - al, 180 - x], v => v + '°'), [
+    `El ángulo de ${al}° (entre m y AB) es alterno interno con el ángulo B del triángulo: B = ${al}°.`, `Los ángulos del triángulo suman 180°: x = 180 ${M} ${al} ${M} ${ga} = <b>${x}°</b>.`]);
+},
 polm() {
   const k = R(2, 6) * pick([1, -1]), p = [R(1, 5), R(-9, 9) || 2, R(-9, 9) || 3];
   const ans = poly([[k * p[0], X3], [k * p[1], X2], [k * p[2], 'x']]);
@@ -393,7 +510,14 @@ polm() {
     `Resultado: <b>${ans}</b>.`]);
 },
 prod() {
-  const t = R(0, 2);
+  const t = R(0, 3);
+  if (t === 3) {
+    const sq = Math.random() < 0.5, a = R(1, 9), b = sq ? a : R(1, 9), ans = poly([[1, X2], [a + b, 'x'], [a * b, '']]);
+    return Q(sq ? `¿Qué expresión representa el área de un cuadrado cuyo lado mide (x + ${a})?` : `¿Qué expresión representa el área de un rectángulo que mide (x + ${a}) de base y (x + ${b}) de altura?`,
+      mc(ans, [poly([[1, X2], [a * b, '']]), poly([[1, X2], [sq ? a : a * b, 'x'], [a * b, '']]), poly([[2, 'x'], [a + b, '']]), poly([[4, 'x'], [4 * a, '']])], () => poly([[1, X2], [a + b + 1, 'x'], [a * b, '']])), [
+      sq ? `Área del cuadrado = lado<sup>2</sup> = (x + ${a})<sup>2</sup>.` : `Área = base × altura = (x + ${a})(x + ${b}).`,
+      sq ? `Binomio al cuadrado: x<sup>2</sup> + 2(${a})x + ${a}<sup>2</sup> = <b>${ans}</b>.` : `x<sup>2</sup> + (${a} + ${b})x + ${a}·${b} = <b>${ans}</b>.`]);
+  }
   if (t === 0) {
     const k = pick([1, 1, 2, 3]), a = R(1, 9) * pick([1, -1]), ans = poly([[k * k, X2], [2 * k * a, 'x'], [a * a, '']]);
     return Q(`Desarrolla: (${poly([[k, 'x'], [a, '']])})<sup>2</sup>`, mc(ans, [poly([[k * k, X2], [a * a, '']]), poly([[k * k, X2], [k * a, 'x'], [a * a, '']]), k > 1 ? poly([[k, X2], [2 * k * a, 'x'], [a * a, '']]) : poly([[1, X2], [2 * a, 'x'], [2 * a, '']])],
@@ -444,6 +568,22 @@ sis() {
     `Comprueba en la 2ª: ${neg(a2)}·${par(x)} + ${par(b2)}·${par(y)} = ${neg(c2)} ✓`]);
 },
 des() {
+  const t = R(0, 2), INV0 = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' }, H0 = { '<': '&lt;', '>': '&gt;', '≤': '≤', '≥': '≥' };
+  if (t > 0) {
+    const k = R(-5, 9), op = pick(['<', '>', '≤', '≥']); let a, c; do { a = R(2, 7); c = R(1, 6); } while (a === c);
+    const b = R(-12, 12), d = (a - c) * k + b, rop = a - c < 0 ? INV0[op] : op;
+    const ineq = t === 1 ? `${poly([[a, 'x'], [b, '']])} ${H0[op]} ${poly([[c, 'x'], [d, '']])}` : `${poly([[a - c, 'x'], [b - d, '']])} ${H0[op]} 0`;
+    const solve = [`Pasa las x a un lado y los números al otro: ${poly([[a - c, 'x']])} ${H0[op]} ${neg(d - b)}.`,
+      a - c < 0 ? `Divide entre ${neg(a - c)}; es negativo, así que el signo se invierte: x ${H0[rop]} ${neg(k)}.` : a - c === 1 ? `La x ya quedó sola: x ${H0[rop]} ${neg(k)}.` : `Divide entre ${a - c}: x ${H0[rop]} ${neg(k)}.`];
+    if (t === 1) {
+      const S = (o, v) => `x ${H0[o]} ${neg(v)}`, ans = S(rop, k);
+      return Q(`Resuelve: ${ineq}`, mc(ans, [S(INV0[rop], k), S(rop, -k), S(rop, k + 2)], () => S(rop, k + pick([-3, -1, 1, 3]))), [...solve.slice(0, -1), solve[1].replace(/: x (.*)\.$/, ': <b>x $1</b>.')]);
+    }
+    const opts = { '>': [k - 2, k - 1, k, k + 1], '≥': [k - 3, k - 2, k - 1, k], '<': [k - 1, k, k + 1, k + 2], '≤': [k, k + 1, k + 2, k + 3] }[rop];
+    const good = { '>': k + 1, '≥': k, '<': k - 1, '≤': k }[rop], ch = opts.map(neg);
+    return { q: `¿Cuál de los siguientes valores de x satisface la desigualdad ${poly([[a, 'x'], [b, '']])} ${H0[op]} ${poly([[c, 'x'], [d, '']])}?`, ch, a: ch.indexOf(neg(good)),
+      ex: steps([...solve, `De las opciones, solo <b>${neg(good)}</b> cumple x ${H0[rop]} ${neg(k)}. (También puedes sustituir cada opción en la desigualdad.)`]) };
+  }
   const k = R(-6, 9), a = R(2, 6) * pick([1, -1]), b = R(-12, 12), op = pick(['<', '>', '≤', '≥']), c = a * k + b;
   const INV = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' }, H = { '<': '&lt;', '>': '&gt;', '≤': '≤', '≥': '≥' };
   const rop = a < 0 ? INV[op] : op, S = (o, v) => `x ${H[o]} ${neg(v)}`, ans = S(rop, k);
@@ -497,7 +637,15 @@ pend() {
     `y = ${poly([[m, 'x'], [b, '']])}. La pendiente es el número que multiplica a x: <b>${neg(m)}</b>.`]);
 },
 ang() {
-  const t = R(0, 2), f = v => v + '°';
+  const t = R(0, 3), f = v => v + '°';
+  if (t === 3) {
+    const tot = pick([90, 180]); let m, k, x, c, v1, v2;
+    do { m = pick([1, 1, 2]); k = R(1, 4); x = R(5, tot === 90 ? 30 : 50); c = tot - (m + k) * x; v1 = m * x + c; v2 = k * x; } while (c < -15 || c > 45 || v1 < 25 || v2 < 25 || (tot === 90 && v2 > 55) || (m === k && !c));
+    const e1 = c ? `(${poly([[m, 'x'], [c, '']])})°` : `${poly([[m, 'x']])}°`, e2 = `${poly([[k, 'x']])}°`;
+    return Q(`Los ángulos de la figura son ${tot === 90 ? 'complementarios' : 'suplementarios'}. ¿Cuál es el valor de x?${figAng(tot, v2, e1, e2)}`, mcn(x, [v1, v2, Math.round((tot - c) / k)]), [
+      `${tot === 90 ? 'Complementarios: suman 90°' : 'Suplementarios: suman 180°'}. ${e1.replace(/°/g, '')} + ${e2.replace('°', '')} = ${tot}.`,
+      `${poly([[m + k, 'x'], [c, '']])} = ${tot} → ${poly([[m + k, 'x']])} = ${tot - c} → x = <b>${x}</b>.`, `Comprueba: ${v1}° + ${v2}° = ${tot}° ✓`]);
+  }
   if (t === 2) {
     const k = R(1, 20) * 2, ans = (90 + k) / 2;
     return Q(`Dos ángulos son complementarios y uno mide ${k}° más que el otro. ¿Cuánto mide el mayor?`, mcn(ans, [(90 - k) / 2, 90 - k, (180 + k) / 2], f), [
@@ -508,7 +656,15 @@ ang() {
     `${comp ? 'Complementarios suman 90°' : 'Suplementarios suman 180°'}.`, `${comp ? 90 : 180} ${M} ${a} = <b>${ans}°</b>.`]);
 },
 tri() {
-  const t = R(0, 2), f = v => v + '°';
+  const t = R(0, 3), f = v => v + '°';
+  if (t === 3) {
+    let a1, a2, x, b1; do { a1 = R(1, 3); a2 = R(1, 3); x = R(10, 40); b1 = 180 - (a1 + a2 + 1) * x; } while (b1 < 0 || b1 > 60 || a1 * x + b1 < 20 || (a1 * x + b1) >= 150);
+    const e1 = b1 ? `(${poly([[a1, 'x'], [b1, '']])})°` : `${poly([[a1, 'x']])}°`, e2 = `${poly([[a2, 'x']])}°`;
+    return Q(`En el triángulo de la figura, ¿cuál es el valor de x?${figTriAlg(e1, e2, 'x°')}`, mcn(x, [a1 * x + b1, (180 - b1) / (a1 + a2), 2 * x]), [
+      `Los ángulos de un triángulo suman 180°: ${e1.replace(/°/g, '')} + ${e2.replace('°', '')} + x = 180.`,
+      `${poly([[a1 + a2 + 1, 'x'], [b1, '']])} = 180 → ${poly([[a1 + a2 + 1, 'x']])} = ${180 - b1} → x = <b>${x}</b>.`,
+      `Los ángulos miden ${a1 * x + b1}°, ${a2 * x}° y ${x}°; suman 180° ✓`]);
+  }
   if (t === 0) {
     const a = R(20, 100), b = R(20, 150 - a), ans = 180 - a - b;
     return Q(`En un triángulo, dos ángulos miden ${a}° y ${b}°. ¿Cuánto mide el tercero?`, mcn(ans, [360 - a - b, a + b, 180 - a], f), [

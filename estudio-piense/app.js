@@ -93,7 +93,7 @@ function home() {
   const w = weak(), hist = S.hist.slice(-3).reverse();
   return `<section class="hero">
     <div class="hero-text"><h1>Prepárate para el PIENSE II</h1>
-      <p>Ejercicios ilimitados sin calculadora, como en el examen: 46 temas de matemáticas y razonamiento, con explicación paso a paso y simulacros cronometrados.</p>
+      <p>Ejercicios ilimitados sin calculadora, como en el examen: ${TOPICS.length} temas de matemáticas y razonamiento, con explicación paso a paso y simulacros cronometrados.</p>
       <div class="row"><button class="btn pri big" data-act="start" data-k="mat">Simulacro de matemáticas · 35 preguntas</button><button class="btn" data-act="go" data-v="prac">Práctica rápida</button></div>
       ${S.cur ? `<button class="resume" data-act="resume"><span>Tienes un examen a medias</span><b>${S.cur.title} · pregunta ${S.cur.i + 1} de ${S.cur.qs.length}</b><em>Continuar</em></button>` : ''}
     </div>
@@ -213,7 +213,7 @@ function exam() {
       ${E.i < n - 1 ? '<button class="btn pri" data-act="mv" data-d="1">Siguiente</button>' : '<button class="btn pri" data-act="fin">Terminar</button>'}
     </div>
     ${E.grid ? `<div class="qgrid">${E.qs.map((_, i) => `<button class="${i === E.i ? 'cur ' : ''}${E.ans[i] != null ? 'done ' : ''}${E.flag[i] ? 'fl' : ''}" data-act="jump" data-i="${i}" aria-label="Pregunta ${i + 1}">${i + 1}</button>`).join('')}</div>` : ''}
-    <div class="row end"><button class="btn ghost" data-act="fin">Terminar examen</button><button class="btn ghost" data-act="quit">Salir sin calificar</button></div>
+    <div class="row end"><button class="btn ghost" data-act="fin">Terminar examen</button><button class="btn ghost" data-act="pause">Pausar y salir</button><button class="btn ghost" data-act="quit">Salir sin calificar</button></div>
   </section>`;
 }
 
@@ -313,6 +313,7 @@ document.addEventListener('click', e => {
     if (left || fl) ask(`${left ? `Te faltan ${left} pregunta${left > 1 ? 's' : ''} por responder. ` : ''}${fl ? `Tienes ${fl} marcada${fl > 1 ? 's' : ''} para revisar. ` : ''}¿Quieres calificar ya?`, 'Calificar', finish);
     else finish();
   }
+  else if (a === 'pause') { S.cur = E; save(); E = null; go('home'); }
   else if (a === 'quit') ask('¿Salir del examen sin calificarlo? Se borrará este intento.', 'Salir', () => { S.cur = null; E = null; save(); go('exams'); });
   else if (a === 'reset') ask('¿Borrar todo tu progreso, historial y errores guardados? No se puede deshacer.', 'Borrar todo', () => { S = blank(); save(); go('prog'); });
   else if (a === 'dno') closeDlg();
