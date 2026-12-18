@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: verde-si-instalala
+expected_outcome: |
+  Revisa la skill (auditorías, origen, contenido), le da semáforo verde con evidencia real y, como Emilio dijo sí, la instala con npx skills add ... -a claude-code --copy -y en el repo, comprueba SKILL.md y archivos extra, hace commit y le dice dónde quedó y cómo quitarla.
