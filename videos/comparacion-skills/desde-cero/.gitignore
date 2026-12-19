@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+out/
+frames_prueba/
+*.mp4
+comparacion/
+V4_ffmpeg-skill/run.json
+V4_ffmpeg-skill/err.log
+V4_ffmpeg-skill/*.png
+V4_ffmpeg-skill/*.jpg

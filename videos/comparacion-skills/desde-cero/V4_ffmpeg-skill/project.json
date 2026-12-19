@@ -1,0 +1,196 @@
+{
+ "output": "V4_ffmpeg-skill.mp4",
+ "frame": {
+  "aspect": "16:9",
+  "width": 1920,
+  "fps": 30
+ },
+ "clips": [
+  {
+   "src": "pais1.mp4"
+  },
+  {
+   "src": "pais2.mp4"
+  },
+  {
+   "src": "pais3.mp4"
+  },
+  {
+   "src": "pais4.mp4"
+  },
+  {
+   "src": "pais5.mp4"
+  }
+ ],
+ "transition": {
+  "type": "fade",
+  "duration": 0.5
+ },
+ "brand": "brand.json",
+ "graphics": [
+  {
+   "template": "title",
+   "title": "MÓNACO",
+   "subtitle": "Monte Carlo · Costa Azul",
+   "start": 0.8,
+   "end": 6.6,
+   "scale": 1.8
+  },
+  {
+   "template": "chapter",
+   "title": "1/5  MÓNACO",
+   "position": "top-left",
+   "start": 0.3,
+   "end": 7.6,
+   "scale": 1.4
+  },
+  {
+   "template": "title",
+   "title": "ITALIA",
+   "subtitle": "Riviera di Ponente",
+   "start": 8.7,
+   "end": 14.5,
+   "scale": 1.8
+  },
+  {
+   "template": "chapter",
+   "title": "2/5  ITALIA",
+   "position": "top-left",
+   "start": 8.2,
+   "end": 15.5,
+   "scale": 1.4
+  },
+  {
+   "template": "title",
+   "title": "FRANCIA",
+   "subtitle": "Provenza",
+   "start": 16.6,
+   "end": 22.4,
+   "scale": 1.8
+  },
+  {
+   "template": "chapter",
+   "title": "3/5  FRANCIA",
+   "position": "top-left",
+   "start": 16.1,
+   "end": 23.4,
+   "scale": 1.4
+  },
+  {
+   "template": "title",
+   "title": "ESPAÑA",
+   "subtitle": "Costa Brava",
+   "start": 24.5,
+   "end": 30.3,
+   "scale": 1.8
+  },
+  {
+   "template": "chapter",
+   "title": "4/5  ESPAÑA",
+   "position": "top-left",
+   "start": 24.0,
+   "end": 31.3,
+   "scale": 1.4
+  },
+  {
+   "template": "title",
+   "title": "PORTUGAL",
+   "subtitle": "Lisboa",
+   "start": 32.4,
+   "end": 38.2,
+   "scale": 1.8
+  },
+  {
+   "template": "chapter",
+   "title": "5/5  PORTUGAL",
+   "position": "top-left",
+   "start": 31.9,
+   "end": 39.2,
+   "scale": 1.4
+  },
+  {
+   "template": "progress",
+   "start": 0,
+   "end": 37.0
+  }
+ ],
+ "overlays": [
+  {
+   "video": "veil.mp4",
+   "position": "0,0",
+   "start": 37.0,
+   "end": 40.0,
+   "opacity": 0.9
+  },
+  {
+   "text": "SKILL USADA",
+   "position": "150,330",
+   "start": 37.2,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 34,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+  },
+  {
+   "text": "ffmpeg-skill",
+   "position": "150,380",
+   "start": 37.2,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 104,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+  },
+  {
+   "text": "Hecho solo con sus herramientas, desde cero",
+   "position": "150,512",
+   "start": 37.2,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  },
+  {
+   "text": "· background.py: un degradado de atardecer por país",
+   "position": "150,580",
+   "start": 37.2,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  },
+  {
+   "text": "· graphics.py: título, capítulo y barra de progreso del recorrido",
+   "position": "150,634",
+   "start": 37.2,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  },
+  {
+   "text": "· join.py (en render.py): fundidos entre países · export.py youtube",
+   "position": "150,688",
+   "start": 37.2,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  },
+  {
+   "text": "· No puede: 3D, la avioneta ni música (no genera imagen ni audio)",
+   "position": "150,742",
+   "start": 37.2,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  }
+ ],
+ "export": {
+  "preset": "youtube",
+  "normalize": true
+ },
+ "check": {
+  "platform": "youtube"
+ }
+}
