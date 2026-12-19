@@ -52,8 +52,8 @@ header img{width:34px;height:34px;border-radius:8px}
 @media(max-width:760px){
 .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(260px,1fr) auto}
 .panel{padding:8px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px));overflow:visible;gap:10px}
-.lista{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px}
-.pieza{flex:0 0 auto;width:auto;min-height:48px;scroll-snap-align:start}
+.lista{display:flex;flex-wrap:wrap;gap:8px}
+.pieza{flex:1 1 auto;width:auto;min-height:44px;padding:8px 12px}
 .pieza small,.panel h2,.ejemplos,.datos{display:none}
 .pedir{padding:12px}
 .pedir p{display:none}
