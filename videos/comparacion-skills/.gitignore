@@ -1,0 +1,8 @@
+comparacion/*.mp4
+V4_ffmpeg/*.mp4
+V4_ffmpeg/cache/
+V4_ffmpeg/render_*.json
+V4_ffmpeg/render_err.log
+check/
+logs/
+E_plane/out/

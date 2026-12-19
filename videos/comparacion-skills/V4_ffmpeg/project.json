@@ -1,0 +1,143 @@
+{
+ "output": "../comparacion/V4_ffmpeg-skill.mp4",
+ "frame": {
+  "aspect": "16:9",
+  "width": 1920,
+  "fps": 30
+ },
+ "clips": [
+  {
+   "src": "graded.mp4"
+  }
+ ],
+ "transition": {
+  "type": "none"
+ },
+ "brand": "brand.json",
+ "graphics": [
+  {
+   "template": "lower-third",
+   "name": "MÓNACO",
+   "title": "Monte Carlo",
+   "start": 0.9,
+   "end": 5.2
+  },
+  {
+   "template": "lower-third",
+   "name": "ITALIA",
+   "title": "El Coliseo",
+   "start": 9.4,
+   "end": 13.6
+  },
+  {
+   "template": "lower-third",
+   "name": "FRANCIA",
+   "title": "La Torre Eiffel",
+   "start": 17.4,
+   "end": 21.6
+  },
+  {
+   "template": "lower-third",
+   "name": "ESPAÑA",
+   "title": "La Sagrada Familia",
+   "start": 25.4,
+   "end": 29.6
+  },
+  {
+   "template": "lower-third",
+   "name": "PORTUGAL",
+   "title": "Puente 25 de Abril",
+   "start": 31.9,
+   "end": 36.6
+  }
+ ],
+ "overlays": [
+  {
+   "video": "veil.mp4",
+   "position": "0,0",
+   "start": 36.8,
+   "end": 40.0,
+   "opacity": 0.85
+  },
+  {
+   "text": "SKILL USADA",
+   "position": "150,330",
+   "start": 37.3,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 34,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+  },
+  {
+   "text": "ffmpeg-skill",
+   "position": "150,380",
+   "start": 37.3,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 104,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+  },
+  {
+   "text": "Solo posproducción: el 3D viene de la composición Clean de E_plane",
+   "position": "150,512",
+   "start": 37.3,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  },
+  {
+   "text": "· color.py: contraste, saturación y balance cálido sobre la toma Clean",
+   "position": "150,580",
+   "start": 37.3,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  },
+  {
+   "text": "· graphics.py: los 5 títulos (lower-third) con los colores de brand.json",
+   "position": "150,634",
+   "start": 37.3,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  },
+  {
+   "text": "· audio.py: música, volumen y fundido final · loudness a -14 LUFS",
+   "position": "150,688",
+   "start": 37.3,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  },
+  {
+   "text": "· export.py (youtube) y check.py: exportación y verificación",
+   "position": "150,742",
+   "start": 37.3,
+   "end": 40.0,
+   "fade": 0.4,
+   "font_size": 36,
+   "font_file": "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+  }
+ ],
+ "audio": {
+  "music": "../E_plane/public/music.wav",
+  "music_volume": -3,
+  "music_fade_out": 2,
+  "replace": "silence.wav"
+ },
+ "loudness": {
+  "lufs": -14,
+  "tp": -1
+ },
+ "export": {
+  "preset": "youtube",
+  "normalize": true
+ },
+ "check": {
+  "platform": "youtube"
+ }
+}
