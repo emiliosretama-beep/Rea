@@ -3,14 +3,14 @@
 # Renders frames with --concurrency=2, re-renders tiled/glitched frames with concurrency 1, then encodes with the composition's audio.
 set -euo pipefail
 DIR=$(realpath "$1"); ENTRY=$2; COMP=$3; OUT=$(realpath -m "$4"); ROOT=$(cd "$(dirname "$0")/.." && pwd)
-cd "$DIR"; WORK=/tmp/claude-0/s/907206445809/scratchpad/frames_dir_$COMP
+cd "$DIR"; WORK=/home/user/render_work/frames_dir_$COMP
 if [ -z "${SKIP_RENDER:-}" ]; then rm -rf "$WORK"; mkdir -p "$WORK"
   npx remotion render "$ENTRY" "$COMP" "$WORK/seq" --sequence --image-format=jpeg --jpeg-quality=92 --concurrency=2 --log=error; fi
 FILES=("$WORK"/seq/element-*.jpeg); FIRST=$(basename "${FILES[0]}"); N=${FIRST#element-}; N=${N%.jpeg}; DIG=${#N}
 PAT="$WORK/seq/element-%0${DIG}d.jpeg"
 for pass in 1 2 3; do
   BAD=$(python3 "$ROOT/tools/detect_tiles.py" "$PAT")
-  SP=$(python3 "$ROOT/tools/detect_spikes_seq.py" "$PAT"); BAD=$(echo "$BAD,$SP" | tr ',' '\n' | grep -v '^$' | sort -nu | paste -sd, -)
+  SP=$(python3 "$ROOT/tools/detect_spikes_seq.py" "$PAT"); BAD=$(echo "$BAD,$SP" | tr ',' '\n' | { grep -v '^$' || true; } | sort -nu | paste -sd, -)
   if [ "$pass" = 1 ] && [ -n "${EXTRA_FRAMES:-}" ]; then BAD="${BAD:+$BAD,}$EXTRA_FRAMES"; fi
   [ -z "$BAD" ] && break
   echo "pass $pass: repairing frames $BAD"
