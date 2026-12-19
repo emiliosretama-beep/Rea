@@ -44,6 +44,10 @@ header img{width:34px;height:34px;border-radius:8px}
 .ejemplos{margin:10px 0 0;padding-left:18px;color:var(--dim);font-size:13px}
 .aviso{font-size:13px;color:#ffd2c4;margin-top:8px}
 .datos{font-size:13px;color:var(--dim)}
+.fila-zonas{display:flex;flex-wrap:wrap;gap:8px}
+.fila-zonas .boton[aria-pressed=true]{background:var(--naranja);border-color:var(--naranja);color:#fff}
+.globo{position:absolute;max-width:220px;padding:8px 12px;border-radius:14px;background:#fff;color:#14213d;font-size:14px;line-height:1.3;transform:translate(-50%,-100%);pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.globo::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .datos code{color:var(--ink);font-size:12px;overflow-wrap:anywhere}
 @media(max-width:760px){
 .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(260px,1fr) auto}
@@ -67,6 +71,7 @@ header img{width:34px;height:34px;border-radius:8px}
     <canvas id="lienzo" aria-label="Vista 3D del modelo"></canvas>
     <div class="ficha" id="ficha"><h1 id="titulo">Rally</h1><p id="texto">Cargando…</p></div>
     <div class="estado" id="estado">Cargando modelo…</div>
+    <div class="globo" id="globo" hidden></div>
     <div class="flotantes">
       <button class="boton" id="btnRuedas" aria-pressed="false">Animar</button>
       <button class="boton" id="btnGiro" aria-pressed="true">Auto-girar</button>
@@ -76,6 +81,11 @@ header img{width:34px;height:34px;border-radius:8px}
   <aside class="panel">
     <h2>Piezas del garaje</h2>
     <div class="lista" id="lista" role="group" aria-label="Elegir modelo"></div>
+
+    <div class="zonas" id="zonas" hidden>
+      <h2>Entrar a…</h2>
+      <div class="fila-zonas" id="filaZonas"></div>
+    </div>
 
     <div class="pedir">
       <h3>Pídele un modelo a Claude</h3>
@@ -111,6 +121,7 @@ const MODELOS = [
   { id: 'pickup', nombre: 'Pickup 4x4', texto: 'Caja trasera · defensa tubular · suspensión alta', color: '#5f6e34' },
   { id: 'deportivo', nombre: 'Deportivo', texto: 'Bajo y ancho · alerón de carreras', color: '#1f5fd6' },
   { id: 'escaladora', nombre: 'Escaladora', texto: 'Persona articulada · casco · arnés · muro con presas', color: '#f2c94c', vista: [0.7, 0.25, 1] },
+  { id: 'hotel', nombre: 'Hotel ERA', texto: 'Lobby y 4 habitaciones con NPCs · toca un cuarto para entrar o un NPC para que hable', color: '#e8e1d3', vista: [0.3, 0.3, 1] },
 ];
 
 const $ = id => document.getElementById(id);
@@ -140,7 +151,8 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 scene.environmentIntensity = 0.45;
 scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a1a14, 0.6));
 const sol = new THREE.DirectionalLight(0xffffff, 2.2);
-sol.position.set(4, 8, -5); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
+sol.position.set(4, 8, -5); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.03;
 Object.assign(sol.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
 scene.add(sol);
 const contra = new THREE.DirectionalLight(0xf04e23, 1.2);
@@ -197,6 +209,7 @@ async function cargarModelo(id) {
 
 const cache = {};
 let actual = null, actualId = null, ruedas = [], articulaciones = [], moverRuedas = false, t = 0;
+let escala = 1, vuelo = null, globo = null, centroY = 0.7, vistaDir = null;
 
 async function mostrar(id) {
   const m = MODELOS.find(x => x.id === id) || MODELOS[0];
@@ -218,7 +231,18 @@ async function mostrar(id) {
     articulaciones = [];
     obj.traverse(o => { if (o.userData?.anim) { o.userData.base ??= o.rotation.clone(); articulaciones.push(o); } });
     const tam = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
-    controls.target.y = tam.y > 2 ? tam.y * 0.45 : 0.7; // modelos altos: mirar más arriba
+    const datos = (obj.children.length === 1 ? obj.children[0] : obj).userData; // extras de la raíz del modelo
+    escala = datos.escala || 1;
+    piso.scale.setScalar(escala); aro.scale.setScalar(escala);
+    Object.assign(sol.shadow.camera, { left: -4 * escala, right: 4 * escala, top: 4 * escala, bottom: -4 * escala, far: 40 * escala });
+    sol.shadow.camera.updateProjectionMatrix(); sol.position.set(4, 8, m.vista ? 6 : -5).multiplyScalar(escala);
+    controls.maxDistance = 16 * escala; controls.minDistance = 4.5 * escala;
+    vuelo = null; ocultarGlobo(); $('ficha').hidden = false;
+    centroY = tam.y > 2 ? tam.y * 0.45 : 0.7; // modelos altos: mirar más arriba
+    controls.target.set(0, centroY, 0);
+    vistaDir = m.vista ? new THREE.Vector3(...m.vista).normalize() : null;
+    armarZonas(obj, datos);
+    if (datos.autoAnimar && !moverRuedas) $('btnRuedas').click();
     // Modelos con muro: se ven de frente (+Z) y no se puede girar por detrás
     const dist = camera.position.distanceTo(controls.target);
     if (m.vista) {
@@ -227,6 +251,7 @@ async function mostrar(id) {
     } else {
       controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
     }
+    ajustar();
     $('texto').textContent = `${m.texto} · ${tam.z.toFixed(2)} × ${tam.x.toFixed(2)} × ${tam.y.toFixed(2)} m`;
     $('estado').hidden = true;
   } catch (e) {
@@ -252,7 +277,7 @@ function ajustar() {
   camera.fov = vertical ? 48 : 35;
   camera.updateProjectionMatrix();
   const dir = camera.position.clone().sub(controls.target).normalize();
-  camera.position.copy(controls.target).addScaledVector(dir, vertical ? 13 : 10.5);
+  if (!vuelo && controls.minDistance > 1) camera.position.copy(controls.target).addScaledVector(dir, distGeneral(vertical));
 }
 const ro = new ResizeObserver(ajustar); ro.observe(visor);
 
@@ -267,14 +292,113 @@ const reloj = new THREE.Clock();
       if (r.name === 'rueda_DI' || r.name === 'rueda_DD') r.rotation.y = Math.sin(t * 1.5) * 0.45;
     }
     for (const a of articulaciones) {
-      const { eje, amp, fase } = a.userData.anim;
-      a.rotation[eje] = a.userData.base[eje] + Math.sin(t * 2.2 + fase) * amp;
+      const { eje, amp, fase, vel } = a.userData.anim;
+      a.rotation[eje] = a.userData.base[eje] + Math.sin(t * (vel || 2.2) + fase) * amp;
     }
   }
+  if (vuelo) {
+    vuelo.k = Math.min(1, vuelo.k + dt / 0.9);
+    const e = vuelo.k < 0.5 ? 2 * vuelo.k * vuelo.k : 1 - (-2 * vuelo.k + 2) ** 2 / 2;
+    camera.position.lerpVectors(vuelo.c0, vuelo.c1, e);
+    controls.target.lerpVectors(vuelo.m0, vuelo.m1, e);
+    if (vuelo.k >= 1) vuelo = null;
+  }
   controls.update();
+  if (globo) colocarGlobo();
   renderer.render(scene, camera);
   requestAnimationFrame(bucle);
 })();
+// Distancia de la vista general: en vertical los modelos grandes necesitan más aire
+function distGeneral(vertical) { return (vertical ? 13 : 10.5) * escala * (escala > 1.5 && innerWidth < 760 ? 1.42 : 1); }
+// Para pruebas automáticas (solo lectura)
+window.garaje = { get actual() { return actual; }, camera };
+
+// ---------- Zonas: entrar a habitaciones ----------
+function volar(camara, mira) {
+  setGiro(false);
+  vuelo = { k: 0, c0: camera.position.clone(), c1: camara, m0: controls.target.clone(), m1: mira };
+}
+function marcarZona(nombre) {
+  $('filaZonas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zona === nombre)));
+}
+function entrar(nodo) {
+  const f = nodo.userData.foco;
+  controls.minDistance = 0.5;
+  const cam = new THREE.Vector3(...f.camara), mira = new THREE.Vector3(...f.mira);
+  // En vertical (iPhone) el cuarto no cabe a lo ancho: alejar la cámara
+  if (innerWidth < 760 || visor.clientWidth / visor.clientHeight < 0.9) cam.sub(mira).multiplyScalar(1.6).add(mira);
+  volar(cam, mira);
+  marcarZona(nodo.name);
+  $('ficha').hidden = true;
+}
+function vistaGeneral() {
+  const dir = vistaDir || camera.position.clone().sub(controls.target).normalize();
+  const vertical = visor.clientWidth / visor.clientHeight < 0.9;
+  const mira = new THREE.Vector3(0, centroY, 0);
+  volar(mira.clone().addScaledVector(dir, distGeneral(vertical)), mira);
+  setTimeout(() => { if (!vuelo) controls.minDistance = 4.5 * escala; }, 950);
+  marcarZona('general');
+  $('ficha').hidden = false;
+}
+function armarZonas(obj, datos) {
+  const fila = $('filaZonas');
+  fila.textContent = '';
+  const nodos = (datos.zonas || []).map(n => obj.getObjectByName(n)).filter(n => n?.userData.foco);
+  $('zonas').hidden = !nodos.length;
+  if (!nodos.length) return;
+  const boton = (texto, zona, fn) => {
+    const b = document.createElement('button');
+    b.className = 'boton'; b.textContent = texto; b.dataset.zona = zona; b.setAttribute('aria-pressed', String(zona === 'general'));
+    b.addEventListener('click', fn); fila.append(b);
+  };
+  boton('Vista general', 'general', vistaGeneral);
+  for (const n of nodos) boton(n.userData.foco.nombre, n.name, () => entrar(n));
+}
+
+// ---------- Toques en el modelo: NPC habla, cuarto -> entrar ----------
+const rayo = new THREE.Raycaster(), puntero = new THREE.Vector2();
+let toque = null;
+canvas.addEventListener('pointerdown', e => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+canvas.addEventListener('click', e => {
+  if (!toque || !actual) return;
+  const corto = Math.hypot(e.clientX - toque.x, e.clientY - toque.y) < 8 && performance.now() - toque.t < 400;
+  toque = null;
+  if (!corto) return;
+  const r = canvas.getBoundingClientRect();
+  puntero.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  rayo.setFromCamera(puntero, camera);
+  const hit = rayo.intersectObject(actual, true)[0];
+  if (!hit) return;
+  let n = hit.object, cuarto = null;
+  while (n && n !== actual) {
+    if (n.userData.dice) { mostrarGlobo(n); return; }
+    if (n.userData.foco && !cuarto) cuarto = n;
+    n = n.parent;
+  }
+  if (cuarto) entrar(cuarto);
+});
+function mostrarGlobo(npc) {
+  const el = $('globo');
+  el.textContent = npc.userData.dice;
+  el.hidden = false;
+  clearTimeout(mostrarGlobo.t);
+  globo = npc;
+  colocarGlobo();
+  mostrarGlobo.t = setTimeout(ocultarGlobo, 3500);
+}
+function ocultarGlobo() { globo = null; $('globo').hidden = true; }
+const vGlobo = new THREE.Vector3();
+function colocarGlobo() {
+  globo.getWorldPosition(vGlobo);
+  vGlobo.y += 1.95 * globo.scale.y;
+  vGlobo.project(camera);
+  if (vGlobo.z > 1) { $('globo').hidden = true; return; }
+  const el = $('globo');
+  el.hidden = false;
+  el.style.left = Math.min(Math.max((vGlobo.x + 1) / 2 * visor.clientWidth, 110), visor.clientWidth - 110) + 'px';
+  el.style.top = Math.max((1 - vGlobo.y) / 2 * visor.clientHeight, 60) + 'px';
+}
+
 mostrar('rally');
 
 // Pedidos a Claude: abren el comentario de claude.ai sobre la pieza o el garaje

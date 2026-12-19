@@ -111,6 +111,7 @@ const INFO = {
   rally: { titulo: 'Rally', texto: 'Hatchback compacto · alerón · 4 faros extra' },
   pickup: { titulo: 'Pickup 4x4', texto: 'Caja trasera · defensa tubular · suspensión alta' },
   deportivo: { titulo: 'Deportivo', texto: 'Bajo y ancho · alerón de carreras' },
+  hotel: { titulo: 'Hotel ERA', texto: 'Hotel en corte con habitaciones y NPCs' },
   escaladora: { titulo: 'Escaladora', texto: 'Persona articulada · casco · arnés · muro con presas' },
 };
 
@@ -241,8 +242,9 @@ function renderQuad() {
   const W = innerWidth, H = innerHeight, w = W / 2, h = H / 2;
   renderer.setSize(W, H, false);
   renderer.setScissorTest(true);
-  const VISTA_Y = actual && new THREE.Box3().setFromObject(actual).getSize(new THREE.Vector3()).y > 2 ? 1.5 : 0.7;
-  const vistas = [[0, VISTA_Y, -9], [9, VISTA_Y, 0], [0, VISTA_Y, 9], [6.5, VISTA_Y + 3, 6.5]];
+  const ALTO = actual ? new THREE.Box3().setFromObject(actual).getSize(new THREE.Vector3()).y : 1;
+  const VISTA_Y = ALTO > 2 ? ALTO * 0.45 : 0.7, K = ALTO > 4 ? 2.4 : 1;
+  const vistas = [[0, VISTA_Y, -9 * K], [9 * K, VISTA_Y, 0], [0, VISTA_Y, 9 * K], [6.5 * K, VISTA_Y + 3 * K, 6.5 * K]];
   const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, 100);
   vistas.forEach(([x, y, z], i) => {
     const px = (i % 2) * w, py = (i < 2 ? 1 : 0) * h;

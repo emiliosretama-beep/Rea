@@ -41,3 +41,10 @@ node herramientas/exportar.mjs http://localhost:8765/
   (glTF con el buffer incrustado), generados con `python3 herramientas/glb-a-gltf.py`.
 - Para agregar una pieza: modelarla en `carros.js` (o un archivo nuevo), exportar el .glb, convertirlo
   y sumar su entrada a `MODELOS` en `garaje.html`.
+
+## Hotel ERA (`hotel.js`)
+Hotel en corte (10 × 6 m, 2 pisos) con lobby y 4 habitaciones decoradas (suite, playera, gamer, spa) y 7 NPCs.
+- Zonas: nodos `lobby`, `habitacion_101`, `habitacion_201`, `habitacion_202`, `habitacion_203` con
+  `userData.foco = {nombre, camara, mira}`; la raíz lista las zonas en `userData.zonas`.
+- NPCs: nodos `npc_*` con `userData.dice` (frase) y articulaciones `<npc>_hombro_D`, etc. con `userData.anim`.
+- En el garaje: botones "Entrar a…", tocar un cuarto para entrar y tocar un NPC para que hable.
