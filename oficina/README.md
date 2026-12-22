@@ -26,8 +26,14 @@ dispara al momento.
 Lugares: 8 escritorios, 7 en la fila y 8 de descanso; los demás salen solo en
 la lista "Equipo".
 
-## Copia en un solo archivo
+## Copia para la Mac
 
 `hacer-archivo.py` genera un `.html` que abre con doble clic en navegadores
-viejos (la Mac de Emilio no abre el artifact). Lleva los datos adentro, así que
-es una foto fija y no se sube al repositorio.
+viejos (la Mac de Emilio no abre el artifact). Baja `mac.txt` de esta rama cada
+3 minutos. No borrar la rama `claude/clever-bohr-cr8oh7`: el archivo lee de ahí.
+
+- `cerrar.cjs` cifra el reporte (nacl.box, llave efímera) con `llave-publica.txt`
+  y escribe `mac.txt`. Lo corre la recepcionista en cada reporte.
+- La llave privada solo está dentro del `.html` de Emilio. Ni ella ni el `.html`
+  se suben al repositorio. Si se pierde: par de llaves nuevo y archivo nuevo.
+- `nacl.min.cjs` es tweetnacl 1.0.3 (dominio público).
