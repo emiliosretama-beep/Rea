@@ -409,8 +409,20 @@ function crearMundo() {
     pon(tuLugar, 4.1, 2.25, 3.9);
   }
 
-  let antes = performance.now();
+  /* Equipos viejos: si van lentos, baja la nitidez y luego apaga las sombras */
+  let antes = performance.now(), nivel = 0, cuenta = 0, desde = 0;
+  function vigilar(ahora) {
+    if (ahora - antes > 1000) { cuenta = 0; desde = ahora; return; }      // pestaña en pausa: no cuenta
+    if (!desde) desde = ahora; cuenta++; if (ahora - desde < 2500) return;
+    const fps = cuenta * 1000 / (ahora - desde); cuenta = 0; desde = ahora;
+    if (fps > 32 || nivel > 2) return; nivel++;
+    if (nivel === 1) R.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+    if (nivel === 2) { sol.castShadow = false; R.setPixelRatio(1); }
+    if (nivel === 3) R.setPixelRatio(.7);
+    ajustar(); lienzo.dataset.nivel = nivel;
+  }
   function cuadro(ahora) {
+    vigilar(ahora);
     const dt = Math.min(.05, (ahora - antes) / 1000), t = quieto ? 0 : ahora / 1000; antes = ahora;
     const k = Math.min(1, dt * 5); for (const i of ['x', 'z', 'r']) vista[i] += (meta[i] - vista[i]) * (quieto ? 1 : k);
     const w = vista.r, h = w * innerHeight / innerWidth; Object.assign(cam, { left: -w, right: w, top: h, bottom: -h }); cam.updateProjectionMatrix();
