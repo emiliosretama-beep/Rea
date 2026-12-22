@@ -77,7 +77,7 @@ dl{margin:12px 0;display:grid;gap:10px}dt{font-size:13px;color:var(--suave)}dd{m
 /* ───────── Utilidades ───────── */
 const $ = id => document.getElementById(id);
 const el = (tag, txt, cls) => { const n = document.createElement(tag); if (txt != null) n.textContent = txt; if (cls) n.className = cls; return n; };
-const TRIGGER = 'trig_015BQxyCbrqGLwUyE7w8S7T2';     // despierta a la sesión que mantiene la oficina
+const TRIGGER = 'trig_01Hcwzvym8uZoUS2r5KQyCx3';     // despierta a la sesión "Recepcionista de la oficina"
 const CONECTOR = 'Claude Code Remote';
 const ESTADOS = { trabajando: 'Trabajando', esperando: 'Espera tu respuesta', terminado: 'Terminó, descansando' };
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -513,12 +513,22 @@ try { escena = crearMundo(); } catch (e) { console.error(e); decir('Tu navegador
 })();
 (async () => {
   const mcp = await window.claude?.use('mcp'); if (!mcp) return;
-  const b = $('reporte'); b.hidden = false;
-  b.onclick = async () => {
-    decir(''); pidiendo = setTimeout(() => { pidiendo = 0; pintarEstado(); decir('El reporte no llegó en 5 minutos. Escribe "actualiza la oficina" en el chat donde la creaste.'); setTimeout(() => decir(''), 9e3); }, 3e5); pintarEstado();
-    try { await mcp.callTool(CONECTOR, 'fire_trigger', { trigger_id: TRIGGER }); }
-    catch (e) { clearTimeout(pidiendo); pidiendo = 0; pintarEstado(); console.error(e); decir('No pude pedir el reporte desde aquí. Escribe "actualiza la oficina" en el chat donde la creaste.'); setTimeout(() => decir(''), 9e3); }
-  };
+  const CADA = 10 * 6e4;                 // con la oficina a la vista, un reporte cada 10 minutos
+  let ultimoIntento = 0, bloqueado = false;
+  async function pedir(manual) {
+    if (pidiendo) return;
+    ultimoIntento = Date.now(); if (manual) decir('');
+    pidiendo = setTimeout(() => { pidiendo = 0; pintarEstado(); if (manual) { decir('El reporte no llegó en 5 minutos. Vuelve a intentarlo en un rato.'); setTimeout(() => decir(''), 9e3); } }, 3e5); pintarEstado();
+    try { await mcp.callTool(CONECTOR, 'fire_trigger', { trigger_id: TRIGGER }); bloqueado = false; }
+    catch (e) { clearTimeout(pidiendo); pidiendo = 0; bloqueado = !e?.retryable; pintarEstado(); console.error(e);
+      if (manual) { decir('No pude pedir el reporte desde aquí. De todos modos llega uno solo cada hora.'); setTimeout(() => decir(''), 9e3); } }
+  }
+  function solo() {                      // se pide solo al abrir, al volver a la página y mientras la miras
+    if (document.hidden || bloqueado || !actualizado || Date.now() - ultimoIntento < CADA) return;
+    if (Date.now() - Date.parse(actualizado) >= CADA) pedir(false);
+  }
+  const b = $('reporte'); b.hidden = false; b.onclick = () => pedir(true);
+  setInterval(solo, 15e3); setTimeout(solo, 4e3); document.addEventListener('visibilitychange', solo);
 })();
 }
 </script>
