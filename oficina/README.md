@@ -23,3 +23,9 @@ despierta a esa sesión. No hay actualización automática.
 
 Lugares: 8 escritorios, 7 en la fila y 8 de descanso; los demás salen solo en
 la lista "Equipo".
+
+## Copia en un solo archivo
+
+`hacer-archivo.py` genera un `.html` que abre con doble clic en navegadores
+viejos (la Mac de Emilio no abre el artifact). Lleva los datos adentro, así que
+es una foto fija y no se sube al repositorio.
