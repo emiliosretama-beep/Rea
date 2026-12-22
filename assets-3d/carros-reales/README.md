@@ -1,6 +1,6 @@
-# Tres autos de rally modelados a partir de fotos de Emilio
+# Autos de rally modelados a partir de fotos de Emilio
 
-Hyundai i20 N Rally1, Škoda Fabia RS Rally2 y Peugeot 206 WRC, sin logos ni patrocinadores. No están en ningún juego.
+Hyundai i20 N Rally1, Škoda Fabia RS Rally2 y Peugeot 208 Rally4 (más el 206 WRC, versión 1), sin logos ni patrocinadores. No están en ningún juego.
 
 - `glb/*_ligero.glb`: versión para juegos (70–85 mil triángulos, 3.4–3.9 MB).
 - La versión alta (190–215 mil triángulos, 9–10 MB) se genera con el código; no se guarda aquí por tamaño.
@@ -15,7 +15,9 @@ Regenerar: `cd generador && pip install numpy scipy scikit-image fast-simplifica
 
 El i20 (v2) se rehízo con 6 fotos: `multi.py` resuelve todas las cámaras juntas y lleva zonas de color sin logos (`marino`, `celeste`, `rojo`, `rin`, `rin_tras`).
 El Fabia (v2) se rehízo con 5 fotos (`multisk.py`), error de 1–2 px.
-El 206 sigue hecho con una sola foto.
+El 208 Rally4 se hizo con 6 fotos y un plano acotado del 208 (`recortes` del plano como 4 vistas más): `multi208.py` resuelve las 10 cámaras,
+`ext208.py` saca contornos en metros y `p208.py` arma el modelo (`python3 p208.py` alta, `python3 p208.py ligero`). Zonas de color: `pintura`, `oscuro`, `gris`, `marino`, `rojo`.
+El 206 se quedó en su versión 1, hecha con una sola foto; Emilio lo cambió por el 208 y ya no sale en el garaje.
 
 En ese, lo que no se ve en la foto (zaga, techo por atrás, piso) está aproximado.
 
