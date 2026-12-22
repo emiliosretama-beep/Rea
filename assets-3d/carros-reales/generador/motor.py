@@ -121,6 +121,11 @@ class Sopa:                       # triángulos sueltos con normal por esquina
         return Sopa(np.concatenate([x.P for x in fuera]),np.concatenate([x.N for x in fuera]))
     def filtra(s,m): return Sopa(s.P[m],s.N[m]),Sopa(s.P[~m],s.N[~m])
 
+def soldadas(P,N,*otros):       # normal promedio por vértice compartido (para hundir sin abrir grietas)
+    A=np.concatenate([P.reshape(-1,3)]+[o[0].reshape(-1,3) for o in otros]); B=np.concatenate([N.reshape(-1,3)]+[o[1].reshape(-1,3) for o in otros])
+    k=np.unique(np.round(A*2e5).astype(np.int64),axis=0,return_inverse=True)[1].reshape(-1); M=np.stack([np.bincount(k,B[:,i]) for i in range(3)],1); M/=np.maximum(np.linalg.norm(M,axis=1,keepdims=True),1e-9); M=M[k]; r=[M[:P.shape[0]*3].reshape(P.shape)]; j=P.shape[0]*3
+    for o in otros: m=o[0].size//3; r.append(M[j:j+m].reshape(o[0].shape)); j+=m
+    return r
 def planos(P):                    # sopa con normales planas
     P=np.asarray(P,float); n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); L=np.linalg.norm(n,axis=1); P=P[L>1e-12]; n=n[L>1e-12]/L[L>1e-12,None]
     return Sopa(P,np.repeat(n[:,None],3,1))
@@ -168,31 +173,33 @@ class Carro:
     def __init__(s,k): s.k=k; s.c=D[k]; s.mat={}; s.nodos={}   # partes[nodo][material]=Sopa
     def pon(s,m,S,nodo='carroceria',sim=True):
         d=s.nodos.setdefault(nodo,{}); d[m]=d.get(m,Sopa())+(S+espejo(S) if sim else S)
-    def px(s,P):                  # proyecta (x positivo = lado visible) a píxeles de la foto
-        f,R,C=cam(np.array(CAM[s.k])); q=(P*[s.c['s'],1,1]-C)@R.T; return np.stack([s.c['W']/2+f*q[...,0]/q[...,2],s.c['H']/2+f*q[...,1]/q[...,2]],-1)
-    def ojo(s): return cam(np.array(CAM[s.k]))[2]*[s.c['s'],1,1]
+    def _c(s,v): return s.cams[v] if v in getattr(s,'cams',{}) else (CAM[s.k],s.c['W'],s.c['H'],s.c['s'])
+    def esfoto(s,v): return v=='foto' or v in getattr(s,'cams',{})
+    def px(s,P,v='foto'):         # proyecta (x positivo = lado visto) a píxeles de la vista
+        p,W,H,sg=s._c(v); f,R,C=cam(np.array(p)); q=(P*[sg,1,1]-C)@R.T; return np.stack([W/2+f*q[...,0]/q[...,2],H/2+f*q[...,1]/q[...,2]],-1)
+    def ojo(s,v='foto'): p,W,H,sg=s._c(v); return cam(np.array(p))[2]*[sg,1,1]
+    def esc(s,v='foto'): return cam(np.array(s._c(v)[0]))[0]/np.linalg.norm(s.ojo(v)-[.5,0,.6])   # px por metro
     def parche(s,S,poly,mat,vista='foto',hondo=.004,cond=None,borde='plastico',it=2,q=.18,deja=False,L=.024):
         """Recorta de la piel S la zona dentro de poly y la mete 'hondo' m. Devuelve la piel sin ese parche (y el parche si deja=True)."""
-        poly=suave(poly,it,q) if it else np.asarray(poly,float); esc=s.esc() if vista=='foto' else 1.; ix={'yz':[1,2],'xz':[0,2],'xy':[0,1],'foto':None}[vista]; q2=lambda P:s.px(P) if vista=='foto' else P[...,ix]
+        poly=suave(poly,it,q) if it else np.asarray(poly,float); esc=s.esc(vista) if s.esfoto(vista) else 1.; ix={'yz':[1,2],'xz':[0,2],'xy':[0,1],}.get(vista); q2=lambda P:s.px(P,vista) if s.esfoto(vista) else P[...,ix]
         lo,hi=poly.min(0)-.05*esc,poly.max(0)+.05*esc
         def cerca(P):
             Q=q2(P); d=np.full(len(Q),9.); m=((Q>lo)&(Q<hi)).all(1); d[m]=np.abs(sdpoly(poly,Q[m]))/esc
-            if cond is not None and vista!='foto': pass
+            if cond is not None and not s.esfoto(vista): pass
             return d
-        S=S.refina(cerca,L); fn=S.N.mean(1); Q=q2(S.P); m=((s.ojo()-S.P.mean(1))*fn).sum(1)>0 if vista=='foto' else np.ones(len(S.P),bool)
+        S=S.refina(cerca,L); fn=S.N.mean(1); Q=q2(S.P); m=((s.ojo(vista)-S.P.mean(1))*fn).sum(1)>0 if s.esfoto(vista) else np.ones(len(S.P),bool)
         if cond is not None: m&=cond(S.P.mean(1),fn)
         bb=(Q.max(1)>=poly.min(0)).all(1)&(Q.min(1)<=poly.max(0)).all(1); z,resto=S.filtra(m&bb)
         if len(z.P)==0: print('parche vacío',mat); return (S,Sopa()) if deja else S
         d=sdpoly(poly,q2(z.P)); den,fue,(sp,sn)=z.corta(d)
-        met=Sopa(den.P-den.N*hondo,den.N)
+        nd,sn=soldadas(den.P,den.N,(sp,sn)); met=Sopa(den.P-nd*hondo,den.N)
         if not deja: s.pon(mat,met)
         if hondo>.0005 and len(sp): 
             a,b=sp[:,0],sp[:,1]; a2,b2=a-sn[:,0]*hondo,b-sn[:,1]*hondo; w=planos(np.concatenate([np.stack([a,b,b2],1),np.stack([a,b2,a2],1)])); s.pon(borde,w); s.pon(borde,Sopa(w.P[:,::-1],-w.N))
         return (resto+fue,met) if deja else resto+fue
-    def esc(s): return cam(np.array(CAM[s.k]))[0]/np.linalg.norm(s.ojo()-[.5,0,.6])   # px por metro
     def junta(s,S,linea,ancho=.005,vista='foto',cond=None,hondo=.008,mat='junta'):   # línea de panel: tira estrecha hundida
-        p=np.asarray(linea,float); esc=s.esc() if vista=='foto' else 1.; w=ancho/2*esc; ix={'yz':[1,2],'xz':[0,2],'xy':[0,1],'foto':None}[vista]
-        def q(S): return s.px(S.P) if vista=='foto' else S.P[...,ix]
+        p=np.asarray(linea,float); esc=s.esc(vista) if s.esfoto(vista) else 1.; w=ancho/2*esc; ix={'yz':[1,2],'xz':[0,2],'xy':[0,1],}.get(vista)
+        def q(S): return s.px(S.P,vista) if s.esfoto(vista) else S.P[...,ix]
         def sd(Q):
             sh=Q.shape[:-1]; Q=Q.reshape(-1,2); D=np.full(len(Q),1e9); G=np.zeros(len(Q)); F=np.ones(len(Q),bool); n=len(p)-1
             for i in range(n):
@@ -201,17 +208,17 @@ class Carro:
                 t=(Q-a)@e/L; tc=np.clip(t,0,1); r=Q-a-tc[:,None]*e; dd=np.hypot(*r.T); m=dd<D-1e-9; D[m]=dd[m]; G[m]=np.where(e[0]*(Q-a)[:,1]-e[1]*(Q-a)[:,0]>0,1,-1)[m]*dd[m]; F[m]=((t<0)&(i==0)|(t>1)&(i==n-1))[m]
             return G.reshape(sh),F.reshape(sh)
         def cerca(P):
-            Q=s.px(P) if vista=='foto' else P[...,ix]; d=np.full(len(Q),9.); mm=((Q>p.min(0)-.04*esc)&(Q<p.max(0)+.04*esc)).all(1)
+            Q=s.px(P,vista) if s.esfoto(vista) else P[...,ix]; d=np.full(len(Q),9.); mm=((Q>p.min(0)-.04*esc)&(Q<p.max(0)+.04*esc)).all(1)
             if mm.any(): d[mm]=np.abs(sd(Q[mm])[0])/esc
             return d
-        S=S.refina(cerca,.022); fn=S.N.mean(1); m=((s.ojo()-S.P.mean(1))*fn).sum(1)>0 if vista=='foto' else np.ones(len(S.P),bool)
+        S=S.refina(cerca,.022); fn=S.N.mean(1); m=((s.ojo(vista)-S.P.mean(1))*fn).sum(1)>0 if s.esfoto(vista) else np.ones(len(S.P),bool)
         if cond is not None: m&=cond(S.P.mean(1),fn)
         Q=q(S); m&=(Q.max(1)>=p.min(0)-w).all(1)&(Q.min(1)<=p.max(0)+w).all(1); z,resto=S.filtra(m)
         if not len(z.P): print('junta vacía',p[0]); return S
         g,F=sd(q(z))
         c=(np.abs(g).min(1)/esc<.03)&~F.all(1); z,r2=z.filtra(c); g=g[c]; a,arr,b1=z.corta(g-w); g2,_=sd(q(a)); aba,med,b2=a.corta(g2+w)
-        s.pon(mat,Sopa(med.P-med.N*hondo,med.N))
-        for sp,sn in(b1,b2):
+        nd,n1,n2=soldadas(med.P,med.N,b1,b2); s.pon(mat,Sopa(med.P-nd*hondo,med.N))
+        for sp,sn in((b1[0],n1),(b2[0],n2)):
             if len(sp): u,v=sp[:,0],sp[:,1]; u2,v2=u-sn[:,0]*hondo,v-sn[:,1]*hondo; W=planos(np.concatenate([np.stack([u,v,v2],1),np.stack([u,v2,u2],1)])); s.pon(mat,W); s.pon(mat,Sopa(W.P[:,::-1],-W.N))
         return resto+r2+arr+aba
     def guarda(s,ruta,nombre,MATS):
@@ -227,7 +234,7 @@ class Carro:
             piv=np.array(s.pivotes.get(nodo,(0,0,0)),float) if hasattr(s,'pivotes') else np.zeros(3); pr=[]
             for m,S in partes.items():
                 if not len(S.P): continue
-                if m in('vidrio','calavera','lente','acento'): S=suaviza(S,30)
+                if m in('vidrio','calavera','lente','acento','rojo','celeste'): S=suaviza(S,30)
                 A=np.c_[(S.P-piv).reshape(-1,3)[:,[0,2,1]]*[1,1,-1],S.N.reshape(-1,3)[:,[0,2,1]]*[1,1,-1]].astype('f4')
                 _,i,inv=np.unique(np.round(A*[1e4]*1 if False else A*np.array([2e4]*3+[200]*3)).astype(np.int64),axis=0,return_index=True,return_inverse=True); A=A[i]; idx=inv.reshape(-1).astype('u4'); n=A[:,3:]; n=n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
                 t3=idx.reshape(-1,3); t3=t3[(t3[:,0]!=t3[:,1])&(t3[:,1]!=t3[:,2])&(t3[:,0]!=t3[:,2])]; tot+=len(t3)
@@ -250,6 +257,8 @@ class Carro:
         print(nombre,{(a[:7]+'/'+m):len(S.P) for a,d in s.nodos.items() for m,S in d.items() if len(S.P)>2500 and a[-2:]!='DD' and a[-2:]!='TI' and a[-2:]!='TD'},'triángulos',tot,'MB %.2f'%((28+len(j)+len(buf))/1e6))
 
 def rueda(car,nombre,pos,lado,sp):
+    if 'tras' in sp and nombre[6]=='T': sp=dict(sp,**sp['tras'])
+    RN=sp.get('matrin','rin')
     """sp: r, ancho, rr (radio visible del rin), rayos, forma, color de rin. Pivote en el centro del cubo; cara exterior hacia +x."""
     r,w,rr=sp['r'],sp['ancho'],sp['rr']; a=w/2; P={}
     P['llanta']=torno([(rr-.004,a-.012),(rr+.006,a-.002),(rr+.02,a),(r-.03,a-.004),(r-.010,a-.018),(r-.001,a-.034),(r,0),(r-.001,-a+.034),(r-.010,-a+.018),(r-.03,-a+.004),(rr+.01,-a),(rr-.004,-a+.012)],int(64/REF[0]**.7))
@@ -274,6 +283,7 @@ def rueda(car,nombre,pos,lado,sp):
     P['disco']=torno([(.06,.0),(.165,.0),(.165,-.028),(.06,-.028)],40)+torno([(0,.02),(.07,.02),(.075,-.03)],20)
     P['plastico']=torno([(rr-.02,-a+.03),(0,-a+.03)],40)
     for m,S in P.items():
+        m=RN if m=='rin' else m
         if lado<0: S=espejo(S)
         car.pon(m,mueve(S,pos),nombre,sim=False)
     car.pivotes[nombre]=pos

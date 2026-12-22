@@ -13,6 +13,9 @@ Hyundai i20 N Rally1, Škoda Fabia RS Rally2 y Peugeot 206 WRC, sin logos ni pat
 `med.py` convierte píxeles en metros; `motor.py` arma la carrocería y recorta faros, parrillas y vidrios sobre el contorno de la foto.
 Regenerar: `cd generador && pip install numpy scipy scikit-image fast-simplification mapbox_earcut && python3 pe.py` (o `sk.py`, `hy.py`).
 
-Lo que no se ve en las fotos (zaga, techo por atrás, piso) está aproximado.
+El i20 (v2) se rehízo con 6 fotos: `multi.py` resuelve todas las cámaras juntas y lleva zonas de color sin logos (`marino`, `celeste`, `rojo`, `rin`, `rin_tras`).
+El Fabia y el 206 siguen hechos con una sola foto.
+
+En esos dos, lo que no se ve en la foto (zaga, techo por atrás, piso) está aproximado.
 
 ⚠️ El diseño y los nombres pertenecen a sus marcas: para publicar o vender un juego hace falta licencia o cambiar el diseño.

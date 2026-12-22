@@ -13,7 +13,7 @@ def pasos(car,S,ys,zc,R,xin=.50,labio=.022,xmax=.95,mat='pintura',pieza=None):  
         def tira(sp,x2,m):
             a,b=sp[:,0],sp[:,1]; a2,b2=a.copy(),b.copy(); a2[:,0]=x2(a); b2[:,0]=x2(b); w=planos(np.concatenate([np.stack([a,b,b2],1),np.stack([a,b2,a2],1)])); ce=w.P.mean(1); s=((ce[:,1]-y)*w.N[:,0,1]+(ce[:,2]-zc)*w.N[:,0,2])>0; w.P[s]=w.P[s][:,::-1]; w.N[s]*=-1; car.pon(m,w); return np.stack([a2,b2],1)
         t=tira(sp,lambda a:a[:,0]-labio,mat); tira(t,lambda a:np.full(len(a),xin-.02),'plastico')
-        d=mueve(torno([(R+.01,0),(0,0)],40),(xin,y,zc)); car.pon('plastico',d.corta(.18-d.P[...,2])[0])
+        d=mueve(torno([(R+.01,0),(0,0)],40),(xin,y,zc)); d=d.corta(.18-d.P[...,2])[0]; car.pon('plastico',d); car.pon('plastico',Sopa(d.P[:,::-1],-d.N))
     return S
 def piso(car,S,zb):
     a,b=S.filtra((S.N.mean(1)[:,2]<-.85)&(S.P.mean(1)[:,2]<zb+.04)); car.pon('plastico',a); return b
