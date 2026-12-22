@@ -41,3 +41,11 @@ viejos (la Mac de Emilio no abre el artifact). Baja `mac.txt` de esta rama cada
 - La llave privada solo está dentro del `.html` de Emilio. Ni ella ni el `.html`
   se suben al repositorio. Si se pierde: par de llaves nuevo y archivo nuevo.
 - `nacl.min.cjs` es tweetnacl 1.0.3 (dominio público).
+
+### App de Mac
+
+`mac/hacer-app.py` mete ese `.html` en "Oficina de agentes.app" (Intel, macOS
+10.13+): `mac/main.c` abre una ventana nativa con WKWebView. No va firmada, así
+que la primera vez se abre con clic derecho → Abrir. Tampoco se sube al
+repositorio, porque lleva la llave. No se ha podido ejecutar desde Linux: se
+prueba en la Mac de Emilio.
