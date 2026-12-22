@@ -17,7 +17,7 @@ def plano(lo,hi):   # rectángulo de cada vista en metros
 def px(k,X,lo,hi,e,o):
     _,_,(a,sa),(b,sb)=V[k]; u=X[...,a]-lo[a] if sa>0 else hi[a]-X[...,a]; v=X[...,b]-lo[b] if sb>0 else hi[b]-X[...,b]; return np.stack([(u+o[k][0])*e,(v+o[k][1])*e],-1)
 def carta(S):       # a qué vista va cada triángulo
-    g=np.cross(S.P[:,1]-S.P[:,0],S.P[:,2]-S.P[:,0]); g/=np.maximum(np.linalg.norm(g,axis=1,keepdims=True),1e-12); n=S.N.mean(1); n=n+g*.5; n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9); q=np.stack([n[:,V[k][0]]*V[k][1]*dict(arriba=.95,frente=.9,atras=.9).get(k,1) for k in V],1); return q.argmax(1),q
+    g=np.cross(S.P[:,1]-S.P[:,0],S.P[:,2]-S.P[:,0]); g/=np.maximum(np.linalg.norm(g,axis=1,keepdims=True),1e-12); n=S.N.mean(1); n=n+g*.5; n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9); q=np.stack([n[:,V[k][0]]*V[k][1]*dict(arriba=.78,frente=.88,atras=1.0).get(k,1) for k in V],1); return q.argmax(1),q
 def pinta(S,col,lo,hi,e,o,base=(255,255,255),todo=False):
     im=Image.new('RGB',(W,H),base); d=ImageDraw.Draw(im); ma=Image.new('L',(W,H)); dm=ImageDraw.Draw(ma); c,q=carta(S)
     for i,k in enumerate(V):
@@ -30,7 +30,7 @@ hx=lambda c:tuple(int(c[i:i+2],16) for i in(1,3,5))
 if __name__=='__main__':
     car=arma(); S,z,ms=junta_pintura(car,PINT); lo,hi=S.P.reshape(-1,3).min(0),S.P.reshape(-1,3).max(0); e,o=plano(lo,hi)
     col=[hx(M.MATS[ms[i]][0]) for i in z]; A,ma=pinta(S,col,lo,hi,e,o)
-    ds,ix=edt(~ma,return_indices=True); B=A[ix[0],ix[1]]; B[ds>14]=255; lib=Image.fromarray(B); lib.save(f'salida/{NOM}_librea_4096.png',optimize=True); l2=lib.resize((W//2,H//2),Image.LANCZOS); b=io.BytesIO(); l2.save(b,'PNG',optimize=True); png=b.getvalue(); open(f'{K}_librea.png','wb').write(png)
+    ds,ix=edt(~ma,return_indices=True); B=A[ix[0],ix[1]]; B[ds>14]=255; lib=Image.fromarray(B); lib.save(f'salida/{NOM}_lisa_4096.png',optimize=True); l2=lib.resize((W//2,H//2),Image.LANCZOS); b=io.BytesIO(); l2.save(b,'PNG',optimize=True); png=b.getvalue(); open(f'{K}_librea.png','wb').write(png)
     # plantilla para dibujar: zonas pintables en blanco, lo demás en gris, líneas de panel
     R=[(S,(255,255,255))]+[(x,{'junta':(40,40,40),'vidrio':(150,160,175)}.get(m,(205,208,212))) for m,x in car.nodos['carroceria'].items() if m not in('lente',)]
     T=Sopa(np.concatenate([x.P for x,_ in R]),np.concatenate([x.N for x,_ in R])); tc=[c for x,c in R for _ in range(len(x.P))]; G,_=pinta(T,tc,lo,hi,e,o,(235,236,240),True); G=Image.fromarray(G); d=ImageDraw.Draw(G)

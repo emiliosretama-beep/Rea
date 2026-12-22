@@ -28,3 +28,8 @@ En ese, lo que no se ve en la foto (zaga, techo por atrás, piso) está aproxima
 La decoración va aparte en `libreas/<auto>_librea.png` (4096×3200) y `<auto>_plantilla.png` sirve para dibujar otras. Vistas de la hoja: lado derecho, lado izquierdo, arriba, frente y atrás.
 En Three.js: `flipY = false`, `colorSpace = SRGBColorSpace`, y se asigna a `material.map` de `pintura`. Rines del i20 con librea: `rin` #e8251f, `rin_tras` #26282c.
 Regenerar: `python3 libreas.py hy|sk|p208`.
+
+### Patrocinadores (ficticios)
+`libreas/<auto>_librea.png` lleva marcas inventadas, números y placas; `<auto>_librea_lisa.png` son solo los colores; `libreas/logos/` trae cada marca suelta.
+Orden: `python3 libreas.py <auto>` → `node decora.mjs` (Playwright; fuentes libres `@fontsource/{russo-one,racing-sans-one,black-ops-one,kanit,bungee,orbitron,audiowide}`) → `python3 aplica.py`.
+Los nombres se buscaron en internet sin encontrar marcas iguales, pero no es una búsqueda legal de marcas registradas.
