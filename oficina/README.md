@@ -23,8 +23,12 @@ hora. La página también la dispara sola al abrirse y cada 10 minutos mientras
 está a la vista, si el último reporte ya tiene 10 minutos; "Pedir reporte" la
 dispara al momento.
 
-Lugares: 8 escritorios, 7 en la fila y 8 de descanso; los demás salen solo en
-la lista "Equipo".
+Es un edificio con un piso por área: PB Recepción (los que esperan, 7 lugares),
+1 Código, 2 Diseño, 3 Video, 4 Lectura, 5 Pruebas (4 escritorios y 2 lugares de
+descanso cada uno) y Azotea (8 lugares de descanso). `areaDe()` elige el piso
+por palabras de `haciendo` y `nombre`; el campo opcional `area` (`codigo`,
+`diseno`, `video`, `lectura`, `pruebas`) manda sobre eso. Quien no cabe sigue en
+la lista Equipo.
 
 ## Copia para la Mac
 
