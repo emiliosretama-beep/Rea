@@ -1,0 +1,18 @@
+# Tres autos de rally modelados a partir de fotos de Emilio
+
+Hyundai i20 N Rally1, Škoda Fabia RS Rally2 y Peugeot 206 WRC, sin logos ni patrocinadores. No están en ningún juego.
+
+- `glb/*_ligero.glb`: versión para juegos (70–85 mil triángulos, 3.4–3.9 MB).
+- La versión alta (190–215 mil triángulos, 9–10 MB) se genera con el código; no se guarda aquí por tamaño.
+- Convención: 1 unidad = 1 m, Y arriba, frente hacia −Z, suelo en Y = 0, centrado entre ejes.
+- Ruedas separadas: `rueda_DI`, `rueda_DD`, `rueda_TI`, `rueda_TD` (pivote en el cubo: `rotation.x` rueda, `rotation.y` gira).
+- Colores por material: `pintura` es el principal (`acento` en el i20, `negro` en el Fabia, `rin` en todos).
+
+## Cómo se hicieron
+`generador/cam.py` deduce la cámara de cada foto con las ruedas, las medidas oficiales y puntos simétricos;
+`med.py` convierte píxeles en metros; `motor.py` arma la carrocería y recorta faros, parrillas y vidrios sobre el contorno de la foto.
+Regenerar: `cd generador && pip install numpy scipy scikit-image fast-simplification mapbox_earcut && python3 pe.py` (o `sk.py`, `hy.py`).
+
+Lo que no se ve en las fotos (zaga, techo por atrás, piso) está aproximado.
+
+⚠️ El diseño y los nombres pertenecen a sus marcas: para publicar o vender un juego hace falta licencia o cambiar el diseño.

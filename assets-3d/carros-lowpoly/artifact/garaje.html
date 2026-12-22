@@ -117,6 +117,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // Catálogo: para agregar piezas, sumar una entrada y su .glb en glb/
 const MODELOS = [
+  { id: 'hyundai_i20n_rally1', nombre: 'i20 N Rally1', texto: 'Modelado sobre tu foto · Rally1', color: '#6f9fd8' },
+  { id: 'skoda_fabia_rs_rally2', nombre: 'Fabia RS Rally2', texto: 'Modelado sobre tu foto · Rally2', color: '#a6d617' },
+  { id: 'peugeot_206_wrc', nombre: '206 WRC', texto: 'Modelado sobre tu foto · WRC 2000', color: '#aeb6bf' },
   { id: 'rally', nombre: 'Rally', texto: 'Hatchback · alerón · 4 faros extra', color: '#f04e23' },
   { id: 'pickup', nombre: 'Pickup 4x4', texto: 'Caja trasera · defensa tubular · suspensión alta', color: '#5f6e34' },
   { id: 'deportivo', nombre: 'Deportivo', texto: 'Bajo y ancho · alerón de carreras', color: '#1f5fd6' },
@@ -399,7 +402,7 @@ function colocarGlobo() {
   el.style.top = Math.max((1 - vGlobo.y) / 2 * visor.clientHeight, 60) + 'px';
 }
 
-mostrar('rally');
+mostrar(MODELOS[0].id);
 
 // Pedidos a Claude: abren el comentario de claude.ai sobre la pieza o el garaje
 const aviso = $('aviso');
