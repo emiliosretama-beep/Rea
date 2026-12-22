@@ -30,3 +30,16 @@ def corre(haz,MATS,k,nombre):
     import sys
     haz().guarda(k+'.glb',nombre,MATS)
     REF[0]=2.6; haz(h=.012,tris=11000).guarda(k+'_ligero.glb',nombre,MATS)
+
+def pasos_poly(car,S,polis,xin=.50,labio=.022,mat='pintura'):   # huecos de rueda con contorno libre (y,z)
+    for pol in polis:
+        pol=np.asarray(pol,float); c0=np.array([pol[:,0].mean(),.34]); f=lambda P:-sdpoly(pol,P[...,1:3])
+        def cerca(P):
+            d=np.full(len(P),9.); m=(P[:,0]>xin-.1)&(P[:,1]>pol[:,0].min()-.1)&(P[:,1]<pol[:,0].max()+.1); d[m]=np.abs(f(P[m])); return d
+        S=S.refina(cerca,.022); q=S.P.mean(1); z,resto=S.filtra((q[:,0]>xin-.08)&(q[:,1]>pol[:,0].min()-.2)&(q[:,1]<pol[:,0].max()+.2)); fue,den,(sp,sn)=z.corta(f(z.P)); S=resto+fue; sp=sp[sp.mean(1)[:,0]>xin+.02]
+        def tira(sp,x2,m):
+            a,b=sp[:,0],sp[:,1]; a2,b2=a.copy(),b.copy(); a2[:,0]=x2(a); b2[:,0]=x2(b); w=planos(np.concatenate([np.stack([a,b,b2],1),np.stack([a,b2,a2],1)])); ce=w.P.mean(1); s=((ce[:,1:]-c0)*w.N[:,0,1:]).sum(1)>0; w.P[s]=w.P[s][:,::-1]; w.N[s]*=-1; car.pon(m,w); return np.stack([a2,b2],1)
+        t=tira(sp,lambda a:a[:,0]-labio,mat); tira(t,lambda a:np.full(len(a),xin-.02),'plastico')
+        d=extruye(np.clip(pol,[-9,.19],[9,9]),'yz',xin-.03,xin-.004,.001); car.pon('plastico',d)
+    return S
+def nota(t): print(t)
