@@ -24,6 +24,8 @@ header{position:fixed;inset:0 0 auto;padding:14px 16px;display:flex;gap:12px;jus
 h1{margin:0;font-size:clamp(20px,4.4vw,30px);line-height:1.05;font-weight:600}
 #hora{margin:5px 0 0;font-size:13px;color:var(--suave)}
 header button{pointer-events:auto}
+.acciones{display:grid;gap:8px;justify-items:end;flex:none}#instalar[hidden]{display:none}
+ol{padding-inline-start:1.3em;margin:10px 0 16px}li{margin:7px 0}#liga{width:100%;min-height:44px;font:inherit;font-size:16px;color:inherit;background:var(--fondo);border:0;border-radius:12px;padding:0 12px;margin-bottom:12px}
 .boton{background:var(--panel);border-radius:22px;padding:0 18px;font-weight:600;font-size:15px;white-space:nowrap}
 .boton:disabled{opacity:.6;cursor:default}
 nav{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:var(--panel);border-radius:30px;max-width:calc(100vw - 20px)}
@@ -58,7 +60,7 @@ dl{margin:12px 0;display:grid;gap:10px}dt{font-size:13px;color:var(--suave)}dd{m
 <div id="placas" aria-hidden="true"></div>
 <header>
  <div><h1>Oficina de agentes</h1><p id="hora" role="status">Abriendo la oficina…</p></div>
- <button id="reporte" class="boton" hidden>Pedir reporte</button>
+ <div class="acciones"><button id="reporte" class="boton" hidden>Pedir reporte</button><button id="instalar" class="boton">Instalar app</button></div>
 </header>
 <nav aria-label="Zonas de la oficina">
  <button id="z-trabajando" class="trabajando"><b>–</b>Trabajando</button>
@@ -447,6 +449,26 @@ function equipo() {
 }
 for (const z of ['trabajando', 'esperando', 'terminado']) $('z-' + z).onclick = () => escena ? escena.ir(z) : equipo();
 $('z-equipo').onclick = equipo;
+
+/* ───────── Instalar como app ───────── */
+const LIGA = 'https://claude.ai/artifact/5k2tRmai9kgC1vETttswUM';
+let instalador = null;      // solo existe en la app de Claude para computadora
+const guardado = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+$('instalar').hidden = guardado.get('oficina:instalada') === '1';
+$('instalar').onclick = () => {
+  if (instalador) { instalador.request().catch(e => console.error(e)); return; }
+  const pasos = el('ol'); for (const t of ['Copia el enlace de abajo.', 'Abre la app Atajos y toca + para crear uno nuevo.', 'Agrega la acción "Abrir URL" y pega el enlace.', 'En el menú del atajo elige "Agregar a pantalla de inicio".', 'Ponle el nombre Oficina, toca el ícono y elige la imagen que te mandó Claude.']) pasos.append(el('li', t));
+  const liga = el('input'); liga.id = 'liga'; liga.readOnly = true; liga.value = LIGA; liga.setAttribute('aria-label', 'Enlace de la oficina');
+  const copia = el('button', 'Copiar enlace', 'ir'), listo = el('button', 'Ya la instalé', 'boton');
+  copia.onclick = async () => { try { await navigator.clipboard.writeText(LIGA); copia.textContent = 'Copiado'; } catch { liga.focus(); liga.select(); copia.textContent = 'Cópialo del recuadro'; } };
+  listo.onclick = () => { guardado.set('oficina:instalada', '1'); $('instalar').hidden = true; hoja.close(); };
+  abrirHoja('Ponla en tu iPhone o iPad', pasos, liga, copia, listo);
+};
+(async () => {
+  const d = await window.claude?.use('desktop'); if (!d) return;
+  if (d.fs) { $('instalar').hidden = true; return; }                       // ya corre como app instalada
+  const estado = await d.install?.state(); if (estado === 'available') instalador = d.install; if (estado === 'installed') $('instalar').hidden = true;
+})().catch(e => console.error(e));
 
 const decir = t => { $('aviso').textContent = t; $('aviso').hidden = !t; };
 let pidiendo = 0, conexion = 'cargando';
