@@ -31,22 +31,21 @@ propia ERA Studio.
 
 ## Videos (sesiones de video)
 
+- Todo lo de video vive en **una sola skill: `videos`** (`.claude/skills/videos/`).
+  Cárgala para cualquier video, reel, short o animación; ahí están los 15
+  estilos (guía de cada uno en `references/`), la voz en español y los trucos.
 - Emilio pasa el guion. Antes de producir, pregúntale **siempre** qué estilo
-  de animación quiere (no lo elijas tú): `/stick-figure`, `/zach-d-films`,
-  `/map-route`, `/graph`, `/breakdown`, `/minimalistic-graphics`,
-  `/low-poly`, `/minecraft`, `/kurzgesagt`, `/dan-koe`, o videos con
+  de animación quiere (no lo elijas tú): low-poly, ps2, roblox, minecraft,
+  sims, zach-d-films, stick-figure, kurzgesagt, vox, anthropic, breakdown,
+  map-route, graph, dan-koe, minimalistic-graphics, o videos con
   Remotion/IA (skill `videos-verticales-ia`). Puede mezclar varios.
-- Las skills vienen de <https://github.com/artemnovitckii/claude-animation-skills>.
-  El contenedor es efímero: en cada sesión nueva hay que clonarlo en
-  `/home/user/artemnovitckii/claude-animation-skills`, enlazar `skills/*` en
-  `~/.claude/skills/`, `npm install` en `kit/` y luego
-  `npm install playwright@1.63.0` (coincide con el Chromium de `/opt/pw-browsers`;
-  no correr `playwright install`). Para voz: `kit/setup.sh --voice` sin el
-  paso de Playwright (crea `kit/.venv` y baja ~1 GB de modelos).
-- Voz: Kokoro (thewh1teagle/kokoro-onnx). En español usa `lang="es"` y las
-  voces `ef_dora`, `em_alex` o `em_santa` (`tts_kokoro.py` viene fijo en
-  inglés). El alineador Parakeet es inglés: usa sus tiempos pero el texto del
-  guion para los subtítulos.
+- Los estilos vienen de <https://github.com/artemnovitckii/claude-animation-skills>
+  (MIT). El contenedor es efímero: en cada sesión nueva corre
+  `bash videos/setup.sh` (clona el repo, Playwright 1.63.0 y la voz Kokoro;
+  no correr `playwright install`). Ya no se enlazan las 16 skills sueltas.
+- Voz: Kokoro en español (`lang="es"`, voces `em_alex`, `ef_dora`, `em_santa`)
+  con los scripts de la skill; el alineador Parakeet es inglés, así que los
+  tiempos de las palabras se reparten por frase (`references/espanol.md`).
 
 ## Videos de lecciones (horizontales, para estudiar)
 

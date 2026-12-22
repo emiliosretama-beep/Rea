@@ -21,7 +21,7 @@ cd "$DIR"; mkdir -p audio
 
 echo "== voice: $VOICE"
 case "$VOICE" in
-  keep)       [ -f audio/vo.wav ] || { "$PY" /home/user/Rea/videos/estilos/_tools/tts_es.py; cp audio/vo_kokoro.wav audio/vo.wav; } ;;
+  keep)       [ -f audio/vo.wav ] || { "$PY" /home/user/Rea/.claude/skills/videos/scripts/tts_es.py; cp audio/vo_kokoro.wav audio/vo.wav; } ;;
   kokoro)     "$PY" "$ENGINE/tools/tts_kokoro.py"; cp audio/vo_kokoro.wav audio/vo.wav ;;
   elevenlabs) "$PY" "$ENGINE/tools/tts_elevenlabs.py" audio/vo_el.mp3
               ffmpeg -v error -y -i audio/vo_el.mp3 -ac 1 -ar 44100 audio/vo.wav ;;
@@ -31,7 +31,7 @@ esac
 ffmpeg -v error -y -i audio/vo.wav -af "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse" audio/vo_trim.wav && mv audio/vo_trim.wav audio/vo.wav
 
 echo "== aligning words to the voice"
-"$PY" /home/user/Rea/videos/estilos/_tools/align_es.py
+"$PY" /home/user/Rea/.claude/skills/videos/scripts/align_es.py
 
 echo "== music + sfx mix"
 "$PY" audio.py

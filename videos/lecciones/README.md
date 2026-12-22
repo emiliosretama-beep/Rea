@@ -13,7 +13,7 @@ tiene todo lo necesario para hacerlo en un chat nuevo.
 ```bash
 bash /home/user/Rea/videos/setup.sh     # ~1 GB la primera vez; luego se salta lo instalado
 ```
-Deja: skills de animación en `~/.claude/skills/`, Playwright 1.63.0 (el del
+Deja: el repo de animación (lo usa la skill `videos`, en `.claude/skills/videos/`), Playwright 1.63.0 (el del
 Chromium de `/opt/pw-browsers`; **no** correr `playwright install`), la voz
 Kokoro y el alineador Parakeet en
 `/home/user/artemnovitckii/claude-animation-skills/kit`.

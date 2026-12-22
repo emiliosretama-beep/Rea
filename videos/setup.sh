@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepara un contenedor nuevo para hacer videos (Claude Code en la nube).
-# Instala las skills de animación, Playwright compatible con el Chromium del
+# Clona las skills de animación (las usa la skill videos), Playwright compatible con el Chromium del
 # contenedor y la voz Kokoro + el alineador Parakeet (~1 GB, solo la primera vez).
 # Se puede correr varias veces: lo que ya está instalado se salta.
 #   bash videos/setup.sh
@@ -11,8 +11,9 @@ say() { printf '\n== %s\n' "$*"; }
 
 say "skills de animación"
 [ -d "$REPO/.git" ] || GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/artemnovitckii/claude-animation-skills "$REPO"
-mkdir -p ~/.claude/skills
-for d in "$REPO"/skills/*/; do n=$(basename "$d"); [ -e ~/.claude/skills/$n ] || ln -sfn "${d%/}" ~/.claude/skills/$n; done
+# Las 16 skills se usan desde una sola: .claude/skills/videos (en este repo). Ya no se enlazan sueltas;
+# si quedaron enlaces de sesiones viejas, se quitan para que no aparezcan duplicadas.
+for d in "$REPO"/skills/*/; do n=$(basename "$d"); [ -L ~/.claude/skills/$n ] && rm ~/.claude/skills/$n; done; true
 
 say "paquetes de Node (three.js, Playwright 1.63.0 = Chromium de /opt/pw-browsers)"
 cd "$KIT"
