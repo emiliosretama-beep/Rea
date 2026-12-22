@@ -73,6 +73,7 @@ header img{width:34px;height:34px;border-radius:8px}
     <div class="estado" id="estado">Cargando modelo…</div>
     <div class="globo" id="globo" hidden></div>
     <div class="flotantes">
+      <button class="boton" id="btnLibrea" aria-pressed="false" hidden>Librea</button>
       <button class="boton" id="btnRuedas" aria-pressed="false">Animar</button>
       <button class="boton" id="btnGiro" aria-pressed="true">Auto-girar</button>
     </div>
@@ -117,9 +118,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // Catálogo: para agregar piezas, sumar una entrada y su .glb en glb/
 const MODELOS = [
-  { id: 'peugeot_208_rally4', nombre: '208 Rally4', texto: 'Medido con tu plano y 6 fotos', color: '#ee2b24' },
-  { id: 'hyundai_i20n_rally1', nombre: 'i20 N Rally1', texto: 'Versión 2 · medido con 6 fotos', color: '#e8251f' },
-  { id: 'skoda_fabia_rs_rally2', nombre: 'Fabia RS Rally2', texto: 'Versión 2 · medido con 5 fotos', color: '#a6d617' },
+  { id: 'peugeot_208_rally4', nombre: '208 Rally4', texto: 'Medido con tu plano y 6 fotos', color: '#ee2b24', librea: {} },
+  { id: 'hyundai_i20n_rally1', nombre: 'i20 N Rally1', texto: 'Medido con 6 fotos', color: '#e8251f', librea: { rin: 0xe8251f, rin_tras: 0x26282c } },
+  { id: 'skoda_fabia_rs_rally2', nombre: 'Fabia RS Rally2', texto: 'Medido con 5 fotos', color: '#a6d617', librea: {} },
   { id: 'rally', nombre: 'Rally', texto: 'Hatchback · alerón · 4 faros extra', color: '#f04e23' },
   { id: 'pickup', nombre: 'Pickup 4x4', texto: 'Caja trasera · defensa tubular · suspensión alta', color: '#5f6e34' },
   { id: 'deportivo', nombre: 'Deportivo', texto: 'Bajo y ancho · alerón de carreras', color: '#1f5fd6' },
@@ -229,6 +230,8 @@ async function mostrar(id) {
     if (actualId !== m.id) return;
     if (actual) scene.remove(actual);
     actual = obj; scene.add(obj);
+    await aplicarLibrea(m, obj).catch(() => { conLibrea = false; return aplicarLibrea(m, obj); });
+    if (actualId !== m.id) return;
     ruedas = ['rueda_DI', 'rueda_DD', 'rueda_TI', 'rueda_TD'].map(n => obj.getObjectByName(n)).filter(Boolean);
     // Articulaciones animables (personas): userData.anim = {eje, amp, fase}
     articulaciones = [];
@@ -262,6 +265,45 @@ async function mostrar(id) {
     $('estado').textContent = 'No se pudo cargar el modelo (' + String(e?.message || e).slice(0, 80) + '). Toca la pieza otra vez.';
   }
 }
+
+// ---------- Librea: el auto es blanco y la decoración es un PNG que se pone encima ----------
+let conLibrea = false;
+const libreas = {};
+function cargarLibrea(id) {
+  return libreas[id] ??= fetch(`modelos/${id}_librea.png`)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+    .then(b => createImageBitmap(b))
+    .then(bmp => {
+      const x = new THREE.Texture(bmp);
+      x.flipY = false; x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; x.needsUpdate = true;
+      return x;
+    }).catch(e => { delete libreas[id]; throw e; });
+}
+async function aplicarLibrea(m, obj) {
+  $('btnLibrea').hidden = !m.librea;
+  $('btnLibrea').setAttribute('aria-pressed', String(conLibrea));
+  if (!m.librea) return;
+  const mapa = conLibrea ? await cargarLibrea(m.id) : null;
+  const vistos = new Set();
+  obj.traverse(o => {
+    const mat = o.isMesh && o.material;
+    if (!mat || vistos.has(mat)) return;
+    vistos.add(mat);
+    mat.userData.blanco ??= mat.color.getHex();
+    if (mat.name === 'pintura') { mat.map = mapa; mat.color.setHex(mapa ? 0xffffff : mat.userData.blanco); mat.needsUpdate = true; }
+    else if (mat.name in m.librea) mat.color.setHex(mapa ? m.librea[mat.name] : mat.userData.blanco);
+  });
+}
+$('btnLibrea').addEventListener('click', async () => {
+  const m = MODELOS.find(x => x.id === actualId);
+  conLibrea = !conLibrea;
+  try { await aplicarLibrea(m, actual); }
+  catch (e) {
+    conLibrea = false; aplicarLibrea(m, actual);
+    $('estado').hidden = false; $('estado').textContent = 'No se pudo cargar la librea. Toca el botón otra vez.';
+    setTimeout(() => { $('estado').hidden = true; }, 3000);
+  }
+});
 
 function setGiro(v) { controls.autoRotate = v; $('btnGiro').setAttribute('aria-pressed', String(v)); }
 $('btnGiro').addEventListener('click', () => setGiro(!controls.autoRotate));

@@ -69,8 +69,8 @@ def haz(h=.009,tris=42000):
                 P=[(x0,y0-fx(x0)-.012),(x1,y0-fx(x1)-.012),(x1,y0-fx(x1)),(x0,y0-fx(x0))]; car.pon('barra',extruye(P,'xy',z-.0045,z+.0045,.0015))
             x+=.066
     S=car.parche(S,o('Q',[(608,110),(620,111.4),(632.5,112.6),(638,119),(645,125.2),(652,126),(690,126),(690,130.2),(634.5,130.2),(628,124.5),(621.5,117),(614.5,112.9),(608,111.4)]),'malla','Q+',cond=fv,hondo=.025,borde='plastico',q=.04,L=.010)
-    S=car.parche(S,Je([(735,474),(757,484),(771,530),(800,585),(842,638),(836,646),(818,640),(778,592),(750,522)]),'plastico','J+',cond=lam,hondo=.012,q=.06,L=.016)
-    cx,cy=Je([(887,637)])[0]; S=car.parche(S,[(cx+14.5*np.cos(t),cy+13*np.sin(t)) for t in np.linspace(0,2*np.pi,24,endpoint=False)],'negro','J+',cond=lam,hondo=.05,borde='plastico',it=0,L=.014)
+    S=car.parche(S,Je([(735,474),(757,484),(771,530),(800,585),(842,638),(836,646),(818,640),(778,592),(750,522)]),'plastico','J+',cond=lam,hondo=.012,q=.06,L=.006)
+    cx,cy=Je([(887,637)])[0]; S=car.parche(S,[(cx+14.5*np.cos(t),cy+13*np.sin(t)) for t in np.linspace(0,2*np.pi,24,endpoint=False)],'negro','J+',cond=lam,hondo=.05,borde='plastico',it=0,L=.005)
     S=car.parche(S,Je([(738,321),(782,308),(888,329),(893,345),(862,350),(792,341)]),'malla','J+',cond=hood,hondo=.022,q=.08,L=.016)
     pass
     S=car.junta(S,o('P',curva([(138,74),(150,72.6),(163,71.3),(174,69.8),(180,66),(184.5,60.5)],5,False)),.005,'P-',cond=hood)

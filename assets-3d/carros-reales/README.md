@@ -22,3 +22,9 @@ El 206 se quedó en su versión 1, hecha con una sola foto; Emilio lo cambió po
 En ese, lo que no se ve en la foto (zaga, techo por atrás, piso) está aproximado.
 
 ⚠️ El diseño y los nombres pertenecen a sus marcas: para publicar o vender un juego hace falta licencia o cambiar el diseño.
+
+## Autos blancos y libreas
+`glb/` del i20, Fabia y 208 son autos **blancos** (90–95 mil triángulos, 4.4–4.6 MB): toda la carrocería es el material `pintura` con coordenadas de textura.
+La decoración va aparte en `libreas/<auto>_librea.png` (4096×3200) y `<auto>_plantilla.png` sirve para dibujar otras. Vistas de la hoja: lado derecho, lado izquierdo, arriba, frente y atrás.
+En Three.js: `flipY = false`, `colorSpace = SRGBColorSpace`, y se asigna a `material.map` de `pintura`. Rines del i20 con librea: `rin` #e8251f, `rin_tras` #26282c.
+Regenerar: `python3 libreas.py hy|sk|p208`.

@@ -211,17 +211,17 @@ class Carro:
             Q=s.px(P,vista) if s.esfoto(vista) else P[...,ix]; d=np.full(len(Q),9.); mm=((Q>p.min(0)-.04*esc)&(Q<p.max(0)+.04*esc)).all(1)
             if mm.any(): d[mm]=np.abs(sd(Q[mm])[0])/esc
             return d
-        S=S.refina(cerca,.022); fn=S.N.mean(1); m=((s.ojo(vista)-S.P.mean(1))*fn).sum(1)>0 if s.esfoto(vista) else np.ones(len(S.P),bool)
+        S=S.refina(cerca,.022/REF[0]**.65); fn=S.N.mean(1); m=((s.ojo(vista)-S.P.mean(1))*fn).sum(1)>0 if s.esfoto(vista) else np.ones(len(S.P),bool)
         if cond is not None: m&=cond(S.P.mean(1),fn)
         Q=q(S); m&=(Q.max(1)>=p.min(0)-w).all(1)&(Q.min(1)<=p.max(0)+w).all(1); z,resto=S.filtra(m)
         if not len(z.P): print('junta vacía',p[0]); return S
         g,F=sd(q(z))
-        c=(np.abs(g).min(1)/esc<.03)&~F.all(1); z,r2=z.filtra(c); g=g[c]; a,arr,b1=z.corta(g-w); g2,_=sd(q(a)); aba,med,b2=a.corta(g2+w)
+        c=((np.abs(g).min(1)/esc<.03)|((g.min(1)*g.max(1)<0)&(np.abs(g).min(1)/esc<.25)))&~F.all(1); z,r2=z.filtra(c); g=g[c]; a,arr,b1=z.corta(g-w); g2,_=sd(q(a)); aba,med,b2=a.corta(g2+w)
         nd,n1,n2=soldadas(med.P,med.N,b1,b2); s.pon(mat,Sopa(med.P-nd*hondo,med.N))
         for sp,sn in((b1[0],n1),(b2[0],n2)):
             if len(sp): u,v=sp[:,0],sp[:,1]; u2,v2=u-sn[:,0]*hondo,v-sn[:,1]*hondo; W=planos(np.concatenate([np.stack([u,v,v2],1),np.stack([u,v2,u2],1)])); s.pon(mat,W); s.pon(mat,Sopa(W.P[:,::-1],-W.N))
         return resto+r2+arr+aba
-    def guarda(s,ruta,nombre,MATS):
+    def guarda(s,ruta,nombre,MATS,tex=None):   # tex={material: bytes PNG}; las sopas con .U llevan coordenadas de textura
         # a ejes glTF: X = x, Y = z, Z = -y (frente hacia -Z). x visible positiva = derecha; el carro es simétrico
         buf=bytearray(); bv=[]; ac=[]; me=[]; no=[]; ml=list(MATS); tot=0
         def acc(a,tipo,ct,tg,mm=False):
@@ -234,12 +234,15 @@ class Carro:
             piv=np.array(s.pivotes.get(nodo,(0,0,0)),float) if hasattr(s,'pivotes') else np.zeros(3); pr=[]
             for m,S in partes.items():
                 if not len(S.P): continue
+                U=getattr(S,'U',None)
                 if m in('vidrio','calavera','lente','acento','rojo','celeste'): S=suaviza(S,30)
                 A=np.c_[(S.P-piv).reshape(-1,3)[:,[0,2,1]]*[1,1,-1],S.N.reshape(-1,3)[:,[0,2,1]]*[1,1,-1]].astype('f4')
-                _,i,inv=np.unique(np.round(A*[1e4]*1 if False else A*np.array([2e4]*3+[200]*3)).astype(np.int64),axis=0,return_index=True,return_inverse=True); A=A[i]; idx=inv.reshape(-1).astype('u4'); n=A[:,3:]; n=n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
+                if U is not None: A=np.c_[A,U.reshape(-1,2)].astype('f4')
+                _,i,inv=np.unique(np.round(A*np.array([2e4]*3+[200]*3+[2e4]*(A.shape[1]-6))).astype(np.int64),axis=0,return_index=True,return_inverse=True); A=A[i]; idx=inv.reshape(-1).astype('u4'); n=A[:,3:6]; n=n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
                 t3=idx.reshape(-1,3); t3=t3[(t3[:,0]!=t3[:,1])&(t3[:,1]!=t3[:,2])&(t3[:,0]!=t3[:,2])]; tot+=len(t3)
                 ix=t3.reshape(-1); ix=ix.astype('u2') if len(A)<65535 else ix
                 pr.append(dict(attributes=dict(POSITION=acc(A[:,:3].copy(),'VEC3',5126,34962,True),NORMAL=acc(n.astype('f4'),'VEC3',5126,34962)),indices=acc(ix,'SCALAR',5123 if ix.dtype=='u2' else 5125,34963),material=ml.index(m)))
+                if U is not None: pr[-1]['attributes']['TEXCOORD_0']=acc(A[:,6:].astype('f4').copy(),'VEC2',5126,34962)
             me.append(dict(name=nodo,primitives=pr)); no.append(dict(name=nodo,mesh=len(me)-1,translation=[piv[0],piv[2],-piv[1]])); hijos.append(len(no)-1)
         no.append(dict(name=nombre,children=hijos)); mm=[]
         for n in ml:
@@ -250,8 +253,13 @@ class Carro:
             if ex.get('doble'): d['doubleSided']=True
             if 'laca' in ex: d['extensions']=dict(KHR_materials_clearcoat=dict(clearcoatFactor=ex['laca'],clearcoatRoughnessFactor=.06))
             mm.append(d)
+        im=[]
+        for m,png in (tex or {}).items():
+            while len(buf)%4: buf.append(0)
+            bv.append(dict(buffer=0,byteOffset=len(buf),byteLength=len(png))); buf.extend(png); im.append(dict(name='librea',mimeType='image/png',bufferView=len(bv)-1)); mm[ml.index(m)]['pbrMetallicRoughness']['baseColorTexture']=dict(index=len(im)-1); mm[ml.index(m)]['pbrMetallicRoughness']['baseColorFactor']=[1,1,1,1]
         while len(buf)%4: buf.append(0)
         J=dict(asset=dict(version='2.0',generator='ERAGames carros'),scene=0,scenes=[dict(nodes=[len(no)-1])],nodes=no,meshes=me,materials=mm,accessors=ac,bufferViews=bv,buffers=[dict(byteLength=len(buf))],extensionsUsed=['KHR_materials_clearcoat'])
+        if im: J.update(images=im,samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],textures=[dict(source=i,sampler=0) for i in range(len(im))])
         j=json.dumps(J,separators=(',',':')).encode(); j+=b' '*(-len(j)%4)
         open(ruta,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(buf))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(buf),0x004E4942)+bytes(buf))
         print(nombre,{(a[:7]+'/'+m):len(S.P) for a,d in s.nodos.items() for m,S in d.items() if len(S.P)>2500 and a[-2:]!='DD' and a[-2:]!='TI' and a[-2:]!='TD'},'triángulos',tot,'MB %.2f'%((28+len(j)+len(buf))/1e6))
