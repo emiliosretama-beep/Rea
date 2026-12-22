@@ -1,0 +1,11 @@
+*.mp4
+*.sheet.jpg
+.work/
+work-*/
+.*.hf-transaction-*/
+*.snaps/
+stills/
+seg/
+node_modules
+*.wav
+*.log

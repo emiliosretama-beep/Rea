@@ -28,3 +28,28 @@ propia ERA Studio.
   archivos de `public/`, nunca `online/rea-studio.html` a mano.
 - Emilio usa sobre todo iPhone y iPad: prueba cada cambio de interfaz en
   pantalla táctil y a 360 px de ancho.
+
+## Videos (sesiones de video)
+
+- Todo lo de video vive en **una sola skill: `videos`** (`.claude/skills/videos/`).
+  Cárgala para cualquier video, reel, short o animación; ahí están los 15
+  estilos (guía de cada uno en `references/`), la voz en español y los trucos.
+- Emilio pasa el guion. Antes de producir, pregúntale **siempre** qué estilo
+  de animación quiere (no lo elijas tú): low-poly, ps2, roblox, minecraft,
+  sims, zach-d-films, stick-figure, kurzgesagt, vox, anthropic, breakdown,
+  map-route, graph, dan-koe, minimalistic-graphics, o videos con
+  Remotion/IA (skill `videos-verticales-ia`). Puede mezclar varios.
+- Los estilos vienen de <https://github.com/artemnovitckii/claude-animation-skills>
+  (MIT). El contenedor es efímero: en cada sesión nueva corre
+  `bash videos/setup.sh` (clona el repo, Playwright 1.63.0 y la voz Kokoro;
+  no correr `playwright install`). Ya no se enlazan las 16 skills sueltas.
+- Voz: Kokoro en español (`lang="es"`, voces `em_alex`, `ef_dora`, `em_santa`)
+  con los scripts de la skill; el alineador Parakeet es inglés, así que los
+  tiempos de las palabras se reparten por frase (`references/espanol.md`).
+
+## Videos de lecciones (horizontales, para estudiar)
+
+- Cuando Emilio mande una lección de un curso (p. ej. un link de
+  academy.claude.com), sigue `videos/lecciones/README.md`: corre primero
+  `bash videos/setup.sh`, copia `videos/lecciones/plantilla/` (motor 1920x1080
+  con la Lección 1 de Claude 101 como ejemplo) y produce un video de ≈4 min.

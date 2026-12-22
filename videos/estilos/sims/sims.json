@@ -1,0 +1,12 @@
+{
+ "lines": [
+  "Habilidad: Cocina",
+  "nivel 0"
+ ],
+ "needs": [
+  "Hambre",
+  "Ocio",
+  "Confort",
+  "Energía"
+ ]
+}

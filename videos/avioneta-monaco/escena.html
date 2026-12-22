@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter';font-weight:700;src:url(fonts/inter-700-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#2a1f3a}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#2a1f3a;font-family:'Inter',sans-serif}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.cap{position:absolute;left:60px;width:960px;top:1272px;text-align:center;font:700 50px/1.1 'Inter';color:#fff21a;letter-spacing:.05em;
+  visibility:hidden;white-space:nowrap;
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000,0 4px 0 #000}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="1080" data-height="1920">
+<canvas id="c" width="360" height="640"></canvas>
+<div id="caps"></div>
+<script type="module">
+import * as THREE from "three";
+
+// Low-poly (PS1/N64): una avioneta vuela al atardecer por la costa, de Mónaco a Portugal.
+// Render interno 360x640 mostrado 3x sin suavizado; vértices "temblorosos" y dither de 15 bits en todos los materiales.
+const SPEC = __SPEC__;
+const RW = 360, RH = 640, DUR = Number(document.getElementById('root').dataset.duration);
+const SEG = 3.0, V = 14, N = SPEC.route.length;        // segundos por país, velocidad (u/s)
+const T_FREEZE = N * SEG - 0.3;                          // la cámara se queda; la avioneta sigue hacia el sol
+
+let seed = 1297;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+// ------------------------------------------------------------ captions
+const capsEl = document.getElementById('caps');
+const caps = SPEC.lines.map((l) => { const d = document.createElement('div'); d.className = 'cap'; d.textContent = l; capsEl.appendChild(d); return d; });
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false });
+renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
+const scene = new THREE.Scene();
+const FOG = 0xf0a27a;
+scene.background = new THREE.Color(FOG);
+scene.fog = new THREE.Fog(FOG, 22, 125);
+const camera = new THREE.PerspectiveCamera(58, RW / RH, 0.1, 900);
+
+// ------------------------------------------------------------ PS1 shader patch
+const SNX = (RW / 2).toFixed(1), SNY = (RH / 2).toFixed(1);
+function ps1(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      if (gl_Position.w > 0.0) { vec2 sn = vec2(${SNX}, ${SNY});
+        gl_Position.xy = floor(gl_Position.xy / gl_Position.w * sn + 0.5) / sn * gl_Position.w; }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      { const float BY[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
+        ivec2 q = ivec2(mod(gl_FragCoord.xy, 4.0));
+        float th = (BY[q.x + q.y * 4] + 0.5) / 16.0 - 0.5;
+        gl_FragColor.rgb = clamp(floor(gl_FragColor.rgb * 31.0 + th + 0.5) / 31.0, 0.0, 1.0); }`);
+  };
+  m.customProgramCacheKey = () => 'ps1';
+  return m;
+}
+const lam = (o) => ps1(new THREE.MeshLambertMaterial(Object.assign({ flatShading: true }, o)));
+const basic = (o) => ps1(new THREE.MeshBasicMaterial(o));
+
+// ------------------------------------------------------------ pixel textures
+function tex(w, h, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; draw(g, w, h);
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const rgbOf = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+const col = (h, k = 1) => { const [r, g, b] = rgbOf(h); return `rgb(${clamp(r * k, 0, 255) | 0},${clamp(g * k, 0, 255) | 0},${clamp(b * k, 0, 255) | 0})`; };
+const px = (g, x, y, c, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+const noise = (g, x0, y0, w, h, base, j) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) px(g, x, y, col(base, 1 + (rnd() * 2 - 1) * j)); };
+
+const T = {};
+T.sea = [0, 1].map((f) => tex(32, 32, (g) => {        // dos cuadros que se alternan: olas que brillan
+  noise(g, 0, 0, 32, 32, 0x3d4f86, .05);
+  for (let k = 0; k < 26; k++) { const x = rnd() * 30 | 0, y = rnd() * 32 | 0; px(g, x + f * 2, y, col(k % 3 ? 0x6a77a8 : 0xd99a8a), 3, 1); }
+}));
+T.sand = tex(16, 16, (g) => { noise(g, 0, 0, 16, 16, 0xe3c08c, .05); for (let k = 0; k < 10; k++) px(g, rnd() * 16 | 0, rnd() * 16 | 0, col(0xc9a370)); });
+T.rock = tex(16, 16, (g) => { noise(g, 0, 0, 16, 16, 0x9a8a7c, .1); for (let k = 0; k < 8; k++) px(g, rnd() * 16 | 0, rnd() * 16 | 0, col(0x6a5c52), 2, 1); });
+T.grass = tex(32, 32, (g) => { noise(g, 0, 0, 32, 32, 0x5f7f3c, .09); for (let k = 0; k < 30; k++) px(g, rnd() * 32 | 0, rnd() * 32 | 0, col(0x46602c)); });
+T.lavender = tex(32, 32, (g) => {                     // hileras de lavanda (corren paralelas al vuelo)
+  for (let x = 0; x < 32; x++) for (let y = 0; y < 32; y++) {
+    const row = (x % 8);
+    px(g, x, y, row < 5 ? col(0x8a62b8, .85 + rnd() * .3) : col(0x6b7a3a, .85 + rnd() * .25));
+  }
+});
+T.fields = tex(32, 32, (g) => {                        // parcelas de la Toscana
+  const cs = [0x7a9a44, 0xb7a456, 0x8c7a3e, 0x5e8a3a];
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) noise(g, i * 16, j * 16, 16, 16, cs[(i + j * 2) % 4], .07);
+  for (let i = 0; i < 32; i++) { px(g, i, 0, col(0x4e5e2c)); px(g, 0, i, col(0x4e5e2c)); }
+});
+T.wheat = tex(32, 32, (g) => { noise(g, 0, 0, 32, 32, 0xd2a64e, .08); for (let k = 0; k < 40; k++) px(g, rnd() * 32 | 0, rnd() * 32 | 0, col(rnd() < .5 ? 0xb07e34 : 0xe8c46e)); });
+T.lawn = tex(16, 16, (g) => noise(g, 0, 0, 16, 16, 0x7fae4a, .06));
+T.wall = tex(16, 16, (g) => {                          // fachada clara con dos ventanas (se tiñe con color)
+  noise(g, 0, 0, 16, 16, 0xf4ece0, .04);
+  for (const x of [3, 10]) { px(g, x, 4, col(0x3a3448), 3, 5); px(g, x, 4, col(0x6e6a86), 3, 1); }
+  px(g, 0, 15, col(0xbdb2a2), 16, 1);
+});
+T.facade = tex(16, 32, (g) => {                        // edificio de Mónaco: filas de balcones
+  noise(g, 0, 0, 16, 32, 0xf6efe4, .03);
+  for (let y = 2; y < 32; y += 5) {                     // window band, white balcony rail, a few lit windows
+    px(g, 0, y, col(0x4a4258), 16, 2); px(g, 0, y + 2, col(0xffffff), 16, 1);
+    for (let x = 0; x < 16; x += 4) { px(g, x, y, col(0xd8ccb8), 1, 2); if (rnd() < .18) px(g, x + 1, y, col(0xffcf7a), 3, 2); }
+  }
+});
+T.roof = tex(16, 16, (g) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) px(g, x, y, col((y % 4 === 0) ? 0x8a3a24 : 0xc4593a, .9 + rnd() * .15)); });
+T.marble = tex(16, 32, (g) => {                        // arcos de la torre de Pisa
+  noise(g, 0, 0, 16, 32, 0xf3eee2, .03);
+  for (let y = 0; y < 32; y += 8) { for (let x = 1; x < 16; x += 4) { px(g, x, y + 2, col(0x8c8478), 2, 5); px(g, x, y + 1, col(0xb8b0a2), 2, 1); } px(g, 0, y + 7, col(0xd8d0c0), 16, 1); }
+});
+T.stone = tex(16, 16, (g) => { noise(g, 0, 0, 16, 16, 0xe6d6b4, .06); for (let y = 3; y < 16; y += 4) px(g, 0, y, col(0xc4b08a), 16, 1); });
+T.lattice = tex(16, 16, (g) => {                       // celosía de hierro (agujeros recortados)
+  g.clearRect(0, 0, 16, 16);
+  for (let i = 0; i < 16; i++) { px(g, i, i, col(0x5a3e32)); px(g, 15 - i, i, col(0x5a3e32)); px(g, i, 0, col(0x4a3026)); px(g, 0, i, col(0x4a3026)); px(g, 15, i, col(0x4a3026)); }
+});
+T.azulejo = tex(16, 16, (g) => {                       // fachada portuguesa de azulejos
+  noise(g, 0, 0, 16, 16, 0xf2f0ea, .03);
+  for (let y = 0; y < 16; y += 2) for (let x = (y / 2) % 2; x < 16; x += 2) px(g, x, y, col(0x4e7cc0));
+  for (const x of [3, 10]) { px(g, x, 4, col(0x2e2a38), 3, 6); px(g, x - 1, 10, col(0xf2f0ea), 5, 1); }
+});
+
+// ------------------------------------------------------------ helpers
+const box = (parent, w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, rz); parent.add(m); return m;
+};
+const cyl = (parent, rt, rb, h, seg, mat, x, y, z) => {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg, 1), mat);
+  m.position.set(x, y, z); parent.add(m); return m;
+};
+const frustum = (parent, wt, wb, h, mat, x, y, z) => {        // tronco de pirámide de 4 lados
+  const geo = new THREE.CylinderGeometry(wt / Math.SQRT2, wb / Math.SQRT2, h, 4, 1); geo.rotateY(Math.PI / 4);
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m;
+};
+const UP = new THREE.Vector3(0, 1, 0);
+const beam = (parent, a, b, th, mat) => {                       // viga de a a b
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  const m = new THREE.Mesh(new THREE.BoxGeometry(th, len, th), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); parent.add(m); return m;
+};
+const prismGeo = (w, h, d) => {                                 // tejado a dos aguas a lo largo de z
+  const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.lineTo(-w / 2, 0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g;
+};
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ------------------------------------------------------------ lights
+const hemi = new THREE.HemisphereLight(0xffc9a4, 0x5a3a64, 1.45); scene.add(hemi);
+const sunLight = new THREE.DirectionalLight(0xffa565, 2.1); scene.add(sunLight); scene.add(sunLight.target);
+const fill = new THREE.DirectionalLight(0x9c9cff, 0.35); fill.position.set(8, 4, 6); scene.add(fill);
+const SUN_REL = v3(-3, 7, -170);                               // el sol, relativo a la cámara (al oeste, sobre el mar)
+
+// ------------------------------------------------------------ materials
+const M = {
+  sea: basic({ map: T.sea[0] }), sand: lam({ map: T.sand }), rock: lam({ map: T.rock }),
+  grass: lam({ map: T.grass }), lavender: lam({ map: T.lavender }), fields: lam({ map: T.fields }), wheat: lam({ map: T.wheat }),
+  green2: lam({ map: T.grass, color: 0xc8e0a0 }), lawn: lam({ map: T.lawn }),
+  roof: lam({ map: T.roof }), roofDark: lam({ map: T.roof, color: 0xb08070 }),
+  marble: lam({ map: T.marble }), white: lam({ color: 0xf4efe6 }), stone: lam({ map: T.stone }),
+  iron: lam({ color: 0x6a4434 }), lattice: lam({ map: T.lattice, alphaTest: 0.5, side: THREE.DoubleSide }),
+  cypress: lam({ color: 0x2f4a2c }), tree: lam({ color: 0x4f7a34 }), olive: lam({ color: 0x8a9a6a }), trunk: lam({ color: 0x5a3e2a }),
+  dark: lam({ color: 0x2a2630 }), redBridge: lam({ color: 0xc23a2a }), dome: lam({ color: 0xd0643c }), domeGreen: lam({ color: 0x7aa08a }),
+  hill: lam({ map: T.grass, color: 0xa8b088 }), mountain: lam({ color: 0x6a6a7a }),
+};
+const WALLS = [0xf6d8b0, 0xf2b89a, 0xfff2dc, 0xe8c070, 0xf0a890, 0xdfe2d0].map((c) => lam({ map: T.wall, color: c }));
+const FACADES = [0xfff4e4, 0xf8d8b8, 0xf2c6a8, 0xffe8c8, 0xe8d0b8].map((c) => lam({ map: T.facade, color: c }));
+const AZUL = [0xffffff, 0xf8e070, 0xf4b0b0, 0xb8d8f0].map((c) => lam({ map: T.azulejo, color: c }));
+
+// ------------------------------------------------------------ the world: coast along -z, sea to the west (left, -x)
+const coastX = (z) => -1.7 + 0.8 * Math.sin(z * 0.17) + 0.5 * Math.sin(z * 0.047 + 2.0);
+const LAND_END = -210;                                          // after this, only the Atlantic
+// a grid strip between two x functions, uv from world coords (so tiles join across meshes)
+function strip(fL, fR, z0, z1, n, m, y, tile, mat) {
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= n; i++) {
+    const z = lerp(z0, z1, i / n), xl = fL(z), xr = fR(z);
+    for (let j = 0; j <= m; j++) { const x = lerp(xl, xr, j / m); pos.push(x, y, z); uv.push(x / tile, -z / tile); }
+  }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    const a = i * (m + 1) + j, b = a + 1, c = a + m + 1, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, mat); scene.add(mesh); return mesh;
+}
+// sea: one huge plane
+{
+  const g = new THREE.PlaneGeometry(1400, 1600, 40, 60); g.rotateX(-Math.PI / 2);
+  const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * 1400 / 2.2, a.getY(i) * 1600 / 2.2);
+  const sea = new THREE.Mesh(g, M.sea); sea.position.set(-200, -0.02, -500); scene.add(sea);
+}
+
+const C_START = (k) => k === 0 ? 60 : -42 * k - 10;            // where each country's land begins (z)
+const C_END = (k) => k === N - 1 ? LAND_END : C_START(k + 1);
+const C_MARK = (k) => 7 - V * (k * SEG + 3.3);                  // landmark passes the camera just after its segment: centre stage while its name shows
+
+const HOUSE_ROOF = prismGeo(1, 1, 1);
+function house(x, z, w, d, h, wall, roof = M.roof, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  box(g, w, h, d, wall, 0, h / 2, 0);
+  const r = new THREE.Mesh(HOUSE_ROOF, roof); r.scale.set(w * 1.1, h * 0.45, d * 1.08); r.position.y = h; g.add(r);
+  return g;
+}
+const CYP = new THREE.ConeGeometry(0.16, 1.1, 5), TREE = new THREE.IcosahedronGeometry(0.32, 0), OLIVE = new THREE.IcosahedronGeometry(0.22, 0);
+function cypress(x, z, s = 1) { const m = new THREE.Mesh(CYP, M.cypress); m.scale.setScalar(s); m.position.set(x, 0.55 * s, z); scene.add(m); }
+function tree(x, z, s = 1, mat = M.tree, geo = TREE) {
+  const t = box(scene, 0.07 * s, 0.35 * s, 0.07 * s, M.trunk, x, 0.17 * s, z);
+  const m = new THREE.Mesh(geo, mat); m.scale.set(s, s * 0.85, s); m.position.set(x, 0.45 * s, z); m.rotation.y = rnd() * 3; scene.add(m); return t;
+}
+function hill(x, z, r, h, mat = M.hill, seg = 6) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg, 1), mat); m.position.set(x, h / 2 - 0.05, z); m.rotation.y = rnd() * 3; scene.add(m); return m;
+}
+// land of one country: beach + ground, with the coast wobbling
+function land(z0, z1, mat, beach = M.sand) {
+  const n = Math.max(4, Math.round((z0 - z1) / 2));
+  strip((z) => coastX(z) - 0.5, (z) => coastX(z) + 0.9, z0, z1, n, 1, 0.03, 2, beach);
+  strip((z) => coastX(z) + 0.9, () => 90, z0, z1, n, 12, 0.05, 2.4, mat);
+}
+const along = (z0, z1, step, fn) => { for (let z = z0; z > z1; z -= step) fn(z); };
+
+// ---------------- MÓNACO: hillside of apartment towers, the harbour with yachts, the Rock and the palace
+const yachts = [];
+function monaco(z0, z1, zm) {
+  land(z0, z1, M.grass, M.rock);
+  // towers climbing the hill (taller further inland)
+  along(z0, z1, 1.7, (z) => {
+    for (let x = coastX(z) + 1.4; x < 13; x += 1.4 + rnd() * 0.8) {
+      if (rnd() < 0.5) continue;
+      const h = 0.6 + (x - coastX(z)) * 0.28 + rnd() * rnd() * 2.2, w = 0.7 + rnd() * 0.5;
+      const b = box(scene, w, h, 0.8 + rnd() * 0.4, FACADES[(rnd() * FACADES.length) | 0], x, h / 2 + 0.05, z + rnd() * 0.5);
+      if (rnd() < 0.2) box(scene, w * 0.5, 0.15, 0.4, M.white, x, h + 0.12, z);
+    }
+  });
+  // maritime Alps behind
+  along(z0, z1, 7, (z) => { hill(15 + rnd() * 6, z, 6 + rnd() * 3, 6 + rnd() * 4, M.hill, 5); hill(24 + rnd() * 8, z - 3, 8, 9 + rnd() * 4, M.mountain, 5); });
+  // the harbour: piers and yachts on the water
+  for (let k = 0; k < 3; k++) box(scene, 0.25, 0.12, 6, M.stone, coastX(zm + 10) - 2.2 - k * 1.6, 0.06, zm + 10 - k * 2);
+  for (let k = 0; k < 16; k++) {
+    const z = zm + 16 - rnd() * 18, x = coastX(z) - 1.0 - rnd() * 4.5;
+    const g = new THREE.Group(); g.position.set(x, 0.06, z); g.rotation.y = (rnd() - 0.5) * 0.4; scene.add(g);
+    const L = 0.5 + rnd() * 0.6;
+    box(g, 0.22, 0.12, L, M.white, 0, 0.06, 0); box(g, 0.16, 0.1, L * 0.5, M.white, 0, 0.16, 0.05);
+    box(g, 0.12, 0.04, L * 0.3, M.dark, 0, 0.21, 0.05);
+    if (rnd() < 0.35) beam(g, v3(0, 0.1, -0.05), v3(0, 0.9, -0.05), 0.025, M.white);
+    yachts.push(g);
+  }
+  // the Rock with the palace
+  const rz = zm - 6, rx = coastX(rz) + 0.4;
+  hill(rx, rz, 2.4, 1.6, M.rock, 6);
+  box(scene, 2.2, 0.6, 1.2, WALLS[0], rx + 0.2, 1.75, rz);
+  for (const dx of [-0.9, 0.9]) { cyl(scene, 0.16, 0.16, 0.9, 6, WALLS[0], rx + 0.2 + dx, 1.9, rz); cyl(scene, 0, 0.2, 0.3, 6, M.roof, rx + 0.2 + dx, 2.5, rz); }
+  // the casino: cream block with a green dome
+  const cz = zm + 4, cx = coastX(cz) + 2.4;
+  box(scene, 2.0, 1.0, 1.1, WALLS[2], cx, 0.55, cz);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), M.domeGreen); dome.position.set(cx, 1.05, cz); scene.add(dome);
+  for (const dx of [-0.85, 0.85]) { cyl(scene, 0.15, 0.15, 1.4, 6, WALLS[2], cx + dx, 0.75, cz + 0.4); cyl(scene, 0, 0.2, 0.35, 6, M.domeGreen, cx + dx, 1.6, cz + 0.4); }
+  // palm trees on the promenade
+  along(z0, z1, 2.2, (z) => {
+    const x = coastX(z) + 1.05; beam(scene, v3(x, 0, z), v3(x + 0.1, 0.85, z), 0.06, M.trunk);
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; box(scene, 0.5, 0.03, 0.12, M.tree, x + 0.1 + Math.cos(a) * 0.22, 0.83, z + Math.sin(a) * 0.22, 0, -a, -0.35); }
+  });
+}
+
+// ---------------- FRANCIA: lavender fields, stone farmhouses, cypresses and the Eiffel tower
+function francia(z0, z1, zm) {
+  land(z0, z1, M.lavender);
+  along(z0, z1, 4.5, (z) => {
+    if (rnd() < 0.6) house(4 + rnd() * 9, z + rnd() * 2, 1.1, 0.8, 0.6, WALLS[(rnd() * 3) | 0], M.roof, rnd() * 0.4);
+    for (let k = 0; k < 3; k++) cypress(coastX(z) + 1.5 + rnd() * 12, z - rnd() * 4, 0.8 + rnd() * 0.5);
+    tree(6 + rnd() * 10, z - 2, 0.9 + rnd() * 0.4);
+  });
+  along(z0, z1, 8, (z) => hill(18 + rnd() * 8, z, 7 + rnd() * 3, 5 + rnd() * 3, M.hill, 5));
+  // la torre Eiffel (simplified: 4 legs, two lattice sections, platforms, antenna)
+  const g = new THREE.Group(); g.position.set(2.2, 0, zm); g.rotation.y = 0.3; scene.add(g);
+  box(g, 3.2, 0.04, 3.2, M.lawn, 0, 0.06, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    beam(g, v3(sx * 1.15, 0, sz * 1.15), v3(sx * 0.55, 1.8, sz * 0.55), 0.28, M.iron);
+    beam(g, v3(sx * 1.15, 0.9, sz * 1.15).lerp(v3(sx * 0.55, 1.8, sz * 0.55), 0.5), v3(-sx * 0.2, 0.9, sz * 0.75), 0.05, M.iron);
+  }
+  box(g, 1.55, 0.14, 1.55, M.iron, 0, 1.85, 0);
+  frustum(g, 0.62, 1.2, 1.9, M.lattice, 0, 2.85, 0); frustum(g, 0.58, 1.12, 1.9, M.iron, 0, 2.85, 0).scale.set(0.35, 1, 0.35);
+  box(g, 0.82, 0.1, 0.82, M.iron, 0, 3.85, 0);
+  frustum(g, 0.12, 0.6, 2.7, M.lattice, 0, 5.25, 0); frustum(g, 0.1, 0.5, 2.7, M.iron, 0, 5.25, 0).scale.set(0.35, 1, 0.35);
+  box(g, 0.22, 0.25, 0.22, M.iron, 0, 6.7, 0); beam(g, v3(0, 6.8, 0), v3(0, 7.4, 0), 0.04, M.iron);
+  for (let k = 0; k < 4; k++) house(1.8 + k * 1.3, zm - 2.6, 1.0, 0.9, 1.0 + rnd() * 0.4, WALLS[2], M.mountain, 0);
+}
+
+// ---------------- ITALIA: Tuscan patchwork, cypress rows, the leaning tower of Pisa and a red dome
+function italia(z0, z1, zm) {
+  land(z0, z1, M.fields);
+  along(z0, z1, 3.8, (z) => {
+    if (rnd() < 0.7) house(coastX(z) + 2 + rnd() * 9, z + rnd() * 2, 0.9, 0.8, 0.7, WALLS[(rnd() * WALLS.length) | 0], M.roof, rnd() * 0.5);
+    const x0 = 5 + rnd() * 8; for (let k = 0; k < 4; k++) cypress(x0 + k * 0.5, z - 1.5, 0.9);
+  });
+  along(z0, z1, 6, (z) => hill(14 + rnd() * 10, z, 5 + rnd() * 3, 3 + rnd() * 2, M.green2, 6));
+  // Piazza dei Miracoli: lawn, cathedral and the tower
+  const px0 = 2.0;
+  box(scene, 5, 0.04, 6, M.lawn, px0 + 0.6, 0.06, zm);
+  const cath = new THREE.Group(); cath.position.set(px0 + 1.4, 0, zm + 1.2); scene.add(cath);
+  box(cath, 0.9, 0.9, 2.6, M.marble, 0, 0.45, 0); const r = new THREE.Mesh(HOUSE_ROOF, M.white); r.scale.set(1.0, 0.4, 2.6); r.position.y = 0.9; cath.add(r);
+  box(cath, 1.8, 0.7, 0.7, M.marble, 0, 0.35, -0.3);
+  const cd = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 3, 0, Math.PI * 2, 0, Math.PI / 2), M.white); cd.position.set(0, 1.05, -0.3); cath.add(cd);
+  const tower = new THREE.Group(); tower.position.set(px0, 0, zm - 1.4); tower.rotation.z = 0.09; tower.rotation.x = -0.03; scene.add(tower);
+  for (let k = 0; k < 7; k++) { cyl(tower, 0.5, 0.5, 0.56, 10, M.marble, 0, 0.28 + k * 0.6, 0); cyl(tower, 0.56, 0.56, 0.05, 10, M.white, 0, 0.58 + k * 0.6, 0); }
+  cyl(tower, 0.36, 0.36, 0.5, 10, M.marble, 0, 4.45, 0);
+  // Florence-style red dome further inland
+  const fx = 9, fz = zm - 7;
+  cyl(scene, 1.1, 1.1, 1.0, 8, WALLS[2], fx, 0.5, fz);
+  const big = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), M.dome); big.position.set(fx, 1.0, fz); big.scale.y = 1.25; scene.add(big);
+  cyl(scene, 0.15, 0.2, 0.5, 6, M.white, fx, 2.6, fz);
+  for (let k = 0; k < 6; k++) house(fx - 3 + rnd() * 6, fz + 2 + rnd() * 3, 0.9, 0.8, 0.8, WALLS[(rnd() * WALLS.length) | 0], M.roof, rnd());
+}
+
+// ---------------- ESPAÑA: golden plains, white villages, olive groves and windmills on a ridge
+const sails = [];
+function windmill(x, z, ry) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(1.3); scene.add(g);
+  cyl(g, 0.34, 0.44, 1.5, 8, M.white, 0, 0.75, 0); cyl(g, 0, 0.42, 0.5, 8, M.dark, 0, 1.75, 0);
+  box(g, 0.12, 0.2, 0.08, M.dark, 0, 0.25, 0.43);
+  const hub = new THREE.Group(); hub.position.set(0, 1.55, 0.5); g.add(hub);
+  for (let k = 0; k < 4; k++) {
+    const b = new THREE.Group(); b.rotation.z = k * Math.PI / 2; hub.add(b);
+    box(b, 0.05, 1.5, 0.04, M.trunk, 0, 0.75, 0); box(b, 0.26, 1.1, 0.02, M.lattice, 0.14, 0.85, 0);
+  }
+  sails.push(hub);
+}
+function espana(z0, z1, zm) {
+  land(z0, z1, M.wheat);
+  along(z0, z1, 2.4, (z) => { for (let k = 0; k < 4; k++) tree(coastX(z) + 2 + rnd() * 12, z - rnd() * 2, 0.6, M.olive, OLIVE); });
+  along(z0, z1, 7, (z) => hill(16 + rnd() * 8, z, 7, 3 + rnd() * 2, lam({ map: T.wheat, color: 0xd8b8a0 }), 5));
+  // a white village on the coast
+  for (let k = 0; k < 14; k++) house(coastX(zm + 10) + 1.6 + rnd() * 3.5, zm + 6 + rnd() * 8, 0.7 + rnd() * 0.3, 0.7, 0.55 + rnd() * 0.3, WALLS[2], M.roof, rnd() * 0.3);
+  // the ridge with the windmills
+  const rx = 5.4;
+  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.6, 0.6, 6, 1), lam({ map: T.wheat, color: 0xe8cc98 }));
+  ridge.scale.set(1, 1, 5.5); ridge.position.set(rx, 0.3, zm - 0.5); scene.add(ridge);
+  for (let k = 0; k < 4; k++) { windmill(rx + (k % 2 ? 0.4 : -0.3), zm + 4 - k * 2.6, 0.5); }
+  for (const s of sails) s.parent.position.y = 0.62;
+}
+
+// ---------------- PORTUGAL: colourful Lisbon on the hill, the Belém tower, the red bridge, then the Atlantic
+function torreBelem(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = 0.4; scene.add(g);
+  cyl(g, 1.0, 1.1, 0.6, 6, M.stone, 0, 0.3, 0.5);                   // bastion in the water
+  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; box(g, 0.14, 0.14, 0.14, M.stone, Math.sin(a) * 0.95, 0.66, 0.5 + Math.cos(a) * 0.95); }
+  box(g, 0.95, 1.9, 0.95, M.stone, 0, 1.25, -0.25);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (i === 0 || j === 0 || i === 3 || j === 3) box(g, 0.13, 0.15, 0.13, M.stone, -0.41 + i * 0.274, 2.27, -0.66 + j * 0.274);
+  box(g, 0.6, 0.7, 0.6, M.stone, 0, 2.55, -0.25);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { cyl(g, 0.09, 0.09, 0.25, 6, M.stone, sx * 0.46, 2.27, -0.25 + sz * 0.46); cyl(g, 0, 0.11, 0.18, 6, M.stone, sx * 0.46, 2.48, -0.25 + sz * 0.46); }
+  box(g, 0.18, 0.3, 0.02, M.dark, 0, 1.3, 0.24);
+}
+function ponte(z) {                                               // the red suspension bridge over the Tejo
+  const D = 1.7, T1 = -9, T2 = 3, H = 5.2, XA = -26, XB = 12;
+  box(scene, XB - XA, 0.18, 0.9, M.redBridge, (XA + XB) / 2, D, z);
+  box(scene, XB - XA, 0.16, 0.6, M.dark, (XA + XB) / 2, D - 0.17, z);
+  for (const tx of [T1, T2]) {
+    for (const s of [-1, 1]) box(scene, 0.22, H, 0.22, M.redBridge, tx, H / 2, z + s * 0.42);
+    for (const y of [D + 0.6, H - 0.6, H - 0.05]) box(scene, 0.18, 0.18, 0.9, M.redBridge, tx, y, z);
+  }
+  // main cables: tower to tower (sag), and down to the anchorages
+  const cable = (xa, ya, xb, yb, sag) => {
+    const n = 10; let p = v3(xa, ya, z);
+    for (let i = 1; i <= n; i++) {
+      const u = i / n, x = lerp(xa, xb, u), y = lerp(ya, yb, u) - sag * 4 * u * (1 - u);
+      const q = v3(x, y, z);
+      for (const s of [-1, 1]) { const a = p.clone(), b = q.clone(); a.z += s * 0.42; b.z += s * 0.42; beam(scene, a, b, 0.07, M.redBridge); if (i < n) beam(scene, b, v3(b.x, D, b.z), 0.025, M.redBridge); }
+      p = q;
+    }
+  };
+  cable(T1, H, T2, H, H - D - 0.4); cable(XA, D, T1, H, 0.6); cable(T2, H, XB, D, 0.6);
+  for (const x of [XA, XB]) box(scene, 0.9, D, 1.1, M.stone, x, D / 2, z);
+}
+function portugal(z0, z1, zm) {
+  land(z0, z1, M.grass);
+  // Lisbon: colourful houses climbing the hill
+  const zb = z0 - 5;                                           // the bridge crosses here: keep it clear of houses
+  along(z0 - 4, z1 + 3, 1.8, (z) => {
+    if (Math.abs(z - zb) < 1.6) return;
+    for (let x = coastX(z) + 1.6; x < 12; x += 1.3 + rnd() * 0.6) {
+      if (rnd() < 0.45) continue;
+      const h = 0.6 + (x - coastX(z)) * 0.12 + rnd() * 0.5, mat = rnd() < 0.55 ? AZUL[(rnd() * AZUL.length) | 0] : WALLS[(rnd() * WALLS.length) | 0];
+      house(x, z + rnd() * 0.4, 0.9, 0.85, h, mat, M.roof, 0);
+    }
+  });
+  along(z0, z1, 8, (z) => hill(17 + rnd() * 8, z, 7 + rnd() * 3, 4 + rnd() * 2, M.hill, 5));
+  torreBelem(coastX(zm) - 2.2, zm);
+  ponte(zb);
+  // the cape: rocks where the land ends
+  for (let k = 0; k < 6; k++) hill(rnd() * 14, z1 + 0.5 - rnd() * 0.6, 1.4 + rnd(), 0.9 + rnd() * 0.6, M.rock, 5);
+}
+
+const BUILD = { monaco, francia, italia, espana, portugal };
+SPEC.route.forEach((r, k) => BUILD[r](C_START(k), C_END(k), C_MARK(k)));
+
+// ------------------------------------------------------------ clouds (pink, lit by the sunset)
+const CLOUD = new THREE.IcosahedronGeometry(1, 0);
+const cloudMat = lam({ color: 0xffc2b0, emissive: 0x5a2a3a });
+function cloud(x, y, z, s) {
+  const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(CLOUD, cloudMat); m.scale.set(s * (0.8 + rnd() * 0.6), s * (0.35 + rnd() * 0.2), s * (0.6 + rnd() * 0.4)); m.position.set((k - 2) * s * 0.8, rnd() * s * 0.2, (rnd() - 0.5) * s); m.rotation.y = rnd() * 3; g.add(m); }
+}
+for (let z = 30; z > LAND_END - 160; z -= 14) {
+  cloud(-14 - rnd() * 20, 12 + rnd() * 8, z - rnd() * 6, 2 + rnd() * 1.5);
+  if (rnd() < 0.6) cloud(8 + rnd() * 16, 13 + rnd() * 6, z - 7, 2 + rnd());
+  if (rnd() < 0.35) cloud(-6 - rnd() * 6, 3.6 + rnd(), z - 3, 0.9 + rnd() * 0.5);   // low ones over the sea, below the plane
+}
+
+// ------------------------------------------------------------ sky dome + sun + glitter on the sea
+const sky = (() => {
+  const g = new THREE.SphereGeometry(600, 24, 14);
+  const p = g.attributes.position, c = [];
+  const stops = [[-1, 0xf0a27a], [0, 0xf0a27a], [0.04, 0xf49a6e], [0.12, 0xe07a72], [0.26, 0xb0587e], [0.45, 0x6a4486], [0.75, 0x33296a], [1, 0x221c4e]];
+  const sd = SUN_REL.clone().normalize(), tmp = new THREE.Color(), a = new THREE.Color(), b = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const v = v3(p.getX(i), p.getY(i), p.getZ(i)).normalize(), e = v.y;
+    let k = 0; while (k < stops.length - 2 && e > stops[k + 1][0]) k++;
+    const u = clamp((e - stops[k][0]) / (stops[k + 1][0] - stops[k][0] || 1), 0, 1);
+    a.setHex(stops[k][1]); b.setHex(stops[k + 1][1]); tmp.copy(a).lerp(b, u);
+    const glow = Math.pow(Math.max(0, v.dot(sd)), 8) * 0.8;
+    tmp.lerp(new THREE.Color(0xffd890), glow);
+    c.push(tmp.r, tmp.g, tmp.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  const m = new THREE.Mesh(g, basic({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  m.renderOrder = -1; scene.add(m); return m;
+})();
+const sun = new THREE.Mesh(new THREE.CircleGeometry(11, 14), basic({ color: 0xfff0b8, fog: false }));
+const halo = new THREE.Mesh(new THREE.CircleGeometry(22, 14), basic({ color: 0xffc070, fog: false, transparent: true, opacity: 0.35, depthWrite: false }));
+scene.add(sun); scene.add(halo);
+const glints = [];
+{
+  const gm = basic({ color: 0xffe2a0, fog: false });
+  for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), gm); m.rotation.x = -Math.PI / 2; scene.add(m); glints.push({ m, u: Math.pow(hash(i, 1), 0.7), s: hash(i, 2) * 2 - 1, ph: hash(i, 3) }); }
+}
+
+// ------------------------------------------------------------ the plane (a white high-wing light aircraft, red trim; nose to -z)
+const P = {
+  body: lam({ color: 0xf6f2ea }), red: lam({ color: 0xd23a2e }), glass: lam({ color: 0x3a4a6a, emissive: 0x201820 }),
+  dark: lam({ color: 0x2a2a2e }), prop: lam({ color: 0x3a3a3e }), tip: lam({ color: 0xffe9a0, emissive: 0x806030 }),
+};
+const plane = new THREE.Group(); scene.add(plane);
+const ship = new THREE.Group(); plane.add(ship);
+{
+  // fuselage: cabin box, tapering tail cone, cowling and spinner
+  box(ship, 0.46, 0.5, 1.2, P.body, 0, 0, -0.1);
+  const tailc = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.25, 1.6, 4, 1), P.body);
+  tailc.geometry.rotateY(Math.PI / 4); tailc.rotation.x = Math.PI / 2; tailc.position.set(0, 0.06, 1.3); ship.add(tailc);
+  box(ship, 0.42, 0.42, 0.4, P.body, 0, -0.02, -0.88);
+  box(ship, 0.47, 0.08, 1.25, P.red, 0, -0.1, -0.1);                 // red cheat line
+  box(ship, 0.3, 0.22, 0.06, P.red, 0, -0.02, -1.09);
+  const spin = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 6), P.red); spin.rotation.x = -Math.PI / 2; spin.position.set(0, -0.02, -1.22); ship.add(spin);
+  // windows
+  box(ship, 0.4, 0.2, 0.05, P.glass, 0, 0.16, -0.66, -0.5);
+  for (const s of [-1, 1]) box(ship, 0.02, 0.18, 0.62, P.glass, s * 0.235, 0.12, -0.2);
+  // high wing with red tips, struts
+  box(ship, 3.4, 0.07, 0.52, P.body, 0, 0.29, -0.2);
+  for (const s of [-1, 1]) { box(ship, 0.3, 0.075, 0.53, P.red, s * 1.6, 0.29, -0.2); beam(ship, v3(s * 0.22, -0.18, -0.1), v3(s * 1.0, 0.26, -0.15), 0.04, P.body); }
+  // tail: fin with red stripe + stabilizer
+  box(ship, 0.05, 0.62, 0.5, P.body, 0, 0.36, 1.85);
+  box(ship, 0.055, 0.14, 0.5, P.red, 0, 0.5, 1.87);
+  box(ship, 1.25, 0.045, 0.34, P.body, 0, 0.08, 1.9);
+  // landing gear
+  for (const s of [-1, 1]) { beam(ship, v3(s * 0.18, -0.24, -0.05), v3(s * 0.5, -0.55, -0.05), 0.04, P.dark); const w = cyl(ship, 0.11, 0.11, 0.07, 8, P.dark, s * 0.52, -0.58, -0.05); w.rotation.z = Math.PI / 2; }
+  beam(ship, v3(0, -0.24, -0.85), v3(0, -0.52, -0.9), 0.04, P.dark); const nw = cyl(ship, 0.09, 0.09, 0.06, 8, P.dark, 0, -0.55, -0.9); nw.rotation.z = Math.PI / 2;
+  // nav lights
+  box(ship, 0.06, 0.06, 0.06, basic({ color: 0xff3020 }), -1.73, 0.29, -0.2); box(ship, 0.06, 0.06, 0.06, basic({ color: 0x40ff60 }), 1.73, 0.29, -0.2);
+}
+const prop = new THREE.Group(); prop.position.set(0, -0.02, -1.14); ship.add(prop);
+box(prop, 0.08, 1.05, 0.03, P.prop, 0, 0, 0);
+const disc = new THREE.Mesh(new THREE.CircleGeometry(0.54, 10), basic({ color: 0xdedede, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
+prop.add(disc);
+const PLANE_S = 1.0; plane.scale.setScalar(PLANE_S);
+
+const planeAt = (t, out) => {
+  const late = Math.max(0, t - T_FREEZE);
+  out.set(0.5 * Math.sin(t * 0.55), 7 + 0.25 * Math.sin(t * 1.3) + 0.5 * late * late, -V * t);
+  return out;
+};
+
+// ------------------------------------------------------------ camera
+const pp = new THREE.Vector3(), cp = new THREE.Vector3(), ct = new THREE.Vector3(), tmp = new THREE.Vector3();
+const OFF0 = v3(-4.2, 1.4, 3.6), OFF1 = v3(-1.5, 2.7, 7.6);   // intro: close beside the plane, then settles behind
+const TG0 = v3(0.6, -0.9, -3), TG1 = v3(0.5, -2.4, -10);
+function cameraAt(t) {
+  const tt = Math.min(t, T_FREEZE);
+  planeAt(tt, pp);
+  const a = smooth(0, 2.2, tt);
+  const off = tmp.lerpVectors(OFF0, OFF1, a);
+  off.x += 0.5 * Math.sin(tt * 0.4) * a; off.y += 0.25 * Math.sin(tt * 0.6) * a;
+  cp.copy(pp).add(off);
+  ct.copy(pp).add(new THREE.Vector3().lerpVectors(TG0, TG1, a));
+  pp.x = 0; // camera ignores the plane's small sideways drift
+}
+
+// ------------------------------------------------------------ time
+function renderAt(t) {
+  cameraAt(t);
+  camera.position.copy(cp); camera.lookAt(ct);
+  camera.updateMatrixWorld();
+
+  // plane
+  planeAt(t, plane.position);
+  const late = Math.max(0, t - T_FREEZE);
+  ship.rotation.set(-0.04 + 0.03 * Math.sin(t * 1.3 + 1) - 0.12 * smooth(0, 1, late), 0, -0.16 * Math.cos(t * 0.55) + 0.02 * Math.sin(t * 2.1));
+  prop.rotation.z = t * 47;
+
+  // sky, sun, glitter stay with the camera (they are "at infinity")
+  sky.position.copy(camera.position);
+  const sp = tmp.copy(camera.position).add(SUN_REL);
+  sun.position.copy(sp); sun.lookAt(camera.position);
+  halo.position.copy(sp).addScaledVector(SUN_REL, 0.01); halo.lookAt(camera.position);
+  sunLight.position.copy(plane.position).addScaledVector(SUN_REL.clone().normalize(), 30); sunLight.target.position.copy(plane.position);
+  const fl = Math.floor(t * 8);
+  for (let i = 0; i < glints.length; i++) {
+    const g = glints[i];
+    const z = camera.position.z - 12 + SUN_REL.z * 0.92 * g.u;
+    const x = camera.position.x + SUN_REL.x * 0.92 * g.u + g.s * (0.6 + 9 * g.u);
+    const on = hash(i, fl) > 0.45 && (x < coastX(z) - 0.4 || z < LAND_END);
+    g.m.visible = on;
+    g.m.position.set(x, 0.02, z); g.m.scale.set(0.25 + 3.5 * g.u, 0.08 + 0.5 * g.u, 1);
+  }
+  M.sea.map = T.sea[Math.floor(t * 4) % 2];
+
+  // moving bits
+  for (const s of sails) s.rotation.z = -t * 2.2;
+  for (let i = 0; i < yachts.length; i++) yachts[i].position.y = 0.06 + 0.02 * Math.sin(t * 2 + i);
+
+  renderer.render(scene, camera);
+
+  for (let k = 0; k < caps.length; k++) {
+    const a = k * SEG + (k === 0 ? 0.35 : 0.15), b = k === caps.length - 1 ? 1e9 : (k + 1) * SEG;
+    caps[k].style.visibility = (t >= a && t < b) ? 'visible' : 'hidden';
+  }
+}
+window.addEventListener('hf-seek', (e) => renderAt(e.detail.time));
+renderAt(window.__hfThreeTime || 0);
+</script>
+</div>
+</body></html>
