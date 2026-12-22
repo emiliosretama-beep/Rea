@@ -1,0 +1,3 @@
+{"op":"material","id":"cristal_nuevo","color":"#4bb3ff","rugosidad":0.1}
+{"op":"pieza","nombre":"globo_prueba","mat":"cristal_nuevo","forma":"esfera","radio":1,"pos":[0,7.5,0]}
+{"op":"fin","resumen":"Le puse un globo azul arriba."}

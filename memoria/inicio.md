@@ -18,6 +18,7 @@ nota y la del proyecto en cuestión, y termina actualizándolas (ver [[como-func
 | [[eragames-web]] | Web del estudio | Borrador en rama |
 | [[era-studio]] | Constructor de webs (negocio) | Activo, versión online publicada |
 | [[jarvis|ERA (asistente)]] | Asistente, centro de mando y escritorio | Definitiva nueva con todo; ERA Música con letra |
+| [[era-3d]] | Creador de modelos 3D con IA | DEV, falta probar en iPhone |
 | [[era-factory]] | Fábrica de canales de YouTube | Estable v1.1.0 |
 | [[lecciones-claude-101]] | Videos para aprender | Lección 1 terminada |
 | [[sim-bosque-real]] | Simulador de kart (neuroevolución) | DEV publicado |
