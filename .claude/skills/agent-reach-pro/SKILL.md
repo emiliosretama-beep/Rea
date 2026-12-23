@@ -1,14 +1,6 @@
 ---
 name: agent-reach-pro
-description: >
-  Lee internet en serio con Agent Reach: comentarios de Reddit, subtítulos de YouTube,
-  repos e issues de GitHub, hilos de X/Twitter, páginas de itch.io y webs que la búsqueda
-  normal no abre completas. Se instala sola si falta, en cualquier sesión. Úsala siempre que
-  Emilio pida investigar qué opina la gente de un juego o idea, "busca en Reddit", "qué dicen
-  en YouTube", "resúmeme este video", "lee este link", "mira este repo", "qué está de moda en
-  itch.io", investigar competencia o demanda para vender algo, o cuando la búsqueda web normal
-  no traiga el texto completo, aunque no diga "Agent Reach". También para instalar, revisar,
-  actualizar o quitar Agent Reach. Solo lectura: nunca publica, comenta ni da like.
+description: "Lee internet en serio con Agent Reach: comentarios de Reddit, subtítulos de YouTube, repos e issues de GitHub, hilos de X/Twitter, páginas de itch.io y webs que la búsqueda normal no abre completas. Se instala sola si falta, en cualquier sesión. Úsala siempre que Emilio pida investigar qué opina la gente de un juego o idea, \"busca en Reddit\", \"qué dicen en YouTube\", \"resúmeme este video\", \"lee este link\", \"mira este repo\", \"qué está de moda en itch.io\", investigar competencia o demanda para vender algo, o cuando la búsqueda web normal no traiga el texto completo, aunque no diga \"Agent Reach\". También para instalar, revisar, actualizar o quitar Agent Reach. Solo lectura: nunca publica, comenta ni da like. Úsala también antes de dar por perdido un link que WebFetch no pudo abrir.\n"
 ---
 
 # Agent Reach Pro
@@ -39,11 +31,18 @@ bash <ruta-de-esta-skill>/scripts/asegurar.sh
 
 - `LISTO ...` → ya está, sigue.
 - `INSTALADO ...` → se instaló ahora. Dile a Emilio en una línea que lo instalaste (versión) y sigue.
-- `ERROR ...` → no hay terminal o no hay red. Dilo claro y entrega lo que conseguiste con las
-  herramientas normales. No inventes el contenido que no pudiste leer.
+- `ERROR ...` → no hay terminal o no hay red. El script deja el detalle en el log que menciona;
+  léelo antes de rendirte (a veces es solo un permiso o un PATH). Si de verdad no se puede, dilo
+  claro y entrega lo que conseguiste con las herramientas normales. No inventes el contenido que
+  no pudiste leer.
+- Si la terminal no tiene internet para paquetes, dile a Emilio que puede permitir la red en la
+  configuración de su entorno; un chat nuevo recoge el cambio, el actual quizá no.
 
 El script instala desde el release oficial de GitHub. El paquete `agent-reach` de PyPI es otro
 proyecto: nunca lo instales con pip.
+
+Para fijar una versión concreta (más reproducible que "latest"), define `AGENT_REACH_URL` con el
+link de un release específico antes de correr el script.
 
 Después de usar el script, añade `~/.local/bin` al PATH en cada comando:
 `export PATH="$HOME/.local/bin:$PATH"; agent-reach ...`
@@ -90,6 +89,9 @@ compruébalo con `reddit subreddit <nombre>` y, si no existe, prueba con otro.
 | `UPSTREAM_BROKEN` (otra causa) | Ese sitio falla ahora. Dilo en palabras simples y usa otra fuente. Solo si el mensaje dice que la herramienta está vieja, propón `agent-reach update`. |
 | `RATE_LIMITED`, `PLATFORM_BLOCKED`, `BUSY`, `TIMEOUT` | Para. No reintentes en bucle ni cambies de cuenta o backend. |
 | `NOT_FOUND` / `BAD_INPUT` | Revisa el link o los parámetros (`agent-reach channels`). |
+
+Los hilos largos traen mucho texto: usa `--limit` y lee primero los 2-3 más relevantes en vez de
+volcarlo todo; así respondes rápido y sin saturar el contexto.
 
 Distingue lo que leíste de verdad de lo que solo viste en un resumen. El título o el snippet
 de un buscador no son el post, y una lista de pistas de subtítulos no es el subtítulo.
