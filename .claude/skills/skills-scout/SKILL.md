@@ -1,6 +1,6 @@
 ---
 name: skills-scout
-description: Busca skills en skills.sh (el directorio abierto de skills para agentes de IA), recomienda cuáles le sirven a Emilio para su proyecto y revisa si son seguras antes de instalarlas; si Emilio dice "sí, instálala" y la sesión tiene terminal, la instala ella misma según el semáforo. Úsala siempre que Emilio mande un link de skills.sh o de GitHub con una skill, pregunte "qué skill uso para...", "¿es segura esta skill?", "busca una skill de...", "instálame esta skill", quiera instalar, comparar o quitar skills, aunque no diga la palabra "skill".
+description: "Busca skills en skills.sh (el directorio abierto de skills para agentes de IA), recomienda cuáles le sirven a Emilio y revisa si son seguras antes de instalarlas; si Emilio dice \"sí, instálala\" y la sesión tiene terminal, la instala ella misma según el semáforo. Úsala cuando Emilio mande un link de skills.sh o de GitHub con una skill, pregunte \"busca una skill de...\" o \"¿es segura esta skill?\", o quiera instalar, comparar o quitar skills de otros. Para crear o editar sus propias skills, skill-creator."
 ---
 
 # Skills Scout

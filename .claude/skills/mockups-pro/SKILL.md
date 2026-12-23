@@ -1,6 +1,6 @@
 ---
 name: mockups-pro
-description: Crea mockups profesionales con scripts incluidos - logos sobre productos y locales (tazas, camisetas, tarjetas, ventana, pared, paleta de marca), pantallas de webs, apps o juegos dentro de iPhone, iPad o laptop, escenas antes y después, y un PDF de presentación para el cliente. Úsala siempre que Emilio diga "mockup", "ponle mi logo a", "cómo se vería mi web/app/juego en un iPhone", "antes y después", "portada o capturas para itch.io", "presentación para el cliente" o "idea de venta", aunque no diga la palabra skill y aunque lo pida dictando.
+description: "Crea mockups profesionales con scripts incluidos: logos sobre productos y locales (tazas, camisetas, tarjetas, ventana, pared, paleta de marca), pantallas de webs, apps o juegos dentro de iPhone, iPad o laptop, escenas antes y después, y un PDF de presentación con mockups para el cliente. Úsala cuando Emilio pida un mockup, \"ponle mi logo a...\", \"cómo se vería mi web/app/juego en un iPhone\", un antes y después, o la portada y capturas para itch.io. Para diseñar el logo, logo-pro; para construir la web, web-pro-empresas."
 ---
 
 # mockups-pro

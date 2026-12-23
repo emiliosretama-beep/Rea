@@ -1,6 +1,6 @@
 ---
 name: logo-pro
-description: Diseña logos para empresas con proceso de estudio de diseño - brief, investigación de competidores, 3 conceptos en SVG vectorial propio, pruebas reales (16 px, fondo oscuro, un solo color, borroso) y paquete final (SVG, PNG, PDF, favicon, manual de marca en PDF y zip). Úsala siempre que Emilio pida un logo, logotipo, marca, identidad, rediseñar o limpiar un logo, versión para fondo oscuro, manual de marca o "el logo de mi cliente", aunque no diga skill y aunque lo dicte por voz.
+description: "Diseña logos para empresas con proceso de estudio de diseño: brief, investigación de competidores, 3 conceptos en SVG vectorial propio, pruebas reales (16 px, fondo oscuro, un solo color, borroso) y paquete final (SVG, PNG, PDF, favicon, manual de marca en PDF y zip). Úsala cuando Emilio pida diseñar, rediseñar o limpiar un logo o logotipo, una identidad visual, una versión del logo para fondo oscuro o un manual de marca. Para poner un logo ya hecho sobre productos, mockups-pro."
 ---
 
 # logo-pro

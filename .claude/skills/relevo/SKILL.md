@@ -1,12 +1,6 @@
 ---
 name: relevo
-description: >
-  Cierre y relevo de sesión: resume lo que se hizo en el chat dentro de la memoria
-  del repo (`memoria/`, compatible con Obsidian), actualiza la nota del proyecto y deja
-  el siguiente paso listo para pegar en el próximo chat. Úsala siempre que Emilio diga
-  "guarda la sesión", "relevo", "cierra la sesión", "qué quedó pendiente", "deja todo
-  listo para el próximo chat", "apunta esto en la memoria", o cuando se termine una tarea
-  larga, aunque no diga la palabra skill y aunque lo dicte con frases sueltas.
+description: "Cierre y relevo de sesión: resume lo que se hizo en el chat dentro de la memoria del repo (`memoria/`, compatible con Obsidian), actualiza la nota del proyecto y deja el siguiente paso listo para pegar en el próximo chat. Úsala cuando Emilio diga \"guarda la sesión\", \"relevo\", \"cierra la sesión\", \"qué quedó pendiente\", \"deja todo listo para el próximo chat\" o \"apunta esto en la memoria\", y al cerrar un trabajo grande hecho en modo bucle. En respuestas rápidas no hace falta."
 ---
 
 # Relevo (session handoff)

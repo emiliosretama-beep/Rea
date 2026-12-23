@@ -1,6 +1,6 @@
 ---
 name: avisar-era
-description: Deja un aviso en ERA (el asistente de Emilio) cuando un chat de Claude Code termina una tarea, deja algo listo para revisar, falla o necesita que Emilio decida algo; ERA lo anuncia en su iPhone o iPad con sonido y en voz alta. Úsala al terminar cada tarea que Emilio pidió (justo antes del último mensaje), cuando te vayas a detener a esperar su respuesta o si algo falló y no puedes seguir, aunque nadie diga "avisa". No la uses en respuestas rápidas de una sola pregunta ni a mitad del trabajo.
+description: "Deja un aviso en ERA (el asistente de Emilio) para que lo anuncie en su iPhone o iPad con sonido y voz. Úsala una vez por tarea: al terminar una tarea que Emilio pidió (justo antes del último mensaje), al dejar algo listo para revisar, al detenerte a esperar una decisión suya o si algo falló y no puedes seguir. No la uses en respuestas rápidas ni a mitad del trabajo."
 ---
 
 # Avisar a ERA

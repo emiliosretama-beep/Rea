@@ -1,6 +1,6 @@
 ---
 name: "auditoria-videojuego"
-description: "Auditoría profesional y exigente de un videojuego (diseño, bugs, UX, código, calificaciones y plan). Úsala cuando Emilio pida auditar, evaluar, criticar o revisar un juego antes de publicarlo."
+description: "Auditoría profesional y exigente de un videojuego completo (diseño, bugs, UX, código, calificaciones y plan). Úsala cuando Emilio pida auditar, evaluar o criticar un juego entero, o revisarlo a fondo antes de publicarlo. Para arreglar un bug concreto, debug-sistematico; para agregar o mejorar algo, eragames-dev."
 ---
 
 # Auditoría profesional de un videojuego

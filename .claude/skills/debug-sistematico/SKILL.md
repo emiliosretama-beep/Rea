@@ -1,6 +1,6 @@
 ---
 name: debug-sistematico
-description: Método de depuración con causa raíz para bugs en juegos y apps web de Emilio. Úsala siempre que algo esté roto, lance errores, se comporte raro, vaya lento, haga lag, se congele, atraviese paredes, falle solo en el celular o "antes funcionaba", y antes de proponer cualquier arreglo. Aplica también cuando diga "debuggea", "diagnostica", "no sé por qué pasa", o pegue un error de consola, aunque no pida un método.
+description: "Método de depuración con causa raíz para bugs en los juegos y apps web de Emilio. Úsala cuando algo esté roto, lance errores, vaya lento, haga lag, se congele, atraviese paredes, falle solo en el celular o \"antes funcionaba\", cuando pida \"debuggea\" o \"diagnostica\", o pegue un error de consola. Va antes de proponer cualquier arreglo. Si es un juego de ERAGames, apóyate en las referencias de eragames-dev para el contexto. Si algo funciona pero \"se siente raro\" (manejo, salto, cámara), es ajuste de game feel: eragames-dev."
 ---
 
 # Debug sistemático

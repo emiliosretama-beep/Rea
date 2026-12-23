@@ -1,6 +1,6 @@
 ---
 name: "videos-verticales-ia"
-description: "Crear videos verticales 9:16 para Instagram Reels, TikTok y YouTube Shorts: guiones, prompts para video con IA y videos hechos con código (Remotion). Úsala cuando Emilio pida un reel, short, TikTok o video para redes."
+description: "Crear videos verticales 9:16 para Instagram Reels, TikTok y YouTube Shorts: guiones, prompts para video con IA y videos hechos con código (Remotion). Úsala cuando Emilio pida un reel, short, TikTok o video para redes. Si es un reel que explica algo con 3D (\"por qué pasa...\") o con look cinematográfico, usa reels-explicativos-3d."
 ---
 
 # Videos verticales con IA (Reels, TikTok, Shorts)

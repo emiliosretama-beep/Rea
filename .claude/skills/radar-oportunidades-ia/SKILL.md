@@ -1,6 +1,6 @@
 ---
 name: radar-oportunidades-ia
-description: Investiga qué productos y servicios digitales hechos con IA está demandando la gente ahora mismo, y entrega un reporte corto con oportunidades de negocio realistas para un emprendedor joven que programa (apps web, juegos de navegador, herramientas con IA, plantillas). Úsala siempre que Emilio pida "el radar", "el reporte de oportunidades", "qué está demandando la gente", "en qué nos metemos para vender", "qué hay nuevo para vender con IA", o cuando una tarea programada pida revisar tendencias de negocio con IA, aunque no diga la palabra "skill".
+description: "Investiga qué productos y servicios digitales hechos con IA está demandando la gente ahora, y entrega un reporte corto con oportunidades de negocio realistas para un emprendedor joven que programa (apps web, juegos de navegador, herramientas con IA, plantillas). Úsala cuando Emilio pida \"el radar\", \"el reporte de oportunidades\", \"qué está demandando la gente\", \"en qué nos metemos para vender\" o \"qué hay nuevo para vender con IA\", o cuando una tarea programada pida revisar tendencias de negocio con IA."
 ---
 
 # Radar de oportunidades con IA

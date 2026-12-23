@@ -1,6 +1,6 @@
 ---
 name: agent-reach-pro
-description: "Lee internet en serio con Agent Reach: comentarios de Reddit, subtítulos de YouTube, repos e issues de GitHub, hilos de X/Twitter, páginas de itch.io y webs que la búsqueda normal no abre completas. Se instala sola si falta, en cualquier sesión. Úsala siempre que Emilio pida investigar qué opina la gente de un juego o idea, \"busca en Reddit\", \"qué dicen en YouTube\", \"resúmeme este video\", \"lee este link\", \"mira este repo\", \"qué está de moda en itch.io\", investigar competencia o demanda para vender algo, o cuando la búsqueda web normal no traiga el texto completo, aunque no diga \"Agent Reach\". También para instalar, revisar, actualizar o quitar Agent Reach. Solo lectura: nunca publica, comenta ni da like. Úsala también antes de dar por perdido un link que WebFetch no pudo abrir.\n"
+description: "Lee internet a fondo con Agent Reach: comentarios de Reddit, subtítulos de YouTube, repos e issues de GitHub, hilos de X/Twitter, páginas de itch.io y webs que la lectura normal no abre completas. Se instala sola si falta. Úsala cuando Emilio pida saber qué opina la gente de un juego o idea, \"busca en Reddit\", \"qué dicen en YouTube\", \"resúmeme este video\", \"mira este repo\", \"qué está de moda en itch.io\" o investigar competencia o demanda, y cuando un link no se pudo leer completo con WebFetch o la búsqueda normal. Un link que WebFetch lee bien no la necesita. También para instalar, revisar, actualizar o quitar Agent Reach. Solo lectura: no publica, no comenta ni da like."
 ---
 
 # Agent Reach Pro

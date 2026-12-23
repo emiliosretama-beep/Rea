@@ -1,16 +1,6 @@
 ---
 name: reels-explicativos-3d
-description: >
-  Convierte una idea en un reel explicativo 3D terminado, estilo "¿por qué pasa esto?":
-  guion con gancho y datos verificados con fuentes, voz en español gratis (Piper) u opcional
-  ElevenLabs, animación 3D con Remotion + three.js, subtítulos palabra por palabra, efectos de
-  sonido sintetizados, portada y texto del post. Entrega reel.mp4 (1080x1920, 30 fps, 30-60 s),
-  portada.jpg y texto-del-post.txt. Úsala siempre que Emilio pida "un reel de por qué...",
-  "explícame en un reel", "video explicativo 3D", "reel de ciencia / curiosidades / datos",
-  "hazme un reel viral que explique...", "reel cinematográfico", "esto no es una grabación",
-  presentar un juego o producto con look de cine, o mencione crearvideoviral, aunque no diga
-  "3D" ni "skill". Tiene dos estilos: explicativo y escritorio cinematográfico. Nunca publica
-  sola en Instagram ni en ninguna red.
+description: "Convierte una idea en un reel explicativo 3D terminado, estilo \"¿por qué pasa esto?\": guion con gancho y datos verificados, voz en español gratis (Piper) u opcional ElevenLabs, animación 3D con Remotion + three.js, subtítulos palabra por palabra, efectos de sonido, portada y texto del post. Entrega reel.mp4 (1080x1920, 30 fps, 30-60 s), portada.jpg y texto-del-post.txt. Úsala cuando Emilio pida un reel que explique algo (\"un reel de por qué...\", \"explícame en un reel\", reel de ciencia, curiosidades o datos), un video explicativo 3D, un reel cinematográfico o \"esto no es una grabación\", presentar un juego o producto con look de cine, o mencione crearvideoviral. Para otros reels, guiones o prompts de video con IA, videos-verticales-ia. No publica en redes."
 ---
 
 # Reels explicativos 3D

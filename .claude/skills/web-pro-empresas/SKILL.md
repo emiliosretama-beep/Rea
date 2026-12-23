@@ -1,6 +1,6 @@
 ---
 name: "web-pro-empresas"
-description: "Diseña y construye páginas web profesionales y premium para empresas (landing, sitio, rediseño, menú, web 3D) con proceso de agencia, identidad propia por giro y enseñanza para Emilio. Úsala siempre que pida una página o web para un negocio, una landing, un rediseño, una plantilla o prompt para ERA Studio, o diga que se ve genérica o \"hecha por IA\". Incluye dirección de arte por giro, lista anti-IA, pulido táctil y revisión con capturas reales en Playwright."
+description: "Diseña y construye páginas web profesionales y premium para empresas (landing, sitio, rediseño, menú, web 3D) con proceso de agencia, identidad propia por giro y enseñanza para Emilio. Úsala cuando pida una página o web para un negocio, una landing, un rediseño, una plantilla o prompt para ERA Studio, un cambio de diseño en ERA Studio, o diga que una web se ve genérica o \"hecha por IA\". No es para esquemas, mapas mentales, widgets ni el HUD de un juego; logos → logo-pro, mockups → mockups-pro. Incluye dirección de arte por giro, lista anti-IA, pulido táctil y revisión con capturas reales en Playwright."
 ---
 
 # Desarrollador web profesional para empresas
