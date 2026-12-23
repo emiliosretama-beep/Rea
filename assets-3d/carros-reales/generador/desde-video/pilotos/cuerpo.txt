@@ -132,7 +132,7 @@
   const X=(P,c)=>forma(A.o.a,p=>p[0]-yt,p=>p[1]-A.lo[0],P,c), soloD=(P,c)=>crudo(`<polygon points="${P.map(p=>D(...p).join()).join(' ')}" fill="${c}"/>`), eD=(h,y,z,w,al,r=0)=>pon(h,...D(y,z),w*e,al*e,-r), eI=(h,y,z,w,al,r=0)=>pon(h,...I(y,z),w*e,al*e,r);
   const ERA=`<path fill="${Rj}" d="M4 0L58 1L57 23H22V39L43 40L58 64H25V79H61V100H0Z"/><path fill="${Z}" d="M62 1H84C106 1 116 14 116 30C116 46 108 60 96 67L112 100H87L55 53L80 54C90 53 94 47 94 39C94 29 90 24 82 24H62Z"/><path fill="${Rj}" fill-rule="evenodd" d="M150 0H180L178 100H160V87H133L127 100H111L101 78L108 66Z M160 34L160 70H140Z"/>`;
   const hexa=n=>{const p=r=>[0,1,2,3,4,5,6,7].map(i=>[r*Math.sin(i*.7854+.3927),r*Math.cos(i*.7854+.3927)].map(v=>v.toFixed(1)).join()).join(' ');return `<polygon points="${p(100)}" fill="${O2}"/><polygon points="${p(63)}" fill="${H}"/><g transform="translate(-26 34)"><text font-family="Russo" font-size="92" fill="${O2}">${n}</text></g>`};
-  const rombo=c=>`<path fill="none" stroke="${c}" stroke-width="13" stroke-linejoin="miter" d="M44 104L0 52L44 0L74 36 M58 0L102 52L58 104L28 68"/>`;
+  const rombo=c=>{const p=r=>[0,1,2,3,4,5,6,7].map(i=>[r*Math.sin(i*.7854+.3927),r*Math.cos(i*.7854+.3927)].map(v=>v.toFixed(1)).join()).join(' ');return `<polygon points="${p(92)}" fill="none" stroke="${c}" stroke-width="15"/><g transform="translate(-33 35)"><text font-family="Racing" font-size="100" fill="${c}">E</text></g>`};
   const S={cas:c=>L.nopalub('#d8202f','#2f9e44'),rec:c=>T('Garrazo','Kanit',c),mic:T('GRAVAZUL','Russo',H),sab:T('Frenazzo','Kanit',K),luma:T('RELAMPO','Aud',K),ren:T('ERAGAMES','Aud',K),tv:T('turbotaco','Russo',O2),gto:T('ERA','Russo',H),n4:'E'};
   // --- costado
   poli([[.68,.905],[-.15,.968],[.05,.755],[.48,.712],[.37,.80],[.42,.85]],Rj); poli([[-.15,.968],[-.50,.99],[-.40,.87],[-.06,.87]],Z);
@@ -155,7 +155,7 @@
   arriba(ERA,1.565,.01,.76,.37,-90); techo([[1.815,0],[1.81,.30],[1.775,.52],[1.80,.66],[2.12,.62],[2.12,0]],N); arriba(S.rec(M),1.885,.01,.46,.17,-90); for(const g of [-1,1]) for(let i=0;i<3;i++) X([[1.865+i*.022,g*.27+.01],[1.878+i*.022,g*.27+.01],[1.878+i*.022,g*(.345-i*.012)+.01],[1.865+i*.022,g*(.345-i*.012)+.01]],M);
   // --- techo
   techo([[-1.14,.60],[-1.14,.48],[-.82,.475],[-.70,.545],[-.70,.60]],Z); for(let i=0;i<9;i++){const y=-.70+i*.040;techo([[y,.60],[y+.020,.60],[y-.02,.485+i*.004],[y-.04,.485+i*.004]],Rj)} techo([[-1.14,.60],[-1.14,.48],[-1.28,.41],[-1.46,.405],[-1.33,.50],[-1.46,.60]],Rj);
-  arriba(rombo(K),-.80,0,.50,.62,90); techo([[-.36,0],[-.36,.18],[.30,.18],[.30,0]],K); poli([[-.36,1.40],[-.36,1.5],[.32,1.5],[.32,1.375],[.10,1.385]],K);
+  arriba(rombo(K),-.80,0,.46,.46,90); techo([[-.36,0],[-.36,.18],[.30,.18],[.30,0]],K); poli([[-.36,1.40],[-.36,1.5],[.32,1.5],[.32,1.375],[.10,1.385]],K);
   crudo(`<rect x="${A.o.a[0]+(.31-yt)*e}" y="${A.o.a[1]+(-.6-A.lo[0])*e}" width="${.02*e}" height="0" fill="${K}"/>`); arriba(T('28','Kanit',N),.345,.47,.12,.07,-90); arriba(S.cas(),.345,-.27,.22,.05,-90);
   // --- frente
   forma(A.o.f,p=>A.hi[0]-p[0],p=>z1-p[1],[[-.62,.70],[.62,.70],[.62,.83],[-.62,.83]],N); frente(S.rec(M),0,.795,.40,.07);
