@@ -1,6 +1,7 @@
 # Forro interior: triángulos de la carrocería que se ven desde dentro (sin vidrios), volteados
-import numpy as np,json
-d=np.load('fabia_tri.npz'); T=d['T'];M=d['M']; e1=T[:,1]-T[:,0]; e2=T[:,2]-T[:,0]; vis=np.zeros(len(T),int)
+import numpy as np,json,sys
+K=sys.argv[1]
+d=np.load(f'{K}_tri.npz'); T=d['T'];M=d['M']; e1=T[:,1]-T[:,0]; e2=T[:,2]-T[:,0]; vis=np.zeros(len(T),int)
 k=np.arange(5000)+.5; ph=np.arccos(1-2*k/5000); th=np.pi*(1+5**.5)*k; D=np.stack([np.cos(th)*np.sin(ph),np.cos(ph),np.sin(th)*np.sin(ph)],1)
 for C in [(-.36,1.05,.1),(.36,.7,.1),(0,.6,-.5),(0,.9,.9),(0,.6,1.2),(-.36,.6,.6)]:
     s=np.array(C)-T[:,0]; q=np.cross(s,e1); tn=(e2*q).sum(1)
@@ -19,4 +20,4 @@ for C in [(-.36,1.05,.1),(.36,1.0,.1),(0,.6,-.5),(0,.9,.9),(0,.6,1.2),(-.36,.6,.
             t=np.where((U>=0)&(V>=0)&(U+V<=1)&(t>0),t,9e9); vis[ii]+=(t.min(1)>.985)
 ok=(vis>0)&(M!='vidrio')&(c[:,2]>-1.12)&(c[:,1]>.22)
 from collections import Counter; print(ok.sum(),Counter(M[ok]))
-F=T[ok][:,[0,2,1]]; json.dump(dict(pos=F.round(4).reshape(-1).tolist(),alto=(c[ok][:,1]>.9).astype(int).tolist(),plas=(M[ok]!='pintura').astype(int).tolist()),open('forro.json','w'))
+F=T[ok][:,[0,2,1]]; json.dump(dict(pos=F.round(4).reshape(-1).tolist(),alto=(c[ok][:,1]>.9).astype(int).tolist(),plas=(M[ok]!='pintura').astype(int).tolist()),open(f'forro_{K}.json','w'))

@@ -45,9 +45,15 @@ Caras planas a la vista: 7,860 (i20), 8,019 (Fabia) y 8,530 (208) triángulos co
 Mismos nodos, pivotes, materiales y hoja de textura: las libreas de `libreas/` sirven sin cambios.
 `python3 polo.py hy|sk|p208 [caras de medio cuerpo, 420]` (después de `libreas.py` y `baja.py`); `python3 valida_polo.py` compara contra el auto blanco.
 
-## Cabina en primera persona (`glb/skoda_fabia_rs_rally2_cabina.glb`)
-14,453 triángulos, 1.2 MB. Mismo origen que `skoda_fabia_rs_rally2_lowpoly.glb`: van juntos en la misma posición y los dos `carroceria`/cabina encajan (el cofre y los espejos los pone el auto).
-Nodos: `camara_piloto` (posición de los ojos, mira a −Z), `volante` (`rotation.z`, + = izquierda), `palanca_cambios` y `freno_mano` (`rotation.x` + = hacia el piloto), `pedal_embrague|freno|acelerador` (`rotation.x` + = pisar), `forro` (interior sacado de la carrocería).
-Pantallas: `pantalla_tablero` y `pantalla_central` son planos con su propia textura en `emissiveMap`; en el juego se cambia por un `CanvasTexture` (`flipY = false`).
+## Cabinas en primera persona (`glb/*_cabina.glb`)
+| Archivo | Triángulos | Peso | Va con |
+|---|---|---|---|
+| `skoda_fabia_rs_rally2_cabina.glb` | 14,453 | 1.2 MB | `skoda_fabia_rs_rally2_lowpoly.glb` |
+| `peugeot_208_rally4_cabina.glb` | 15,788 | 1.3 MB | `peugeot_208_rally4_lowpoly.glb` |
+
+La cabina y su auto comparten origen: se ponen en la misma posición y encajan (el cofre y los espejos los pone el auto).
+Nodos: `camara_piloto` (ojos, mira a −Z), `volante` (`rotation.z`, + = izquierda), `palanca_cambios` y `freno_mano` (`rotation.x` + = hacia el piloto), `pedal_embrague|freno|acelerador` (`rotation.x` + = pisar), `forro` (interior sacado de la carrocería).
+Pantallas: `pantalla_tablero` (y `pantalla_central` en el Fabia) son planos con su textura en `emissiveMap`; en el juego se cambia por un `CanvasTexture` (`flipY = false`).
 Conviene `camera.near` ≈ 0.03. Los rótulos dicen ERA en lugar de las marcas de las fotos.
-Regenerar en `generador/cabina/`: `python3 mide_int.py`, `python3 forro.py`, `node arma.mjs` (three 0.160, three-mesh-bvh, Playwright); `python3 choca.py` revisa que nada atraviese la carrocería.
+`generador/cabina/`: `base.js` trae las herramientas comunes y `cabina_<auto>.js` cada diseño (`fabia`, `p208`).
+Regenerar: `python3 mide_int.py <archivo_del_auto> <auto>`, `python3 forro.py <auto>`, `node arma.mjs <auto>` (three 0.160, three-mesh-bvh, Playwright); `python3 choca.py <auto>` revisa que nada atraviese la carrocería y `arma.mjs` deja una captura con fondo magenta para buscar rendijas.

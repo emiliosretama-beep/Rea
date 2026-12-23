@@ -1,5 +1,5 @@
-import json,struct,numpy as np
-b=open('../../glb/skoda_fabia_rs_rally2_lowpoly.glb','rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); B=b[28+n:]
+import json,struct,sys,numpy as np
+b=open('../../glb/'+sys.argv[1]+'_lowpoly.glb','rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); B=b[28+n:]
 def acc(i):
     a=j['accessors'][i]; v=j['bufferViews'][a['bufferView']]; o=v.get('byteOffset',0)+a.get('byteOffset',0); k={'SCALAR':1,'VEC3':3,'VEC2':2}[a['type']]; t={5126:'<f4',5125:'<u4',5123:'<u2'}[a['componentType']]
     return np.frombuffer(B,t,a['count']*k,o).reshape(-1,k)
@@ -10,7 +10,7 @@ for p in j['meshes'][nd['mesh']]['primitives']:
     P=acc(p['attributes']['POSITION']); P=P[acc(p['indices'])[:,0]] if 'indices' in p else P
     T.append(P.reshape(-1,3,3)); M+=[j['materials'][p['material']]['name']]*len(T[-1])
 T=np.concatenate(T).astype(float); M=np.array(M); e1=T[:,1]-T[:,0]; e2=T[:,2]-T[:,0]
-np.savez('fabia_tri.npz',T=T,M=M)
+np.savez(sys.argv[2]+'_tri.npz',T=T,M=M)
 def rayo(C,d):
     C=np.array(C,float);d=np.array(d,float);h=np.cross(d,e2);a=(e1*h).sum(1);a=np.where(abs(a)<1e-12,1e-12,a);s=C-T[:,0];U=(s*h).sum(1)/a;q=np.cross(s,e1);V=(q@d)/a;t=(e2*q).sum(1)/a
     k=np.where((U>=0)&(V>=0)&(U+V<=1)&(t>0))[0]

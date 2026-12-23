@@ -1,6 +1,7 @@
 # ¿algo de la cabina atraviesa la carrocería? Rayo desde varios puntos interiores a cada vértice
-import json,struct,numpy as np
-b=open('fabia_cabina.glb','rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); B=b[28+n:]
+import json,struct,sys,numpy as np
+K=sys.argv[1]
+b=open(f'{K}_cabina.glb','rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); B=b[28+n:]
 def acc(i):
     a=j['accessors'][i]; v=j['bufferViews'][a['bufferView']]; o=v.get('byteOffset',0)+a.get('byteOffset',0); return np.frombuffer(B,'<f4',a['count']*3,o).reshape(-1,3).astype(float)
 def q2m(q): x,y,z,w=q; return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
@@ -14,7 +15,7 @@ def anda(i,R,t):
         for p in j['meshes'][x['mesh']]['primitives']: v=acc(p['attributes']['POSITION'])@R.T+t; P.append(v); N.extend([x['name']]*len(v))
     for c in x.get('children',[]): anda(c,R,t)
 for i in j['scenes'][0]['nodes']: anda(i,np.eye(3),np.zeros(3))
-P=np.concatenate(P);N=np.array(N); d=np.load('fabia_tri.npz');T=d['T']; k=(T[...,2].max(1)>-1.4); T=T[k]; e1=T[:,1]-T[:,0];e2=T[:,2]-T[:,0]
+P=np.concatenate(P);N=np.array(N); d=np.load(f'{K}_tri.npz');T=d['T']; k=(T[...,2].max(1)>-1.4); T=T[k]; e1=T[:,1]-T[:,0];e2=T[:,2]-T[:,0]
 u,inv=np.unique(P.round(3),axis=0,return_inverse=True); f=np.full(len(u),9.)
 for C in [(-.36,.9,.0),(.36,.9,.0),(0,.7,-.3),(0,.8,.8)]:
     C=np.array(C);s=C-T[:,0];q=np.cross(s,e1);tn=(e2*q).sum(1); D=u-C; L=np.linalg.norm(D,axis=1)
