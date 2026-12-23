@@ -235,7 +235,7 @@ class Carro:
             for m,S in partes.items():
                 if not len(S.P): continue
                 U=getattr(S,'U',None)
-                if m in('vidrio','calavera','lente','acento','rojo','celeste'): S=suaviza(S,30)
+                if m in('vidrio','calavera','lente','acento','rojo','celeste') and not getattr(S,'fijo',False): S=suaviza(S,30)
                 A=np.c_[(S.P-piv).reshape(-1,3)[:,[0,2,1]]*[1,1,-1],S.N.reshape(-1,3)[:,[0,2,1]]*[1,1,-1]].astype('f4')
                 if U is not None: A=np.c_[A,U.reshape(-1,2)].astype('f4')
                 _,i,inv=np.unique(np.round(A*np.array([2e4]*3+[200]*3+[2e4]*(A.shape[1]-6))).astype(np.int64),axis=0,return_index=True,return_inverse=True); A=A[i]; idx=inv.reshape(-1).astype('u4'); n=A[:,3:6]; n=n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)

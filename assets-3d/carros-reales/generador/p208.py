@@ -1,4 +1,5 @@
 from comun import *
+import motor
 from multi208 import WH,OF
 CM=json.load(open('cam208.json')); D['p208']=dict(D['pe'],wb=2.54)
 def o(k,L): a=OF[k]; return [(x-a[0],y-a[1]) for x,y in L]          # px del plano completo -> px de la vista recortada
@@ -61,13 +62,14 @@ def haz(h=.009,tris=42000):
     m=car.parche(m,o('Q',[(690,83.5),(626,83.5),(627,92),(629.3,99.5),(634,108),(640,115.3),(646,119.6),(652,120.6),(690,120.6)]),'malla','Q+',cond=fv,hondo=.045,borde='malla',q=.07); car.pon('plastico',m)
     # rejilla: rayitas horizontales por filas alternadas, como la real
     yf=Pch(bz,base); fx=lambda x:np.interp(x,[a for a,_ in dx],[d for _,d in dx]); n=0
-    for z in np.arange(.385,.70,.0215):
+    lb=getattr(motor,'BAJO',False); ps,ln,gr=(.036,.112,.0065) if lb else (.0215,.058,.0045)
+    for z in np.arange(.385,.70,ps):
         lim=np.interp(z,[.36,.385,.42,.47,.55,.62,.70],[.16,.235,.29,.345,.385,.405,.41]); n+=1; x=-.030 if n%2 else .003
         while x<lim-.02:
-            x0,x1=max(x,0),min(x+.058,lim-.006); y0=float(yf(z))-.016
+            x0,x1=max(x,0),min(x+ln,lim-.006); y0=float(yf(z))-.016
             if x1-x0>.012:
-                P=[(x0,y0-fx(x0)-.012),(x1,y0-fx(x1)-.012),(x1,y0-fx(x1)),(x0,y0-fx(x0))]; car.pon('barra',extruye(P,'xy',z-.0045,z+.0045,.0015))
-            x+=.066
+                P=[(x0,y0-fx(x0)-.012),(x1,y0-fx(x1)-.012),(x1,y0-fx(x1)),(x0,y0-fx(x0))]; car.pon('barra',extruye(P,'xy',z-gr,z+gr,.0015))
+            x+=ln+.008
     S=car.parche(S,o('Q',[(608,110),(620,111.4),(632.5,112.6),(638,119),(645,125.2),(652,126),(690,126),(690,130.2),(634.5,130.2),(628,124.5),(621.5,117),(614.5,112.9),(608,111.4)]),'malla','Q+',cond=fv,hondo=.025,borde='plastico',q=.04,L=.010)
     S=car.parche(S,Je([(735,474),(757,484),(771,530),(800,585),(842,638),(836,646),(818,640),(778,592),(750,522)]),'plastico','J+',cond=lam,hondo=.012,q=.06,L=.006)
     cx,cy=Je([(887,637)])[0]; S=car.parche(S,[(cx+14.5*np.cos(t),cy+13*np.sin(t)) for t in np.linspace(0,2*np.pi,24,endpoint=False)],'negro','J+',cond=lam,hondo=.05,borde='plastico',it=0,L=.005)

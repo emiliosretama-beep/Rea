@@ -33,3 +33,9 @@ Regenerar: `python3 libreas.py hy|sk|p208`.
 `libreas/<auto>_librea.png` lleva marcas inventadas, números y placas; `<auto>_librea_lisa.png` son solo los colores; `libreas/logos/` trae cada marca suelta.
 Orden: `python3 libreas.py <auto>` → `node decora.mjs` (Playwright; fuentes libres `@fontsource/{russo-one,racing-sans-one,black-ops-one,kanit,bungee,orbitron,audiowide}`) → `python3 aplica.py`.
 Los nombres se buscaron en internet sin encontrar marcas iguales, pero no es una búsqueda legal de marcas registradas.
+
+## Versión de juego (`glb/*_juego.glb`)
+Carrocería de 13,580 a 13,598 triángulos (todo el nodo `carroceria`: pintura, vidrios, luces y molduras) y 22 mil con las cuatro ruedas, ~0.85 MB.
+Paneles planos con aristas vivas. Conserva nodos, pivotes, materiales y la misma hoja de textura: las libreas de `libreas/` sirven sin cambios.
+`python3 libreas.py <auto>` y luego `python3 baja.py hy|sk|p208 [triángulos]` (necesita `npm i meshoptimizer`); `python3 valida.py` compara contra el auto blanco.
+Cómo: las tablas de medidas pasan a tramos rectos, un filtro aplana cada panel, meshoptimizer simplifica sin mover los bordes entre materiales y cada triángulo toma la vista de la hoja que tenía en el auto original.
