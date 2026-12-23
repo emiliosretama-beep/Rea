@@ -118,6 +118,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // Catálogo: para agregar piezas, sumar una entrada y su .glb en glb/
 const MODELOS = [
+  { id: 'peugeot_208_rally4_lowpoly', nombre: '208 low-poly', texto: 'Low-poly sobre tus fotos · 8,530 triángulos', color: '#ee2b24', librea: {}, hoja: 'peugeot_208_rally4' },
+  { id: 'hyundai_i20n_rally1_lowpoly', nombre: 'i20 low-poly', texto: 'Low-poly sobre tus fotos · 7,860 triángulos', color: '#e8251f', librea: { rin: 0xe8251f, rin_tras: 0x26282c }, hoja: 'hyundai_i20n_rally1' },
+  { id: 'skoda_fabia_rs_rally2_lowpoly', nombre: 'Fabia low-poly', texto: 'Low-poly sobre tus fotos · 8,019 triángulos', color: '#a6d617', librea: {}, hoja: 'skoda_fabia_rs_rally2' },
   { id: 'peugeot_208_rally4', nombre: '208 Rally4', texto: 'Medido con tu plano y 6 fotos', color: '#ee2b24', librea: {} },
   { id: 'hyundai_i20n_rally1', nombre: 'i20 N Rally1', texto: 'Medido con 6 fotos', color: '#e8251f', librea: { rin: 0xe8251f, rin_tras: 0x26282c } },
   { id: 'skoda_fabia_rs_rally2', nombre: 'Fabia RS Rally2', texto: 'Medido con 5 fotos', color: '#a6d617', librea: {} },
@@ -283,7 +286,7 @@ async function aplicarLibrea(m, obj) {
   $('btnLibrea').hidden = !m.librea;
   $('btnLibrea').setAttribute('aria-pressed', String(conLibrea));
   if (!m.librea) return;
-  const mapa = conLibrea ? await cargarLibrea(m.id) : null;
+  const mapa = conLibrea ? await cargarLibrea(m.hoja ?? m.id) : null;
   const vistos = new Set();
   obj.traverse(o => {
     const mat = o.isMesh && o.material;

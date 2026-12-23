@@ -39,3 +39,8 @@ Carrocería de 13,580 a 13,598 triángulos (todo el nodo `carroceria`: pintura, 
 Paneles planos con aristas vivas. Conserva nodos, pivotes, materiales y la misma hoja de textura: las libreas de `libreas/` sirven sin cambios.
 `python3 libreas.py <auto>` y luego `python3 baja.py hy|sk|p208 [triángulos]` (necesita `npm i meshoptimizer`); `python3 valida.py` compara contra el auto blanco.
 Cómo: las tablas de medidas pasan a tramos rectos, un filtro aplana cada panel, meshoptimizer simplifica sin mover los bordes entre materiales y cada triángulo toma la vista de la hoja que tenía en el auto original.
+
+## Versión low-poly (`glb/*_lowpoly.glb` en blanco, `*_lowpoly_librea.glb` decorada)
+Caras planas a la vista: 7,860 (i20), 8,019 (Fabia) y 8,530 (208) triángulos con ruedas; ~0.45 MB en blanco. La silueta, faros, parrillas y ventanas se recortan con las cámaras resueltas de las fotos de referencia.
+Mismos nodos, pivotes, materiales y hoja de textura: las libreas de `libreas/` sirven sin cambios.
+`python3 polo.py hy|sk|p208 [caras de medio cuerpo, 420]` (después de `libreas.py` y `baja.py`); `python3 valida_polo.py` compara contra el auto blanco.
