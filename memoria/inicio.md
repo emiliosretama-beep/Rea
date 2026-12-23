@@ -1,6 +1,6 @@
 ---
 tipo: portada
-actualizado: 2026-12-02
+actualizado: 2026-12-23
 ---
 # 🌅 Inicio · Centro de mando de Emilio
 
@@ -31,7 +31,7 @@ Paraguas: [[eragames]] agrupa los juegos.
 - **El chat de videos es solo para videos**: cualquier trabajo que salga de ahí se hace en otro chat.
 
 ## Lo demás
-- [[skills]]: qué skill usar para cada cosa.
+- [[skills]]: qué skill usar para cada cosa (14 propias, revisadas el 2026-12-23).
 - [[marca]]: el logo oficial de ERA y cómo usarlo.
 - [[ideas/index|Ideas]]: lo que todavía no es proyecto.
 - [[clientes/index|Clientes]]: webs vendidas o por vender (desde [[clientes/_plantilla-cliente|la plantilla]]).
@@ -39,7 +39,7 @@ Paraguas: [[eragames]] agrupa los juegos.
 
 ## Accesos rápidos
 - ERA Studio online: <https://claude.ai/artifact/Rmc1e7R2W8YoAvtNt3BGR7>
-- Panel Centro de mando: <https://claude.ai/artifact/TopPoZ65n6zvPYW8LdCuBN> (código en `centro-de-mando/`)
+- Panel Centro de mando (antiguo: desde el 2026-12-02 vive dentro de ERA; ❓ confirmar si se archiva): <https://claude.ai/artifact/TopPoZ65n6zvPYW8LdCuBN>
 - itch.io de ERAGames: <https://eragames.itch.io> (sale del borrador de la web; ❓ confirmar)
 - ERA Factory: <https://claude.ai/artifact/BsRfL98pX2iei5NMYQH5km>
 - **ERA (tu asistente)**: <https://claude.ai/artifact/4GyWYdNgpvJHMSHF59nhor>
@@ -55,4 +55,3 @@ Paraguas: [[eragames]] agrupa los juegos.
 - [ ] Muchos proyectos viven en ramas `claude/...` sin fusionar a `master`: decidir cuáles se fusionan.
 
 > ⚠️ El repo `emiliosretama-beep/rea` es **público**: esta memoria se puede leer en GitHub. Nada de datos de clientes, claves ni teléfonos aquí.
-- [ ] Emilio: completar las skills que faltan en [[skills]] (dijo que tiene unas 15).

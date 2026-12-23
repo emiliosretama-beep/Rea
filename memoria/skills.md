@@ -1,15 +1,23 @@
 ---
 tipo: indice
-actualizado: 2026-12-02
+actualizado: 2026-12-23
 ---
 # Skills de Emilio
 
-Cuándo usar cada una. El panel Centro de mando tiene un botón por skill que
-copia un prompt listo para pegar. Volver a [[inicio]].
+Cuándo usar cada una. Volver a [[inicio]].
+(El Centro de mando, con un botón por skill, ahora vive dentro de [[jarvis|ERA]].)
 
 > Hay dos tipos: las de tu cuenta (salen en cualquier chat) y las del repo
 > (`.claude/skills/`, solo en la rama donde estén). Varias del repo viven en ramas
 > `claude/...` sin fusionar a `master`: en un chat nuevo desde `master` no aparecen.
+> Desde el 2026-12-23 hay copia en `.claude/skills/` de esta rama de todas las de
+> la cuenta salvo mi-letra (ver [[sesiones/2026-12-23-limpieza-instrucciones]]).
+>
+> Límites para que no se pisen: bug o lag → debug-sistematico (eragames-dev da el
+> contexto del juego); "se siente raro" → eragames-dev; auditoría completa →
+> auditoria-videojuego. Reel explicativo 3D o cinematográfico → reels-explicativos-3d;
+> otros reels → videos-verticales-ia. Web → web-pro-empresas; logo → logo-pro;
+> mockups → mockups-pro.
 
 ## Juegos
 ### eragames-dev
@@ -30,11 +38,13 @@ SEO técnico, títulos, JSON-LD, negocio local, vista previa al compartir. Al ce
 (Del repo, rama `claude/relaxed-albattani-zybtxk`.)
 
 ### web-pro-empresas
-Cualquier cosa visual: webs para clientes, landings, rediseños, cambios de
-diseño en [[era-studio]] y este panel. Obligatoria según CLAUDE.md.
+Webs para negocios, landings, rediseños, plantillas o prompts para ERA Studio y
+cambios de diseño en [[era-studio]]. No para esquemas, mapas mentales, widgets
+ni el HUD de un juego (regla en CLAUDE.md).
 v2 (2 dic 2026): dirección de arte por giro, lista anti-IA, pulido táctil y
 bucle de capturas con Playwright (`scripts/revisar.js`). Copia en
-`.claude/skills/web-pro-empresas/`; falta subirla a la cuenta (ver [[sesiones/2026-12-02-web-pro-empresas-v2]]).
+`.claude/skills/web-pro-empresas/`. La cuenta tenía la v1: paquete v2 entregado
+el 2026-12-23, ❓ confirmar que Emilio la subió.
 
 ### logo-pro
 Logos con proceso de estudio: 3 conceptos SVG, pruebas y manual de marca.
@@ -64,6 +74,11 @@ Reel explicativo 3D terminado (voz, subtítulos, sonidos, portada) o estilo
 escritorio cinematográfico. En el repo: `.claude/skills/reels-explicativos-3d/`
 (en construcción).
 
+## Escuela
+### mi-letra
+PDFs con la letra a mano de Emilio (apuntes, tareas, respuestas sobre la página
+del libro). Solo en la cuenta.
+
 ## Investigación y herramientas
 ### agent-reach-pro
 Leer Reddit, YouTube, GitHub, X, itch.io y webs completas. Solo lectura.
@@ -87,6 +102,11 @@ Aprender un tema en varias sesiones (se invoca con `/teach`).
 ### chief-of-staff
 Delegar trabajo a subagentes y guardar lo aprendido en una wiki. Su regla es usar una wiki compartida si existe: que use esta carpeta `memoria/`.
 (Del repo, ramas `claude/bold-heisenberg-vdm4qe` y `claude/tender-allen-ybmj33`; se invoca con `/chief-of-staff`.)
+
+### avisar-era
+Deja un aviso en [[jarvis|ERA]] (sonido y voz) al terminar una tarea, al dejar
+algo para revisar, al esperar una decisión o si algo falla. En el repo:
+`.claude/skills/avisar-era/`.
 
 ### relevo
 Cerrar un chat: resume la sesión en esta memoria y deja el siguiente paso.
