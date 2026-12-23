@@ -75,3 +75,6 @@ Las referencias son portadas y tomas automáticas de YouTube (los ids están en 
 Las cabinas comparten `generador/cabina/casco.js` (piso, puertas, jaula, pedales) y cada una trae su tablero, volante y palancas.
 
 Las libreas de estos cuatro siguen los colores y las formas de un auto real (Puma de M-Sport, Ypsilon oficial, Fiesta de presentación de M-Sport Poland, Clio de presentación) con marcas inventadas. `calca.py <auto>` proyecta las fotos sobre la hoja con cuadrícula en metros y `decora5.mjs` dibuja los trazos en esas medidas.
+
+### Libreas de pilotos
+`libreas/pilotos/` trae 19 libreas para Ypsilon, Fabia, Fiesta, 208 y Clio, inspiradas en autos reales de esos mismos modelos y con marcas inventadas; `libreas.json` dice auto, color de rines y referencia. Se dibujan con `generador/desde-video/pilotos/`: `arma20.py` une `cuerpo.txt` con las ayudas de `decora5.mjs`, y `monta.py` las mete en los `.glb`.

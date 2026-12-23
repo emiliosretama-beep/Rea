@@ -1,0 +1,97 @@
+{
+ "lancia_ypsilon_rally2_crugnola": {
+  "auto": "lancia_ypsilon_rally2_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Andrea Crugnola, Ypsilon Rally2, 2026"
+ },
+ "lancia_ypsilon_rally2_gonay": {
+  "auto": "lancia_ypsilon_rally2_lowpoly.glb",
+  "rines": "#d5d9db",
+  "inspirada_en": "M. Gonay / G. Vanherle, Ypsilon Rally2 #9, 2026"
+ },
+ "lancia_ypsilon_rally2_verde7": {
+  "auto": "lancia_ypsilon_rally2_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "Ypsilon Rally2 #7, Monteberg Rally 2026"
+ },
+ "skoda_fabia_rs_rally2_solberg": {
+  "auto": "skoda_fabia_rs_rally2_lowpoly.glb",
+  "rines": "#27c878",
+  "inspirada_en": "Oliver Solberg, Fabia RS Rally2, 2024"
+ },
+ "skoda_fabia_rs_rally2_mikkelsen": {
+  "auto": "skoda_fabia_rs_rally2_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "Andreas Mikkelsen, Fabia RS Rally2, Acropolis 2023"
+ },
+ "skoda_fabia_rs_rally2_lappi": {
+  "auto": "skoda_fabia_rs_rally2_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Esapekka Lappi, Fabia RS Rally2, 2025"
+ },
+ "skoda_fabia_rs_rally2_kajetanowicz": {
+  "auto": "skoda_fabia_rs_rally2_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Kajetan Kajetanowicz, Fabia RS Rally2, Acropolis 2023"
+ },
+ "ford_fiesta_rally3_armstrong": {
+  "auto": "ford_fiesta_rally3_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Jon Armstrong, Fiesta Rally3, Junior WRC 2022"
+ },
+ "ford_fiesta_rally3_virves": {
+  "auto": "ford_fiesta_rally3_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Robert Virves, Fiesta Rally3, campeon Junior WRC 2022"
+ },
+ "ford_fiesta_rally3_turkkan": {
+  "auto": "ford_fiesta_rally3_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Ali Türkkan, Fiesta Rally3 #54, Suecia 2025"
+ },
+ "ford_fiesta_rally3_joona": {
+  "auto": "ford_fiesta_rally3_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Fiesta Rally3 #59, WRC3 Espana 2022 (Lauri Joona)"
+ },
+ "peugeot_208_rally4_palomo": {
+  "auto": "peugeot_208_rally4_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "Oscar Palomo, 208 Rally4 #46, 2021"
+ },
+ "peugeot_208_rally4_antunes": {
+  "auto": "peugeot_208_rally4_lowpoly.glb",
+  "rines": "#c9ced1",
+  "inspirada_en": "P. Antunes / P. Alves, 208 Rally4 #36"
+ },
+ "peugeot_208_rally4_kramer": {
+  "auto": "peugeot_208_rally4_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "Alfred Kramer jr., 208 Rally4, 2022"
+ },
+ "peugeot_208_rally4_maior": {
+  "auto": "peugeot_208_rally4_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "Norbert Maior, 208 Rally4, ERC Junior 2023"
+ },
+ "renault_clio_rally4_mabellini": {
+  "auto": "renault_clio_rally4_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Andrea Mabellini, Clio Rally4, 2022"
+ },
+ "renault_clio_rally4_pieri": {
+  "auto": "renault_clio_rally4_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Tom Pieri, Clio Rally4"
+ },
+ "renault_clio_rally4_21belga": {
+  "auto": "renault_clio_rally4_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Clio Rally4 #21, Belgica"
+ },
+ "renault_clio_rally4_tsjoen": {
+  "auto": "renault_clio_rally4_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "Pieter Tsjoen Racing, Clio Rally4"
+ }
+}
