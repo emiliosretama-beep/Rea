@@ -71,5 +71,7 @@ La del i20 sale de cámaras a bordo del Rally1 (videos `JanCYYs7zrA`, `aqc-DyJR4
 | `renault_clio_rally4` | 6,064 | 13,241 | ~1.80 / 2.579 m |
 
 Las referencias son portadas y tomas automáticas de YouTube (los ids están en cada `m_<auto>.py` y `cabina_<auto>.js`); no se guardan aquí porque son de sus autores.
-`generador/desde-video/`: `camaras.py <auto>` resuelve las cámaras, `base.py hy|sk|p208` saca la carrocería de partida (se corre desde `generador/`), `lp4.py <auto>` la deforma a los puntos medidos y recorta faros, parrillas y vidrios sobre la foto, `hojas.py` + `decora4.mjs` pintan las libreas (marcas inventadas) y `enc.mjs <auto>` encima el modelo en las fotos.
+`generador/desde-video/`: `camaras.py <auto>` resuelve las cámaras, `base.py hy|sk|p208` saca la carrocería de partida (se corre desde `generador/`), `lp4.py <auto>` la deforma a los puntos medidos y recorta faros, parrillas y vidrios sobre la foto, `hojas.py` + `decora5.mjs` pintan las libreas (marcas inventadas) y `enc.mjs <auto>` encima el modelo en las fotos.
 Las cabinas comparten `generador/cabina/casco.js` (piso, puertas, jaula, pedales) y cada una trae su tablero, volante y palancas.
+
+Las libreas de estos cuatro siguen los colores y las formas de un auto real (Puma de M-Sport, Ypsilon oficial, Fiesta de presentación de M-Sport Poland, Clio de presentación) con marcas inventadas. `calca.py <auto>` proyecta las fotos sobre la hoja con cuadrícula en metros y `decora5.mjs` dibuja los trazos en esas medidas.
