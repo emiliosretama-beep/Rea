@@ -93,5 +93,10 @@
   "auto": "renault_clio_rally4_lowpoly.glb",
   "rines": "#1b1c20",
   "inspirada_en": "Pieter Tsjoen Racing, Clio Rally4"
+ },
+ "renault_clio_rally4_mexico": {
+  "auto": "renault_clio_rally4_lowpoly.glb",
+  "rines": "#8d9298",
+  "inspirada_en": "Clio Rally4 mexicano, azul y naranja"
  }
 }

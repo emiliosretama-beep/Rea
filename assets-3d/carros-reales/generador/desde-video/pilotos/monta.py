@@ -2,7 +2,7 @@ import json,struct,io,sys,concurrent.futures as cf
 from PIL import Image
 B=dict(la='../n4/lp/lancia_librea.glb',fi='../n4/lp/fiesta_librea.glb',cl='../n4/lp/clio_librea.glb',sk='../rc/sk_librea_polo.glb',pe='../rc/p208_librea_polo.glb')
 W,K='#f4f5f6','#1b1c20'
-RIN=dict(la_crugnola=K,la_gonay='#d5d9db',la_verde7=W,sk_solberg='#27c878',sk_mikkelsen=W,sk_lappi=K,sk_kajetanowicz=K,fi_armstrong=K,fi_virves=K,fi_turkkan=K,fi_joona=K,pe_palomo=W,pe_antunes='#c9ced1',pe_kramer=W,pe_maior=W,cl_mabellini=K,cl_pieri=K,cl_21belga=K,cl_tsjoen=K)
+RIN=dict(la_crugnola=K,la_gonay='#d5d9db',la_verde7=W,sk_solberg='#27c878',sk_mikkelsen=W,sk_lappi=K,sk_kajetanowicz=K,fi_armstrong=K,fi_virves=K,fi_turkkan=K,fi_joona=K,pe_palomo=W,pe_antunes='#c9ced1',pe_kramer=W,pe_maior=W,cl_mabellini=K,cl_pieri=K,cl_21belga=K,cl_tsjoen=K,cl_mexico='#8d9298')
 lin=lambda c:[(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4) for v in(int(c[i:i+2],16)/255 for i in(1,3,5))]+[1]
 def uno(q):
     im=Image.open(f'l_{q}.png').convert('RGB'); b=io.BytesIO(); im.resize((2048,1600),Image.LANCZOS).save(b,'PNG',optimize=True); p=b.getvalue()
