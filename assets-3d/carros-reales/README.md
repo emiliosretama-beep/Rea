@@ -78,3 +78,5 @@ Las libreas de estos cuatro siguen los colores y las formas de un auto real (Pum
 
 ### Libreas de pilotos
 `libreas/pilotos/` trae 20 libreas para Ypsilon, Fabia, Fiesta, 208 y Clio, inspiradas en autos reales de esos mismos modelos y con marcas inventadas; `libreas.json` dice auto, color de rines y referencia. Se dibujan con `generador/desde-video/pilotos/`: `arma20.py` une `cuerpo.txt` con las ayudas de `decora5.mjs`, y `monta.py` las mete en los `.glb`.
+
+`glb/renault_clio_rally4_era28.glb` lleva además calcas sobre los vidrios (material `calcas`), puestas con `calcas.py`.
