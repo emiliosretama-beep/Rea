@@ -44,3 +44,10 @@ Cómo: las tablas de medidas pasan a tramos rectos, un filtro aplana cada panel,
 Caras planas a la vista: 7,860 (i20), 8,019 (Fabia) y 8,530 (208) triángulos con ruedas; ~0.45 MB en blanco. La silueta, faros, parrillas y ventanas se recortan con las cámaras resueltas de las fotos de referencia.
 Mismos nodos, pivotes, materiales y hoja de textura: las libreas de `libreas/` sirven sin cambios.
 `python3 polo.py hy|sk|p208 [caras de medio cuerpo, 420]` (después de `libreas.py` y `baja.py`); `python3 valida_polo.py` compara contra el auto blanco.
+
+## Cabina en primera persona (`glb/skoda_fabia_rs_rally2_cabina.glb`)
+14,453 triángulos, 1.2 MB. Mismo origen que `skoda_fabia_rs_rally2_lowpoly.glb`: van juntos en la misma posición y los dos `carroceria`/cabina encajan (el cofre y los espejos los pone el auto).
+Nodos: `camara_piloto` (posición de los ojos, mira a −Z), `volante` (`rotation.z`, + = izquierda), `palanca_cambios` y `freno_mano` (`rotation.x` + = hacia el piloto), `pedal_embrague|freno|acelerador` (`rotation.x` + = pisar), `forro` (interior sacado de la carrocería).
+Pantallas: `pantalla_tablero` y `pantalla_central` son planos con su propia textura en `emissiveMap`; en el juego se cambia por un `CanvasTexture` (`flipY = false`).
+Conviene `camera.near` ≈ 0.03. Los rótulos dicen ERA en lugar de las marcas de las fotos.
+Regenerar en `generador/cabina/`: `python3 mide_int.py`, `python3 forro.py`, `node arma.mjs` (three 0.160, three-mesh-bvh, Playwright); `python3 choca.py` revisa que nada atraviese la carrocería.

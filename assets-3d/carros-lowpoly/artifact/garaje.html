@@ -22,6 +22,7 @@ header img{width:34px;height:34px;border-radius:8px}
 .ficha{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:6px;pointer-events:none;max-width:80%}
 .ficha h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.02em}
 .ficha p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.visor.primera .ficha h1{font-size:22px}.visor.primera .ficha p{color:var(--ink)}
 .estado{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);pointer-events:none;font-size:15px}
 .flotantes{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:14px;display:flex;gap:8px}
 .panel{display:flex;flex-direction:column;gap:14px;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) 4px;overflow-y:auto}
@@ -50,7 +51,10 @@ header img{width:34px;height:34px;border-radius:8px}
 .globo::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .datos code{color:var(--ink);font-size:12px;overflow-wrap:anywhere}
 @media(max-width:760px){
-.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(260px,1fr) auto}
+body{overflow:hidden auto}
+.app{height:auto;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+.visor{height:max(260px,38vh)}
+.visor.primera{height:max(300px,60vh)}
 .panel{padding:8px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px));overflow:visible;gap:10px}
 .lista{display:flex;flex-wrap:wrap;gap:8px}
 .pieza{flex:1 1 auto;width:auto;min-height:44px;padding:8px 12px}
@@ -118,6 +122,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // Catálogo: para agregar piezas, sumar una entrada y su .glb en glb/
 const MODELOS = [
+  { id: 'skoda_fabia_rs_rally2_cabina', nombre: 'Cabina Fabia', texto: 'Arrastra para voltear a ver', color: '#a6d617', librea: {}, hoja: 'skoda_fabia_rs_rally2', primera: true, auto: 'skoda_fabia_rs_rally2_lowpoly' },
   { id: 'peugeot_208_rally4_lowpoly', nombre: '208 low-poly', texto: 'Low-poly sobre tus fotos · 8,530 triángulos', color: '#ee2b24', librea: {}, hoja: 'peugeot_208_rally4' },
   { id: 'hyundai_i20n_rally1_lowpoly', nombre: 'i20 low-poly', texto: 'Low-poly sobre tus fotos · 7,860 triángulos', color: '#e8251f', librea: { rin: 0xe8251f, rin_tras: 0x26282c }, hoja: 'hyundai_i20n_rally1' },
   { id: 'skoda_fabia_rs_rally2_lowpoly', nombre: 'Fabia low-poly', texto: 'Low-poly sobre tus fotos · 8,019 triángulos', color: '#a6d617', librea: {}, hoja: 'skoda_fabia_rs_rally2' },
@@ -214,6 +219,32 @@ async function cargarModelo(id) {
   return new Promise((ok, mal) => loader.parse(glb.buffer, '', ok, mal));
 }
 
+// Primera persona: cielo, terreno y camino para ver algo por el parabrisas
+const afuera = new THREE.Group(); afuera.visible = false; scene.add(afuera);
+{
+  const plano = (w, h, c, y, z = 0, x = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: c, roughness: 1 })); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); afuera.add(o); return o; };
+  plano(400, 400, 0x4c5a3c, -0.03); plano(7, 400, 0x3b3e45, -0.02);
+  for (let i = -6; i < 24; i++) plano(0.14, 2.4, 0xd9d4c4, -0.01, -i * 6, 1.6);
+}
+let piloto = null; // partes que se mueven en la cabina
+function entrarPrimera(obj) {
+  const ojo = obj.getObjectByName('camara_piloto'), n = x => obj.getObjectByName(x);
+  piloto = { volante: n('volante'), cambios: n('palanca_cambios'), mano: n('freno_mano'), gas: n('pedal_acelerador'), freno: n('pedal_freno') };
+  obj.updateMatrixWorld(true);
+  const p = ojo.getWorldPosition(new THREE.Vector3()), d = ojo.getWorldDirection(new THREE.Vector3()); // un nodo suelto mira a +Z: la cámara va detrás
+  setGiro(false);
+  Object.assign(controls, { minDistance: 0.01, maxDistance: 0.01, enableZoom: false, rotateSpeed: -0.45, minPolarAngle: 0.75, maxPolarAngle: 1.95, minAzimuthAngle: -2.5, maxAzimuthAngle: 2.5 });
+  camera.near = 0.03; camera.far = 400;
+  controls.target.copy(p); camera.position.copy(p).addScaledVector(d, 0.01);
+}
+function salirPrimera() {
+  piloto = null;
+  Object.assign(controls, { enableZoom: true, rotateSpeed: 1, minPolarAngle: 0, maxPolarAngle: Math.PI / 2 - 0.05 });
+  camera.near = 0.1; camera.far = 100;
+  camera.position.set(6.5, 3.2, -7.5);
+}
+function quietoPiloto() { if (piloto) for (const o of Object.values(piloto)) o?.rotation.set(0, 0, 0); }
+
 const cache = {};
 let actual = null, actualId = null, ruedas = [], articulaciones = [], moverRuedas = false, t = 0;
 let escala = 1, vuelo = null, globo = null, centroY = 0.7, vistaDir = null;
@@ -230,7 +261,20 @@ async function mostrar(id) {
       return g.scene;
     });
     const obj = await cache[m.id];
+    if (m.auto) {
+      cache[m.auto] ??= cargarModelo(m.auto).then(g => {
+        g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        return g.scene;
+      }).catch(e => { delete cache[m.auto]; throw e; });
+      const auto = await cache[m.auto];
+      if (actualId !== m.id) return;
+      obj.add(auto); // el mismo auto low-poly, visto desde dentro
+    }
     if (actualId !== m.id) return;
+    if (piloto) { quietoPiloto(); salirPrimera(); }
+    visor.classList.toggle('primera', !!m.primera);
+    afuera.visible = !!m.primera; piso.visible = aro.visible = !m.primera; $('btnGiro').hidden = !!m.primera;
+    scene.background = m.primera ? new THREE.Color(0x4a6488) : null;
     if (actual) scene.remove(actual);
     actual = obj; scene.add(obj);
     await aplicarLibrea(m, obj).catch(() => { conLibrea = false; return aplicarLibrea(m, obj); });
@@ -260,8 +304,9 @@ async function mostrar(id) {
     } else {
       controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
     }
+    if (m.primera) entrarPrimera(obj);
     ajustar();
-    $('texto').textContent = `${m.texto} · ${tam.z.toFixed(2)} × ${tam.x.toFixed(2)} × ${tam.y.toFixed(2)} m`;
+    $('texto').textContent = m.primera ? m.texto : `${m.texto} · ${tam.z.toFixed(2)} × ${tam.x.toFixed(2)} × ${tam.y.toFixed(2)} m`;
     $('estado').hidden = true;
   } catch (e) {
     delete cache[m.id];
@@ -313,7 +358,7 @@ $('btnGiro').addEventListener('click', () => setGiro(!controls.autoRotate));
 $('btnRuedas').addEventListener('click', e => {
   moverRuedas = !moverRuedas;
   e.currentTarget.setAttribute('aria-pressed', String(moverRuedas));
-  if (!moverRuedas) { ruedas.forEach(r => r.rotation.set(0, 0, 0)); articulaciones.forEach(a => a.rotation.copy(a.userData.base)); }
+  if (!moverRuedas) { quietoPiloto(); ruedas.forEach(r => r.rotation.set(0, 0, 0)); articulaciones.forEach(a => a.rotation.copy(a.userData.base)); }
 });
 
 function ajustar() {
@@ -322,7 +367,7 @@ function ajustar() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const vertical = w / h < 0.9;
-  camera.fov = vertical ? 48 : 35;
+  camera.fov = piloto ? (vertical ? 78 : 62) : vertical ? 48 : 35;
   camera.updateProjectionMatrix();
   const dir = camera.position.clone().sub(controls.target).normalize();
   if (!vuelo && controls.minDistance > 1) camera.position.copy(controls.target).addScaledVector(dir, distGeneral(vertical));
@@ -338,6 +383,12 @@ const reloj = new THREE.Clock();
       r.rotation.order = 'YXZ';
       r.rotation.x -= dt * 8;
       if (r.name === 'rueda_DI' || r.name === 'rueda_DD') r.rotation.y = Math.sin(t * 1.5) * 0.45;
+    }
+    if (piloto) {
+      piloto.volante.rotation.z = Math.sin(t * 1.5) * 1.7;
+      piloto.cambios.rotation.x = Math.max(0, Math.sin(t * 2.1) - 0.85) * 1.6;
+      piloto.mano.rotation.x = Math.max(0, Math.sin(t * 0.75 + 2) - 0.7) * 1.1;
+      const g = Math.sin(t * 0.9); piloto.gas.rotation.x = Math.max(0, g) * 0.25; piloto.freno.rotation.x = Math.max(0, -g) * 0.2;
     }
     for (const a of articulaciones) {
       const { eje, amp, fase, vel } = a.userData.anim;
