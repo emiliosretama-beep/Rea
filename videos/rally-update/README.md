@@ -15,3 +15,14 @@ Salida: `build/<out>.mp4` (1080p) y `build/<out>_720p.mp4`.
 - `overlays`: `title`, `lower` (kicker+text), `badge`, `stat` (big+text), `list` (head+items), `end`; cada uno con `at` y `for` en segundos.
 Usa decimales con cero (`0.4`, no `.4`): JSON no acepta `.4`.
 Subtítulos quemados automáticos (`"subtitles": false` para quitarlos). Música sintetizada (`--sin-musica` la omite).
+
+## Verificar antes de entregar
+
+```bash
+S=~/.claude/skills/ffmpeg-skill/scripts
+python3 $S/check.py build/<out>.mp4 --platform youtube   # volumen, picos, formato
+python3 $S/look.py build/<out>.mp4 --tiles 4x5 --width 2400   # hoja de cuadros
+```
+
+El montaje lo hace `montar.py` (rótulos con estilo propio, varias cámaras por
+escena y tiempos sacados de la voz). La skill se usa solo para revisar.

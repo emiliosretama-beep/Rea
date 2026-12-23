@@ -32,6 +32,11 @@ if ! ls -d "$M"/sherpa-onnx-nemo-parakeet* >/dev/null 2>&1; then
   (cd "$M" && tar xjf p.tar.bz2 && rm p.tar.bz2)
 fi
 
+say "ffmpeg-skill (versión fija y revisada; se usa para verificar los videos)"
+if [ ! -d ~/.claude/skills/ffmpeg-skill ]; then
+  T=$(mktemp -d); (cd "$T" && npm pack --silent ffmpeg-skill@4.40.44 >/dev/null && tar xzf ffmpeg-skill-4.40.44.tgz && node package/bin/install.js) || echo "aviso: no se pudo instalar ffmpeg-skill"; rm -rf "$T"
+fi
+
 say "prueba rápida"
 node -e "require('$KIT/node_modules/playwright').chromium.launch().then(b=>{console.log('Chromium OK', b.version()); return b.close()})"
 .venv/bin/python -c "from kokoro_onnx import Kokoro; k=Kokoro('$M/kokoro-v1.0.onnx','$M/voices-v1.0.bin'); print('Kokoro OK, voces es:', [v for v in k.get_voices() if v[:2] in ('ef','em')])"

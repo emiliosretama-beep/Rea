@@ -44,7 +44,7 @@ def ass(sc, path):
     def tc(x): return f'{int(x // 3600)}:{int(x % 3600 // 60):02d}:{x % 60:05.2f}'
     L = ['[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1920', 'PlayResY: 1080', '[V4+ Styles]',
          'Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,Outline,Shadow,Alignment,MarginV',
-         'Style: S,Poppins,64,&H00FFFFFF,&H00000000,&H64000000,1,5,1,2,70', '[Events]', 'Format: Layer,Start,End,Style,Text']
+         'Style: S,Poppins,92,&H00FFFFFF,&H00000000,&H64000000,1,7,2,2,60', '[Events]', 'Format: Layer,Start,End,Style,Text']
     for s, t0, d in sc['tl']:
         w = s.split(); ch = [' '.join(w[x:x + 6]) for x in range(0, len(w), 6)]; tot = max(1, len(w)); c = 0
         for part in ch:
@@ -90,10 +90,15 @@ for i, s in enumerate(scenes):
     if s['nd']:
         a, _ = sf.read(f'{B}/scenes/{s["n"]}.wav'); st = int((starts[i] + LEAD) * SR); voz[st:st + len(a)] += a[:len(voz) - st]
 sf.write(f'{B}/voz.wav', voz, SR)
-if NOMUS: sh(f'ffmpeg -v error -y -i {B}/voz.wav -af "loudnorm=I=-16:TP=-1.5:LRA=9" {B}/mezcla.wav')
+# Mezcla sin normalizar y después ganancia fija a -14 LUFS con limitador.
+# (loudnorm de una pasada se quedaba en -16 LUFS y sacaba el audio a 96 kHz.)
+if NOMUS: sh(f'ffmpeg -v error -y -i {B}/voz.wav -ar 48000 -c:a pcm_f32le {B}/cruda.wav')
 else:
     sh(f'{PY} {HERE}/musica.py {total:.1f} {B}/musica.wav {plan.get("bpm", 126)}')
-    sh(f'ffmpeg -v error -y -i {B}/voz.wav -i {B}/musica.wav -filter_complex "[0:a]aresample=48000,asplit[n1][n2];[1:a]aresample=48000[m];[m][n1]sidechaincompress=threshold=0.03:ratio=9:attack=15:release=350[d];[d]volume=0.55[d2];[d2][n2]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]" -map "[a]" {B}/mezcla.wav')
+    sh(f'ffmpeg -v error -y -i {B}/voz.wav -i {B}/musica.wav -filter_complex "[0:a]aresample=48000,asplit[n1][n2];[1:a]aresample=48000[m];[m][n1]sidechaincompress=threshold=0.03:ratio=9:attack=15:release=350[d];[d]volume=0.55[d2];[d2][n2]amix=inputs=2:normalize=0[a]" -map "[a]" -c:a pcm_f32le {B}/cruda.wav')
+r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', f'{B}/cruda.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True)
+lufs = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r.stderr)[-1])
+sh(f'ffmpeg -v error -y -i {B}/cruda.wav -af "volume={-14 - lufs:.2f}dB,aresample=192000,alimiter=limit=0.8:level=false,aresample=48000" {B}/mezcla.wav')
 out = plan.get('out', 'born-to-rally-update')
 sh(f'ffmpeg -v error -y -i {B}/video.mp4 -i {B}/mezcla.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -t {total:.2f} -movflags +faststart {B}/{out}.mp4')
 sh(f'ffmpeg -v error -y -i {B}/{out}.mp4 -vf scale=1280:720:flags=lanczos -c:v libx264 -crf 25 -preset veryfast -c:a aac -b:a 128k -movflags +faststart {B}/{out}_720p.mp4')
