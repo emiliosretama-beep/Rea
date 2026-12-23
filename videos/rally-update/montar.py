@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Monta el video de novedades de Born to Rally a partir de plan.json.
+   python3 montar.py plan.json [--sin-musica]   (desde la carpeta que tiene clips/)
+Salida: build/<out>.mp4 (1080p) y build/<out>_720p.mp4"""
+import json, os, re, subprocess, sys, shlex
+import numpy as np, soundfile as sf
+KIT = '/home/user/artemnovitckii/claude-animation-skills/kit'; HERE = os.path.dirname(os.path.abspath(__file__))
+PY = f'{KIT}/.venv/bin/python'; NODE_PATH = f'{KIT}/node_modules'
+plan = json.load(open(sys.argv[1])); NOMUS = '--sin-musica' in sys.argv
+B = 'build'; os.makedirs(B + '/scenes', exist_ok=True); os.makedirs(B + '/ov', exist_ok=True)
+TR, LEAD, TAIL = float(plan.get('transition', .3)), .35, .5; VOICE = plan.get('voice', 'am_michael'); SPEED = float(plan.get('speed', 1.0))
+def sh(c, quiet=True):
+    r = subprocess.run(c, shell=True, capture_output=quiet, text=True)
+    if r.returncode: print(r.stdout[-1500:], r.stderr[-2500:]); raise SystemExit('falló: ' + c[:200])
+    return r.stdout
+def dur_of(f): return float(sh(f'ffprobe -v error -show_entries format=duration -of csv=p=0 {shlex.quote(f)}').strip())
+
+# 1) voz ------------------------------------------------------------------
+from kokoro_onnx import Kokoro
+k = Kokoro(f'{KIT}/models/kokoro-v1.0.onnx', f'{KIT}/models/voices-v1.0.bin'); SR = 24000
+def tts(text):
+    parts, tl, t = [], [], 0.0
+    for s in [x for x in re.split(r'(?<=[.!?])\s+', text.strip()) if x]:
+        a, sr = k.create(s, voice=VOICE, speed=SPEED, lang='en-us'); idx = np.where(np.abs(a) > .008)[0]
+        a = a[max(0, idx[0] - 300): idx[-1] + 900] if len(idx) else a
+        tl.append((s, t, len(a) / sr)); parts += [a, np.zeros(int(.2 * sr), dtype=a.dtype)]; t += len(a) / sr + .2
+    return np.concatenate(parts), tl
+scenes = plan['scenes']
+for i, sc in enumerate(scenes):
+    sc['n'] = f'{i:02d}'; txt = sc.get('narration', '')
+    if txt: a, sc['tl'] = tts(txt); sf.write(f'{B}/scenes/{sc["n"]}.wav', a, SR); sc['nd'] = len(a) / SR
+    else: sc['tl'], sc['nd'] = [], 0
+    sc['dur'] = max(float(sc.get('min', 3.0)), sc['nd'] + LEAD + TAIL if txt else 0, float(sc.get('dur', 0)))
+
+# 2) rótulos -------------------------------------------------------------
+ovs = []
+for sc in scenes:
+    for j, o in enumerate(sc.get('overlays', [])): o['file'] = f'{sc["n"]}_{j}.png'; ovs.append(o)
+json.dump(ovs, open(B + '/ov.json', 'w'))
+sh(f'NODE_PATH={NODE_PATH} node {HERE}/overlay.cjs {B}/ov.json {B}/ov {HERE}/Poppins-Bold.ttf')
+
+# 3) cada escena en video -------------------------------------------------
+def ass(sc, path):
+    def tc(x): return f'{int(x // 3600)}:{int(x % 3600 // 60):02d}:{x % 60:05.2f}'
+    L = ['[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1920', 'PlayResY: 1080', '[V4+ Styles]',
+         'Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,Outline,Shadow,Alignment,MarginV',
+         'Style: S,Poppins,64,&H00FFFFFF,&H00000000,&H64000000,1,5,1,2,70', '[Events]', 'Format: Layer,Start,End,Style,Text']
+    for s, t0, d in sc['tl']:
+        w = s.split(); ch = [' '.join(w[x:x + 6]) for x in range(0, len(w), 6)]; tot = max(1, len(w)); c = 0
+        for part in ch:
+            n = len(part.split()); a = LEAD + t0 + d * c / tot; b = LEAD + t0 + d * (c + n) / tot + .08; c += n
+            L.append(f'Dialogue: 0,{tc(a)},{tc(b)},S,{part.replace(chr(10), " ")}')
+    open(path, 'w').write('\n'.join(L))
+for sc in scenes:
+    D = sc['dur'] + (TR if sc is not scenes[-1] else 0); inputs, fl, subs = [], [], sc.get('clips') or [{'file': sc.get('clip'), 'ss': sc.get('ss', 0)}]
+    seg = D / len(subs); labs = []
+    for q, c in enumerate(subs):
+        f = c['file']; ss = c.get('ss', 0); t = float(c.get('t', seg)); inputs.append(f'-ss {ss} -t {t + .5} -i {shlex.quote(f)}')
+        sp = float(c.get('speed', 1.0)); z = ''
+        if sc.get('zoom') or c.get('zoom'): z = f",zoompan=z='min(1.0+0.0007*on,1.12)':d=1:s=1920x1080:fps=30"
+        fl.append(f'[{q}:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,setsar=1,setpts=(PTS-STARTPTS)/{sp}{z},tpad=stop_mode=clone:stop_duration={t + 1},trim=0:{t},setpts=PTS-STARTPTS[c{q}]'); labs.append(f'[c{q}]')
+    fl.append(''.join(labs) + f'concat=n={len(subs)}:v=1:a=0[v0]'); cur = 'v0'; nin = len(subs)
+    for j, o in enumerate(sc.get('overlays', [])):
+        a, b = float(o.get('at', LEAD)), float(o.get('at', LEAD)) + float(o.get('for', 3)); b = min(b, D)
+        inputs.append(f'-loop 1 -framerate 30 -t {D} -i {B}/ov/{o["file"]}')
+        fl.append(f'[{nin}:v]format=rgba,fade=t=in:st={a}:d=0.3:alpha=1,fade=t=out:st={b - .3}:d=0.3:alpha=1[o{j}]'); fl.append(f'[{cur}][o{j}]overlay=0:0:format=auto[w{j}]'); cur = f'w{j}'; nin += 1
+    if sc['tl'] and plan.get('subtitles', True):
+        ass(sc, f'{B}/scenes/{sc["n"]}.ass'); fl.append(f'[{cur}]subtitles={B}/scenes/{sc["n"]}.ass:fontsdir={HERE}[vf]'); cur = 'vf'
+    fl.append(f'[{cur}]fade=t=in:st=0:d=0.01,format=yuv420p[out]')
+    sh(f'ffmpeg -v error -y {" ".join(inputs)} -filter_complex "{";".join(fl)}" -map "[out]" -t {D} -c:v libx264 -preset veryfast -crf 17 -r 30 {B}/scenes/{sc["n"]}.mp4')
+    print('escena', sc['n'], round(sc['dur'], 1), 's')
+
+# 4) unir con transiciones ------------------------------------------------
+n = len(scenes); ins = ' '.join(f'-i {B}/scenes/{s["n"]}.mp4' for s in scenes)
+# inicio de cada escena en la línea de tiempo final
+starts, a = [], 0.0
+for i, s in enumerate(scenes): starts.append(a); a += s['dur'] - (TR if i < n - 1 else 0)
+total = a
+if n > 1:
+    fl = []; cur = '0:v'
+    for i in range(1, n):
+        off = starts[i]; fl.append(f'[{cur}][{i}:v]xfade=transition={scenes[i].get("transition", plan.get("xfade", "fade"))}:duration={TR}:offset={round(off, 3)}[x{i}]'); cur = f'x{i}'
+    vf = ';'.join(fl) + f';[{cur}]format=yuv420p[v]'
+else: vf = '[0:v]format=yuv420p[v]'
+sh(f'ffmpeg -v error -y {ins} -filter_complex "{vf}" -map "[v]" -c:v libx264 -preset medium -crf 18 -r 30 {B}/video.mp4')
+
+# 5) audio: voz + música con ducking --------------------------------------
+voz = np.zeros(int((total + 2) * SR), dtype=np.float32)
+for i, s in enumerate(scenes):
+    if s['nd']:
+        a, _ = sf.read(f'{B}/scenes/{s["n"]}.wav'); st = int((starts[i] + LEAD) * SR); voz[st:st + len(a)] += a[:len(voz) - st]
+sf.write(f'{B}/voz.wav', voz, SR)
+if NOMUS: sh(f'ffmpeg -v error -y -i {B}/voz.wav -af "loudnorm=I=-16:TP=-1.5:LRA=9" {B}/mezcla.wav')
+else:
+    sh(f'{PY} {HERE}/musica.py {total:.1f} {B}/musica.wav {plan.get("bpm", 126)}')
+    sh(f'ffmpeg -v error -y -i {B}/voz.wav -i {B}/musica.wav -filter_complex "[0:a]aresample=48000,asplit[n1][n2];[1:a]aresample=48000[m];[m][n1]sidechaincompress=threshold=0.03:ratio=9:attack=15:release=350[d];[d]volume=0.55[d2];[d2][n2]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]" -map "[a]" {B}/mezcla.wav')
+out = plan.get('out', 'born-to-rally-update')
+sh(f'ffmpeg -v error -y -i {B}/video.mp4 -i {B}/mezcla.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -t {total:.2f} -movflags +faststart {B}/{out}.mp4')
+sh(f'ffmpeg -v error -y -i {B}/{out}.mp4 -vf scale=1280:720:flags=lanczos -c:v libx264 -crf 25 -preset veryfast -c:a aac -b:a 128k -movflags +faststart {B}/{out}_720p.mp4')
+print('LISTO', f'{B}/{out}.mp4', round(total, 1), 's')
