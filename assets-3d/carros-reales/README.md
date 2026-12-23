@@ -68,7 +68,7 @@ La del i20 sale de cámaras a bordo del Rally1 (videos `JanCYYs7zrA`, `aqc-DyJR4
 | `ford_puma_rally1` | 5,380 | 12,164 | 1.875 / 2.60 m |
 | `lancia_ypsilon_rally2` | 5,350 | 12,128 | 1.82 / 2.55 m |
 | `ford_fiesta_rally3` | 5,570 | 12,791 | 1.735 / 2.49 m |
-| `renault_clio_rally4` | 6,064 | 13,241 | ~1.80 / 2.579 m |
+| `renault_clio_rally4` | 6,128 | 13,241 | ~1.80 / 2.579 m |
 
 Las referencias son portadas y tomas automáticas de YouTube (los ids están en cada `m_<auto>.py` y `cabina_<auto>.js`); no se guardan aquí porque son de sus autores.
 `generador/desde-video/`: `camaras.py <auto>` resuelve las cámaras, `base.py hy|sk|p208` saca la carrocería de partida (se corre desde `generador/`), `lp4.py <auto>` la deforma a los puntos medidos y recorta faros, parrillas y vidrios sobre la foto, `hojas.py` + `decora5.mjs` pintan las libreas (marcas inventadas) y `enc.mjs <auto>` encima el modelo en las fotos.

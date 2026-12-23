@@ -137,7 +137,7 @@ function diseno({k,A}){
   // cofre: nombre y brochazos en las esquinas
   for(const [a,b,c,d,g,col] of [[1.10,.62,1.42,.30,.030,AM],[1.22,.62,1.50,.33,.014,C],[1.32,.62,1.60,.30,.022,C],[1.62,.62,1.86,.30,.026,AM],[1.70,.62,1.92,.36,.012,C]]) techo([[a,b],[a+g,b],[c+g*.2,d],[c,d]],col);
   arriba(L.num(P,'','68'),1.60,.24,.42,.42,-90); for(const [t,yy,w] of [['ERA',1.54,.22],['GAMES',1.67,.34]]) arriba(`<text font-family="Aud" font-size="60" fill="#fff">${t}</text>`,yy,-.15,w*1.25,.13,-90);
-  arriba(L.gravazul('#fff',AM),-1.32,0,.80,.15,90); arriba(L.num(P,'','68'),-.78,0,.60,.54,90);
+  arriba(L.gravazul('#fff',AM),-1.20,0,.74,.13,90); techo([[-1.40,.37],[-1.36,.60],[-1.52,.60],[-1.52,.33]],AM); cola([[.33,1.30],[.33,1.25],[.56,1.215],[.56,1.30]],AM); arriba(L.num(P,'','68'),-.78,0,.60,.54,90);
   // frente: filo amarillo de la toma baja
   linea([[0,.428],[.30,.425],[.46,.41],[.60,.32]],.018,AM,cara); cara([[0,z0],[1,z0],[1,.215],[0,.205]],AM); frente(L.gravazul('#fff',AM),.50,.56,.26,.05); frente(L.gravazul('#fff',AM),-.50,.56,.26,.05);
   // cola
