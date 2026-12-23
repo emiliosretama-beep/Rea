@@ -1,0 +1,33 @@
+// Cabina del Lancia Ypsilon Rally2. Referencia: cámara a bordo (video GWHE8V8_VDI) y toma del piloto (rFy8JwQ4b64).
+import * as THREE from 'three';
+import { V, mats, pon, en, mueve, espejo, malla, loft, caja, tubo, placa, disco, cinta, rotulo, era } from './base.js';
+import { PX, itp, texto, tablero, casco, asientos, columna, aro, qr, boton, palanca, bases, letreroPuerta, corrediza, fin } from './casco.js';
+
+const OJO = [PX, 1.08, .12], O = [[0, -1.055, .902], [.36, -1.025, .882], [.62, -.965, .882], [.69, -.88, .880], [.718, -.66, .876]], T = .875;
+mats.tablero.color.set('#383a3f'); mats.panel.color.set('#5d6167'); mats.piso.color.set('#8a8e94'); mats.piso.metalness = .15; mats.chapa.color.set('#54575d'); mats.tela.color.set('#232529');
+const UB = casco({ piso: .21, O, T, dyT: -.012, puerta: [[.805, 0], [.80, 0], [.785, .55], [.788, .74], [.758, .815], [.698, .850], [.690, .872]], rayos: 10, ct: '#d9a21b', rin: 'vivo' });
+tablero(O, [-.695, -.67, -.585, -.5849, -.36, -.1351, -.135, .0, .20, .42, .62, .67, .695], (x, f, y) => { const e = Math.abs(x) > .66 ? .018 : 0, n = x > -.5849 && x < -.1351 || x === -.5849 || x === -.1351; return n ? [[f, y], [f + .10, T], [-.73, T], [-.725, T - .015], [-.725, .82], [-.725, .78], [-.74, .755], [-.90, .75]] : [[f, y], [f + .10, T - e], [-.67, T - e], [-.622, T - .014 - e], [-.604, T - .040 - e], [-.612, .775], [-.66, .750], [-.90, .75]]; });
+{ const m = (w, t, b, z) => [[-w, b], [-w, t - .035], [-w * .84, t], [w * .84, t], [w, t - .035], [w, b]].map(([x, y]) => V(PX + x, y, z)), a = m(.228, .905, .770, -.74), b = m(.224, .912, .772, -.600), c = m(.200, .893, .786, -.600), d = m(.190, .885, .790, -.690); pon('tablero', loft([a, b, c], { cerrado: true })); pon('plastico', loft([c, d], { cerrado: true })); const t = []; for (let i = 1; i < 5; i++) t.push(d[0], d[i + 1], d[i]); pon('plastico', malla(t)); }  // visera cuadrada
+en(null, mueve(.02, .818, -.605, -.06), () => { pon('plastico', caja(.290, .105, .022, .006)); pon('carbono', caja(.262, .080, .026, .003)); en(null, mueve(.085, .018, .0135), () => pon('colores', caja(.070, .016, .001, .0003), '#c9ccd1')); });
+en(null, mueve(.45, .828, -.606), () => rotulo('rotulo_tablero', .20, .034, new THREE.Matrix4(), texto('ERAGAMES', '#383a3f', '#cfd2d6')));
+const CV = [PX, .785, -.42], colum = columna(CV);
+en('volante', new THREE.Matrix4(), () => {
+  aro(.165, .0172, [[Math.PI / 2, .11]]); const P = [[-.074, .046], [-.056, .062], [.056, .062], [.074, .046], [.092, -.002], [.066, -.050], [.036, -.078], [-.036, -.078], [-.066, -.050], [-.092, -.002]];
+  en(null, mueve(0, 0, -.010), () => pon('plastico', placa(P.toReversed(), .022, .004)));
+  for (const l of [-1, 1]) { en(null, mueve(0, 0, -.018), () => pon('barra', placa([[.080, .026], [.156, .032], [.158, -.004], [.086, -.014]].map(([x, y]) => [x * l, y]), .014, .003))); en(null, mueve(0, 0, -.018), () => pon('barra', placa([[.026, -.072], [.052, -.060], [.094, -.128], [.064, -.146]].map(([x, y]) => [x * l, y]), .014, .003))); }
+  for (const [x, y, a, r] of [[-.058, .044, 'b9bec4', .013], [.058, .044, 'b9bec4', .013], [-.022, .040, 'e0322b', .0085], [.022, .040, '4d63d8', .0085], [-.074, .008, '4d63d8', .0085], [.074, .008, '35d060', .0095], [-.056, -.024, '4d63d8', .0085], [.056, -.024, '4d63d8', .0085], [-.030, -.040, '4d63d8', .0085], [.030, -.040, 'd9a21b', .0085], [-.022, -.062, 'b9bec4', .012], [.022, -.062, 'b9bec4', .012]]) boton(x, y, .012, r, '#2b2d31', '#' + a);
+  rotulo('emblema', .052, .024, mueve(0, .006, .0126), (x, w, h) => era(x, w, h, '#f4f5f7', '#17181b'), { px: 128 }); qr();
+});
+en(null, mueve(PX + .004, .862, -.545, -.24), () => { pon('plastico', caja(.150, .096, .034, .007)); en(null, mueve(.079, 0, 0), () => pon('barra', caja(.010, .090, .046, .003)));
+  rotulo('pantalla_tablero', .130, .078, mueve(0, 0, .0176), (x, w, h) => { x.fillStyle = '#0a0d12'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = `900 ${h * .62}px Arial`; x.fillText('N', w * .66, h * .50); x.fillStyle = '#35d08a'; x.beginPath(); x.arc(w * .20, h * .30, h * .12, 0, 7); x.fill(); x.fillStyle = '#e6e9ee'; x.font = `800 ${h * .15}px Arial`; x.fillText('86°', w * .20, h * .62); x.fillText('4.6', w * .20, h * .84); for (let i = 0; i < 10; i++) { x.fillStyle = i < 5 ? '#35d060' : i < 8 ? '#e6d42e' : '#e0322b'; x.globalAlpha = i < 2 ? 1 : .3; x.fillRect(w * (.04 + i * .093), h * .03, w * .075, h * .07); } x.globalAlpha = 1; }, { px: 384, luz: 1, rugoso: .8 }); });
+pon('barra', tubo([[-.71, .735, -.75], [.71, .735, -.75]], .021)); en(null, mueve(.26, .695, -.70), () => pon('plastico', caja(.36, .085, .12, .02))); pon('barra', tubo([[-.30, .80, -.62], [-.02, .76, -.70]], .013, 7));
+for (const [x, y] of [[-.08, .58], [.06, .55], [.38, .55]]) pon('plastico', tubo([[x, .73, -.75], [x + .03, y + .04, -.73], [x + .09, y - .02, -.79], [x + .06, .42, -.90]], .009, 6));
+en(null, mueve(.045, .505, -.575, -.35), () => { pon('chapa', caja(.150, .130, .020, .006)); for (let i = 0; i < 8; i++) boton(-.048 + (i % 4) * .032, i < 4 ? .030 : -.010, .010, .0105, ['#e0322b', '#f1f2f4', '#3fae4b', '#e6d42e'][i % 4]); });
+espejo(() => { en(null, mueve(-.700, .58, .10), () => pon('chapa', loft([[-.34, .12], [-.18, .25], [.16, .30], [.24, .28]].map(([z, h]) => [V(-.07, -.30, z), V(.050, -.30, z), V(.045, h - .035, z), V(.030, h, z), V(-.045, h, z)]), { cerrado: true, tapas: true, inv: true }))); en(null, mueve(-.768, .775, -.44, 0, Math.PI / 2), () => pon('metal', caja(.085, .014, .010, .003))); });
+corrediza();
+const PIV = { palanca_cambios: [-.118, .340, -.420], freno_mano: [-.010, .330, -.330] }; bases(Object.values(PIV));
+palanca('palanca_cambios', [[0, 0, 0], [-.004, .22, .010], [-.010, .38, .018]], .0125, () => { pon('plastico', tubo([[-.0095, .365, .017], [-.0135, .475, .023]], .0205, 10)); en(null, mueve(-.0135, .476, .023, -Math.PI / 2), () => pon('metal', new THREE.TorusGeometry(.0175, .002, 4, 12))); });
+palanca('freno_mano', [[0, 0, 0], [.003, .20, .008], [.008, .34, .014]], .0135, () => { pon('colores', tubo([[.0075, .325, .0135], [.012, .450, .019]], .0175, 10), '#f2b81c'); en(null, mueve(.012, .4505, .019, -Math.PI / 2), () => pon('barra', disco(.0155, .008, 10))); });
+en(null, mueve(.045, .362, -.165, .12), () => { pon('plastico', caja(.150, .055, .230, .010)); for (let i = 0; i < 9; i++) en(null, mueve(-.040 + (i % 3) * .040, .028, -.060 + Math.floor(i / 3) * .050, -Math.PI / 2), () => boton(0, 0, 0, .0135, ['#f1f2f4', '#e0322b', '#2f7de1'][i % 3])); });
+asientos({ resp: (x, w, h) => era(x, w, h, '#f4f5f7', '#0e5a3e') }); letreroPuerta(.6545, .72, .16, .20, '#d7dade', '#54575d');
+export const arma = f => fin(f, UB, colum, OJO, 'lancia_cabina', PIV);
