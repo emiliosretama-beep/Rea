@@ -8,7 +8,7 @@ export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const MAT = {
   tela: ['#2a2c31', 0, .95], tablero: ['#34363c', 0, .9], plastico: ['#17181b', 0, .55], carbono: ['#33363c', .1, .45],
   metal: ['#b9bec4', .55, .38], chapa: ['#a3a9af', .1, .6], piso: ['#7d838a', .4, .5], vivo: ['#e9eaec', 0, .6],
-  amarillo: ['#f2b81c', 0, .5], colores: ['#ffffff', 0, .4], barra: ['#232529', .05, .7],
+  panel: ['#4b4e53', 0, .9], amarillo: ['#f2b81c', 0, .5], colores: ['#ffffff', 0, .4], barra: ['#232529', .05, .7],
 };
 export const mats = Object.fromEntries(Object.entries(MAT).map(([n, [c, m, r]]) => [n, Object.assign(new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, vertexColors: true }), { name: n })]));
 mats.chapa.emissive.set('#202326'); mats.tela.emissive.set('#050506'); // un mínimo de luz propia: bajo techo no llega la del cielo
@@ -60,9 +60,9 @@ export function cinta(pts, ancho, lado = V(1, 0, 0), g = .004) { // correa plana
 
 // ---------- rótulos y pantallas (texturas) ----------
 const planos = []; // {nombre, nodo, m4, w, h, canvas, luz}
-export function rotulo(nombre, w, h, m, dibuja, { px = 256, luz = 0, redondo = false } = {}) {
+export function rotulo(nombre, w, h, m, dibuja, { px = 256, luz = 0, redondo = false, rugoso = .3 } = {}) {
   const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const x = c.getContext('2d'); dibuja(x, c.width, c.height);
-  planos.push({ nombre, nodo, m4: M4.clone().multiply(m), w, h, canvas: c, luz, redondo });
+  planos.push({ nombre, nodo, m4: M4.clone().multiply(m), w, h, canvas: c, luz, redondo, rugoso });
 }
 export const era = (x, w, h, a = '#f4f5f7', fondo = '#202226') => { x.fillStyle = fondo; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `900 ${h * .78}px Arial`; x.fillStyle = a; x.fillText('ERA', w / 2, h * .54, w * .9); };
 
@@ -111,7 +111,7 @@ export function construye({ UB, colum, ojo, nombre, mirada = -.13 }) {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.computeVertexNormals(); const c8 = new Uint8Array(d.p.length / 3 * 4); for (let i = 0; i < c8.length / 4; i++) { for (let q = 0; q < 3; q++) c8[i * 4 + q] = Math.round(col[i * 3 + q] * 255); c8[i * 4 + 3] = 255; } g.setAttribute('color', new THREE.BufferAttribute(c8, 4, true)); const o = new THREE.Mesh(mergeVertices(g, 1e-5), mats[m]); o.name = `${n}_${m}`; grupos[n].add(o); tris += d.p.length / 9; cuenta[n] = (cuenta[n] || 0) + d.p.length / 9;
   }
-  for (const r of planos) { const t = new THREE.CanvasTexture(r.canvas); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshStandardMaterial(r.luz ? { color: '#000000', emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 1, roughness: .3 } : { map: t, roughness: .8 }); m.name = r.nombre; const o = new THREE.Mesh(r.redondo ? new THREE.CircleGeometry(r.w / 2, 16) : new THREE.PlaneGeometry(r.w, r.h), m); o.name = r.nombre; r.m4.decompose(o.position, o.quaternion, o.scale); grupos[r.nodo].add(o); tris += 2; }
+  for (const r of planos) { const t = new THREE.CanvasTexture(r.canvas); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshStandardMaterial(r.luz ? { color: '#000000', emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 1, roughness: r.rugoso } : { map: t, roughness: .8 }); m.name = r.nombre; const o = new THREE.Mesh(r.redondo ? new THREE.CircleGeometry(r.w / 2, 16) : new THREE.PlaneGeometry(r.w, r.h), m); o.name = r.nombre; r.m4.decompose(o.position, o.quaternion, o.scale); grupos[r.nodo].add(o); tris += 2; }
   const cam = new THREE.Object3D(); cam.name = 'camara_piloto'; cam.position.set(...ojo); cam.rotation.x = mirada; raiz.add(cam);
   raiz.userData = { triangulos: tris }; return { raiz, tris, cuenta };
 }

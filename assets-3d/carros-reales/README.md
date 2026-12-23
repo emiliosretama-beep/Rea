@@ -50,10 +50,12 @@ Mismos nodos, pivotes, materiales y hoja de textura: las libreas de `libreas/` s
 |---|---|---|---|
 | `skoda_fabia_rs_rally2_cabina.glb` | 14,453 | 1.2 MB | `skoda_fabia_rs_rally2_lowpoly.glb` |
 | `peugeot_208_rally4_cabina.glb` | 15,788 | 1.3 MB | `peugeot_208_rally4_lowpoly.glb` |
+| `hyundai_i20n_rally1_cabina.glb` | 17,489 | 1.4 MB | `hyundai_i20n_rally1_lowpoly.glb` |
 
 La cabina y su auto comparten origen: se ponen en la misma posición y encajan (el cofre y los espejos los pone el auto).
 Nodos: `camara_piloto` (ojos, mira a −Z), `volante` (`rotation.z`, + = izquierda), `palanca_cambios` y `freno_mano` (`rotation.x` + = hacia el piloto), `pedal_embrague|freno|acelerador` (`rotation.x` + = pisar), `forro` (interior sacado de la carrocería).
-Pantallas: `pantalla_tablero` (y `pantalla_central` en el Fabia) son planos con su textura en `emissiveMap`; en el juego se cambia por un `CanvasTexture` (`flipY = false`).
+Pantallas: `pantalla_tablero` (y `pantalla_central` en el Fabia y el i20) son planos con su textura en `emissiveMap`; en el juego se cambia por un `CanvasTexture` (`flipY = false`).
 Conviene `camera.near` ≈ 0.03. Los rótulos dicen ERA en lugar de las marcas de las fotos.
-`generador/cabina/`: `base.js` trae las herramientas comunes y `cabina_<auto>.js` cada diseño (`fabia`, `p208`).
+`generador/cabina/`: `base.js` trae las herramientas comunes y `cabina_<auto>.js` cada diseño (`fabia`, `p208`, `i20`).
 Regenerar: `python3 mide_int.py <archivo_del_auto> <auto>`, `python3 forro.py <auto>`, `node arma.mjs <auto>` (three 0.160, three-mesh-bvh, Playwright); `python3 choca.py <auto>` revisa que nada atraviese la carrocería y `arma.mjs` deja una captura con fondo magenta para buscar rendijas.
+La del i20 sale de cámaras a bordo del Rally1 (videos `JanCYYs7zrA`, `aqc-DyJR4qQ`, `1Id6joSi7Ek` de YouTube). La placa del volante y la botonera central vienen de `pfz9i2Q_H-M`, que parece ser el Rally2; asientos por detrás, pedales y zaga son genéricos.
