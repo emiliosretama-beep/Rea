@@ -1,6 +1,6 @@
 ---
 name: eragames-dev
-description: "Estudio de videojuegos de navegador de ERAGames, con Claude como programador principal, diseñador y tester. Úsala cuando Emilio trabaje en uno de sus juegos (Born to Rally, Born to Skate, Topple-Town, 44meterfrontage, Tycoon City 3D, Sim Bosque Real o cualquier juego de ERAGames) o pida crear un juego nuevo, agregar mecánicas, niveles, enemigos, menús, HUD, controles táctiles o sonido, mejorar cómo se siente el manejo, el salto, las físicas o la cámara, o preparar y publicar una versión en itch.io. Si el problema es un bug, un error o lag, el método lo pone debug-sistematico y esta skill aporta el contexto del juego. Para una auditoría completa antes de publicar, auditoria-videojuego."
+description: "Estudio de videojuegos de navegador de ERAGames, con Claude como programador principal, diseñador y tester. Úsala cuando Emilio trabaje en uno de sus juegos (Born to Rally, Born to Skate, Topple-Town, 44meterfrontage, Tycoon City 3D, Sim Bosque Real o cualquier juego de ERAGames) o pida crear un juego nuevo, agregar mecánicas, niveles, enemigos, menús, HUD, controles táctiles o sonido, mejorar cómo se siente el manejo, el salto, las físicas o la cámara, o preparar y publicar una versión en itch.io. Si el problema es un bug, un error o lag, el método lo pone debug-sistematico y esta skill aporta el contexto del juego. Para una auditoría completa antes de publicar, auditoria-videojuego; para reels o videos promocionales de un juego, videos-verticales-ia o reels-explicativos-3d."
 ---
 
 # ERAGames Dev
