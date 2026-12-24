@@ -36,7 +36,7 @@ nuestra, no algo observado en ellos.
 
 1. 30 a 45 s. Segundo 0: la mejor toma (salto o choque) con un texto grande.
    Sin intro de logo.
-2. Ráfaga: NEW GRAPHICS / NEW CARS / 4 CATEGORIES / DAMAGE / WEEKLY CHALLENGES.
+2. Ráfaga: NEW LOOK / 11 CARS / 5 CLASSES (ver `PLAN.md`).
 3. Tomas de 1 a 2 s, cortadas en el pulso de nuestra música (conocemos el BPM).
 4. Un bloque por novedad con etiqueta corta.
 5. Voz en inglés (am_michael) con pocas frases; la música manda.

@@ -31,6 +31,7 @@ escena y tiempos sacados de la voz). La skill se usa solo para revisar.
 
 Pon `"vertical": true` en `plan.json`: sale en 1080x1920, con cortes en el
 pulso (120 bpm), música desde el segundo 0 y textos dentro de la zona segura.
-Rótulo extra: `{"type": "word", "text": "NEW CARS"}` (palabra gigante). Si el
+Rótulo extra: `{"type": "word", "text": "NEW CARS"}` (palabra gigante). `"at": "s1"`
+hace aparecer un rótulo cuando empieza la segunda frase de la voz. Si el
 material es horizontal, cada clip acepta `"x"` (0 a 1) para elegir el recorte.
 El estilo de referencia está en `NOTAS-ESTILO-WRC.md`.

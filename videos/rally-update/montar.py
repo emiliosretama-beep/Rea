@@ -51,9 +51,12 @@ def ass(sc, path):
          # vertical: más arriba y con márgenes, fuera de los botones de TikTok/Reels/Shorts
          f'Style: S,Poppins,{130 if V else 92},&H00FFFFFF,&H00000000,&H64000000,1,7,2,2,' + ('150,150,500' if V else '60,60,60'), '[Events]', 'Format: Layer,Start,End,Style,Text']
     for s, t0, d in sc['tl']:
-        w = s.split(); k = 3 if V else 6; ch = [' '.join(w[x:x + k]) for x in range(0, len(w), k)]; tot = max(1, len(w)); c = 0
+        w = s.split(); ch = []; maxc = 18 if V else 34   # que cada subtítulo quepa en una línea
+        for x in w:
+            if ch and len(ch[-1]) + 1 + len(x) <= maxc: ch[-1] += ' ' + x
+            else: ch.append(x); tot = max(1, len(w)); c = 0
         for part in ch:
-            n = len(part.split()); a = LEAD + t0 + d * c / tot; b = LEAD + t0 + d * (c + n) / tot + .08; c += n
+            n = len(part.split()); a = LEAD + t0 + d * c / tot; c += n; b = LEAD + t0 + d * c / tot + (.08 if c >= tot else 0)   # sin solaparse: libass subiría la línea
             L.append(f'Dialogue: 0,{tc(a)},{tc(b)},S,{part.replace(chr(10), " ")}')
     open(path, 'w').write('\n'.join(L))
 for sc in scenes:
@@ -69,7 +72,8 @@ for sc in scenes:
         fl.append(f'[{q}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:(iw-{W})*{x}:(ih-{H})/2,fps=30,setsar=1,setpts=(PTS-STARTPTS)/{sp}{z},tpad=stop_mode=clone:stop_duration={t + 1},trim=0:{t},setpts=PTS-STARTPTS[c{q}]'); labs.append(f'[c{q}]')
     fl.append(''.join(labs) + f'concat=n={len(subs)}:v=1:a=0[v0]'); cur = 'v0'; nin = len(subs)
     for j, o in enumerate(sc.get('overlays', [])):
-        a, b = float(o.get('at', LEAD)), float(o.get('at', LEAD)) + float(o.get('for', 3)); b = min(b, D)
+        at = o.get('at', LEAD); at = LEAD + sc['tl'][int(at[1:])][1] if isinstance(at, str) else float(at)
+        a, b = at, min(at + float(o.get('for', 3)), D)
         inputs.append(f'-loop 1 -framerate 30 -t {D} -i {B}/ov/{o["file"]}'); fd = .08 if o['type'] == 'word' else .3
         fl.append(f'[{nin}:v]format=rgba,fade=t=in:st={a}:d={fd}:alpha=1,fade=t=out:st={b - fd}:d={fd}:alpha=1[o{j}]'); fl.append(f'[{cur}][o{j}]overlay=0:0:format=auto[w{j}]'); cur = f'w{j}'; nin += 1
     if sc['tl'] and plan.get('subtitles', True):

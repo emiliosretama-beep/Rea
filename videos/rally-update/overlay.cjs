@@ -17,12 +17,12 @@ const css = `@font-face{font-family:P;font-weight:700;src:url('file://${path.res
 .word{position:absolute;left:40px;right:40px;top:400px;text-align:center;font-size:170px;line-height:1.02;letter-spacing:2px;text-shadow:0 6px 0 rgba(11,28,45,.85),0 0 28px rgba(0,0,0,.75)}.word b{color:${ACC};display:block}
 /* vertical: todo dentro de la zona que los botones de TikTok/Reels/Shorts no tapan (x 60-940, y 220-1440) */
 .v .title{top:520px}.v .title h1{font-size:170px}.v .band{top:470px;height:560px}
-.v .lower{left:60px;bottom:660px;right:150px}
+.v .lower{left:60px;bottom:720px;right:150px}
 .v .badge{left:60px;top:230px}.v .badge.r{left:auto;right:150px}
 .v .stat{left:60px;right:150px;top:420px;text-align:center}
 .v .list{left:60px;right:150px;top:420px}
 .v .end{left:60px;right:60px;top:640px}.v .end h1{font-size:128px;line-height:1.1}
-.v .word{top:680px}`;
+.v .word{top:680px;left:60px;right:140px}`;
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const html = o => {
   if (o.type === 'title') return `<div class="band"></div><div class="title sh"><h1>${esc(o.text).replace(/\s*(RALLY)/, V ? '<br><b>$1</b>' : ' <b>$1</b>')}</h1>${o.sub ? `<p>${esc(o.sub)}</p>` : ''}</div>`;
@@ -36,6 +36,7 @@ const html = o => {
 };
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: H } });
-  for (const o of items) { await p.setContent(`<style>${css}</style><body class="${V ? 'v' : ''}">${html(o)}</body>`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: path.join(out, o.file), omitBackground: true }); }
+  for (const o of items) { await p.setContent(`<style>${css}</style><body class="${V ? 'v' : ''}">${html(o)}</body>`); await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => { const e = document.querySelector('.word'); if (!e) return; let s = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > e.clientWidth && s > 60) e.style.fontSize = (s -= 4) + 'px'; }); await p.screenshot({ path: path.join(out, o.file), omitBackground: true }); }
   await b.close();
 })();
