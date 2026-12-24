@@ -58,7 +58,7 @@
   {"en": 8.8, "dur": 1.6, "tipo": "clase", "a": "RALLY LEGEND", "b": "COLOSO 85", "color": "#ff8a00", "y": 1450},
   {"en": 18.0, "dur": 1.15, "a": "CHAMPIONSHIP", "b": "DAMAGE CARRIES OVER", "y": 1410},
   {"en": 24.0, "dur": 4.8, "tipo": "logo", "y": 520},
-  {"en": 25.3, "dur": 3.5, "tipo": "boton", "a": "PLAY NOW", "b": "IN YOUR BROWSER  ·  ITCH.IO", "y": 960}
+  {"en": 25.1, "dur": 3.7, "tipo": "boton", "a": "PLAY FREE", "b": "IN YOUR BROWSER", "y": 1040, "link": "eragames.itch.io"}
  ],
  "sonidos": [
   {"s": "Racing_motorcycle_speeding_up", "en": 0, "g": 0.8, "ini": 1.4, "v": 0.6, "v1": 0.78, "d": 1.6, "sale": 0.25, "entra": 0.05},
