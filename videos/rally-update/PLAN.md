@@ -24,7 +24,7 @@ con `promo/relevo/relevo.cjs`. El detalle de tiempos está en `promo/guion.json`
 | 4.0 a 5.6 | Brand new look! | Arranque y carro entre los árboles |
 | 5.6 a 10.4 | Eleven cars! It used to be three. | **Horquilla nevada de Montecarlo** (abajo) |
 | 10.4 a 15.2 | Race on gravel, it comes out filthy. Race on snow, it comes out white. | **Los carros se ensucian** (abajo) |
-| 15.2 a 19.2 | And if you crash, the damage follows you to the next stage. | Choque y carro abollado, placa CHAMPIONSHIP |
+| 15.2 a 19.2 | And if you crash, the damage follows you to the next stage. | Vuela hacia la cámara, se estrella contra una roca, y sale destrozado y con humo en el tramo siguiente (nieve). Placa CHAMPIONSHIP |
 | 19.2 a 21.2 | There's a crowd now. No pressure. | Público y cabina |
 | 21.2 a 24.0 | And every Monday, a new weekly challenge. | Pasadas rápidas |
 | 24.0 a 28.8 | Born to Rally! Play it right now, in your browser. | Logo y botón |
@@ -48,6 +48,13 @@ cuenta con la suciedad.
 - La suciedad pasa en tierra, arena y nieve; en asfalto solo polvo gris. Por eso en Montecarlo los carros salen casi limpios.
 - En nieve queda blanca sobre todo la mitad de abajo.
 - El daño pasa de tramo a tramo solo en el campeonato (la placa lo aclara).
+
+## Voz y choque (segunda corrección de Emilio)
+
+- La voz am_michael de Kokoro no le convenció. Ahora es Chatterbox (`promo/voz_chatterbox.py`, emoción 0.75).
+- El choque se rehízo con `promo/relevo/choque.cjs`: física del juego contra una roca de Colinas
+  del norte. Las abolladuras y los pedazos usan funciones del juego, pero con más fuerza que en
+  una carrera normal.
 
 ## Antes de publicar
 

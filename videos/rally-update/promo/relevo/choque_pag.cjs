@@ -1,0 +1,17 @@
+// Choque contra una roca con la física del juego: el carro sale del camino a velocidad fija y pega de frente
+exports.choque=()=>{const upd=updateCamera;window.CC=null;updateCamera=d=>{if(!CC)return upd(d);const g=S.W.H(CC.p[0],CC.p[2])+.35;S.cam.eye=[CC.p[0],Math.max(CC.p[1],g),CC.p[2]];S.cam.tgt=CC.q;S.cam.up=[0,1,0];S.cam.fov=CC.fov;};
+ window.metros=v=>Math.round(v/(SP*K));
+ window.rocas=(st,o,tipos,rmin)=>{va(st,'r2',o||{});const T=S.trk,I=S.decor.items.filter(q=>q.c),out=[];const near=I.filter(q=>tipos.includes(q.t)&&q.r*K>=rmin);
+  for(const r of near){let best=1e9,bi=0;for(let i=metros(40);i<T.N-metros(60);i+=3){const d=(T.xs[i]-r.x)**2+(T.ys[i]-r.y)**2;if(d<best){best=d;bi=i;}}const d=Math.sqrt(best)*K;if(d<5||d>15)continue;
+   for(const at of [16,22,28]){const i0=bi-metros(at);if(i0<5)continue;const x0=T.xs[i0],y0=T.ys[i0],dx=r.x-x0,dy=r.y-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,a=Math.atan2(dy,dx),ang=Math.abs(angNorm(a-T.as[i0]));if(ang>.8)continue;
+    let ok=true;for(const q of I){if(q===r)continue;const t=(q.x-x0)*ux+(q.y-y0)*uy;if(t<0||t>L+20/K*.1)continue;const l=Math.abs((q.x-x0)*uy-(q.y-y0)*ux);if(l*K<q.r*K*.8+1.5){ok=false;break;}}if(!ok)continue;
+    const h0=S.W.H(x0*K,y0*K),h1=S.W.H(r.x*K,r.y*K),hm=S.W.H((x0+r.x)/2*K,(y0+r.y)/2*K);if(Math.abs(h1-h0)>1.6||Math.abs(hm-(h0+h1)/2)>.7)continue;out.push({x:r.x,y:r.y,r:r.r,t:r.t,x0,y0,a,L:L*K,ang,dh:h1-h0,m:Math.round(bi*SP*K)});break;}}
+  return out.sort((p,q)=>q.r-p.r).slice(0,12);};
+ window.lanza=(st,o,car,R,kmh)=>{let s=99;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};CC=null;va(st,car,o||{});S.cd=.05;let n=0;while(S.mode!=='run'&&n++<900)tick(FIX);for(let i=0;i<10;i++)tick(FIX);const c=S.car;c.x=R.x0;c.y=R.y0;c.a=R.a;const v=kmh/PX2KMH;c.vx=Math.cos(R.a)*v;c.vy=Math.sin(R.a)*v;c.vf=v;let bi=0,b=1e18;for(let i=0;i<S.trk.N;i+=2){const d=(S.trk.xs[i]-c.x)**2+(S.trk.ys[i]-c.y)**2;if(d<b){b=d;bi=i;}}c.ti=bi;try{init3D(c);}catch(e){}c.vx=Math.cos(R.a)*v;c.vy=Math.sin(R.a)*v;c.vf=v;S.parts.length=0;
+  playerInput=()=>({steer:0,gas:S.hits?0:1,brake:0,hand:0,sens:'normal',analog:true,manual:false,up:false,dn:false});};
+ window.cam3=(R,ad,la,al,fov,mira)=>{const ux=Math.cos(R.a),uz=Math.sin(R.a),X=R.x*K,Z=R.y*K,P=[X+ux*ad-uz*la,0,Z+uz*ad+ux*la],Q=[X-ux*mira,0,Z-uz*mira];P[1]=S.W.H(X,Z)+al;Q[1]=S.W.H(Q[0],Q[2])+.9;CC={p:P,q:Q,fov};}; // golpe exagerado para la toma: más abolladuras y pedazos con las funciones del propio juego
+ window.destroza=()=>{const c=S.car,B=carMesh.body,f=[Math.cos(c.a),Math.sin(c.a)],r=Math.random;for(const q of [[2.0,.55,0],[1.9,.7,.6],[1.9,.7,-.6],[1.6,.85,.35],[1.6,.85,-.35],[1.9,.4,.3],[1.9,.4,-.3],[1.2,.95,0]])B.dent(q,[-1,.12*(r()-.5),.35*(r()-.5)],1.05,.34);S.dmg.f=.85;
+  const X=c.x*K+f[0]*1.9,Z=c.y*K+f[1]*1.9,Y=c.h+.6;for(let i=0;i<120;i++){const u=r(),col=u<.45?carMesh.col.map(v=>v*.75):u<.93?[.06,.06,.07]:[.7,.8,.88];addPart(X+(r()-.5)*.8,Y+(r()-.3)*.7,Z+(r()-.5)*.8,-f[0]*(1+r()*4)+(r()-.5)*7,2+r()*5,-f[1]*(1+r()*4)+(r()-.5)*7,1.4+r()*1.2,.018+r()*r()*.06,col,1);}
+  for(let i=0;i<16;i++)addPart(X+(r()-.5)*1.6,Y-.2+r()*.5,Z+(r()-.5)*1.6,(r()-.5)*5,.6+r()*2.2,(r()-.5)*5,.9+r()*.9,.5+r()*.7,[.72,.66,.55],0);};
+ window.humo=n=>{const c=S.car,r=Math.random;for(let i=0;i<n;i++)addPart(c.x*K+Math.cos(c.a)*1.35+(r()-.5)*.5,c.h+1.0,c.y*K+Math.sin(c.a)*1.35+(r()-.5)*.5,(r()-.5)*.5,1.0+r()*.9,(r()-.5)*.5,1.3+r()*.9,.16+r()*.2,r()<.5?[.5,.5,.53]:[.72,.72,.75],0);};
+};

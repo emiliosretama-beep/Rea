@@ -6,7 +6,8 @@ Todo sale de `guion.json`: frases, tomas, textos, golpes de música y efectos.
 PY=/home/user/artemnovitckii/claude-animation-skills/kit/.venv/bin/python
 export NODE_PATH=/home/user/artemnovitckii/claude-animation-skills/kit/node_modules
 $PY -m pip install opencv-python-headless pyloudnorm   # una vez
-$PY voz.py $W          # voz y tiempo de cada palabra
+$PV voz_chatterbox.py .75 .35 $W/frases   # voz actuada (entorno aparte, ver el archivo)
+$PY voz.py $W $W/frases                   # la ajusta y saca el tiempo de cada palabra
 node textos.cjs $W     # rótulos
 $PY sonidos.py $S      # baja los efectos grabados y las canciones
 $PY audio.py $W $S --pista $S/musica/Need_for_speed.mp3 140.04 12.02 --efectos   # mezcla.wav
