@@ -23,3 +23,14 @@ primera no le gustó. La versión final espera a las novedades del juego.
 
 - Subir la versión nueva a itch.io.
 - No mencionar la clasificación online hasta que esté activa.
+
+## Opciones de música (OpenGameArt)
+
+| Opción | Pista y autor | Licencia | `audio.py --pista` (bpm, caída) |
+|---|---|---|---|
+| 1 rock/metal | Fight for Better Future, nene | CC0 | 155, 29.81 |
+| 2 drum and bass | Black Diamond, Joth | CC0 | 143.36, 105.57 |
+| 3 épica | Vilified, Matthew Pablo | CC-BY 3.0 (dar crédito en la descripción) | 150, 206.03 |
+
+Página de cada una: `https://opengameart.org/content/` más
+`fight-for-better-future-rockmetal`, `black-diamond` o `vilified`.
