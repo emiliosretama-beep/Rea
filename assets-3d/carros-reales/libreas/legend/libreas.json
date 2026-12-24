@@ -1,0 +1,82 @@
+{
+ "lancia_037_legend_montecarlo83": {
+  "auto": "lancia_037_legend_lowpoly.glb",
+  "rines": "#d9dcdf",
+  "inspirada_en": "Monte Carlo 1983"
+ },
+ "lancia_037_legend_tricolor": {
+  "auto": "lancia_037_legend_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "Lancia 037 blanco, rojo y verde"
+ },
+ "lancia_037_legend_negra": {
+  "auto": "lancia_037_legend_lowpoly.glb",
+  "rines": "#b9a56a",
+  "inspirada_en": "Lancia 037 negro y amarillo"
+ },
+ "lancia_037_legend_celeste": {
+  "auto": "lancia_037_legend_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "Lancia 037 celeste y blanco"
+ },
+ "audi_quattro_s1_legend_sanremo85": {
+  "auto": "audi_quattro_s1_legend_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "San Remo 1985"
+ },
+ "audi_quattro_s1_legend_pikes": {
+  "auto": "audi_quattro_s1_legend_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "Pikes Peak 1987"
+ },
+ "audi_quattro_s1_legend_colores83": {
+  "auto": "audi_quattro_s1_legend_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "Colores del Quattro de 1983 sobre el S1"
+ },
+ "audi_quattro_s1_legend_roja": {
+  "auto": "audi_quattro_s1_legend_lowpoly.glb",
+  "rines": "#d9dcdf",
+  "inspirada_en": "S1 rojo de subida de montana"
+ },
+ "lancia_stratos_legend_verde": {
+  "auto": "lancia_stratos_legend_lowpoly.glb",
+  "rines": "#f2b61c",
+  "inspirada_en": "Monte Carlo 1976"
+ },
+ "lancia_stratos_legend_azul": {
+  "auto": "lancia_stratos_legend_lowpoly.glb",
+  "rines": "#f2b61c",
+  "inspirada_en": "Monte Carlo 1979"
+ },
+ "lancia_stratos_legend_roja": {
+  "auto": "lancia_stratos_legend_lowpoly.glb",
+  "rines": "#c9a24a",
+  "inspirada_en": "Stratos rojo y blanco de los setenta"
+ },
+ "lancia_stratos_legend_olas": {
+  "auto": "lancia_stratos_legend_lowpoly.glb",
+  "rines": "#f2b61c",
+  "inspirada_en": "Stratos azul, amarillo y verde"
+ },
+ "porsche_911_legend_marino": {
+  "auto": "porsche_911_legend_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "911 SC RS, 1984"
+ },
+ "porsche_911_legend_safari": {
+  "auto": "porsche_911_legend_lowpoly.glb",
+  "rines": "#d2d5d8",
+  "inspirada_en": "911 SC, Safari 1978"
+ },
+ "porsche_911_legend_celeste": {
+  "auto": "porsche_911_legend_lowpoly.glb",
+  "rines": "#b79a63",
+  "inspirada_en": "911 celeste y dorado"
+ },
+ "porsche_911_legend_roja": {
+  "auto": "porsche_911_legend_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "911 SC RS rojo y blanco"
+ }
+}

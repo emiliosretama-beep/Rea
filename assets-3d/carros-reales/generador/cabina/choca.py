@@ -15,7 +15,7 @@ def anda(i,R,t):
         for p in j['meshes'][x['mesh']]['primitives']: v=acc(p['attributes']['POSITION'])@R.T+t; P.append(v); N.extend([x['name']]*len(v))
     for c in x.get('children',[]): anda(c,R,t)
 for i in j['scenes'][0]['nodes']: anda(i,np.eye(3),np.zeros(3))
-P=np.concatenate(P);N=np.array(N); d=np.load(f'{K}_tri.npz');T=d['T']; k=(T[...,2].max(1)>-1.4); T=T[k]; e1=T[:,1]-T[:,0];e2=T[:,2]-T[:,0]
+P=np.concatenate(P);N=np.array(N); d=np.load(f'../rc/{K}_tri.npz');T=d['T']; k=(T[...,2].max(1)>-1.4); T=T[k]; e1=T[:,1]-T[:,0];e2=T[:,2]-T[:,0]
 u,inv=np.unique(P.round(3),axis=0,return_inverse=True); f=np.full(len(u),9.)
 for C in [(-.36,.9,.0),(.36,.9,.0),(0,.7,-.3),(0,.8,.8)]:
     C=np.array(C);s=C-T[:,0];q=np.cross(s,e1);tn=(e2*q).sum(1); D=u-C; L=np.linalg.norm(D,axis=1)

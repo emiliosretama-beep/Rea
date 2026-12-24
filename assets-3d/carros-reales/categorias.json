@@ -1,0 +1,43 @@
+[
+ {
+  "id": "rally_legend",
+  "nombre": "Rally Legend",
+  "autos": [
+   "lancia_037_legend",
+   "audi_quattro_s1_legend",
+   "lancia_stratos_legend",
+   "porsche_911_legend"
+  ]
+ },
+ {
+  "id": "rally1",
+  "nombre": "Rally1",
+  "autos": [
+   "ford_puma_rally1",
+   "hyundai_i20n_rally1"
+  ]
+ },
+ {
+  "id": "rally2",
+  "nombre": "Rally2",
+  "autos": [
+   "lancia_ypsilon_rally2",
+   "skoda_fabia_rs_rally2"
+  ]
+ },
+ {
+  "id": "rally3",
+  "nombre": "Rally3",
+  "autos": [
+   "ford_fiesta_rally3"
+  ]
+ },
+ {
+  "id": "rally4",
+  "nombre": "Rally4",
+  "autos": [
+   "peugeot_208_rally4",
+   "renault_clio_rally4"
+  ]
+ }
+]

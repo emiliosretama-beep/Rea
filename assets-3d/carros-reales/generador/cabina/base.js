@@ -22,6 +22,7 @@ export function pon(mat, geo, color) {
   for (const x of p) d.p.push(x); for (let i = 0; i < p.length / 3; i++) d.c.push(c.r, c.g, c.b);
 }
 export function en(n, m, f) { const a = nodo, b = M4; nodo = n ?? a; M4 = m ? b.clone().multiply(m) : b; f(); nodo = a; M4 = b; }
+export function libre(f) { const b = M4; M4 = new THREE.Matrix4(); f(); M4 = b; }
 export const mueve = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, 1, 1));
 export function espejo(f) { f(); en(null, new THREE.Matrix4().makeScale(-1, 1, 1), f); }
 

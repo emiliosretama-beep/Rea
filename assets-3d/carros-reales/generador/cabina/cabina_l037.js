@@ -1,0 +1,7 @@
+// Cabina del Lancia 037. Referencia: cámara a bordo (ieVv5dulsfU) y toma del piloto (JOuJZcv8_Wk).
+import { leyenda, recto, visera, digito, teclas, pon, en, mueve, caja, tubo, boton } from './leyenda.js';
+const PX = -.35, T = .862, zd = -.50;
+export const arma = leyenda({ nombre: 'lancia_037_cabina', PX, T, zd, piso: .235, esc: [.985, .895, .83, .07], OJO: [PX, 1.03, .17], O: [[0, -.835, .888], [.30, -.815, .880], [.52, -.735, .866], [.655, -.62, .852], [.70, -.52, .845]], puerta: [[.795, 0], [.79, 0], [.775, .50], [.775, .66], [.752, .745], [.712, .775], [.704, .792]], dyT: -0.1, cv: [PX, .755, -.29], inc: -22, zw: .50, yw: .86, pal: [-.06, -.18], puertaColor: '#b98a52', asiento: '#1b2559', boton: '#c62828', cinta: '#1b2559',
+  colores: { tablero: '#26272b', panel: '#3a3c41', piso: '#74797f' }, tab: recto(.19), wP: .46, hP: .125, cP: [PX + .03, .795], fondo: '#17181b',
+  relojes: [[-.115, .004, .054, 'RPM', 9, 8], [.010, .004, .054, 'km/h', 12, 99], [.100, .028, .027, 'BAR', 4, 3], [.100, -.032, .027, 'OIL', 4, 3], [.165, .028, .027, 'H2O', 4, 3], [.165, -.032, .027, 'FUEL', 4, 9]],
+  extra: () => { visera(PX + .03, .245, T + .022, zd); digito(.30, .800, zd + .012, .12, '18.20'); digito(.43, .800, zd + .012, .12, '05.03'); teclas(.02, .705, zd + .012, 5, 2, .036, .034, .010, ['#e0322b', '#f1f2f4', '#3fae4b', '#e6d42e', '#2f7de1']); en(null, mueve(.42, .705, zd + .006, -.16), () => pon('chapa', caja(.24, .07, .010, .004))); teclas(.42, .705, zd + .014, 6, 1, .036, .03, .0085, ['#f1f2f4', '#e0322b']); } });

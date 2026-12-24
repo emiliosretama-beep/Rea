@@ -1,0 +1,8 @@
+// Cabina del Lancia Stratos HF. Referencia: 7DmmUVsTZGE (volante y relojes), XGBzaTe323M y MPciTxNF3xU (a bordo).
+import { leyenda, recto, visera, digito, teclas, pon, en, mueve, caja, tubo, placa, espejo } from './leyenda.js';
+const PX = -.32, T = .795, zd = -.49;
+export const arma = leyenda({ nombre: 'lancia_stratos_cabina', PX, T, zd, piso: .195, esc: [.90, .80, .80, .03], OJO: [PX, .92, .12], O: [[0, -.845, .822], [.30, -.80, .815], [.46, -.66, .808], [.60, -.50, .800], [.655, -.42, .796]], puerta: [[.745, 0], [.74, 0], [.725, .46], [.725, .62], [.705, .715], [.672, .765], [.664, .790]], dyT: -0.035, cv: [PX, .665, -.29], inc: -20, zw: .42, yw: .80, pal: [-.05, -.17], asiento: '#0d6b42', boton: '#17181b', cinta: '#c62828', R: .175,
+  colores: { tablero: '#1f2023', panel: '#2b2d31', piso: '#565a60' }, tab: recto(.20), wP: .56, hP: .135, cP: [PX + .075, .722], fondo: '#141517',
+  relojes: [[-.235, .034, .025, 'OIL', 4, 3], [-.175, .034, .025, 'BAR', 4, 3], [-.115, .034, .025, 'H2O', 4, 3], [-.205, -.030, .025, 'AMP', 4, 9], [-.145, -.030, .025, 'FUEL', 4, 9], [-.025, .002, .055, 'RPM', 9, 8], [.100, .002, .055, 'km/h', 13, 99]],
+  extra: () => { teclas(.105, .740, zd + .016, 1, 2, .036, .036, .010, ['#e0322b', '#f1f2f4']); digito(.22, .755, zd + .012, .13, '18.20'); digito(.22, .690, zd + .012, .13, '05.03'); teclas(.42, .722, zd + .012, 5, 3, .034, .032, .0095, ['#f1f2f4', '#e0322b', '#f1f2f4', '#2f7de1', '#e6d42e']);
+    en(null, mueve(-.02, .50, -.44, -.5), () => pon('chapa', caja(.075, .20, .014, .004))); teclas(-.02, .50, -.431, 2, 5, .034, .036, .0095, ['#e0322b', '#f1f2f4', '#2f7de1', '#f1f2f4', '#3fae4b'], -.5); } });

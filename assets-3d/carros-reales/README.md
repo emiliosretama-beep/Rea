@@ -80,3 +80,8 @@ Las libreas de estos cuatro siguen los colores y las formas de un auto real (Pum
 `libreas/pilotos/` trae 20 libreas para Ypsilon, Fabia, Fiesta, 208 y Clio, inspiradas en autos reales de esos mismos modelos y con marcas inventadas; `libreas.json` dice auto, color de rines y referencia. Se dibujan con `generador/desde-video/pilotos/`: `arma20.py` une `cuerpo.txt` con las ayudas de `decora5.mjs`, y `monta.py` las mete en los `.glb`.
 
 `glb/renault_clio_rally4_era28.glb` lleva además calcas sobre los vidrios (material `calcas`), puestas con `calcas.py`.
+
+## Rally Legend: 037, Quattro S1 E2, Stratos y 911
+`glb/<auto>_legend_lowpoly.glb` (blanco), `_lowpoly_librea.glb`, `_cabina.glb` y 16 libreas en `libreas/legend/`. `categorias.json` lista las cinco categorías y sus autos.
+Las carrocerías no salen de deformar otro auto: `generador/legend/loft.py` las arma por cuadernas con las medidas de cada `m_<auto>.py`, y `camleg.py` + `encl.mjs` las encima en las fotos. `cuerpoL.txt` dibuja las libreas (marcas inventadas).
+Las cabinas usan `generador/cabina/leyenda.js`: casco encogido a cada auto y relojes con agujas móviles (`aguja_rpm`, `aguja_velocidad`).

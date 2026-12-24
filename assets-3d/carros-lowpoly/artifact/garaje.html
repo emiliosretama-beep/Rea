@@ -45,6 +45,8 @@ header img{width:34px;height:34px;border-radius:8px}
 .ejemplos{margin:10px 0 0;padding-left:18px;color:var(--dim);font-size:13px}
 .aviso{font-size:13px;color:#ffd2c4;margin-top:8px}
 .datos{font-size:13px;color:var(--dim)}
+.categoria{flex:1 0 100%;margin:14px 0 2px;font-size:15px}
+.categoria:first-child{margin-top:0}
 .fila-zonas{display:flex;flex-wrap:wrap;gap:8px}
 .libreas{margin:0 0 18px}
 .fila-zonas .punto{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;border:1px solid rgba(255,255,255,.45)}
@@ -128,6 +130,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // Catálogo: para agregar piezas, sumar una entrada y su .glb en glb/
 const MODELOS = [
+  { id: 'lancia_037_legend_lowpoly', nombre: 'Lancia 037', texto: 'Hecho sobre fotos · 4,250 triángulos', color: '#e23a2c', librea: { rin: 14277855 }, hoja: 'lancia_037_legend', principal: 'Röhrl #1' },
+  { id: 'lancia_037_legend_cabina', nombre: 'Cabina Lancia 037', texto: 'Arrastra para voltear a ver', color: '#e23a2c', librea: { rin: 14277855 }, hoja: 'lancia_037_legend', principal: 'Röhrl #1', primera: true, auto: 'lancia_037_legend_lowpoly' },
+  { id: 'audi_quattro_s1_legend_lowpoly', nombre: 'Quattro S1 E2', texto: 'Hecho sobre fotos · 3,918 triángulos', color: '#f7c417', librea: { rin: 16053750 }, hoja: 'audi_quattro_s1_legend', principal: 'Röhrl #5' },
+  { id: 'audi_quattro_s1_legend_cabina', nombre: 'Cabina Quattro S1 E2', texto: 'Arrastra para voltear a ver', color: '#f7c417', librea: { rin: 16053750 }, hoja: 'audi_quattro_s1_legend', principal: 'Röhrl #5', primera: true, auto: 'audi_quattro_s1_legend_lowpoly' },
+  { id: 'lancia_stratos_legend_lowpoly', nombre: 'Stratos', texto: 'Hecho sobre fotos · 4,452 triángulos', color: '#0d6b42', librea: { rin: 15906332 }, hoja: 'lancia_stratos_legend', principal: 'Waldegård #6' },
+  { id: 'lancia_stratos_legend_cabina', nombre: 'Cabina Stratos', texto: 'Arrastra para voltear a ver', color: '#0d6b42', librea: { rin: 15906332 }, hoja: 'lancia_stratos_legend', principal: 'Waldegård #6', primera: true, auto: 'lancia_stratos_legend_lowpoly' },
+  { id: 'porsche_911_legend_lowpoly', nombre: '911 rally', texto: 'Hecho sobre fotos · 3,756 triángulos', color: '#1c2558', librea: { rin: 16053750 }, hoja: 'porsche_911_legend', principal: 'Toivonen #4' },
+  { id: 'porsche_911_legend_cabina', nombre: 'Cabina 911 rally', texto: 'Arrastra para voltear a ver', color: '#1c2558', librea: { rin: 16053750 }, hoja: 'porsche_911_legend', principal: 'Toivonen #4', primera: true, auto: 'porsche_911_legend_lowpoly' },
   { id: 'clio_era28', nombre: 'Clio #28 ERA', texto: 'Rally Madrid 2024 · 6,266 triángulos', color: '#ee3524' },
   { id: 'ford_puma_rally1_cabina', nombre: 'Cabina Puma', texto: 'Arrastra para voltear a ver', color: '#3d3a9e', librea: { rin: 0xf4f5f6 }, hoja: 'ford_puma_rally1', primera: true, auto: 'ford_puma_rally1_lowpoly' },
   { id: 'lancia_ypsilon_rally2_cabina', nombre: 'Cabina Lancia', texto: 'Arrastra para voltear a ver', color: '#d8142c', librea: { rin: 0xf4f5f6 }, hoja: 'lancia_ypsilon_rally2', primera: true, auto: 'lancia_ypsilon_rally2_lowpoly' },
@@ -155,7 +165,12 @@ const MODELOS = [
 
 const $ = id => document.getElementById(id);
 const lista = $('lista');
-for (const m of MODELOS) {
+// categoría de cada pieza, según su nombre de archivo
+const CATEGORIAS = [['Rally Legend', /_legend/], ['Rally1', /rally1/], ['Rally2', /rally2/], ['Rally3', /rally3/], ['Rally4', /rally4|era28/], ['Otros', /./]];
+const categoria = m => CATEGORIAS.findIndex(c => c[1].test(m.id));
+let catActual = -1;
+for (const m of MODELOS.map((m, i) => [m, i]).sort((a, b) => categoria(a[0]) - categoria(b[0]) || a[1] - b[1]).map(x => x[0])) {
+  if (categoria(m) !== catActual) { catActual = categoria(m); const h = document.createElement('h3'); h.className = 'categoria'; h.textContent = CATEGORIAS[catActual][0]; lista.append(h); }
   const b = document.createElement('button');
   b.className = 'pieza'; b.dataset.id = m.id; b.setAttribute('aria-pressed', 'false');
   const p = document.createElement('span'); p.className = 'punto'; p.style.background = m.color;
@@ -246,7 +261,7 @@ const afuera = new THREE.Group(); afuera.visible = false; scene.add(afuera);
 let piloto = null; // partes que se mueven en la cabina
 function entrarPrimera(obj) {
   const ojo = obj.getObjectByName('camara_piloto'), n = x => obj.getObjectByName(x);
-  piloto = { volante: n('volante'), cambios: n('palanca_cambios'), mano: n('freno_mano'), gas: n('pedal_acelerador'), freno: n('pedal_freno') };
+  piloto = { volante: n('volante'), cambios: n('palanca_cambios'), mano: n('freno_mano'), rpm: n('aguja_rpm'), vel: n('aguja_velocidad'), gas: n('pedal_acelerador'), freno: n('pedal_freno') };
   obj.updateMatrixWorld(true);
   const p = ojo.getWorldPosition(new THREE.Vector3()), d = ojo.getWorldDirection(new THREE.Vector3()); // un nodo suelto mira a +Z: la cámara va detrás
   setGiro(false);
@@ -260,7 +275,7 @@ function salirPrimera() {
   camera.near = 0.1; camera.far = 100;
   camera.position.set(6.5, 3.2, -7.5);
 }
-function quietoPiloto() { if (piloto) for (const o of Object.values(piloto)) o?.rotation.set(0, 0, 0); }
+function quietoPiloto() { if (piloto) for (const o of Object.values(piloto)) if (o?.userData.cero) o.quaternion.copy(o.userData.cero); else if (o && o !== piloto.rpm && o !== piloto.vel) o.rotation.set(0, 0, 0); }
 
 const cache = {};
 let actual = null, actualId = null, ruedas = [], articulaciones = [], moverRuedas = false, t = 0;
@@ -333,7 +348,7 @@ async function mostrar(id) {
 
 // ---------- Librea: el auto es blanco y la decoración es un PNG que se pone encima ----------
 // Libreas extra por auto: [archivo, nombre, color del punto, color de rines]
-const LIBREAS = {"lancia_ypsilon_rally2":[["crugnola","Crugnola","#27328f",1776672],["gonay","Gonay","#28b64a",14014939],["verde7","Verde #7","#15b070",16053750]],"skoda_fabia_rs_rally2":[["solberg","Solberg","#27c878",2607224],["mikkelsen","Mikkelsen","#3ddc9c",16053750],["lappi","Lappi","#f08a1d",1776672],["kajetanowicz","Kajetanowicz","#f3eee0",1776672]],"ford_fiesta_rally3":[["armstrong","Armstrong","#219fd9",1776672],["virves","Virves","#1b52c9",1776672],["turkkan","Türkkan","#d61f35",1776672],["joona","Joona","#1e95df",1776672]],"peugeot_208_rally4":[["palomo","Palomo","#1c7be0",16053750],["antunes","Antunes","#12a6b4",13225681],["kramer","Kramer","#bb1c33",16053750],["maior","Maior","#24b04a",16053750]],"renault_clio_rally4":[["mabellini","Mabellini","#98a1a6",1776672],["pieri","Pieri","#0f9d4b",1776672],["21belga","Belga #21","#49b3ee",1776672],["tsjoen","Tsjoen","#1b63c6",1776672]]};
+const LIBREAS = {"lancia_037_legend":[["totip","Tricolor #4","#0f7d42",15856372],["grifone","Tabaton #2","#f5c51d",12166506],["pioneer","Celeste #3","#4aa3df",15856372]],"audi_quattro_s1_legend":[["pikes","Pikes Peak #1","#85888d",16053750],["83","Colores 83 #4","#ee5b2c",16053750],["rojo","Roja #81","#c81f2d",14277855]],"lancia_stratos_legend":[["chardonnet","Darniche #4","#1f5fb4",15906332],["munari75","Roja #14","#dc2631",13214282],["jolly","Jolly Club #8","#2a86d2",15906332]],"porsche_911_legend":[["safari","Safari #14","#ee5a2a",13817304],["gitanes","Celeste #3","#2f95dc",12032611],["belga","Roja #14","#c9202f",16053750]],"lancia_ypsilon_rally2":[["crugnola","Crugnola","#27328f",1776672],["gonay","Gonay","#28b64a",14014939],["verde7","Verde #7","#15b070",16053750]],"skoda_fabia_rs_rally2":[["solberg","Solberg","#27c878",2607224],["mikkelsen","Mikkelsen","#3ddc9c",16053750],["lappi","Lappi","#f08a1d",1776672],["kajetanowicz","Kajetanowicz","#f3eee0",1776672]],"ford_fiesta_rally3":[["armstrong","Armstrong","#219fd9",1776672],["virves","Virves","#1b52c9",1776672],["turkkan","Türkkan","#d61f35",1776672],["joona","Joona","#1e95df",1776672]],"peugeot_208_rally4":[["palomo","Palomo","#1c7be0",16053750],["antunes","Antunes","#12a6b4",13225681],["kramer","Kramer","#bb1c33",16053750],["maior","Maior","#24b04a",16053750]],"renault_clio_rally4":[["mabellini","Mabellini","#98a1a6",1776672],["pieri","Pieri","#0f9d4b",1776672],["21belga","Belga #21","#49b3ee",1776672],["tsjoen","Tsjoen","#1b63c6",1776672]]};
 let conLibrea = false, turnoLibrea = 0;
 const elegida = {};
 const libreas = {};
@@ -372,7 +387,7 @@ function pintaLibreas(m) {
   $('panelLibreas').hidden = !extras;
   fila.replaceChildren();
   if (!extras) return;
-  for (const [id, nombre, color] of [['', 'Blanco', '#fff'], [null, 'Principal', m.color], ...extras]) {
+  for (const [id, nombre, color] of [['', 'Blanco', '#fff'], [null, m.principal ?? 'Principal', m.color], ...extras]) {
     const b = document.createElement('button'), p = document.createElement('span');
     b.className = 'boton'; p.className = 'punto'; p.style.background = color; b.append(p, nombre);
     b.setAttribute('aria-pressed', String(id === '' ? !conLibrea : conLibrea && (elegida[hoja] ?? null) === id));
@@ -432,6 +447,7 @@ const reloj = new THREE.Clock();
     }
     if (piloto) {
       piloto.volante.rotation.z = Math.sin(t * 1.5) * 1.7;
+      for (const [g, f] of [[piloto.rpm, .55 + .35 * Math.sin(t * 2.3)], [piloto.vel, .40 + .15 * Math.sin(t * .7)]]) if (g) { g.userData.cero ??= g.quaternion.clone(); g.quaternion.copy(g.userData.cero); g.rotateZ(-f * Math.PI * 1.5); }
       piloto.cambios.rotation.x = Math.max(0, Math.sin(t * 2.1) - 0.85) * 1.6;
       piloto.mano.rotation.x = Math.max(0, Math.sin(t * 0.75 + 2) - 0.7) * 1.1;
       const g = Math.sin(t * 0.9); piloto.gas.rotation.x = Math.max(0, g) * 0.25; piloto.freno.rotation.x = Math.max(0, -g) * 0.2;
