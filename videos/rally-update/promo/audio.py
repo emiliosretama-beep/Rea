@@ -76,6 +76,8 @@ def master(x, obj=-13.4):
     f = int(.35 * SR); y[:, -f:] *= np.linspace(1, 0, f) ** .7; return y
 cama = (baja(m, act) * (1 - .55 * fuerza) * tens + fx) * (1 - .62 * act2)   # la voz manda: música y efectos bajan cuando habla
 habla = act2 > .5; nv = lambda x: 20 * np.log10(np.sqrt((x[:, habla] ** 2).mean()) + 1e-6); print('voz por encima de lo demás al hablar: %.1f dB' % (nv(voz) - nv(cama)))
+def brillo(x): P = np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(x, 3072)[::1536] * np.hanning(3072), axis=1)) ** 2; fr = np.fft.rfftfreq(3072, 1 / SR); p = P.mean(0); return 10 * np.log10(p[(fr > 2000) & (fr < 7000)].sum() / p[(fr > 150) & (fr < 1000)].sum())
+print('claridad de la voz %.1f dB (referencia -5.6)' % brillo(vz))
 S = arg('--sale', 1, ['mezcla'])[0]
 sf.write(f'{W}/{S}.wav', master(cama + voz).T, SR); sf.write(f'{W}/{S}_musica.wav', master(m).T, SR)
 if '--efectos' in sys.argv: sf.write(f'{W}/solo_efectos.wav', master(fx, -15).T, SR); sf.write(f'{W}/solo_voz_efectos.wav', master(fx + voz, -15).T, SR)

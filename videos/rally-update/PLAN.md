@@ -51,7 +51,9 @@ cuenta con la suciedad.
 
 ## Voz y choque (segunda corrección de Emilio)
 
-- La voz am_michael de Kokoro no le convenció. Ahora es Chatterbox (`promo/voz_chatterbox.py`, emoción 0.75).
+- Descartó am_michael y pidió más emoción. Mandó como referencia la voz del reel de Rally Vendetta.
+- Medido en esa voz: 10 dB sobre la música, 4.8 sílabas por segundo, casi sin pausas, brillante. Se copia el
+  estilo, no la voz de esa persona: es la voz de fábrica de Chatterbox, de corrido (`voz_corrida.py`, `corta_voz.py`).
 - El choque se rehízo con `promo/relevo/choque.cjs`: física del juego contra una roca de Colinas
   del norte. Las abolladuras y los pedazos usan funciones del juego, pero con más fuerza que en
   una carrera normal.

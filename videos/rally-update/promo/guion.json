@@ -4,17 +4,17 @@
  "voz": [
   {"id": "a1", "en": 0.06, "ya": true, "di": "So, I made a rally game,", "sub": [[1, "I MADE"], [3, "A *RALLY*|GAME"]], "max": 1.6},
   {"id": "a2", "en": 1.62, "di": "and it just got its biggest update ever!", "sub": [[0, "AND IT|JUST GOT"], [4, "ITS *BIGGEST*"], [6, "*UPDATE* EVER"]], "y": 1290, "max": 2.02},
-  {"id": "b1", "en": 4.4, "di": "Brand new look,", "sub": [[0, "BRAND|*NEW LOOK*"]], "max": 1.15},
+  {"id": "b1", "en": 4.72, "di": "Brand new look,", "sub": [[0, "BRAND|*NEW LOOK*"]], "max": 1.15},
   {"id": "b2", "en": 5.6, "di": "eleven cars,", "sub": [], "max": 1.1},
-  {"id": "b3", "en": 6.75, "di": "and it used to be three!", "sub": [[0, "IT USED TO"], [4, "BE *THREE*"]], "y": 455, "max": 1.7},
-  {"id": "t1", "en": 10.6, "di": "Race on gravel, it comes out filthy,", "sub": [[0, "RACE ON|*GRAVEL*"], [3, "IT COMES|OUT"], [6, "^FILTHY^"]], "tam": 210, "cola": 0.25, "max": 2.2},
-  {"id": "t2", "en": 12.95, "di": "race on snow, it comes out white!", "sub": [[0, "RACE ON|*SNOW*"], [3, "IT COMES|OUT"], [6, "~WHITE~"]], "tam": 210, "cola": 0.25, "max": 2.2},
+  {"id": "b3", "en": 6.55, "di": "and it used to be three!", "sub": [[0, "IT USED TO"], [4, "BE *THREE*"]], "y": 455, "max": 1.7},
+  {"id": "t1", "en": 10.8, "di": "Race on gravel, it comes out filthy,", "sub": [[0, "RACE ON|*GRAVEL*"], [3, "IT COMES|OUT"], [6, "^FILTHY^"]], "tam": 210, "cola": 0.25, "max": 2.2},
+  {"id": "t2", "en": 13.18, "di": "race on snow, it comes out white!", "sub": [[0, "RACE ON|*SNOW*"], [3, "IT COMES|OUT"], [6, "~WHITE~"]], "tam": 210, "cola": 0.25, "max": 2.2},
   {"id": "d1", "en": 15.45, "di": "And if you crash...", "sub": [[0, "AND IF YOU"], [3, "*CRASH...*"]], "max": 1.0},
-  {"id": "d2", "en": 17.02, "di": "the damage follows you to the next stage!", "sub": [[0, "THE *DAMAGE*"], [2, "FOLLOWS|YOU"], [4, "TO THE|*NEXT STAGE*"]], "max": 2.15},
+  {"id": "d2", "en": 16.96, "di": "the damage follows you to the next stage!", "sub": [[0, "THE *DAMAGE*"], [2, "FOLLOWS|YOU"], [4, "TO THE|*NEXT STAGE*"]], "max": 2.15},
   {"id": "e1", "en": 19.4, "di": "There's a crowd now, no pressure,", "sub": [[0, "THERE'S A|*CROWD* NOW"], [4, "NO *PRESSURE*"]], "max": 1.8},
   {"id": "f1", "en": 21.26, "di": "and every Monday, a new weekly challenge!", "sub": [[0, "AND EVERY|*MONDAY*"], [3, "A NEW"], [5, "*WEEKLY*|CHALLENGE", 1290]], "cola": 0.36, "y": 455, "max": 2.6},
   {"id": "g1", "en": 24.06, "di": "Born to Rally!", "sub": [], "max": 1.15},
-  {"id": "g2", "en": 25.25, "di": "Play it right now, in your browser!", "sub": [], "max": 1.85}
+  {"id": "g2", "en": 25.0, "di": "Play it right now, in your browser!", "sub": [], "max": 1.85}
  ],
  "tomas": [
   {"en": 0.0, "clip": "01_salto", "t": [[0, 1.8], [0.85, 2.36], [1.6, 3.26]], "z": [1.95, 1.12], "c": [0.5, 0.5], "obt": 0.7},
@@ -50,7 +50,7 @@
   {"en": 24.0, "clip": "21_final", "t": [[0, 0], [4.8, 4.9]], "z": [1.08, 1.32], "c": [0.5, 0.5], "tr": "flash", "golpe": 1.8, "osc": 0.25}
  ],
  "placas": [
-  {"en": 5.6, "dur": 1.4, "tipo": "cifra", "a": "11", "b": "CARS", "y": 455},
+  {"en": 5.6, "dur": 0.95, "tipo": "cifra", "a": "11", "b": "CARS", "y": 455},
   {"en": 5.6, "dur": 0.8, "tipo": "clase", "a": "RALLY 4", "b": "LINO 208", "color": "#1f6fff", "y": 1400},
   {"en": 6.4, "dur": 0.8, "tipo": "clase", "a": "RALLY 3", "b": "FIERA R3", "color": "#12a150", "y": 1400},
   {"en": 7.2, "dur": 0.8, "tipo": "clase", "a": "RALLY 2", "b": "NOPAL R2", "color": "#ffdd00", "y": 1400},
