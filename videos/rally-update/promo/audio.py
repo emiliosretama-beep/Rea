@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Música (phonk de carreras, 150 bpm, original y hecha en código) + efectos + voz, sincronizados con guion.json.
-   python3 audio.py <carpeta_trabajo>  -> mezcla.wav, solo_voz_efectos.wav (para ponerle un sonido de moda en la app)"""
-import sys, json, os, numpy as np, soundfile as sf, pyloudnorm as pyln
+   python3 audio.py <carpeta_trabajo>  -> mezcla.wav, solo_voz_efectos.wav (para ponerle un sonido de moda en la app)
+   Con música de un músico: --pista <archivo> <bpm> <segundo_de_la_caida> [--sale nombre]"""
+import sys, json, os, subprocess, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy import signal
 HERE = os.path.dirname(os.path.abspath(__file__)); W = sys.argv[1]; G = json.load(open(f'{HERE}/guion.json'))
 SR = 48000; B = .4; DUR = G['dura']; N = int(DUR * SR); rng = np.random.default_rng(11)
@@ -129,6 +130,17 @@ for at, g in golpes:
     i = int(at * SR); n = int(.2 * SR); e = 1 - .75 * g * (1 - np.arange(n) / n) ** 1.5; j = min(N, i + n); sc[i:j] = np.minimum(sc[i:j], e[:j - i])
 eco = np.roll(me, int(3 * S16 * SR), 1); eco[:, :int(3 * S16 * SR)] = 0
 mus = dr * .95 + ba * sc * .8 + gu * sc * .85 + (me + eco[::-1] * .28) * (.4 + .6 * sc) * .85 + reverb(me * .8 + gu * .15, 1.4, 5) * .22 + reverb(dr * .5, .6, 10) * .1
+def pista(arch, bpm, caida):   # canción de un músico: se ajusta a 150 bpm y su mejor golpe cae en el verde
+    k = 150 / bpm; ini = max(0, caida - 5); raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(ini), '-t', '40', '-i', arch, '-af', f'rubberband=tempo={k}:transients=crisp', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(float); c = (caida - ini) / k; y = buf()
+    def trozo(t0, t1, desde, g=1.):   # copia desde el pulso `desde` (contado desde la caída)
+        i, n = int((c + desde * B) * SR), int((t1 - t0) * SR); z = x[:, max(0, i):max(0, i) + n].copy(); r = int(.006 * SR); z[:, :r] *= np.linspace(0, 1, r); z[:, -r:] *= np.linspace(1, 0, r); return z * g
+    pre = trozo(0, verde, -verde / B); p = np.linspace(0, 1, pre.shape[1]) ** 2; put(y, (filt(pre, 550) * (1 - p) * 1.1 + filt(pre, 2600) * p) * .55, 0)   # apagada y se va abriendo
+    put(y, trozo(verde, quiebre, 0), verde); q = trozo(quiebre, vuelve, (quiebre - verde) / B); m = int((choque - quiebre) * SR); q[:, :m] = filt(q[:, :m], 420) * 1.1; q[:, m:] = filt(q[:, m:], [160, 1700], 'band') * .75; put(y, q, quiebre)
+    f = trozo(vuelve, E['click'] + .02, 32); put(y, f, vuelve); put(y, reverb(np.concatenate([np.zeros((2, int(E['click'] * SR) - 9600)), trozo(E['click'] - .2, E['click'], 32 + (E['click'] - vuelve) / B - .5), np.zeros((2, N - int(E['click'] * SR)))], 1)[:, :N], 1.5, 4), 0, .9)
+    return y * 10 ** ((-16 - pyln.Meter(SR).integrated_loudness(y.T)) / 20)
+if '--pista' in sys.argv: i = sys.argv.index('--pista'); mus = pista(sys.argv[i + 1], float(sys.argv[i + 2]), float(sys.argv[i + 3]))
+mus = mus + fx * .42   # golpes graves, subidas, platos y pitidos del semáforo
 hueco = np.ones(N)   # silencios justo antes de cada golpe grande
 for a, b in ((verde - .36, verde), (choque + .02, choque + .62), (vuelve - .09, vuelve)): hueco[int(a * SR):int(b * SR)] = 0
 hueco = signal.lfilter([.004], [1, -.996], hueco); mus = mus * hueco
@@ -183,5 +195,6 @@ def master(x, obj=-13.):
         g *= 10 ** (d / 20)
     f = int(.35 * SR); y[:, -f:] *= np.linspace(1, 0, f) ** .7; return y
 m = mus * 10 ** ((-16.5 - L.integrated_loudness(mus.T)) / 20)
-sf.write(f'{W}/mezcla.wav', master(m * duck + sx * (.55 + .45 * duck) * .55 + voz).T, SR); sf.write(f'{W}/solo_voz_efectos.wav', master(sx * .6 + voz, -15).T, SR); sf.write(f'{W}/solo_musica.wav', master(m).T, SR)
+SAL = sys.argv[sys.argv.index('--sale') + 1] if '--sale' in sys.argv else 'mezcla'
+sf.write(f'{W}/{SAL}.wav', master(m * duck + sx * (.55 + .45 * duck) * .55 + voz).T, SR); sf.write(f'{W}/solo_voz_efectos.wav', master(sx * .6 + voz, -15).T, SR); sf.write(f'{W}/{SAL}_musica.wav', master(m).T, SR)
 print('audio listo', DUR, 's')
