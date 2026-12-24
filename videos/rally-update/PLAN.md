@@ -55,7 +55,6 @@ cuenta con la suciedad.
 ## Por confirmar
 
 - Con la otra sesión: cómo se ve y se llama la suciedad, y si pasa en todas las superficies.
-- Con Emilio: la música (opciones al final).
 
 ## Material que ya hay
 
@@ -71,7 +70,10 @@ No se usan la 18 y la 20 (menús en español) ni la 12 a la 15.
 
 Emilio descartó la música hecha por código, las tres de OpenGameArt y los efectos
 sintéticos (sonaban planos). Ahora los efectos son grabaciones reales de Mixkit.
-Opciones nuevas de música, también de Mixkit (`audio.py --pista <canción> <bpm> <caída>`):
+**Música elegida por Emilio (24/12/2026): la 1, trap, "Need for speed" de Arulo.**
+No usar golpes de metal o espada ni silbidos agudos: no le gustaron.
+
+Las cuatro que escuchó, de Mixkit (`audio.py --pista <canción> <bpm> <caída>`):
 
 | Opción | Canción y autor | bpm, caída |
 |---|---|---|
