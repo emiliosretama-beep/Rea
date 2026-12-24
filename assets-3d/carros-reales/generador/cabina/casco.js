@@ -9,7 +9,7 @@ export function tablero(O, XS, perfil, mat = 'tablero') {
   const P = XS.map(x => { const [z, y] = itp(x, O); return perfil(x, z + .02, y - .012).map(([a, b]) => V(x, b, Math.max(a, z + .02))); }); pon(mat, loft(P));
   for (const q of [P[0], P.at(-1)]) { const s = q[0].x > 0, t = []; for (let i = 1; i < q.length - 1; i++) s ? t.push(q[0], q[i], q[i + 1]) : t.push(q[0], q[i + 1], q[i]); pon(mat, malla(t)); }
 }
-export function casco({ piso = .215, O, T, puerta, dyT = 0, dyA = 0, jaula = 'barra', atras = 'barra', ped = [-.105, 0, .105], yPed = .54, muro = 'barra', tunel = 'piso', rayos = 12, cinta: ct = '#e2402a', yAs = 0, rin = 'barra', zaga = true, travesano = true }) {
+export function casco({ piso = .215, O, T, puerta, dyT = 0, dyA = 0, dzA = 0, jaula = 'barra', atras = 'barra', ped = [-.105, 0, .105], yPed = .54, muro = 'barra', tunel = 'piso', rayos = 12, cinta: ct = '#e2402a', yAs = 0, rin = 'barra', zaga = true, travesano = true }) {
   const o = [...O].sort((a, b) => b[0] - a[0]), L = [...o.map(([x, z, y]) => [-x, z, y]), ...o.slice(0, -1).reverse()];
   pon('piso', loft([[-.76, -.62], [-.49, -1.05], [.49, -1.05], [.76, -.62]].map(([x, z]) => [V(x, piso, .62), V(x, piso, z)]), { inv: true }));
   if (zaga) pon('piso', loft([-1, 1].map(l => [V(.755 * l, piso, .62), V(.755 * l, piso + .12, .68), V(.755 * l, piso + .125, .86), V(.485 * l, piso + .13, .87), V(.485 * l, piso + .14, 1.52)])));
@@ -26,10 +26,10 @@ export function casco({ piso = .215, O, T, puerta, dyT = 0, dyA = 0, jaula = 'ba
   });
   const HZ = .44, h = y => y > .8 ? y + dyT : y, a = y => y > .84 ? y + dyA : y;
   pon(atras, tubo([[-.700, piso, HZ], [-.700, .80, HZ], [-.640, h(1.06), HZ], [-.565, h(1.235), HZ], [-.48, h(1.300), HZ], [.48, h(1.300), HZ], [.565, h(1.235), HZ], [.640, h(1.06), HZ], [.700, .80, HZ], [.700, piso, HZ]], .021));
-  const A = V(-.552, a(1.165), -.350);
+  const A = V(-.552, a(1.165), -.350 + dzA);
   espejo(() => {
-    pon(jaula, tubo([[-.560, h(1.255), HZ], [-.550, h(1.265), .05], [-.520, a(1.240), -.185], A, [-.585, a(1.075), -.560], [-.630, a(.925), -.785], [-.650, Math.min(a(.845), T - .05), -.820], [-.680, .58, -.745], [-.690, piso, -.68]], .022));
-    pon(jaula, tubo([A, [-.612, a(1.010), -.430], [-.665, a(.850), -.530], [-.690, .58, -.61]], .0195)); const q = [A.clone(), V(-.578, a(1.095), -.515), V(-.590, a(1.075), -.400)]; pon(jaula, malla([...q, q[0], q[2], q[1]]));
+    pon(jaula, tubo([[-.560, h(1.255), HZ], [-.550, h(1.265), .05], [-.520, a(1.240), -.185 + dzA], A, [-.585, a(1.075), -.560 + dzA], [-.630, a(.925), -.785 + dzA], [-.650, Math.min(a(.845), T - .05), -.820 + dzA], [-.680, .58, -.745], [-.690, piso, -.68]], .022));
+    pon(jaula, tubo([A, [-.612, a(1.010), -.430 + dzA], [-.665, a(.850), -.530 + dzA], [-.690, .58, -.61]], .0195)); const q = [A.clone(), V(-.578, a(1.095), -.515 + dzA), V(-.590, a(1.075), -.400 + dzA)]; pon(jaula, malla([...q, q[0], q[2], q[1]]));
     pon(atras, tubo([[-.50, h(1.290), HZ], [-.55, .80, .98], [-.46, piso + .16, 1.42]], .020)); pon(atras, tubo([[-.46, h(1.290), HZ + .01], [0, .98, .72], [.50, .60, 1.00]], .018));
     pon(jaula, tubo([[-.700, .30, -.60], [-.698, .60, .40]], .021)); pon(jaula, tubo([[-.690, .58, -.66], [-.698, .28, .38]], .021));
   });
