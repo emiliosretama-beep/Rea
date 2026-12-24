@@ -51,6 +51,12 @@ cuenta con la suciedad.
 
 **Versión aprobada por Emilio el 24/12/2026** ("Ya quedó chido"): voz corrida, trap, 28.8 s, 1080p.
 
+**Versión con el Montecarlo nuevo** (Emilio dijo que sí el 24/12/2026; juego `5d8a301`). Misma voz, música y duración.
+- Relevo de carros en la horquilla nueva (metros 1012 a 1041, de regreso y de día), con cámara de TV fija (`promo/relevo/relevo.cjs`).
+- Salida del túnel en "Brand new look"; público con bengalas rojas y paso del carro en "There's a crowd now" (`promo/relevo/montecarlo.cjs`).
+- Menú del reto semanal regrabado con el estilo nuevo. Las demás tomas son de antes de `5d8a301`: el trazado de algunos
+  tramos cambió un poco, pero carros y paisaje son los mismos.
+
 ## Voz y choque (segunda corrección de Emilio)
 
 - Descartó am_michael y pidió más emoción. Mandó como referencia la voz del reel de Rally Vendetta.
