@@ -55,7 +55,9 @@ mus = mus * signal.lfilter([.004], [1, -.996], hueco)
 # ---------- voz ----------
 vz = np.zeros(N)
 for f in G['voz']: a, sr = sf.read(f'{W}/voz/{f["id"]}.wav'); a = signal.resample_poly(a, 2, 1); i = int(f['en'] * SR); j = min(N, i + len(a)); vz[i:j] += a[:j - i]
-vz = filt(vz, 80, 'high'); vz = vz + .4 * filt(vz, [2500, 7000], 'band') + .18 * filt(vz, [110, 240], 'band'); niv = np.sqrt(signal.lfilter([.0008], [1, -.9992], vz ** 2) + 1e-9); vz = vz * np.minimum(3.2, (.12 / np.maximum(niv, .02)) ** .5); vz = np.tanh(vz * 1.4) / 1.15
+vz = filt(vz, 90, 'high'); pres = filt(vz, [2200, 9000], 'band'); vz = vz - .25 * filt(vz, [180, 420], 'band') + 1.1 * pres + .35 * filt(np.tanh(pres * 9) / 9, 4500, 'high')   # clara y cerca del micrófono, como el reel de referencia
+sil = signal.lfilter([.004], [1, -.996], np.abs(filt(vz, [5500, 9500], 'band'))); vz = vz - filt(vz, [5500, 9500], 'band') * np.clip((sil - .02) * 14, 0, .6);   # suaviza las eses
+niv = np.sqrt(signal.lfilter([.0008], [1, -.9992], vz ** 2) + 1e-9); vz = vz * np.minimum(3.2, (.12 / np.maximum(niv, .02)) ** .5); vz = np.tanh(vz * 1.4) / 1.15
 vz *= 10 ** ((-14.6 - L.integrated_loudness(vz)) / 20); voz = np.stack([vz, vz]) + reverb(np.stack([vz, vz]), .45, 13) * .06
 act = signal.lfilter([.00035], [1, -.99965], (np.abs(signal.lfilter([.01], [1, -.99], np.abs(vz))) > .012).astype(float)); act = np.clip(act * 1.3, 0, 1)
 fuerza = signal.lfilter([.0004], [1, -.9996], np.abs(gol).max(0)); fuerza = np.clip(fuerza * 5, 0, 1)   # los golpes abren hueco en la música
@@ -63,7 +65,8 @@ m = mus * 10 ** ((-14.6 - L.integrated_loudness(mus.T)) / 20)
 def baja(x, a): medios = filt(x, [350, 4500], 'band'); return x - medios * a * .55 - x * a * .22   # quita sitio a la música justo donde está la voz
 tens = np.ones(N); i0, i1 = int((choque - 1.2) * SR), int(choque * SR); tens[i0:i1] = np.linspace(.75, .42, i1 - i0); tens[int((choque - .1) * SR):int((choque - .03) * SR)] = .08   # se aguanta el aire antes del choque
 tens = signal.lfilter([.01], [1, -.99], tens)
-fx = amb * tens * .33 * (1 - .3 * act) + gol * .92
+fx = amb * tens * .33 + gol * .92
+act2 = np.convolve(act, np.ones(int(.09 * SR)) / int(.09 * SR), 'same')
 def master(x, obj=-13.4):
     x = filt(x, 32, 'high'); x = x - .35 * filt(x, 60); g = 10 ** ((obj - L.integrated_loudness(x.T)) / 20)
     for _ in range(5):
@@ -71,7 +74,9 @@ def master(x, obj=-13.4):
         if abs(d) < .15: break
         g *= 10 ** (d / 20)
     f = int(.35 * SR); y[:, -f:] *= np.linspace(1, 0, f) ** .7; return y
+cama = (baja(m, act) * (1 - .55 * fuerza) * tens + fx) * (1 - .62 * act2)   # la voz manda: música y efectos bajan cuando habla
+habla = act2 > .5; nv = lambda x: 20 * np.log10(np.sqrt((x[:, habla] ** 2).mean()) + 1e-6); print('voz por encima de lo demás al hablar: %.1f dB' % (nv(voz) - nv(cama)))
 S = arg('--sale', 1, ['mezcla'])[0]
-sf.write(f'{W}/{S}.wav', master(baja(m, act) * (1 - .55 * fuerza) * tens + fx + voz).T, SR); sf.write(f'{W}/{S}_musica.wav', master(m).T, SR)
+sf.write(f'{W}/{S}.wav', master(cama + voz).T, SR); sf.write(f'{W}/{S}_musica.wav', master(m).T, SR)
 if '--efectos' in sys.argv: sf.write(f'{W}/solo_efectos.wav', master(fx, -15).T, SR); sf.write(f'{W}/solo_voz_efectos.wav', master(fx + voz, -15).T, SR)
 print(S, 'listo; efectos', round(L.integrated_loudness(fx.T), 1), 'música', round(L.integrated_loudness(m.T), 1), 'voz', round(L.integrated_loudness(voz.T), 1))
