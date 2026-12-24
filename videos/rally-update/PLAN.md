@@ -1,4 +1,4 @@
-# Reel de Born to Rally (vertical, 25.6 s)
+# Reel de Born to Rally (vertical, 28.8 s)
 
 Se arma con `promo/`. El borrador anterior de 39 s quedó descartado: Emilio lo
 vio plano y con música simple. Referencia que mandó: un reel de Rally Vendetta
@@ -15,8 +15,9 @@ vio plano y con música simple. Referencia que mandó: un reel de Rally Vendetta
 ## Material
 
 Rama `claude/rally-material-video` del repo Rally (21 tomas, con `INDICE.md`).
-No se usan las tomas 18 y 20 (menús en español) ni la 12 a la 15 (los Rally
-Legend se parecen a carros reales; decide Emilio).
+No se usan las tomas 18 y 20 (menús en español). Los Rally Legend (12 a 15) sí salen:
+lo decidió Emilio el 24/12/2026, con sus nombres inventados. Falta la música: la
+primera no le gustó. La versión final espera a las novedades del juego.
 
 ## Antes de publicar
 
