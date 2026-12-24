@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Música de rally (synth, hecha en código, sin derechos): python3 musica.py <segundos> <salida.wav> [bpm] [semilla]"""
+"""Música de rally (synth, hecha en código, sin derechos): python3 musica.py <segundos> <salida.wav> [bpm] [semilla] [full]
+   "full": entra con todo desde el segundo 0 (videos cortos verticales)."""
 import sys, numpy as np, soundfile as sf
 from scipy import signal
 SR = 44100
 dur = float(sys.argv[1]); out = sys.argv[2]; BPM = float(sys.argv[3]) if len(sys.argv) > 3 else 126; rng = np.random.default_rng(int(sys.argv[4]) if len(sys.argv) > 4 else 7)
-N = int((dur + 1) * SR); mix = np.zeros(N); beat = 60 / BPM
+FULL = 'full' in sys.argv[5:]; N = int((dur + 1) * SR); mix = np.zeros(N); beat = 60 / BPM
 def T(n): return np.arange(n) / SR
 def place(x, at, g=1.0):
     i = int(at * SR)
@@ -28,7 +29,7 @@ def pluck(f, dur=.28):
 CH = [(45, (57, 60, 64)), (41, (53, 57, 60)), (36, (55, 60, 64)), (43, (55, 59, 62))]   # Am F C G
 bars = int(dur / (4 * beat)) + 2
 for b in range(bars):
-    t0 = b * 4 * beat; root, ch = CH[b % 4]; lvl = 0 if t0 < 5 else 1 if t0 < 12 else 2     # 0 ambiente · 1 ritmo · 2 completo
+    t0 = b * 4 * beat; root, ch = CH[b % 4]; lvl = 2 if FULL else 0 if t0 < 5 else 1 if t0 < 12 else 2     # 0 ambiente · 1 ritmo · 2 completo
     place(saw(midi(ch[0]), 4 * beat, .16, 500), t0, 1); place(saw(midi(ch[1] + 12), 4 * beat, .09, 700), t0, 1)
     for s in range(16):
         ts = t0 + s * beat / 4
@@ -38,7 +39,7 @@ for b in range(bars):
             if s % 2 == 0: place(hat(s % 8 == 6), ts, 1)
             if s % 8 == 4: place(clap(), ts, 1)
         if lvl >= 2 and s in (0, 3, 6, 8, 11, 14): place(saw(midi(root), beat / 4 * 1.7, .3, 420), ts, 1)
-fade = np.ones(N); fi = int(1.5 * SR); fo = int(2.5 * SR); end = int(dur * SR)
+fade = np.ones(N); fi = int((.02 if FULL else 1.5) * SR); fo = int(2.5 * SR); end = int(dur * SR)
 fade[:fi] = np.linspace(0, 1, fi); fade[max(0, end - fo):end] = np.linspace(1, 0, min(fo, end)); fade[end:] = 0
 mix = mix * fade; mix = lp(mix, 12000, 1); mix /= max(1e-6, np.max(np.abs(mix))); mix *= .85
 sf.write(out, mix[:end], SR)

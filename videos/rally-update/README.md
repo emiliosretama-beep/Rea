@@ -26,3 +26,11 @@ python3 $S/look.py build/<out>.mp4 --tiles 4x5 --width 2400   # hoja de cuadros
 
 El montaje lo hace `montar.py` (rótulos con estilo propio, varias cámaras por
 escena y tiempos sacados de la voz). La skill se usa solo para revisar.
+
+## Vertical (TikTok, Reels, Shorts)
+
+Pon `"vertical": true` en `plan.json`: sale en 1080x1920, con cortes en el
+pulso (120 bpm), música desde el segundo 0 y textos dentro de la zona segura.
+Rótulo extra: `{"type": "word", "text": "NEW CARS"}` (palabra gigante). Si el
+material es horizontal, cada clip acepta `"x"` (0 a 1) para elegir el recorte.
+El estilo de referencia está en `NOTAS-ESTILO-WRC.md`.
