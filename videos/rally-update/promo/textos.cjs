@@ -12,6 +12,7 @@ const css = `@font-face{font-family:S;font-weight:900;src:url(data:font/woff2;ba
 .pl{transform:skewX(-10deg);display:inline-flex;flex-direction:column;align-items:center}
 .pl b{background:#d9000d;font-size:104px;padding:2px 40px 8px;box-shadow:8px 10px 0 rgba(16,18,22,.95);letter-spacing:1px}
 .pl i{font-style:normal;background:#ffdd00;color:#101216;font-size:50px;padding:2px 24px 4px;margin-top:-8px;letter-spacing:2px}
+.cl b{background:var(--c);font-size:150px;padding:0 46px 8px}.cl b.o{color:#101216}.cl i{font-size:66px;padding:2px 30px 6px;background:#101216;color:#fff}
 .lg{transform:skewX(-10deg);display:inline-block;text-align:left}.lg b{display:inline-block;background:#d9000d;font-size:120px;padding:0 34px 6px;letter-spacing:1px;margin-left:22px}
 .lg span{display:block;font-size:380px;line-height:.86;letter-spacing:-6px;text-shadow:0 14px 0 rgba(16,18,22,.85),0 18px 40px rgba(0,0,0,.45);padding-top:14px}
 .bt{display:inline-flex;transform:skewX(-10deg);background:#ffdd00;color:#101216;height:170px;width:800px;align-items:center;font-size:120px;padding-left:50px;box-shadow:0 16px 0 #101216,0 26px 50px rgba(0,0,0,.45);position:relative;letter-spacing:1px}
@@ -27,7 +28,7 @@ const mk = (s, tam) => `<div class="k" style="font-size:${tam}px;line-height:1.1
     await p.locator('#c').screenshot({ path: path.join(out, id + '.png'), omitBackground: true }); L.push({ id, ...o }); };
   for (const v of G.voz) for (let i = 0; i < v.sub.length; i++) { const [w, s] = v.sub[i], t = T[v.id], a = v.en + t.palabras[w][1], sig = v.sub[i + 1]; const fin = sig ? v.en + t.palabras[sig[0]][1] : v.en + t.dur + (v.cola ?? .1);
     await dib(`${v.id}_${i}`, mk(s, v.tam || 176), { a: v.ya && !i ? 0 : +a.toFixed(3), b: +fin.toFixed(3), y: v.y || 455, anim: 'golpe' }, 810); }
-  for (let i = 0; i < G.placas.length; i++) { const q = G.placas[i]; const h = q.tipo === 'logo' ? '<div class="lg"><b>Born to</b><span>Rally</span></div>' : q.tipo === 'boton' ? `<div class="bt">${q.a}<em>»»»</em><u></u></div><br><div class="sb"><span>${q.b}</span></div>` : q.tipo === 'cifra' ? `<div class="k" style="font-size:330px;line-height:.9"><span class="w" style="color:#ffdd00">${q.a}</span> <span class="w" style="font-size:.62em">${q.b}</span></div>` : `<div class="pl"><b>${q.a}</b><i>${q.b}</i></div>`;
+  for (let i = 0; i < G.placas.length; i++) { const q = G.placas[i]; const h = q.tipo === 'logo' ? '<div class="lg"><b>Born to</b><span>Rally</span></div>' : q.tipo === 'boton' ? `<div class="bt">${q.a}<em>»»»</em><u></u></div><br><div class="sb"><span>${q.b}</span></div>` : q.tipo === 'cifra' ? `<div class="k" style="font-size:330px;line-height:.9"><span class="w" style="color:#ffdd00">${q.a}</span> <span class="w" style="font-size:.62em">${q.b}</span></div>` : q.tipo === 'clase' ? `<div class="pl cl" style="--c:${q.color}"><b class="${/ff/.test(q.color.slice(1, 3)) ? 'o' : ''}">${q.a}</b><i>${q.b}</i></div>` : `<div class="pl"><b>${q.a}</b><i>${q.b}</i></div>`;
     await dib('p' + i, h, { a: q.en, b: +(q.en + q.dur).toFixed(3), y: q.y, anim: q.tipo || 'placa', corta: q.si === 'corta' }); }
   fs.writeFileSync(path.join(out, 'lista.json'), JSON.stringify(L)); await b.close(); console.log(L.length, 'textos');
 })();
