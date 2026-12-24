@@ -55,7 +55,7 @@ cuenta con la suciedad.
 ## Por confirmar
 
 - Con la otra sesión: cómo se ve y se llama la suciedad, y si pasa en todas las superficies.
-- Con Emilio: la música (1, 2 o 3).
+- Con Emilio: la música (opciones al final).
 
 ## Material que ya hay
 
@@ -67,13 +67,17 @@ No se usan la 18 y la 20 (menús en español) ni la 12 a la 15.
 - Subir la versión nueva a itch.io.
 - No mencionar la clasificación online hasta que esté activa.
 
-## Opciones de música (OpenGameArt)
+## Música y efectos
 
-| Opción | Pista y autor | Licencia | `audio.py --pista` (bpm, caída) |
-|---|---|---|---|
-| 1 rock/metal | Fight for Better Future, nene | CC0 | 155, 29.81 |
-| 2 drum and bass | Black Diamond, Joth | CC0 | 143.36, 105.57 |
-| 3 épica | Vilified, Matthew Pablo | CC-BY 3.0 (dar crédito en la descripción) | 150, 206.03 |
+Emilio descartó la música hecha por código, las tres de OpenGameArt y los efectos
+sintéticos (sonaban planos). Ahora los efectos son grabaciones reales de Mixkit.
+Opciones nuevas de música, también de Mixkit (`audio.py --pista <canción> <bpm> <caída>`):
 
-Página de cada una: `https://opengameart.org/content/` más
-`fight-for-better-future-rockmetal`, `black-diamond` o `vilified`.
+| Opción | Canción y autor | bpm, caída |
+|---|---|---|
+| 1 trap | Need for speed, Arulo | 140.04, 12.02 |
+| 2 electrónica | Trap Electro Vibes, Alejandro Magaña | 139.0, 9.446 |
+| 3 tambores de tráiler | Epical Drums 05, Grigoriy Nuzhny | 150.02, 64.81 |
+| 4 psytrance | Infected Mushroom Vibes, Alejandro Magaña | 145.0, 32.564 |
+
+La licencia de la música sirve para redes, no para ponerla dentro del juego.

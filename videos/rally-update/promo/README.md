@@ -8,7 +8,8 @@ export NODE_PATH=/home/user/artemnovitckii/claude-animation-skills/kit/node_modu
 $PY -m pip install opencv-python-headless pyloudnorm   # una vez
 $PY voz.py $W          # voz y tiempo de cada palabra
 node textos.cjs $W     # rótulos
-$PY audio.py $W        # música, efectos y mezcla (mezcla.wav y solo_voz_efectos.wav)
+$PY sonidos.py $S      # baja los efectos grabados y las canciones
+$PY audio.py $W $S --pista $S/musica/Need_for_speed.mp3 140.04 12.02 --efectos   # mezcla.wav
 $PY render.py $W <carpeta_con_las_tomas>            # unos 5 min
 $PY render.py $W <carpeta> --cuadros 1.2,4.0,13.2   # solo una hoja de cuadros
 ```
