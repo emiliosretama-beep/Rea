@@ -49,6 +49,8 @@ cuenta con la suciedad.
 - En nieve queda blanca sobre todo la mitad de abajo.
 - El daño pasa de tramo a tramo solo en el campeonato (la placa lo aclara).
 
+**Versión aprobada por Emilio el 24/12/2026** ("Ya quedó chido"): voz corrida, trap, 28.8 s, 1080p.
+
 ## Voz y choque (segunda corrección de Emilio)
 
 - Descartó am_michael y pidió más emoción. Mandó como referencia la voz del reel de Rally Vendetta.
