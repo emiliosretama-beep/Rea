@@ -26,6 +26,7 @@ def lerp(ks, t):
 def ruido(t, s): return math.sin(t * 7.3 + s) * .5 + math.sin(t * 12.7 + s * 2.1) * .3 + math.sin(t * 23.9 + s * 3.7) * .2
 FUERTES = [0, *GO['rojos'], GO['verde'], GO['choque'], GO['vuelve'], GO['fin'], GO['click']]
 def camara(s, t):   # escala, dx, dy, giro en el instante t
+    if s.get('quieta'): return 1., 0., 0., 0.   # cámara de TV fija
     u = t - s['en']; d = s['fin'] - s['en']; p = min(1, max(0, u / d)); z0, z1 = s.get('z', [1.1, 1.2]); z = z0 + (z1 - z0) * (1 - (1 - p) ** 2)
     z *= 1 + .13 * s.get('golpe', .6) * math.exp(-max(0, u) / .075)
     beat = (t - GO['verde']) % B
@@ -86,7 +87,7 @@ def cuadro(i):
         mezcla += cv2.remap(src, sx - fxx[..., 0] * k, sy - fxx[..., 1] * k, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101).astype(np.float32)
     f = mezcla / K; gr2 = abs(camara(s, t)[1] - camara(s, min(s['fin'] - 1e-4, t + .8 / FPS))[1])   # barrido: borrón horizontal ancho
     if gr2 > 60: bw = int(min(620, gr2 * 1.1)) | 1; f = cv2.blur(cv2.blur(f, (bw, 1)), (max(3, bw // 3) | 1, 1))
-    f = f + (f - cv2.GaussianBlur(f, (0, 0), 2.2)) * .45; gr = s.get('gris', 0) * (max(0, 1 - max(0, t - GO['choque']) / .5) if 'impacto' in s else 1) * min(1, u / .3); f = color(np.clip(f, 0, 255), gr)
+    f = f + (f - cv2.GaussianBlur(f, (0, 0), 2.2)) * .45; gr = s.get('gris', 0) * (max(0, 1 - max(0, t - GO['choque']) / .5) if 'impacto' in s else 1) * min(1, u / .3); f = color(np.clip(f if 'luz' not in s else 255 * (np.clip(f, 0, 255) / 255) ** (1 / s['luz']), 0, 255), gr)
     if s.get('relevo', 0) and u < .1: f = f + (1 - f) * .3 * math.exp(-u / .03)   # chispazo al cambiar de carro
     if s.get('tr') == 'flash': f = f + (1 - f) * .85 * math.exp(-u / .06)
     if 0 <= t - GO['choque'] < .1: f = 1 - f if t - GO['choque'] < .034 else f + (1 - f) * .6

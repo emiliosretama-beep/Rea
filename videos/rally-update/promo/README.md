@@ -18,13 +18,13 @@ Un pulso son 0.4 s (150 bpm, 12 cuadros): los tiempos de `tomas` y `golpes` van
 en múltiplos de 0.4 para que los cortes caigan en la música.
 Las fuentes son Saira Condensed (licencia SIL OFL), las mismas del juego.
 
-## Relevo de carros (match cut)
+## Relevo de carros
 
-`relevo/relevo.cjs` graba la misma horquilla (Serra das Fragas) cinco veces: conduce
-siempre el Titán y solo cambia el carro que se dibuja, así que curva, cámara y
-pose son idénticas. Para otros carros, otra curva u otro ángulo, cambia `CAR` y `D`.
+`relevo/relevo.cjs` graba la horquilla nevada de Montecarlo con cámara de TV fija: conduce
+siempre el Titán y solo cambia el carro que se dibuja, así que la pasada es idéntica. Va a 1/120 s
+por cuadro para tener cámara lenta real. Para otra curva, otros carros u otro encuadre: `D`, `CAR` y `TV`.
 
 ```bash
-RALLY=/ruta/al/repo/Rally node relevo/relevo.cjs 2 <carpeta_de_tomas>       # 1080x1920, menos de 2 min
-node relevo/relevo.cjs .6 <carpeta> hoja                                    # solo muestras
+RALLY=/ruta/al/repo/Rally node relevo/relevo.cjs 2 <carpeta_de_tomas>   # 1080x1920, unos 2 min
+node relevo/relevo.cjs .6 <carpeta> hoja                                # solo muestras
 ```

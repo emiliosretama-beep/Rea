@@ -12,11 +12,10 @@ vio plano y con música simple. Referencia que mandó: un reel de Rally Vendetta
 | Corte cada 1 a 1.5 s, cámara siempre en movimiento | Cortes en el pulso (150 bpm), desenfoque, zoom y sacudidas |
 | Logo y dirección al final | Logo del juego y botón amarillo de sus menús |
 
-## Guion nuevo (24/12/2026, en espera de las tomas)
+## Guion (hecho con las tomas de la segunda entrega)
 
-Pedido por Emilio. **Todavía no se graba ni se renderiza:** el juego está
-cambiando y la sesión "Tres etapas ORDEN.md" va a mandar tomas nuevas.
-`promo/guion.json` sigue con la versión anterior; se actualiza cuando lleguen.
+Material: rama `claude/rally-material-video` (commit bf6c48d) más la horquilla, que se graba
+con `promo/relevo/relevo.cjs`. El detalle de tiempos está en `promo/guion.json`.
 
 | Segundos | Voz en inglés | Qué se ve |
 |---|---|---|
@@ -44,26 +43,16 @@ después en nieve, hasta quedar cubierto. Textos: *FILTHY* y *WHITE*.
 ya sale en la horquilla. También "Gravel! Tarmac! Snow! Sand!", que ahora se
 cuenta con la suciedad.
 
-## Tomas que hacen falta
+## Datos confirmados por la sesión del juego
 
-- El mismo carro en tierra: limpio, a medias y muy sucio, con la misma cámara.
-- Lo mismo en nieve.
-- Un primer plano del costado o la rueda ya sucios.
-- Repetir las que se usen de tierra, arena y nieve, porque ahí el carro sale limpio.
-- La horquilla de Montecarlo, con los carros ya en su versión final.
-
-## Por confirmar
-
-- Con la otra sesión: cómo se ve y se llama la suciedad, y si pasa en todas las superficies.
-
-## Material que ya hay
-
-Rama `claude/rally-material-video` del repo Rally (21 tomas, con `INDICE.md`).
-No se usan la 18 y la 20 (menús en español) ni la 12 a la 15.
+- La suciedad pasa en tierra, arena y nieve; en asfalto solo polvo gris. Por eso en Montecarlo los carros salen casi limpios.
+- En nieve queda blanca sobre todo la mitad de abajo.
+- El daño pasa de tramo a tramo solo en el campeonato (la placa lo aclara).
 
 ## Antes de publicar
 
-- Subir la versión nueva a itch.io.
+- Pasar a la estable y subir a itch.io la versión con la suciedad y los tramos nuevos: las tomas salen del DEV.
+- Probarla en un iPhone o iPad real.
 - No mencionar la clasificación online hasta que esté activa.
 
 ## Música y efectos
