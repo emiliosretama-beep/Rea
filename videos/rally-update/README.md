@@ -34,4 +34,4 @@ pulso (120 bpm), música desde el segundo 0 y textos dentro de la zona segura.
 Rótulo extra: `{"type": "word", "text": "NEW CARS"}` (palabra gigante). `"at": "s1"`
 hace aparecer un rótulo cuando empieza la segunda frase de la voz. Si el
 material es horizontal, cada clip acepta `"x"` (0 a 1) para elegir el recorte.
-El estilo de referencia está en `NOTAS-ESTILO-WRC.md`.
+El estilo de referencia está en `NOTAS-ESTILO-WRC.md`. El reel actual se arma con `promo/`.

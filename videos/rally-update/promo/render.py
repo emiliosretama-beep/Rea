@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Montador del promo vertical: cámara viva, desenfoque de movimiento (flujo óptico), golpes de zoom, sacudidas, transiciones y textos.
+   python3 render.py <carpeta_trabajo> <carpeta_clips> [--desde s --hasta s] [--cuadros 1.2,3.4]"""
+import sys, os, json, subprocess, math, numpy as np, cv2
+from multiprocessing import Pool
+HERE = os.path.dirname(os.path.abspath(__file__)); W, M = sys.argv[1], sys.argv[2]; FPS = 30; X, Y = 1080, 1920; CX = 490   # centro de la zona libre de botones (x 64 a 896, y 240 a 1490)
+G = json.load(open(f'{HERE}/guion.json')); TM = G['tomas']; NF = int(round(G['dura'] * FPS)); GO = G['golpes']; B = .4
+for i, s in enumerate(TM): s['fin'] = TM[i + 1]['en'] if i + 1 < len(TM) else G['dura']
+cv2.setNumThreads(1); gx, gy = np.meshgrid(np.arange(X, dtype=np.float32), np.arange(Y, dtype=np.float32)); dis = None; caps = {}
+r2 = ((gx - X / 2) / (X * .62)) ** 2 + ((gy - Y / 2) / (Y * .62)) ** 2; VIN = np.clip(1 - .3 * np.clip(r2 - .35, 0, None) ** 1.1, .45, 1)[..., None].astype(np.float32)
+def fuente(clip, i):
+    c = caps.setdefault(clip, {'cap': cv2.VideoCapture(f'{M}/{clip}.mp4'), 'pos': 0, 'buf': {}}); n = int(c['cap'].get(7)); i = max(0, min(n - 1, i))
+    if i in c['buf']: return c['buf'][i]
+    if i < c['pos'] or i > c['pos'] + 60: c['cap'].set(cv2.CAP_PROP_POS_FRAMES, i); c['pos'] = i
+    while c['pos'] <= i: ok, f = c['cap'].read(); c['buf'][c['pos']] = f; c['pos'] += 1
+    for k in [k for k in c['buf'] if k < i - 4]: del c['buf'][k]
+    return c['buf'][i]
+def flujo(a, b):
+    global dis
+    if dis is None: dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    k = .25; A, C = (cv2.cvtColor(cv2.resize(q, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY) for q in (a, b)); f = dis.calc(A, C, None); f = cv2.GaussianBlur(f, (0, 0), 2)
+    return cv2.resize(f, (X, Y), interpolation=cv2.INTER_LINEAR) / k
+def lerp(ks, t):
+    for (a, u), (b, v) in zip(ks, ks[1:]):
+        if t <= b or b == ks[-1][0]: return u + (v - u) * (t - a) / (b - a), (v - u) / (b - a)
+def ruido(t, s): return math.sin(t * 7.3 + s) * .5 + math.sin(t * 12.7 + s * 2.1) * .3 + math.sin(t * 23.9 + s * 3.7) * .2
+FUERTES = [0, *GO['rojos'], GO['verde'], GO['choque'], GO['vuelve'], GO['fin'], GO['click']]
+def camara(s, t):   # escala, dx, dy, giro en el instante t
+    u = t - s['en']; d = s['fin'] - s['en']; p = min(1, max(0, u / d)); z0, z1 = s.get('z', [1.1, 1.2]); z = z0 + (z1 - z0) * (1 - (1 - p) ** 2)
+    z *= 1 + .13 * s.get('golpe', .6) * math.exp(-max(0, u) / .075)
+    beat = (t - GO['verde']) % B
+    if t >= GO['verde'] and not GO['choque'] - 1.2 <= t < GO['vuelve']: z *= 1 + .022 * math.exp(-beat / .08)
+    am = 5.; rot = .25
+    for g in FUERTES:
+        if t >= g: q = {GO['choque']: 3.4, GO['verde']: 1.6, GO['vuelve']: 1.5, GO['fin']: 1.4}.get(g, .7) * math.exp(-(t - g) / (.22 if g == GO['choque'] else .13)); am += 46 * q; rot += 1.5 * q
+    am *= s.get('osc', 1)
+    dx, dy, r = am * ruido(t * 3.1, 1.3), am * ruido(t * 3.4, 4.1), rot * ruido(t * 2.7, 8.8)
+    if s.get('tr') == 'latigo' and u < .13: dx += X * 1.1 * (1 - u / .13) ** 2.2 * s['dir']
+    sg = s.get('sig')
+    if sg and sg.get('tr') == 'latigo' and s['fin'] - t < .1: dx -= X * .9 * (1 - (s['fin'] - t) / .1) ** 2 * sg['dir']
+    return z, dx, dy, r
+for i, s in enumerate(TM): s['dir'] = 1 if i % 2 else -1; s['sig'] = TM[i + 1] if i + 1 < len(TM) else None
+def color(f, gris=0.):
+    f = f.astype(np.float32) / 255; ch = cv2.resize(f, (X // 6, Y // 6), interpolation=cv2.INTER_AREA); br = cv2.GaussianBlur(np.clip(ch - .62, 0, 1) * 2.2, (0, 0), 9); f = f + cv2.resize(br, (X, Y)) * .3
+    l = f @ np.array([.114, .587, .299], np.float32); f = l[..., None] + (f - l[..., None]) * (1.28 * (1 - gris)); f = np.clip(f, 0, 1.4); f = f / (1 + .12 * f) * 1.1
+    f = f + (f - .5) * .16 * (1 - np.abs(f - .5) * 1.2); k = np.clip(l, 0, 1)[..., None]; f = f + (k - .45) * np.array([-.035, .004, .035], np.float32); return np.clip(f * VIN, 0, 1)
+TX = json.load(open(f'{W}/txt/lista.json')); IM = {}
+def capa(e):
+    if e['id'] not in IM: a = cv2.imread(f"{W}/txt/{e['id']}.png", -1).astype(np.float32) / 255; a[..., :3] *= a[..., 3:]; IM[e['id']] = a
+    return IM[e['id']]
+def pega(f, im, cx, cy, sc=1., rot=0., op=1., dy=0, dx=0):
+    h, w = im.shape[:2]; A = cv2.getRotationMatrix2D((w / 2, h / 2), rot, sc); A[0, 2] += cx + dx - w / 2; A[1, 2] += cy + dy - h / 2
+    R = math.hypot(w, h) * sc / 2 + 4; y0, y1, x0, x1 = (int(max(0, cy + dy - R)), int(min(Y, cy + dy + R)), int(max(0, cx + dx - R)), int(min(X, cx + dx + R)))
+    if y1 <= y0 or x1 <= x0: return
+    A[0, 2] -= x0; A[1, 2] -= y0; o = cv2.warpAffine(im, A, (x1 - x0, y1 - y0), flags=cv2.INTER_AREA if sc < .8 else cv2.INTER_LINEAR) * op; f[y0:y1, x0:x1] = f[y0:y1, x0:x1] * (1 - o[..., 3:]) + o[..., :3]
+def textos(f, t):
+    bt = math.exp(-((t - GO['verde']) % B) / .09)
+    for n, e in enumerate(TX):
+        if not e['a'] - 1e-6 <= t < e['b']: continue
+        u = t - e['a']; im = capa(e); k = e['anim']; q = e['b'] - t; lado = 1 if n % 2 else -1; op = min(1, q / .05) if t < G['dura'] - .3 else 1
+        if k in ('golpe', 'cifra'):   # cae grande y rebota
+            p = 1 if e['a'] == 0 else min(1, u / .13); sc = 1.75 - .83 * p if p < 1 else 1 - .08 * math.exp(-max(0, u - .13) / .05); rot = lado * (7 * (1 - p) + 1.4); sc *= 1 + .02 * u; op = min(op, .35 + p)
+            pega(f, im, CX, e['y'], sc, rot, op)
+        elif k == 'placa': p = 1 - (1 - min(1, u / (.09 if e['corta'] else .16))) ** 3; pega(f, im, CX, e['y'], 1, 0, op, dx=-lado * 700 * (1 - p))
+        elif k == 'logo': p = min(1, u / .16); sc = 2.6 - 1.6 * p if p < 1 else 1 + .05 * math.exp(-(u - .16) / .07); pega(f, im, CX - 4, e['y'], .94 * sc * (1 + .012 * bt), 0, min(1, .2 + p))
+        elif k == 'boton':
+            p = 1 - (1 - min(1, u / .22)) ** 3; c = t - GO['click']; sc = 1 + .03 * bt; sc *= 1 - .13 * math.exp(-((c - .03) / .05) ** 2) + (.09 * math.exp(-c / .16) if c > .05 else 0); pega(f, im, CX, e['y'], .94 * sc, 0, op, dy=500 * (1 - p))
+def franjas(f, t, t0):   # barrido diagonal rojo/amarillo/negro que tapa el corte
+    p = (t - t0) / .4 + .5
+    if not 0 < p < 1: return
+    pos = (p * 2.7 - .85) * (X + Y * .35); d = gx + gy * .35 - pos
+    for a, b, c in ((-560, -330, (.05, 0, .85)), (-330, 330, (0, .867, 1)), (330, 470, (.086, .07, .063)), (470, 560, (.05, 0, .85))): f[(d >= a) & (d < b)] = c
+def cuadro(i):
+    t = i / FPS; s = next(q for q in reversed(TM) if t >= q['en'] - 1e-6); u = t - s['en']; st, vel = lerp(s['t'], u); sf = st * FPS; n = int(math.floor(sf + 1e-6)); fr = sf - n
+    a, b = fuente(s['clip'], n), fuente(s['clip'], n + 1); fl = flujo(a, b); mag = float(np.percentile(np.abs(fl), 90)); mezcla = np.zeros((Y, X, 3), np.float32)
+    if s['clip'] in ('19_repeticion', '11_garaje') and mag > 160: fl = fl * 0   # corte dentro del clip: sin flujo
+    elif mag > 90: q = np.sqrt((fl ** 2).sum(2, keepdims=True)) + 1e-3; fl = fl / q * np.minimum(q, 190); fl = cv2.GaussianBlur(fl, (0, 0), 25)   # pasa pegado a la cámara
+    cx, cy = s.get('c', [.5, .5]); cx *= X; cy *= Y; ob = s.get('obt', .55); K = 7 if mag * vel * ob < 12 and s.get('tr') != 'latigo' else 15
+    for j in range(K):
+        w = (j + .5) / K - .5; tt = t + w * ob / FPS * (1 if abs(w) < 1 else 1); z, dx, dy, r = camara(s, max(s['en'], min(s['fin'] - 1e-4, tt + (w * .02 if s.get('tr') == 'latigo' and u < .13 else 0))))
+        z = max(z, 1.0 + 2.2 * abs(math.radians(r)) + 2 * min(60, abs(dy)) / Y); c, q = math.cos(math.radians(r)) / z, math.sin(math.radians(r)) / z
+        mx, my = X / 2 / z, Y / 2 / z; ex, ey = min(max(cx, mx), X - mx), min(max(cy, my), Y - my)   # el recuadro nunca se sale del metraje
+        px, py = gx - X / 2 - dx, gy - Y / 2 - dy; sx, sy = px * c + py * q + ex, -px * q + py * c + ey
+        k = fr + w * ob * min(2.2, vel); fxx = cv2.remap(fl, sx, sy, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REFLECT_101); src = a if fr < .5 else b; k = k if fr < .5 else k - 1
+        mezcla += cv2.remap(src, sx - fxx[..., 0] * k, sy - fxx[..., 1] * k, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101).astype(np.float32)
+    f = mezcla / K; gr2 = abs(camara(s, t)[1] - camara(s, min(s['fin'] - 1e-4, t + .8 / FPS))[1])   # barrido: borrón horizontal ancho
+    if gr2 > 60: bw = int(min(620, gr2 * 1.1)) | 1; f = cv2.blur(cv2.blur(f, (bw, 1)), (max(3, bw // 3) | 1, 1))
+    f = f + (f - cv2.GaussianBlur(f, (0, 0), 2.2)) * .45; gr = s.get('gris', 0) * (max(0, 1 - max(0, t - GO['choque']) / .5) if 'impacto' in s else 1) * min(1, u / .3); f = color(np.clip(f, 0, 255), gr)
+    if s.get('tr') == 'flash': f = f + (1 - f) * .85 * math.exp(-u / .06)
+    if 0 <= t - GO['choque'] < .1: f = 1 - f if t - GO['choque'] < .034 else f + (1 - f) * .6
+    for q in TM:
+        if q.get('tr') == 'franjas': franjas(f, t, q['en'])
+    y0 = 760; f[:y0] *= (1 - .26 * (1 - gy[:y0, :, None] / y0))   # sombra suave detrás del texto de arriba
+    if t >= GO['fin']: f *= 1 - .28 * min(1, (t - GO['fin']) / .3)
+    textos(f, t); return (np.clip(f, 0, 1) * 255 + .5).astype(np.uint8)
+def tramo(a):
+    k, i0, i1 = a; o = f'{W}/parte_{k:02d}.mp4'; p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{X}x{Y}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', '-threads', '1', o], stdin=subprocess.PIPE)
+    for i in range(i0, i1): p.stdin.write(cuadro(i).tobytes())
+    p.stdin.close(); p.wait(); return o
+if __name__ == '__main__':
+    if '--cuadros' in sys.argv:
+        ts = [float(x) for x in sys.argv[sys.argv.index('--cuadros') + 1].split(',')]
+        with Pool(4) as pl: ims = pl.map(cuadro, [int(round(t * FPS)) for t in ts])
+        ims = [cv2.resize(m, (360, 640), interpolation=cv2.INTER_AREA) for m in ims]; ims += [ims[-1] * 0] * (-len(ims) % 6); cv2.imwrite(f'{W}/hoja.png', np.vstack([np.hstack(ims[i:i + 6]) for i in range(0, len(ims), 6)])); sys.exit()
+    P = 16; c = [round(NF * i / P) for i in range(P + 1)]
+    solo = [int(k) for k in sys.argv[sys.argv.index('--partes') + 1].split(',')] if '--partes' in sys.argv else range(P)   # repetir solo algunos tramos
+    with Pool(4) as pl: pl.map(tramo, [(k, c[k], c[k + 1]) for k in solo], chunksize=1)
+    partes = [f'{W}/parte_{k:02d}.mp4' for k in range(P)]
+    open(f'{W}/partes.txt', 'w').write('\n'.join(f"file '{p}'" for p in partes)); out = f'{W}/born-to-rally-promo.mp4'
+    subprocess.run(f'ffmpeg -v error -y -f concat -safe 0 -i {W}/partes.txt -i {W}/mezcla.wav -map 0:v -map 1:a -c:v libx264 -preset medium -crf 19 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -af volume=-0.7dB -c:a aac -b:a 256k -shortest -movflags +faststart {out}', shell=True, check=True); print('LISTO', out)
