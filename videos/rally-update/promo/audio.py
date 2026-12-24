@@ -37,6 +37,7 @@ def efecto(b, e):
     at = e['en'] - (np.searchsorted(pos, pico) / SR if e.get('al') == 'pico' else 0); put(b, y, at, e.get('g', 1.))
 amb, gol = buf(), buf()   # ambiente y motores | golpes
 for e in G['sonidos']: efecto(gol if e.get('bus') == 'golpe' else amb, e)
+amb = amb + filt(amb, [1300, 5200], 'band', 1) * .8   # presencia: motores y tierra se oyen también en la bocina del celular
 amb = amb + reverb(amb, .7, 8) * .1; gol = gol + reverb(gol, 1.3, 4.5) * .14; gol = np.tanh(gol * 1.15) / 1.05
 
 # ---------- canción ----------
