@@ -12,12 +12,55 @@ vio plano y con música simple. Referencia que mandó: un reel de Rally Vendetta
 | Corte cada 1 a 1.5 s, cámara siempre en movimiento | Cortes en el pulso (150 bpm), desenfoque, zoom y sacudidas |
 | Logo y dirección al final | Logo del juego y botón amarillo de sus menús |
 
-## Material
+## Guion nuevo (24/12/2026, en espera de las tomas)
+
+Pedido por Emilio. **Todavía no se graba ni se renderiza:** el juego está
+cambiando y la sesión "Tres etapas ORDEN.md" va a mandar tomas nuevas.
+`promo/guion.json` sigue con la versión anterior; se actualiza cuando lleguen.
+
+| Segundos | Voz en inglés | Qué se ve |
+|---|---|---|
+| 0 a 1.6 | I made a rally game! | Salto de frente |
+| 1.6 a 4.0 | And it just got its biggest update ever. | Semáforo: rojo, rojo, rojo, verde |
+| 4.0 a 5.6 | Brand new look! | Arranque y carro entre los árboles |
+| 5.6 a 10.4 | Eleven cars! It used to be three. | **Horquilla nevada de Montecarlo** (abajo) |
+| 10.4 a 15.2 | Race on gravel, it comes out filthy. Race on snow, it comes out white. | **Los carros se ensucian** (abajo) |
+| 15.2 a 19.2 | And if you crash, the damage follows you to the next stage. | Choque y carro abollado, placa CHAMPIONSHIP |
+| 19.2 a 21.2 | There's a crowd now. No pressure. | Público y cabina |
+| 21.2 a 24.0 | And every Monday, a new weekly challenge. | Pasadas rápidas |
+| 24.0 a 28.8 | Born to Rally! Play it right now, in your browser. | Logo y botón |
+
+**Horquilla de Montecarlo.** Asfalto con nieve alrededor. Cámara fija de TV, en
+alto, no de helicóptero. La cámara no se mueve: pasan los carros. Es una sola
+pasada y en cada golpe de la música cambia el carro: Rally 4, 3, 2, 1 y Legend.
+Al final se ve al Legend alejarse, sin voz, solo motor y música. Sustituye a la
+horquilla de tierra.
+
+**Los carros se ensucian.** Mismo truco: el carro en la misma pose, limpio, y en
+cada golpe más sucio. Primero en tierra, hasta quedar lleno de lodo o polvo;
+después en nieve, hasta quedar cubierto. Textos: *FILTHY* y *WHITE*.
+
+**Se quitó:** "And four of them are rally legends!" y sus tomas, porque el Legend
+ya sale en la horquilla. También "Gravel! Tarmac! Snow! Sand!", que ahora se
+cuenta con la suciedad.
+
+## Tomas que hacen falta
+
+- El mismo carro en tierra: limpio, a medias y muy sucio, con la misma cámara.
+- Lo mismo en nieve.
+- Un primer plano del costado o la rueda ya sucios.
+- Repetir las que se usen de tierra, arena y nieve, porque ahí el carro sale limpio.
+- La horquilla de Montecarlo, con los carros ya en su versión final.
+
+## Por confirmar
+
+- Con la otra sesión: cómo se ve y se llama la suciedad, y si pasa en todas las superficies.
+- Con Emilio: la música (1, 2 o 3).
+
+## Material que ya hay
 
 Rama `claude/rally-material-video` del repo Rally (21 tomas, con `INDICE.md`).
-No se usan las tomas 18 y 20 (menús en español). Los Rally Legend (12 a 15) sí salen:
-lo decidió Emilio el 24/12/2026, con sus nombres inventados. Falta la música: la
-primera no le gustó. La versión final espera a las novedades del juego.
+No se usan la 18 y la 20 (menús en español) ni la 12 a la 15.
 
 ## Antes de publicar
 
