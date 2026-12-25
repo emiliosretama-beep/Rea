@@ -21,6 +21,9 @@ def pasa(t0,d,pico,v0,v1): return [dict(s='Racing_motorcycle_speeding_up',en=t0,
 S=[dict(s='Winter_wind_loop',en=0,d=17.8,g=.35,entra=.1,sale=.8,v=1.1),*pasa(0,a,a-.25,.6,.8),dict(s='Truck_crash_with_explosion',en=a,g=1.2,al='pico',bus='golpe'),dict(s='Car_door_slam',en=a,g=1.2,al='pico',bus='golpe',v=.55),
  dict(s='Motocross_motorcycle_engine',en=a,d=2.2,g=.5,ini=1.2,v=.36,v1=.4,dist=.5,entra=.2,sale=.2),dict(s='Motocross_motorcycle_engine',en=b,d=2.2,g=1.,ini=3.2,v=.46,v1=.75,dist=.5,entra=.04,sale=.2),*pasa(c,2.2,d-.3,.6,.8),dict(s='Huge_crowd_cheering_victory',en=c,d=2.3,g=.8,ini=.9,entra=.15,sale=.4),
  *pasa(d,2.2,e-.3,.62,.85),dict(s='Motocross_motorcycle_engine',en=e,d=2.2,g=.9,ini=3.2,v=.62,v1=.7,entra=.05,sale=.2,dist=.3),*pasa(f,2.2,h-.3,.78,.5),dict(s='Racing_motorcycle_speeding_up',en=h,d=3.2,g=.4,ini=1.4,v=.5,v1=.62,entra=.3,sale=.8)]
+import sys
+LIMPIO='limpio' in sys.argv   # sin textos, para que la app ponga la letra encima; solo queda el cierre con el link
+if LIMPIO: letras=[]
 S.sort(key=lambda s:s['en']); w=lambda o: json.dumps(o,ensure_ascii=False); s='{\n "dura": 18.0,\n "golpes": %s'%w(dict(verde=.39,beat=round(BT,4),fin=h,click=t(30)))
 for l,v in (('voz',[X['voz'][0]]),('letras',letras),('tomas',TM),('placas',P),('sonidos',S)): s+=',\n "%s": [\n  '%l+',\n  '.join(w(e) for e in v)+'\n ]'
-open(H+'/guion_app.json','w').write(s+'\n}\n')
+open(H+('/guion_limpio.json' if LIMPIO else '/guion_app.json'),'w').write(s+'\n}\n')
