@@ -35,7 +35,7 @@
   {"en": 0, "dur": 12.8, "tipo": "vhs", "a": "PLAY ▶ 1983", "x": 330, "y": 215},
   {"en": 16.0, "dur": 2.4, "tipo": "vhs", "a": "PLAY ▶ 1983", "x": 330, "y": 215},
   {"en": 12.95, "dur": 3.05, "tipo": "clase", "a": "4×4", "b": "FOUR-WHEEL DRIVE", "color": "#5a6472", "y": 880},
-  {"en": 13.2, "dur": 2.8, "tipo": "clase", "a": "RWD", "b": "REAR-WHEEL DRIVE", "color": "#e10600", "y": 1430},
+  {"en": 13.2, "dur": 2.8, "tipo": "clase", "a": "RWD", "b": "REAR-WHEEL DRIVE", "color": "#e10600", "y": 1135},
   {"en": 20.5, "dur": 1.5, "tipo": "clase", "a": "RALLY LEGEND", "b": "CENTELLA 82", "color": "#ff8a00", "y": 1400},
   {"en": 22.0, "dur": 2.25, "tipo": "logo", "y": 520},
   {"en": 22.95, "dur": 5.05, "tipo": "boton", "a": "PLAY FREE", "b": "IN YOUR BROWSER", "link": "eragames.itch.io", "y": 1040},
