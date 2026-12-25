@@ -3,6 +3,8 @@
 const PT={season:'primavera'},V={season:'verano'},O={season:'otono'};
 const GF="const c=S.car,f=[Math.cos(c.a),Math.sin(c.a)];hitDamage(c,f[0],f[1],900);hitDamage(c,f[0],f[1],900);",GL="const c=S.car,f=[Math.cos(c.a),Math.sin(c.a)];hitDamage(c,-f[1],f[0],900);hitDamage(c,-f[1],f[0],900);";
 module.exports={
+// motor: 5 pasos de 5 min = 25; dirección: 7 pasos de 4 min = 28. Ya no alcanza: el juego responde "Not enough time"
+'7_asist':{n:246,dom:1,dmg:{f:.5,l:.2,r:.5,b:.6},asist:[[72,'eng'],[82,'eng'],[92,'eng'],[102,'eng'],[112,'eng'],[144,'steer'],[171,'steer'],[188,'steer'],[214,'rear']]},
 '7_va':{st:'finlandia',car:'r2',m0:1105,n:80,q:5,o:V,cam:{at:[5.4,4.4],la:[.9,-.4],al:.9,fov:1.18,ade:5}},
 '7_golpe2':{st:'desierto',car:'r2',n:90,q:2,choque:{m:1090,r:1.0,v:120,antes:80,cam:[2.6,-9.6,1.3,1.0,1.7]}},
 '7_golpe3':{st:'finlandia',car:'r2',n:90,q:2,o:V,choque:{m:1189,r:1.0,v:120,antes:80,cam:[2.6,-9.6,1.3,1.0,1.7]}},

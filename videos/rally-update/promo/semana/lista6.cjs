@@ -1,6 +1,7 @@
 // Video 6: la historia de 1983 contada con calma. q:5 = la velocidad que marca el velocímetro (el juego mueve el mundo a 0.8).
 const PT={season:'primavera'},V={season:'verano'},O={season:'otono'};
 module.exports={
+'6_menu_es':{n:70,dom:1,pantalla:'cat',lang:'es',toca:[22,'#catL button',4]},
 '6_gancho':{st:'montecarlo',car:'centella',m0:1560,n:150,q:5,cam:{at:[5.4,4.2],la:[1.0,-.5],al:[.95,.8],fov:1.18,ade:5}},
 '6_k_nieve':{st:'suecia',car:'coloso',m0:1122,n:84,q:5,cam:{fija:[1172,4.4,.9,.95]}},
 '6_k_salto':{st:'finlandia',car:'coloso',m0:1812,n:90,q:5,o:V,cam:{fija:[1878,4.6,.8,.9]}},
