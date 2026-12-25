@@ -2,7 +2,7 @@ const PT={season:'primavera'},MAL="(i,m,c)=>m>512?({...i,gas:1,brake:0,hand:0}):
 module.exports={
 // --- 1: daño ---
 '1_va':{st:'portugal',car:'r2',m0:1010,n:45,q:3,o:PT,cam:{at:[-6.5,-5],la:[2.4,1.2],al:.9,fov:.85,ade:.4}},
-'1_golpe':{st:'portugal',car:'r2',n:75,q:2,o:PT,choque:{m:1095,v:115,antes:70,cam:[-3,-7.6,1.35,.92,3.4]}},
+'1_golpe':{st:'portugal',car:'r2',n:75,q:2,o:PT,choque:{m:1095,v:115,antes:70,cam:[-3.4,-10.4,1.5,.95,3.9]}},
 '1_tira':{st:'finlandia',car:'r2',m0:560,n:75,q:4,o:{season:'verano'},ver:['dmgAlert'],cab:1,cada:"f=>aviso('pullR',f>4)",antes:"const c=S.car,f=[Math.cos(c.a),Math.sin(c.a)];hitDamage(c,-f[1],f[0],900);hitDamage(c,-f[1],f[0],900);",manos:"(i,m,c)=>({...i,steer:0,gas:.7,brake:0,hand:0})"},
 '1_tira_b':{st:'finlandia',car:'r2',m0:560,n:75,q:4,o:{season:'verano'},ver:['dmgAlert'],cam:{at:6.4,la:0,al:2.2,fov:.95,ade:3},cada:"f=>aviso('pullR',f>4)",antes:"const c=S.car,f=[Math.cos(c.a),Math.sin(c.a)];hitDamage(c,-f[1],f[0],900);hitDamage(c,-f[1],f[0],900);",manos:"(i,m,c)=>({...i,steer:0,gas:.7,brake:0,hand:0})"},
 '1_motor':{st:'colinas',car:'r2',m0:1180,n:75,q:3,ver:['dmgAlert'],cam:{at:[-5.4,-4.6],la:[2.6,1.4],al:1.1,fov:.82,ade:.6},antes:"destroza();S.dmg.f=.8;S.parts.length=0;",cada:"f=>{aviso('eng2',f>4);if(f%2===0)humo(1);}",manos:"(i,m,c)=>({...i,gas:.6})"},
@@ -20,6 +20,6 @@ module.exports={
 '3_bien':{st:'portugal',car:'r2',m0:508,n:120,q:3,o:PT,cam:{fija:[556,9,2.2,1.0],mira:[538,0,.6]}},
 '3_freno':{st:'portugal',car:'r2',m0:500,n:60,q:3,o:PT,cam:{at:[4.6,4.0],la:[-1.6,-1.2],al:.75,fov:.85,ade:1.5}},
 '3_mano':{st:'portugal',car:'r2',m0:540,n:75,q:2,o:PT,cam:{at:[1.8,2.8],la:[-3.6,-3.2],al:.8,fov:.9,ade:-.4}},
-'3_arriba':{st:'portugal',car:'r2',m0:538,n:80,q:2,o:PT,cam:{at:[2.6,2.6],la:0,al:8.5,fov:.8,ade:.6}},
+'3_arriba':{st:'portugal',car:'r2',m0:536,n:100,q:2,o:PT,cam:{fija:[560,4.5,10.5,.8],mira:[553,-.5,0]}},
 '3_gas':{st:'portugal',car:'r2',m0:560,n:75,q:3,o:PT,cam:{at:[-5.6,-5],la:[2,-1.4],al:.8,fov:.85,ade:.3}}
 };

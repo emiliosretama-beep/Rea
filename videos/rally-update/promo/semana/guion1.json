@@ -2,7 +2,7 @@
  "dura": 17.6,
  "golpes": {"verde": 2.0, "choque": 2.0, "vuelve": 2.0, "fin": 14.0, "click": 16.4, "apagada": [[6.8, 11.2]]},
  "voz": [
-  {"id": "a1", "en": 0.06, "di": "So, in my rally game, if you hit a wall, you feel it!", "max": 2.5, "sub": [[0, "IN MY|*RALLY* GAME"], [5, "IF YOU HIT"], [8, "A *WALL*"], [10, "YOU|*FEEL* IT"]], "ya": 1},
+  {"id": "a1", "en": 0.06, "di": "So, in my rally game, if you crash, you feel it!", "max": 2.5, "sub": [[0, "IN MY|*RALLY* GAME"], [5, "IF YOU|*CRASH*"], [8, "YOU|*FEEL* IT"]], "ya": 1},
   {"id": "b1", "en": 2.86, "di": "Bend the steering, and the car pulls to one side!", "max": 1.9, "sub": [[0, "BEND THE|*STEERING*"], [4, "THE CAR"], [6, "PULLS TO|*ONE SIDE*"]], "y": 1390},
   {"id": "c1", "en": 4.86, "di": "Smash the front, and the engine loses power!", "max": 1.9, "sub": [[0, "SMASH|THE *FRONT*"], [4, "THE *ENGINE*"], [6, "LOSES|*POWER*"]], "y": 1390},
   {"id": "d1", "en": 6.84, "di": "In the championship, you get thirty minutes to fix it,", "max": 2.0, "sub": [[0, "IN THE|CHAMPIONSHIP"], [5, "*30 MINUTES*"], [7, "TO *FIX IT*"]], "y": 300},

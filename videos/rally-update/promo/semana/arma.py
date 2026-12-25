@@ -25,7 +25,7 @@ def guarda(n,dura,gol,V,TM,P,S,**k):
 Y=1390   # textos abajo cuando arriba está el aviso o la tarjeta del juego
 
 # ===== 1: 30 minutos =====
-V=voz('1',[('a1',.06,2.5,[[0,'IN MY|*RALLY* GAME'],[5,'IF YOU HIT'],[8,'A *WALL*'],[10,'YOU|*FEEL* IT']],{'ya':1}),('b1',2.86,1.9,[[0,'BEND THE|*STEERING*'],[4,'THE CAR'],[6,'PULLS TO|*ONE SIDE*']],{'y':Y}),('c1',4.86,1.9,[[0,'SMASH|THE *FRONT*'],[4,'THE *ENGINE*'],[6,'LOSES|*POWER*']],{'y':Y}),
+V=voz('1',[('a1',.06,2.5,[[0,'IN MY|*RALLY* GAME'],[5,'IF YOU|*CRASH*'],[8,'YOU|*FEEL* IT']],{'ya':1}),('b1',2.86,1.9,[[0,'BEND THE|*STEERING*'],[4,'THE CAR'],[6,'PULLS TO|*ONE SIDE*']],{'y':Y}),('c1',4.86,1.9,[[0,'SMASH|THE *FRONT*'],[4,'THE *ENGINE*'],[6,'LOSES|*POWER*']],{'y':Y}),
  ('d1',6.84,2.0,[[0,'IN THE|CHAMPIONSHIP'],[5,'*30 MINUTES*'],[7,'TO *FIX IT*']],{'y':300}),('d2',8.76,2.4,[[0,'AND SOMETIMES'],[3,'*NOT ENOUGH*'],[5,'FOR|*EVERYTHING*']],{'y':300}),('e1',11.16,1.5,[],{}),('e2',12.72,.9,[[0,'WHAT ARE|YOU *SAVING?*']],{'y':330,'cola':.5}),('g',14.06,2.2,[],{})])
 P,S,F=fin(14.0,16.4,14.9)
 TM=[T(0,'1_va',[[0,0],[1.,1.35]],(1.1,1.04),obt=.7),T(1.0,'1_golpe',[[0,.42],[1.,1.13],[1.12,1.23],[1.8,2.1]],(1.12,1.24),(.55,.45),tr='latigo',golpe=1.0,impacto=1),
@@ -44,23 +44,23 @@ V=voz('2',[('a1',.06,1.85,[[0,'*THIS GUY*'],[2,'SEES THE|*ROAD*'],[5,'BEFORE|*YO
  ('c1',5.86,.95,[[0,'LEFT TWO?'],[2,'*BRAKE!*']],{'y':Y}),('c2',7.96,1.2,[[0,'RIGHT FIVE?'],[2,'KEEP YOUR|*FOOT IN!*']],{'y':Y}),('d1',9.26,1.4,[[0,'HE EVEN|*WARNS* YOU'],[4,'ABOUT *JUMPS*']],{'y':Y}),('d2',10.86,.8,[[0,'AND *ICE*']],{'y':Y}),
  ('e1',12.44,1.9,[[0,'COULD YOU'],[3,'DRIVE AT|*NIGHT*'],[6,'JUST *LISTENING*|TO HIM?']],{'y':455}),('g',17.26,2.2,[],{})])
 P,S,F=fin(17.2,19.6,18.1)
-TM=[T(0,'2_cab',[[0,.2],[2.,2.4]],(1.0,1.04)),T(2.0,'2_izq2',[[0,2.05],[1.2,2.9]],(1.02,1.06),tr='flash',golpe=1.5),T(3.2,'2_der5',[[0,.9],[1.6,2.55]],(1.02,1.06),golpe=1.0),T(4.8,'2_izq2',[[0,.3],[2.,2.75]],(1.0,1.05),tr='franjas'),T(6.8,'2_der5',[[0,.1],[2.4,2.6]],(1.0,1.05),tr='latigo'),
- T(9.2,'2_salto',[[0,.35],[1.6,2.5]],(1.02,1.08),tr='latigo',golpe=1.2),T(10.8,'2_hielo',[[0,.4],[1.6,2.4]],(1.0,1.05),tr='flash',golpe=1.0),T(12.4,'2_noche',[[0,.1],[4.8,4.4]],(1.0,1.06),tr='latigo',osc=.5),F]
-P=[dict(en=2.06,dur=1.14,tipo='escala',n=[1,2],y=640),dict(en=3.2,dur=1.5,tipo='escala',n=[5,6],y=640),dict(en=4.9,dur=.95,a='CO-DRIVER',b='"LEFT TWO"',y=Y),dict(en=6.95,dur=.98,a='CO-DRIVER',b='"RIGHT FIVE"',y=Y),dict(en=11.55,dur=.85,a='CO-DRIVER',b='"ICE!"',y=Y),dict(en=14.4,dur=1.0,a='CO-DRIVER',b='"RIGHT FIVE..."',y=1330),dict(en=15.4,dur=1.7,a='CO-DRIVER',b='"...INTO LEFT FIVE"',y=1330)]+P
+TM=[T(0,'2_cab',[[0,.2],[2.,2.4]],(1.0,1.04)),T(2.0,'2_izq2',[[0,1.35],[1.2,2.4]],(1.02,1.06),luz=.74,tr='flash',golpe=1.5),T(3.2,'2_der5',[[0,.9],[1.6,2.55]],(1.02,1.06),luz=.74,golpe=1.0),T(4.8,'2_izq2',[[0,.3],[2.,2.5]],(1.0,1.05),luz=.74,tr='franjas'),T(6.8,'2_der5',[[0,.1],[2.4,2.6]],(1.0,1.05),luz=.74,tr='latigo'),
+ T(9.2,'2_salto',[[0,.05],[1.6,1.95]],(1.02,1.08),tr='latigo',golpe=1.2),T(10.8,'2_hielo',[[0,.4],[1.6,2.4]],(1.0,1.05),luz=.74,tr='flash',golpe=1.0),T(12.4,'2_noche',[[0,.1],[4.8,4.4]],(1.0,1.06),tr='latigo',osc=.5),F]
+P=[dict(en=.3,dur=1.65,a='CO-DRIVER',b='READS YOU THE ROAD',y=610),dict(en=2.06,dur=1.14,tipo='escala',n=[1,2],y=640),dict(en=3.2,dur=1.5,tipo='escala',n=[5,6],y=640),dict(en=4.88,dur=.95,tipo='radio',a='CO-DRIVER',b='“LEFT 2”',y=Y),dict(en=6.92,dur=1.0,tipo='radio',a='CO-DRIVER',b='“RIGHT 5”',y=Y),dict(en=11.72,dur=.68,tipo='radio',a='CO-DRIVER',b='“ICE!”',y=Y),dict(en=14.42,dur=1.0,tipo='radio',a='CO-DRIVER',b='“RIGHT 5...',y=1330),dict(en=15.42,dur=1.6,tipo='radio',a='CO-DRIVER',b='...INTO LEFT 5”',y=1330)]+P
 S+=[motor(0,2.,.66,.8,.7,hi=2600),*corte(2.0,1.1),g('Big_cinematic_impact',2.0,.9,ini=2.05),motor(2.0,1.2,.6,.5,.8),nieve(2.0,7.2),*corte(3.2,.8),motor(3.2,1.6,.62,.85,.9),*corte(4.8),motor(4.8,2.,.72,.5,.75),grava(5.9,.8,.5),*corte(6.8),motor(6.8,2.4,.62,.9,.85),
  *corte(9.2),motor(9.2,1.6,.72,.92,.9),g('Body_impact_falling_into_the_sand',10.55,.9,v=.7,hi=2600),*corte(10.8),nieve(10.8,1.6,.8),motor(10.8,1.6,.6,.66,.7),*corte(12.4,.8),motor(12.4,4.7,.5,.62,.5,hi=1800,sale=.4),g('Cinematic_trailer_riser',17.15,.9,d=2.4,sale=.02)]
-C=[dict(ks=['L2'],en=4.88),dict(ks=['R5'],en=6.92),dict(ks=['ice'],en=11.55),dict(ks=['R5','chain','L5'],en=14.42)]
+C=[dict(ks=['L2'],en=4.88),dict(ks=['R5'],en=6.92),dict(ks=['ice'],en=11.72),dict(ks=['R5','chain','L5'],en=14.42)]
 guarda(2,20.8,dict(verde=2.0,fin=17.2,click=19.6,apagada=[[12.4,17.2]]),V,TM,P,S,copiloto=C)
 
 # ===== 3: la horquilla =====
-V=voz('3',[('a1',.06,1.85,[[0,'*THIS* CORNER'],[2,'IS GOING TO'],[5,'*CATCH YOU*|OUT']],{'ya':1,'y':Y}),('b1',2.06,1.9,[[0,'GO IN|*TOO FAST*'],[5,'THE CAR JUST'],[8,'GOES|*STRAIGHT ON*']],{}),('c1',4.86,1.8,[[1,'BRAKE *EARLY*'],[3,'IN A|*STRAIGHT LINE*']],{'y':Y}),('d1',6.86,2.2,[[0,'TURN IN'],[2,'PULL THE|*HANDBRAKE*'],[5,'JUST FOR|A *MOMENT*']],{'y':Y}),
- ('e1',9.26,1.2,[[0,'LET GO'],[3,'*FULL GAS!*']],{'y':Y}),('f1',12.44,.8,[[0,'NOW *YOU*|TRY!']],{'cola':.0}),('g',13.26,2.2,[],{})])
+V=voz('3',[('a1',.06,1.85,[[0,'*THIS* CORNER'],[2,'IS GOING TO'],[5,'*CATCH YOU*|OUT']],{'ya':1,'y':Y}),('b1',2.06,1.9,[[0,'GO IN|*TOO FAST*'],[5,'THE CAR JUST'],[8,'GOES|*STRAIGHT ON*']],{}),('c1',4.86,1.8,[[2,'*EARLY!*'],[3,'IN A|*STRAIGHT LINE*']],{'y':Y}),('d1',6.86,2.2,[[0,'*TURN IN*'],[5,'JUST FOR|A *MOMENT*']],{'y':Y}),
+ ('e1',9.26,1.2,[[0,'*LET GO*']],{'y':Y}),('f1',12.44,.8,[[0,'NOW *YOU*|TRY!']],{'cola':.0}),('g',13.26,2.2,[],{})])
 P,S,F=fin(13.2,15.6,14.1)
 TM=[T(0,'3_ent',[[0,.1],[2.,1.9]],(1.0,1.05)),T(2.0,'3_mal',[[0,.55],[1.7,2.4],[2.,2.44]],(1.08,1.16),(.5,.52),tr='flash',golpe=1.6),T(4.0,'3_rew',[[0,.1],[.8,2.3]],(1.12,1.08),(.5,.52),gris=.75,golpe=.5),T(4.8,'3_freno',[[0,.1],[2.,1.9]],(1.02,1.07),tr='franjas'),
- T(6.8,'3_arriba',[[0,.1],[1.2,1.5]],(1.02,1.1),tr='latigo'),T(8.0,'3_mano',[[0,.4],[1.2,2.1]],(1.02,1.08),golpe=1.2),T(9.2,'3_gas',[[0,.1],[1.6,2.4]],(1.02,1.08),tr='flash',golpe=1.4),T(10.8,'3_bien',[[0,.9],[2.4,3.85]],(1.1,1.16),(.5,.52),tr='latigo',golpe=1.),F]
+ T(6.8,'3_arriba',[[0,.45],[1.6,3.0]],(1.02,1.1),tr='latigo'),T(8.4,'3_mano',[[0,.7],[.8,1.9]],(1.02,1.08),golpe=1.2),T(9.2,'3_gas',[[0,.1],[1.6,2.4]],(1.02,1.08),tr='flash',golpe=1.4),T(10.8,'3_bien',[[0,.95],[2.4,3.15]],(1.1,1.16),(.5,.52),tr='latigo',golpe=1.),F]
 P=[dict(en=4.0,dur=.8,a='REWIND',b='LET\'S FIX THAT',y=455),dict(en=4.9,dur=1.85,tipo='paso',a='1',b='BRAKE',y=430),dict(en=7.3,dur=1.85,tipo='paso',a='2',b='HANDBRAKE',y=430),dict(en=9.6,dur=1.15,tipo='paso',a='3',b='FULL GAS',y=430)]+P
 S+=[motor(0,2.,.6,.8,.75,hi=2600),*corte(2.0,1.1),g('Big_cinematic_impact',2.0,.9,ini=2.05),motor(2.0,1.7,.75,.98,1.0),grava(2.4,1.5,1.0),g('Fast_car_drive_by',3.75,1.4,v=.66,hi=2600,pan=[-.2,.8]),g('Drum_deep_impact',3.98,1.,v=.7),
- a('Racing_motorcycle_speeding_up',4.0,.8,.8,ini=1.2,v=1.8,v1=1.2,rev=1,entra=.02,sale=.1,hi=3500),*corte(4.8),motor(4.8,2.,.8,.45,.85),grava(5.2,1.5,.9),g('Car_door_slam',4.92,.9,v=.9),*corte(6.8,.8),motor(6.8,2.4,.48,.42,.6),g('Metal_tank_gear_shift',7.36,1.0,v=.7,hi=1500),g('Car_door_slam',7.32,.9,v=.85),grava(7.4,1.8,1.25),*corte(8.0,.7),
+ a('Racing_motorcycle_speeding_up',4.0,.8,.8,ini=1.2,v=1.8,v1=1.2,rev=1,entra=.02,sale=.1,hi=3500),*corte(4.8),motor(4.8,2.,.8,.45,.85),grava(5.2,1.5,.9),g('Car_door_slam',4.92,.9,v=.9),*corte(6.8,.8),motor(6.8,2.4,.48,.42,.6),g('Metal_tank_gear_shift',7.36,1.0,v=.7,hi=1500),g('Car_door_slam',7.32,.9,v=.85),grava(7.4,1.8,1.25),*corte(8.4,.7),
  *corte(9.2),motor(9.2,1.6,.55,1.0,1.15,dist=.4),a('Dirt_debris_falling',9.3,1.4,1.0,ini=.2,hi=4200,sale=.4),g('Car_door_slam',9.62,.9,v=.8),*corte(10.8),motor(10.8,1.3,.8,.45,.9),motor(12.1,1.1,.5,.95,1.1),grava(11.4,1.6,1.1),a('Huge_crowd_cheering_victory',10.9,2.4,.6,ini=.9,entra=.3,sale=.6),g('Cinematic_trailer_riser',13.15,.8,d=2.2,sale=.02)]
 C=[]
 guarda(3,16.8,dict(verde=2.0,fin=13.2,click=15.6),V,TM,P,S)
