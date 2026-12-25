@@ -16,7 +16,7 @@ if Q in ('vs5','vs6','vs7'):   # 4x4 arriba, tracción trasera abajo
     def mitad(f,z,cy,y): M=np.float32([[z,0,540-540*z],[0,z,y-cy*z]]); return cv2.warpAffine(f,M,(1080,1920),borderMode=cv2.BORDER_REPLICATE)
     for i in range(100 if Q=='vs6' else 92):
         if Q=='vs7':   # motor arriba, dirección abajo (se enciende cuando la voz dice "or a car that goes straight")
-            b=mitad(B[4+i],1.0,960,1450).astype(np.float32); e=min(1,max(0,(i-36)/6)); b=b.mean(2,keepdims=True)*.3*(1-e)+b*e; f=np.where((gy<corte)[...,None],mitad(A[22+i],1.0,1130,640),b); f[np.abs(gy-corte)<13]=(0,221,255); p.stdin.write(f.astype(np.uint8).tobytes()); continue
+            b=mitad(B[4+i],1.0,960,1500).astype(np.float32); e=min(1,max(0,(i-36)/6)); b=b.mean(2,keepdims=True)*.3*(1-e)+b*e; f=np.where((gy<corte)[...,None],mitad(A[22+i],1.0,1130,500),b); f[np.abs(gy-corte)<13]=(0,221,255); p.stdin.write(f.astype(np.uint8).tobytes()); continue
         if Q=='vs6': f=np.where((gy<corte)[...,None],mitad(A[10+i],1.0,1010,600),mitad(B[40+i],1.0,960,1450)); f[np.abs(gy-corte)<13]=(0,221,255); p.stdin.write(f.astype(np.uint8).tobytes()); continue   # las dos por detrás y a velocidad real
         f=np.where((gy<corte)[...,None],mitad(A[min(len(A)-1,22+int(i*.45))],1.12,960,560),mitad(B[min(len(B)-1,24+int(i*.36))],1.5,900,1440)); f[np.abs(gy-corte)<13]=(0,221,255); p.stdin.write(f.astype(np.uint8).tobytes())
     p.stdin.close(); p.wait(); print('5_vs'); sys.exit()

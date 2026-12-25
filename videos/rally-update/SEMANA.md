@@ -93,7 +93,7 @@ actualización, solo si la versión nueva ya está en itch.io (por eso va al fin
 - **Carros a velocidad real:** grabar con `q:5` (el juego mueve el mundo a 0.8 de lo que marca el velocímetro; `q:4` y `q:3` se ven lentos), cámara baja y
   lente abierta, y sin estirar la toma en el montaje. La cámara lenta, solo para un choque.
 
-## Doblaje al español (idea de Emilio, 25/12/2026, sin aprobar todavía)
+## Doblaje al español (idea de Emilio, 25/12/2026; eligió la voz de Alex)
 
 Pidió estudiar la voz del reel de Rally Vendetta, que narra en español. Se copia la forma de hablar, no el timbre de esa persona.
 Medido con `promo/semana/prosodia.py` (mismo método para todas):
@@ -106,4 +106,22 @@ Medido con `promo/semana/prosodia.py` (mismo método para todas):
 | Brillo (2-6 kHz contra 150-1000 Hz) | -5.7 dB | -11.3 / -10.4 | -5.2 / -5.4 |
 
 Receta: Kokoro `em_alex` o `em_santa`, `speed=1.12`, frases con signos de admiración, pausas de 0.12 s, `anima.py <in> <out> 163 1.65` (Alex) o `1.2` (Santa)
-y ecualizador con 3 y 5 kHz arriba. `prosodia.py` y `anima.py` usan `praat-parselmouth`. Falta que Emilio elija voz.
+y ecualizador con 3 y 5 kHz arriba. `prosodia.py` y `anima.py` usan `praat-parselmouth`. Emilio eligió **Alex**.
+En los videos, `voz_es.py` no pone el brillo de 3 y 5 kHz porque ya lo pone `audio.py`.
+
+### 1983 en español (`arma6es.py`, 72 s)
+
+> En 1983, un carro así no tenía oportunidad. Ganó el título por 2 puntos. 🏆
+> ¿Sabes cuál es el carro real? Coméntalo 👇
+> Juega gratis en tu navegador: eragames.itch.io
+> #rally #grupob #juegosindie #videojuegos #hechoenmexico
+
+## Video 1, versión larga (`arma7.py`, 44.7 s): reemplaza a la de 17.6 s
+
+Grabado con la versión publicada (`GAME=<juego>/index.html`), así que se puede subir ya. Datos del código: motor hasta 5 pasos de 5 min (25), dirección pasos de
+4 min (28 en el ejemplo), asistencia de 30 min después de los tramos 2, 4, 6 y 8, y el daño pasa al siguiente tramo.
+
+> Every crash has a price. 💥 30 minutes to fix the car. It's never enough.
+> Engine or steering: what are you fixing first? 👇
+> Play free in your browser: eragames.itch.io
+> #rally #racinggame #indiegame #indiedev #gamedev
