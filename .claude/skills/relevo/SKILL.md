@@ -25,6 +25,8 @@ git. Esta skill deja ese relevo bien hecho.
 3. **Actualiza la nota del proyecto**:
    - `Estado` y `Siguiente paso` reemplazan lo anterior (no se acumulan).
    - `Decisiones tomadas` e `Historial` se añaden (no se borra lo anterior).
+   - Si fue un trabajo en modo bucle, añade en `Historial` qué faltó saber para
+     hacerlo bien a la primera (1 a 3 líneas), solo si sirve para la próxima vez.
    - Cambia `actualizado:` en el encabezado a la fecha de hoy.
 4. **Crea la entrada de sesión** `memoria/sesiones/AAAA-MM-DD-tema-corto.md` copiando
    `memoria/sesiones/_plantilla-sesion.md`. Enlaza el proyecto con `[[nota]]`. El

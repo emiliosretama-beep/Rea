@@ -62,7 +62,9 @@ bucle hasta terminarlo de verdad:
 
 1. Antes de empezar, escribe la lista de "terminado" con criterios que se
    puedan comprobar (pruebas, capturas a 360 px y en táctil, consola sin
-   errores, el MP4 se reproduce...).
+   errores, el MP4 se reproduce...). Lo que se pueda medir lleva una meta con
+   número y cómo se mide (por ejemplo, "60 FPS en Bosque con calidad Media en
+   el iPhone de Emilio").
 2. Bucle: un paso pequeño → compruébalo de verdad (ejecuta, prueba, mira la
    captura) → corrige → repite. No avances con algo roto.
 3. Punto de control: commit en la rama correcta cada vez que algo funcione.
@@ -70,7 +72,14 @@ bucle hasta terminarlo de verdad:
 5. Si el mismo problema falla 3 veces con enfoques distintos, para, explica
    qué intentaste y pregunta. Nada de bucles infinitos.
 6. Pregunta solo lo que le toca decidir a Emilio; lo demás, resuélvelo y sigue.
-7. Al final, entrega la lista con ✅/❌ y su evidencia, y qué debe probar él en
-   su iPhone o iPad.
-8. `/loop` (repetir algo cada cierto tiempo) solo si Emilio lo pide para
-   vigilar algo; no es para esto.
+7. Antes de publicar un trabajo grande o pasarlo a la versión estable, que lo
+   revise un solo chat o subagente que no lo haya programado: recibe los
+   criterios y el resultado, e intenta romperlo. En cambios chicos no hace falta.
+8. Al final, entrega la lista con ✅/❌ y su evidencia, y qué debe probar él en
+   su iPhone o iPad. Lo que solo se pueda medir ahí va como ⏳ pendiente de que
+   él lo pruebe, no como cumplido.
+9. Al cerrar, escribe en 1 a 3 líneas qué información habría permitido hacerlo
+   bien a la primera; si sirve para la próxima vez, guárdala en la nota del
+   proyecto (skill `relevo`).
+10. `/loop` (repetir algo cada cierto tiempo) solo si Emilio lo pide para
+    vigilar algo; no es para esto.

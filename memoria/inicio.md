@@ -27,7 +27,7 @@ nota y la del proyecto en cuestión, y termina actualizándolas (ver [[como-func
 Paraguas: [[eragames]] agrupa los juegos.
 
 ## Cómo trabajar
-- **Trabajos pesados → modo bucle** (pedido por Emilio el 2026-12-14): lista de "terminado" comprobable, pasos pequeños probados de verdad, commit en cada avance, nada de "listo" sin evidencia, parar y preguntar tras 3 fallos seguidos. Detalle en `CLAUDE.md`.
+- **Trabajos pesados → modo bucle** (pedido por Emilio el 2026-12-14): lista de "terminado" comprobable y con metas en números, pasos pequeños probados de verdad, commit en cada avance, nada de "listo" sin evidencia, parar y preguntar tras 3 fallos seguidos, revisión de alguien que no lo programó antes de publicar y apuntar qué faltó saber. Detalle en `CLAUDE.md`.
 - **El chat de videos es solo para videos**: cualquier trabajo que salga de ahí se hace en otro chat.
 
 ## Lo demás
