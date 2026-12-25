@@ -63,6 +63,7 @@ def textos(f, t, atras=False):
         elif k in ('golpe', 'cifra'):   # cae grande y rebota
             p = 1 if e['a'] == 0 else min(1, u / .13); sc = 1.75 - .83 * p if p < 1 else 1 - .08 * math.exp(-max(0, u - .13) / .05); rot = lado * (7 * (1 - p) + 1.4); sc *= 1 + .02 * u; op = min(op, .35 + p)
             pega(f, im, CX, e['y'], sc, rot, op)
+        elif k == 'fijo': pega(f, im, e.get('x') or CX, e['y'])
         elif k == 'clase': p = min(1, u / .1); pega(f, im, CX, e['y'], (1.25 - .25 * p) * (1 + .02 * bt), 0, 1)
         elif k == 'placa': p = 1 - (1 - min(1, u / (.09 if e['corta'] else .16))) ** 3; pega(f, im, CX, e['y'], 1, 0, op, dx=-lado * 700 * (1 - p))
         elif k == 'logo': p = min(1, u / .16); sc = 2.6 - 1.6 * p if p < 1 else 1 + .05 * math.exp(-(u - .16) / .07); pega(f, im, CX - 4, e['y'], .94 * sc * (1 + .012 * bt), 0, min(1, .2 + p))
@@ -92,6 +93,12 @@ def cuadro(i):
     f = mezcla / K; gr2 = abs(camara(s, t)[1] - camara(s, min(s['fin'] - 1e-4, t + .8 / FPS))[1])   # barrido: borrón horizontal ancho
     if gr2 > 60: bw = int(min(620, gr2 * 1.1)) | 1; f = cv2.blur(cv2.blur(f, (bw, 1)), (max(3, bw // 3) | 1, 1))
     f = f + (f - cv2.GaussianBlur(f, (0, 0), 2.2)) * .45; gr = s.get('gris', 0) * (max(0, 1 - max(0, t - GO['choque']) / .5) if 'impacto' in s else 1) * min(1, u / .3); f = color(np.clip(f if 'luz' not in s else 255 * (np.clip(f, 0, 255) / 255) ** (1 / s['luz']), 0, 255), gr)
+    if s.get('retro'):   # cinta de video de los 80: color corrido, líneas, grano y un temblor
+        rg = np.random.default_rng(i); o = 5; f = np.dstack([np.roll(f[..., 0], -o, 1), f[..., 1], np.roll(f[..., 2], o, 1)]); f = cv2.GaussianBlur(f, (5, 1), 0); g = f @ np.array([.114, .587, .299], np.float32)
+        f = g[..., None] + (f - g[..., None]) * .62; f = np.clip(f * np.array([.86, .97, 1.05], np.float32) * .92 + .055, 0, 1); f *= (1 - .13 * ((gy % 6) < 3))[..., None]
+        f += cv2.resize(rg.normal(0, .055, (Y // 2, X // 2)).astype(np.float32), (X, Y))[..., None]; y1 = int((t * 420) % (Y + 300)) - 150; a, b = max(0, y1), min(Y, y1 + 46)
+        if b > a: f[a:b] = np.roll(f[a:b], int(rg.integers(8, 26)), 1) + .07
+        f = np.clip(f, 0, 1)
     if s.get('relevo', 0) and u < .1: f = f + (1 - f) * .3 * math.exp(-u / .03)   # chispazo al cambiar de carro
     if s.get('tr') == 'flash': f = f + (1 - f) * .85 * math.exp(-u / .06)
     if 0 <= t - GO['choque'] < .1: f = 1 - f if t - GO['choque'] < .034 else f + (1 - f) * .6

@@ -13,7 +13,7 @@ def f0(a,sr):
         if c[j]>.35*c[0]: r.append(12*np.log2(sr/j/100))
     return (np.percentile(r,90)-np.percentile(r,10),100*2**(np.median(r)/12)) if len(r)>5 else (0,0)
 M=glob.glob('/home/user/artemnovitckii/claude-animation-skills/kit/models/sherpa-onnx-nemo-parakeet*/')[0]; r=sherpa_onnx.OfflineRecognizer.from_transducer(encoder=M+'encoder.int8.onnx',decoder=M+'decoder.int8.onnx',joiner=M+'joiner.int8.onnx',tokens=M+'tokens.txt',model_type='nemo_transducer',num_threads=3)
-N={'1':'one','2':'two','3':'three','4':'four','5':'five','30':'thirty','break':'brake'}; lim=lambda s:[N.get(w,w) for w in re.sub(r"[^a-z0-9' ]",'',s.lower().replace('-',' ').replace('500','five hundred')).split()]; sil=lambda s:len(re.findall(r'[aeiouy]+',re.sub(r'e\b','',s)))
+N={'1':'one','2':'two','3':'three','4':'four','5':'five','30':'thirty','break':'brake'}; lim=lambda s:[N.get(w,w) for w in re.sub(r"[^a-z0-9' ]",'',s.lower().replace('-',' ').replace('500','five hundred').replace('1983','nineteen eighty three').replace("manufacturers'",'manufacturers').replace("manufacturer's",'manufacturers')).split()]; sil=lambda s:len(re.findall(r'[aeiouy]+',re.sub(r'e\b','',s)))
 for c,ps in B.items():
     if c[0] not in (V,'F'): continue
     ps=[(i,' '.join(lim(t))) for i,t in ps]; todo=[w for _,t in ps for w in t.split()]; best=None

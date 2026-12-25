@@ -71,3 +71,10 @@ actualización, solo si la versión nueva ya está en itch.io (por eso va al fin
 
 - Datos del menú "Choose a class": Rally 3 "Easiest to start with", Rally 2 "Fast and balanced", Rally 1 "for experts". Están también en la estable.
 - Montaje: `promo/semana/arma4.py`.
+
+**5. La historia de 1983** (pedido el 25/12/2026: "una historia de un carro en la vida real y luego dices que por eso lo metimos al juego")
+- Datos comprobados: en 1983 un carro de tracción trasera ganó el título de marcas por 2 puntos, cuando el 4x4 empezaba a dominar; es el último
+  de tracción trasera en lograrlo. En Montecarlo hizo 1-2, con paradas a media etapa para cambiar llantas. Fuentes: Wikipedia (1983 World Rally
+  Championship, Lancia Rally 037), wrc.com, Goodwood.
+- **No se nombra la marca ni el modelo real:** la Centella 82 se le parece y ligarlos es un riesgo. Se le pregunta a la gente si lo reconoce.
+- La parte histórica va con filtro de cinta de los 80 (`retro` en `render.py`); no son imágenes reales, es el juego.
