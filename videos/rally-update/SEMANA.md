@@ -43,7 +43,7 @@ Se arman con `promo/semana/`: `arma.py` escribe los guiones, `tomas.cjs` graba e
 ## Calendario y textos para publicar
 
 Emilio pidió uno al día. En su calendario, a las 7:00 pm: 25/12 daño, 26/12 copiloto, 27/12 horquilla y 28/12 el reel de la
-actualización, solo si la versión nueva ya está en itch.io (por eso va al final).
+actualización, solo si la versión nueva ya está en itch.io (por eso va al final). El 29/12, con qué carro empezar.
 
 **1. Daño**
 > Hit something and the car remembers. 30 minutes to fix it, and it's not always enough. 🔧
