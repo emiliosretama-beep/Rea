@@ -62,3 +62,12 @@ actualización, solo si la versión nueva ya está en itch.io (por eso va al fin
 > Brake. Handbrake. Full gas.
 > Play free in your browser: eragames.itch.io
 > #indiegame #rally #handbrake #racinggame #indiedev
+
+**4. Con qué carro empezar** (pedido el 25/12/2026: "explique algo del juego y al final diga comments")
+> New to rally? Don't start with the fastest car. Start with Rally 3 🟢
+> What should I explain next? Comment below 👇
+> Play free in your browser: eragames.itch.io
+> #indiegame #rally #racinggame #gamedev #indiedev
+
+- Datos del menú "Choose a class": Rally 3 "Easiest to start with", Rally 2 "Fast and balanced", Rally 1 "for experts". Están también en la estable.
+- Montaje: `promo/semana/arma4.py`.
