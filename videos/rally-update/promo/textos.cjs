@@ -1,7 +1,7 @@
 // Dibuja los textos del promo como PNG transparentes con el estilo del juego (Saira Condensed 900 inclinada, rojo/amarillo/negro).
 // node textos.cjs <carpeta_trabajo>   lee guion.json; escribe txt/<id>.png y txt/lista.json
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const W = process.argv[2], G = JSON.parse(fs.readFileSync(path.join(__dirname, 'guion.json'), 'utf8')); const out = path.join(W, 'txt'); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+const W = process.argv[2], G = JSON.parse(fs.readFileSync(process.env.GUION || path.join(__dirname, 'guion.json'), 'utf8')); const out = path.join(W, 'txt'); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 const font = w => fs.readFileSync(path.join(__dirname, 'fuentes', fs.readdirSync(path.join(__dirname, 'fuentes')).find(f => f.startsWith(`SairaCondensed-${w}`)))).toString('base64');
 const css = `@font-face{font-family:S;font-weight:900;src:url(data:font/woff2;base64,${font(900)})}@font-face{font-family:S;font-weight:700;src:url(data:font/woff2;base64,${font(700)})}
 *{margin:0;box-sizing:border-box}body{background:transparent;font-family:S;font-weight:900;color:#fff;text-transform:uppercase;white-space:nowrap}

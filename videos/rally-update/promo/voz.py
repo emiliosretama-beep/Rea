@@ -5,7 +5,7 @@ import sys, json, glob, os, re, subprocess, numpy as np, soundfile as sf, sherpa
 from kokoro_onnx import Kokoro
 from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__)); W = sys.argv[1]; K = '/home/user/artemnovitckii/claude-animation-skills/kit/models/'
-G = json.load(open(f'{HERE}/guion.json'))['voz']
+G = json.load(open(os.environ.get('GUION', f'{HERE}/guion.json')))['voz']   # GUION=otro.json para otro video
 DE = sys.argv[2] if len(sys.argv) > 2 else None   # carpeta con las frases ya generadas por otro motor (ver voz_chatterbox.py)
 k = None if DE and os.path.isdir(DE) else Kokoro(K + 'kokoro-v1.0.onnx', K + 'voices-v1.0.bin'); VK = DE if DE and k else 'am_michael'; M = glob.glob(K + 'sherpa-onnx-nemo-parakeet*/')[0]
 rec = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=M + 'encoder.int8.onnx', decoder=M + 'decoder.int8.onnx', joiner=M + 'joiner.int8.onnx', tokens=M + 'tokens.txt', model_type='nemo_transducer', num_threads=4)

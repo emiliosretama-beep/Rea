@@ -4,9 +4,9 @@
    Los sonidos se bajan con sonidos.py (no se guardan en el repo: su licencia no deja redistribuirlos sueltos)."""
 import sys, json, os, subprocess, glob, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy import signal
-HERE = os.path.dirname(os.path.abspath(__file__)); W, SON = sys.argv[1], sys.argv[2]; G = json.load(open(f'{HERE}/guion.json'))
+HERE = os.path.dirname(os.path.abspath(__file__)); W, SON = sys.argv[1], sys.argv[2]; G = json.load(open(os.environ.get('GUION', f'{HERE}/guion.json')))
 SR = 48000; B = .4; DUR = G['dura']; N = int(DUR * SR); E = G['golpes']; L = pyln.Meter(SR); rng = np.random.default_rng(5)
-verde, quiebre, choque, vuelve = E['verde'], E['quiebre'], E['choque'], E['vuelve']
+verde, quiebre, choque, vuelve = E['verde'], E.get('quiebre'), E.get('choque'), E.get('vuelve')   # sin quiebre: canción seguida desde la caída
 def arg(k, n=1, d=None): return sys.argv[sys.argv.index(k) + 1: sys.argv.index(k) + 1 + n] if k in sys.argv else d
 def filt(x, f, k='low', o=2): return signal.sosfilt(signal.butter(o, np.array(f) / (SR / 2), k, output='sos'), x, axis=-1)
 def lee(f, extra=''): return np.frombuffer(subprocess.run(f'ffmpeg -v error {extra} -i "{f}" -ac 2 -ar {SR} -f f32le -', shell=True, capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float)
@@ -45,11 +45,16 @@ def pista(arch, bpm, caida):
     k = 150 / bpm; ini = max(0, caida - 5); x = lee(arch, f'-ss {ini} -t 42'); f = f'{W}/_{os.getpid()}.wav'; sf.write(f, x.T, SR); x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', f'rubberband=tempo={k}:transients=crisp', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float); os.remove(f); c = (caida - ini) / k; y = buf()
     def trozo(t0, t1, desde):
         i, n = int((c + desde * B) * SR), int((t1 - t0) * SR); z = x[:, max(0, i):max(0, i) + n].copy(); r = int(.006 * SR); z[:, :r] *= np.linspace(0, 1, r); z[:, -r:] *= np.linspace(1, 0, r); return z
-    pre = trozo(0, verde, -verde / B); p = np.linspace(0, 1, pre.shape[1]) ** 2; put(y, (filt(pre, 700) * (1 - p) + filt(pre, 5000) * p) * .7, 0); put(y, trozo(verde, quiebre, 0), verde)
+    pre = trozo(0, verde, -verde / B); p = np.linspace(0, 1, pre.shape[1]) ** 2; put(y, (filt(pre, 700) * (1 - p) + filt(pre, 5000) * p) * .7, 0)
+    if quiebre is None:   # videos cortos: caída y seguido; 'apagada' = ratos con la canción detrás de una puerta
+        z = trozo(verde, E['click'] + .02, 0)
+        for a, b in E.get('apagada', []): i, j = int((a - verde) * SR), int((b - verde) * SR); z[:, i:j] = filt(z[:, i:j], 420)
+        put(y, z, verde); cola = np.zeros((2, N)); i, j = int((E['click'] - .25) * SR), int(E['click'] * SR); cola[:, i:j] = y[:, i:j]; put(y, reverb(cola, 1.6, 3.6), 0, .9); return y
+    put(y, trozo(verde, quiebre, 0), verde)
     q = trozo(quiebre, vuelve, (quiebre - verde) / B); m = int((choque - quiebre) * SR); q[:, :m] = filt(q[:, :m], 480); q[:, m:] = filt(q[:, m:], [150, 2200], 'band') * .75; put(y, q, quiebre)
     put(y, trozo(vuelve, E['click'] + .02, 32), vuelve); cola = np.zeros((2, N)); cola[:, int((E['click'] - .25) * SR):int(E['click'] * SR)] = y[:, int((E['click'] - .25) * SR):int(E['click'] * SR)]; put(y, reverb(cola, 1.6, 3.6), 0, .9); return y
 arch, bpm, caida = arg('--pista', 3); mus = pista(arch, float(bpm), float(caida)); hueco = np.ones(N)
-for a, b in ((verde - .34, verde), (choque + .01, choque + .7), (vuelve - .1, vuelve), (E['click'] - .16, E['click'])): hueco[int(a * SR):int(b * SR)] = 0
+for a, b in [(verde - .34, verde), (E['click'] - .16, E['click'])] + ([(choque + .01, choque + .7), (vuelve - .1, vuelve)] if quiebre else []) + E.get('huecos', []): hueco[int(a * SR):int(b * SR)] = 0
 mus = mus * signal.lfilter([.004], [1, -.996], hueco)
 
 # ---------- voz ----------
@@ -59,11 +64,16 @@ vz = filt(vz, 90, 'high'); pres = filt(vz, [2200, 9000], 'band'); vz = vz - .25 
 sil = signal.lfilter([.004], [1, -.996], np.abs(filt(vz, [5500, 9500], 'band'))); vz = vz - filt(vz, [5500, 9500], 'band') * np.clip((sil - .02) * 14, 0, .6);   # suaviza las eses
 niv = np.sqrt(signal.lfilter([.0008], [1, -.9992], vz ** 2) + 1e-9); vz = vz * np.minimum(3.2, (.12 / np.maximum(niv, .02)) ** .5); vz = np.tanh(vz * 1.4) / 1.15
 vz *= 10 ** ((-14.6 - L.integrated_loudness(vz)) / 20); voz = np.stack([vz, vz]) + reverb(np.stack([vz, vz]), .45, 13) * .06
-act = signal.lfilter([.00035], [1, -.99965], (np.abs(signal.lfilter([.01], [1, -.99], np.abs(vz))) > .012).astype(float)); act = np.clip(act * 1.3, 0, 1)
+rad = np.zeros(N)   # la voz real del copiloto del juego, como por el intercomunicador
+for r in G.get('copiloto', []):
+    a = np.concatenate([np.concatenate([lee(f"{os.environ['COPILOTO']}/{k}.mp3").mean(0), np.zeros(int(.03 * SR))]) for k in r['ks']]); a = np.tanh(filt(filt(a / np.abs(a).max(), 380, 'high'), 3600) * 2.2) * .5 * r.get('g', 1); i = int(r['en'] * SR); j = min(N, i + len(a)); rad[i:j] += a[:j - i]
+if rad.any(): rad *= 10 ** ((-15.6 - L.integrated_loudness(rad)) / 20)
+voz = voz + np.stack([rad, rad]); vm = vz + rad
+act = signal.lfilter([.00035], [1, -.99965], (np.abs(signal.lfilter([.01], [1, -.99], np.abs(vm))) > .012).astype(float)); act = np.clip(act * 1.3, 0, 1)
 fuerza = signal.lfilter([.0004], [1, -.9996], np.abs(gol).max(0)); fuerza = np.clip(fuerza * 5, 0, 1)   # los golpes abren hueco en la música
 m = mus * 10 ** ((-14.6 - L.integrated_loudness(mus.T)) / 20)
 def baja(x, a): medios = filt(x, [350, 4500], 'band'); return x - medios * a * .55 - x * a * .22   # quita sitio a la música justo donde está la voz
-tens = np.ones(N); i0, i1 = int((choque - 1.2) * SR), int(choque * SR); tens[i0:i1] = np.linspace(.75, .42, i1 - i0); tens[int((choque - .1) * SR):int((choque - .03) * SR)] = .08   # se aguanta el aire antes del choque
+tens = np.ones(N); choque = choque or DUR; i0, i1 = int((choque - 1.2) * SR), int(choque * SR); tens[i0:i1] = np.linspace(.75, .42, i1 - i0); tens[int((choque - .1) * SR):int((choque - .03) * SR)] = .08   # se aguanta el aire antes del choque
 tens = signal.lfilter([.01], [1, -.99], tens)
 fx = amb * tens * .33 + gol * .92
 act2 = np.convolve(act, np.ones(int(.09 * SR)) / int(.09 * SR), 'same')
