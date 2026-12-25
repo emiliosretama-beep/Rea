@@ -15,3 +15,8 @@ Pasos: `LISTA=navidad/lista.cjs node semana/tomas.cjs 2 crudo`, `luces.py crudo 
 Emilio quiere "Last Christmas". La grabación y la letra tienen derechos, así que no van en el archivo: él agrega la canción desde la música
 de Instagram o TikTok al publicar. Este montaje va sin música ni voz, con cortes a 107.1 bpm, y el texto es una historia propia. La primera
 palabra cantada debe entrar cerca del segundo 0.5.
+
+### Capa del carro para CapCut
+
+`CAPA=1 render.py ...` con `guion_limpio.json` saca solo el carro sobre magenta. Orden en CapCut: video limpio abajo, texto en medio y esta capa
+arriba (superposición, clave de color magenta), las dos desde el segundo 0. Así el texto que ponga Emilio pasa por detrás del carro.

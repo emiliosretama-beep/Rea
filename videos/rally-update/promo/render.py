@@ -99,6 +99,8 @@ def cuadro(i):
         if q.get('tr') == 'franjas': franjas(f, t, q['en'])
     y0 = 760; f[:y0] *= (1 - .26 * (1 - gy[:y0, :, None] / y0))   # sombra suave detrás del texto de arriba
     if t >= GO['fin']: f *= 1 - .28 * min(1, (t - GO['fin']) / .3)
+    if os.environ.get('CAPA'):   # solo el carro sobre magenta, para poner texto detrás de él en CapCut con la clave de color
+        k = np.clip((SIL - .35) / .4, 0, 1) if s.get('atras') else 0.; return (np.clip(f * k + np.array([1., 0., 1.], np.float32) * (1 - k), 0, 1) * 255 + .5).astype(np.uint8)
     if s.get('atras'): f0 = f.copy(); textos(f, t, True); f = f * (1 - SIL) + f0 * SIL
     else: textos(f, t, True)
     textos(f, t); return (np.clip(f, 0, 1) * 255 + .5).astype(np.uint8)
