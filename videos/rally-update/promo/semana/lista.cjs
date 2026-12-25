@@ -33,13 +33,12 @@ module.exports={
 '4_leg':{st:'asfalto',car:'centella',m0:795,n:80,q:3,o:{season:'otono'},cam:{fija:[826,9.5,3.4,1.0],mira:[818,0,.4]}},
 '4_leg2':{st:'desierto',car:'coyote',m0:955,n:80,q:3,cam:{fija:[975,-9,3,1.0],mira:[968,0,.4]}},
 // --- 5: la historia de 1983 (Centella, tracción trasera, contra Coloso, 4x4) ---
-'5_gancho':{st:'montecarlo',car:'centella',m0:1886,n:84,q:3,cam:{fija:[1927,9.5,2.6,.9],mira:[1920,0,.5]}},
+'5_gancho':{st:'montecarlo',car:'centella',m0:1903,n:84,q:3,cam:{fija:[1927,9.5,2.6,.9],mira:[1920,0,.5]}},
 '5_4x4':{st:'suecia',car:'coloso',m0:1176,n:68,q:3,cam:{fija:[1204,5.2,1.3,.85]}},
-'5_trasera':{st:'portugal',car:'centella',m0:512,n:110,q:3,o:PT,cam:{fija:[560,4.5,10.5,.8],mira:[553,-.5,0]}},
-'5_para':{st:'montecarlo',car:'centella',m0:1500,n:80,q:2,cam:{at:[-6.2,-5.2],la:[3.2,1.6],al:1.0,fov:.85,ade:.2},antes:"S.car.vx=S.car.vy=S.car.vf=0;",manos:"(i,m,c)=>({...i,gas:0,brake:1,steer:.3})"},
+'5_trasera':{st:'portugal',car:'centella',m0:530,n:90,q:3,o:PT,cam:{fija:[560,4.5,10.5,.8],mira:[553,-.5,0]}},
+'5_para':{st:'montecarlo',car:'centella',m0:1500,n:80,q:2,cam:{at:[-6.2,-5.2],la:[3.2,1.6],al:1.0,fov:.85,ade:.2},antes:"S.car.vx=S.car.vy=S.car.vf=0;",manos:"(i,m,c)=>({...i,gas:0,brake:0,hand:1,steer:.3})"},
 '5_publico':{st:'montecarlo',car:'centella',m0:1524,n:70,q:3,cam:{fija:[1552,4.4,1.3,.85]}},
 '5_tunel':{st:'montecarlo',car:'centella',m0:1388,n:66,q:3,cam:{fija:[1440,-3.2,1.3,.7],mira:[1413,0,1.6]}},
 '5_menu':{n:60,dom:1,pantalla:'cat',toca:[22,'#catL button',4]},
-'5_wild':{st:'desierto',car:'centella',m0:1998,n:90,q:3,cam:{fija:[2044,9,3,1.0],mira:[2036,0,.4]}},
-'5_wild2':{st:'asfalto',car:'centella',m0:628,n:90,q:3,o:{season:'otono'},cam:{fija:[668,9.5,3.2,1.0],mira:[660,0,.4]}}
+'5_wild':{st:'desierto',car:'centella',m0:2018,n:90,q:3,cam:{fija:[2044,9,3,1.0],mira:[2036,0,.4]}},
 };

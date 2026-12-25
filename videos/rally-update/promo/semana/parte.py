@@ -3,7 +3,7 @@
 import sys,subprocess,cv2,numpy as np
 D,Q=sys.argv[1:3]
 if Q=='rew': subprocess.run(['ffmpeg','-v','error','-y','-i',D+'/3_mal.mp4','-vf','reverse','-c:v','libx264','-preset','veryfast','-crf','14',D+'/3_rew.mp4'],check=True); sys.exit()
-A,B=cv2.VideoCapture(D+'/1_motor.mp4'),cv2.VideoCapture(D+'/1_tira_b.mp4'); 
+A,B=(cv2.VideoCapture(D+f'/{q}.mp4') for q in (('5_4x4','5_gancho') if Q=='vs5' else ('1_motor','1_tira_b'))) 
 def lee(c):
     L=[]
     while True:
@@ -11,6 +11,12 @@ def lee(c):
         if not ok: return L
         L.append(f)
 A,B=lee(A),lee(B)
+if Q=='vs5':   # 4x4 arriba, tracción trasera abajo
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p',D+'/5_vs.mp4'],stdin=subprocess.PIPE); gx,gy=np.meshgrid(np.arange(1080),np.arange(1920)); corte=960+(gx-540)*-.16
+    def mitad(f,z,cy,y): M=np.float32([[z,0,540-540*z],[0,z,y-cy*z]]); return cv2.warpAffine(f,M,(1080,1920),borderMode=cv2.BORDER_REPLICATE)
+    for i in range(90):
+        f=np.where((gy<corte)[...,None],mitad(A[min(len(A)-1,22+int(i*.45))],1.12,960,560),mitad(B[min(len(B)-1,24+int(i*.36))],1.5,900,1440)); f[np.abs(gy-corte)<13]=(0,221,255); p.stdin.write(f.astype(np.uint8).tobytes())
+    p.stdin.close(); p.wait(); print('5_vs'); sys.exit()
 p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p',D+'/1_vs.mp4'],stdin=subprocess.PIPE)
 gx,gy=np.meshgrid(np.arange(1080),np.arange(1920)); N=86
 for i in range(N):

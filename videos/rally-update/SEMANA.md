@@ -78,3 +78,9 @@ actualización, solo si la versión nueva ya está en itch.io (por eso va al fin
   Championship, Lancia Rally 037), wrc.com, Goodwood.
 - **No se nombra la marca ni el modelo real:** la Centella 82 se le parece y ligarlos es un riesgo. Se le pregunta a la gente si lo reconoce.
 - La parte histórica va con filtro de cinta de los 80 (`retro` en `render.py`); no son imágenes reales, es el juego.
+- Montaje: `promo/semana/arma5.py`.
+
+> In 1983, a car like this was never supposed to win. It won the title by 2 points. 🏆
+> Do you know the real car? Comment below 👇
+> Play free in your browser: eragames.itch.io
+> #rally #groupb #indiegame #racinggame #indiedev
