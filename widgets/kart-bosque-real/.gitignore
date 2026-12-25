@@ -1,0 +1,7 @@
+# Generados por check.mjs en cada corrida
+*.svg
+index.html
+preview.json
+start.js
+.rounds.json
+kept/

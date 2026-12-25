@@ -1,0 +1,183 @@
+{
+  "id": "claude-wrapped-2026",
+  "estilo": "explicativo (tarjetas tipo Wrapped)",
+  "titulo": "Mi Claude Wrapped 2026",
+  "voz": {
+    "motor": "piper",
+    "modelo": "es_MX-claude-high",
+    "velocidad": 1.15
+  },
+  "musica": true,
+  "volumen_musica": 0.2,
+  "marca": "",
+  "portada": {
+    "escena": "modelo",
+    "segundo": 1.6,
+    "titulo": "Mi Claude Wrapped 2026",
+    "subtitulo": "44 sesiones · Opus 5.5 · 13.5 M tokens"
+  },
+  "escenas": [
+    {
+      "id": "intro",
+      "visual": "intro",
+      "narracion": "Mi Claude Wrapped dos mil veintiséis.",
+      "efecto": [
+        {
+          "nombre": "impacto",
+          "en": 0.05,
+          "volumen": 0.35
+        }
+      ],
+      "pausa": 0.35
+    },
+    {
+      "id": "sesiones",
+      "visual": "sesiones",
+      "narracion": "Desde octubre: cuarenta y cuatro sesiones de Claude Code.",
+      "efecto": [
+        {
+          "nombre": "whoosh",
+          "volumen": 0.35
+        },
+        {
+          "nombre": "ding",
+          "en": 0.8,
+          "volumen": 0.3
+        }
+      ],
+      "pausa": 0.2
+    },
+    {
+      "id": "mes",
+      "visual": "mes",
+      "narracion": "Mes más activo: noviembre.",
+      "efecto": [
+        {
+          "nombre": "whoosh",
+          "volumen": 0.35
+        },
+        {
+          "nombre": "pop",
+          "en": 1.0,
+          "volumen": 0.4
+        }
+      ],
+      "pausa": 0.35
+    },
+    {
+      "id": "temas",
+      "visual": "temas",
+      "narracion": "Top tres: juegos, videos y ERA.",
+      "efecto": [
+        {
+          "nombre": "whoosh",
+          "volumen": 0.35
+        }
+      ],
+      "pausa": 0.35
+    },
+    {
+      "id": "modelo",
+      "visual": "modelo",
+      "narracion": "El modelo que más me cargó: Opus cinco punto cinco. Cuarenta y dos de cuarenta y tres sesiones.",
+      "efecto": [
+        {
+          "nombre": "riser",
+          "antes": true,
+          "volumen": 0.35
+        },
+        {
+          "nombre": "impacto",
+          "en": 0.0,
+          "volumen": 0.4
+        }
+      ],
+      "pausa": 0.2
+    },
+    {
+      "id": "skills",
+      "visual": "skills",
+      "narracion": "Trece skills propias. La más trabajada: web pro empresas.",
+      "efecto": [
+        {
+          "nombre": "whoosh",
+          "volumen": 0.35
+        },
+        {
+          "nombre": "pop",
+          "en": 0.8,
+          "volumen": 0.4
+        }
+      ],
+      "pausa": 0.2
+    },
+    {
+      "id": "proyecto",
+      "visual": "proyecto",
+      "narracion": "Proyecto estrella: Born to Rally.",
+      "efecto": [
+        {
+          "nombre": "whoosh",
+          "volumen": 0.35
+        },
+        {
+          "nombre": "impacto",
+          "en": 0.6,
+          "volumen": 0.3
+        }
+      ],
+      "pausa": 0.35
+    },
+    {
+      "id": "curioso",
+      "visual": "curioso",
+      "narracion": "Dato curioso: Claude escribió trece millones y medio de tokens.",
+      "efecto": [
+        {
+          "nombre": "whoosh",
+          "volumen": 0.35
+        },
+        {
+          "nombre": "ding",
+          "en": 0.8,
+          "volumen": 0.3
+        }
+      ],
+      "pausa": 0.2
+    },
+    {
+      "id": "cierre",
+      "visual": "cierre",
+      "narracion": "¿Y a ti qué modelo te cargó?",
+      "efecto": [
+        {
+          "nombre": "whoosh",
+          "volumen": 0.35
+        },
+        {
+          "nombre": "ding",
+          "en": 0.8,
+          "volumen": 0.35
+        }
+      ],
+      "pausa": 2.2
+    }
+  ],
+  "post": {
+    "texto": "Mi Claude Wrapped 2026 🧡\n\nDesde octubre: 44 sesiones de Claude Code, noviembre fue mi mes más activo (24), Opus 5.5 en 42 de 43 sesiones, 13 skills propias y unos 13.5 millones de tokens escritos por Claude.\n\nTodo sale de mis datos reales (sesiones, artifacts y git); los temas los clasifiqué por título, así que son aproximados.\n\n¿Y a ti qué modelo te cargó? 👇\n\nInspirado en el formato de @kaannlab. Hecho con código: voz, música y efectos generados, sin canciones con copyright.",
+    "hashtags": [
+      "#ClaudeWrapped",
+      "#Claude",
+      "#ClaudeCode",
+      "#IA",
+      "#gamedev",
+      "#ERAGames",
+      "#Wrapped2026"
+    ]
+  },
+  "fuentes": [
+    "Sesiones, meses, modelos y tokens: list_sessions (mine) + get_session de las 44 sesiones (session_context.model, last_served_model, usage.output_tokens), consultado el 2026-12-04.",
+    "Skills: lista de skills de la sesión y .claude/skills/ del repo emiliosretama-beep/rea.",
+    "Top 3 temas y proyecto estrella: clasificación aproximada por título de sesión."
+  ]
+}

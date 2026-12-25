@@ -1,0 +1,41 @@
+{
+ "skill": "ed2b0485.147121cf",
+ "harness": "1.1",
+ "name": "Mi semana",
+ "prompt": "Dame uno de mi semana: un widget con los eventos de esta semana de mi Google Calendar.",
+ "look": {
+  "level": 3,
+  "style": "Week strip",
+  "idea": "What is on my calendar this week",
+  "hero": "the week strip with today and dots per event",
+  "archetype": "color-coded list",
+  "palette": "mint ground, deep green ink, green accent for today",
+  "type": "rounded"
+ },
+ "hosts": [
+  "www.google.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Google Calendar",
+  "tools": [
+   "list_events"
+  ],
+  "reads": [
+   "list_events"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 60
+  }
+ ]
+}

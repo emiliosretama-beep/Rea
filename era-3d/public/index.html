@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERA 3D</title>
+<meta name="claude:search" content="ERA 3D: taller para crear modelos 3D describiéndolos en un chat o con una foto. La persona escribe lo que quiere, el modelo se arma pieza por pieza en un visor giratorio, pide cambios, ajusta colores y descarga GLB o STL. Mesa clara con paneles azul noche y botones naranja. Parecido a Meshy o Tripo: texto a 3D, imagen a 3D, generador de modelos para videojuegos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header>
+  <img src="era-logo-96.png" alt="" width="34" height="34">
+  <h1>ERA 3D</h1>
+  <button id="btnBiblioteca" class="plano">Mis modelos</button>
+  <button id="btnDescargar" class="fuerte">Descargar</button>
+</header>
+
+<main>
+  <section id="mesa" aria-label="Visor 3D">
+    <canvas id="lienzo" aria-label="Modelo 3D. Arrastra para girar, pellizca para acercar, toca una pieza para elegirla."></canvas>
+    <div id="ficha"><input id="nombre" aria-label="Nombre del modelo" maxlength="60" autocomplete="off"><p id="medidas"></p></div>
+    <div id="avance" role="status" hidden><span id="avanceTexto"></span><button id="btnParar">Detener</button></div>
+    <div id="herramientas">
+      <button id="btnDeshacer" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="btnRehacer" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+      <button id="btnMalla" aria-label="Ver la malla" title="Ver la malla" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+      <button id="btnGirar" aria-label="Girar solo" title="Girar solo" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4.5h-4.5"/></svg></button>
+      <button id="btnAnimar" hidden aria-pressed="false">Mover partes</button>
+    </div>
+  </section>
+
+  <aside>
+    <nav role="tablist" aria-label="Paneles">
+      <button role="tab" id="tChat" aria-controls="pChat" aria-selected="true">Chat</button>
+      <button role="tab" id="tPiezas" aria-controls="pPiezas" aria-selected="false">Piezas</button>
+      <button role="tab" id="tColores" aria-controls="pColores" aria-selected="false">Colores</button>
+    </nav>
+    <div id="pChat" role="tabpanel" aria-labelledby="tChat"><div id="mensajes" aria-live="polite"></div><div id="ideas"></div></div>
+    <div id="pPiezas" role="tabpanel" aria-labelledby="tPiezas" hidden></div>
+    <div id="pColores" role="tabpanel" aria-labelledby="tColores" hidden></div>
+
+    <form id="pedir">
+      <div id="opciones">
+        <div class="seg" role="radiogroup" aria-label="Qué hacer">
+          <label><input type="radio" name="modo" value="nuevo" id="modoNuevo" checked><span>Nuevo</span></label>
+          <label><input type="radio" name="modo" value="cambio" id="modoCambio"><span>Cambiar este</span></label>
+        </div>
+        <label id="cajaEstilo" class="lista"><span class="oculto">Estilo</span>
+          <select id="estilo"><option value="detallado">Detallado</option><option value="caricatura">Caricatura</option><option value="lowpoly">Low-poly</option></select></label>
+      </div>
+      <div id="fichas"></div>
+      <div id="caja">
+        <span class="foto" id="cajaFoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.6"/></svg><input type="file" id="foto" accept="image/png,image/jpeg,image/webp" aria-label="Agregar foto de referencia"></span>
+        <textarea id="texto" rows="1" placeholder="Describe tu modelo" aria-label="Describe tu modelo o el cambio"></textarea>
+        <button id="btnEnviar" class="fuerte">Crear</button>
+      </div>
+      <label id="cajaRevision"><input type="checkbox" id="revision" checked> Revisar y corregir solo (tarda más)</label>
+    </form>
+  </aside>
+</main>
+
+<dialog id="dBiblioteca" aria-labelledby="hBib">
+  <div class="cabeza"><h2 id="hBib">Mis modelos</h2><button class="plano" data-cierra>Cerrar</button></div>
+  <p id="dondeGuarda"></p>
+  <div id="misModelos" class="rejilla"></div>
+  <h3>Ejemplos hechos con ERA 3D</h3>
+  <div id="ejemplos" class="rejilla"></div>
+</dialog>
+
+<dialog id="dDescargar" aria-labelledby="hDes">
+  <div class="cabeza"><h2 id="hDes">Descargar</h2><button class="plano" data-cierra>Cerrar</button></div>
+  <div class="seg" role="radiogroup" aria-label="Detalle de la malla" id="calidades">
+    <label><input type="radio" name="calidad" value="ligero" id="calLigero" checked><span>Ligero</span></label>
+    <label><input type="radio" name="calidad" value="medio" id="calMedio"><span>Medio</span></label>
+    <label><input type="radio" name="calidad" value="alto" id="calAlto"><span>Alto</span></label>
+  </div>
+  <p id="pesoMalla"></p>
+  <button class="opcion" id="bajaGlb"><b>Para juegos y apps</b><span>GLB con colores y texturas, dentro de un .zip</span></button>
+  <button class="opcion" id="bajaStl"><b>Para imprimir en 3D</b><span>STL sin color, de <input id="altoMm" type="number" inputmode="numeric" min="10" max="1000" value="100" aria-label="Altura en milímetros"> mm de alto</span></button>
+  <button class="opcion" id="bajaJson"><b>Respaldo del proyecto</b><span>JSON para volver a abrirlo aquí</span></button>
+  <label class="opcion abrir"><b>Abrir un respaldo</b><span>Elige un .json de ERA 3D</span><input type="file" id="abreJson" accept=".json,application/json"></label>
+  <p id="avisoBaja" role="status"></p>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

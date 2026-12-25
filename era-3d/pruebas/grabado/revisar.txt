@@ -1,0 +1,22 @@
+{"op":"material","id":"tierra","color":"#8a5a36","rugosidad":1,"metal":0}
+{"op":"pieza","nombre":"base_tierra","mat":"tierra","forma":"cilindro","radio":5.65,"radio2":5.97,"alto":0.3,"lados":12,"pos":[0,0.15,0],"facetas":true}
+{"op":"quita","nombre":"colina_2"}
+{"op":"quita","nombre":"colina_3"}
+{"op":"quita","nombre":"colina_4"}
+{"op":"pieza","nombre":"colina_1","mat":"pasto","forma":"fundir","fusion":0.35,"detalle":1,"partes":[{"tipo":"esfera","pos":[0,0.4,0.6],"radio":[4.1,3,4.1]},{"tipo":"esfera","pos":[0,2.4,0.6],"radio":[2.3,1,2.3],"mat":"pasto_claro"},{"tipo":"esfera","pos":[0,1.2,-1.6],"radio":[2.3,1.95,1.85]},{"tipo":"esfera","pos":[2,0.5,-1.6],"radio":[1.5,1.5,1.7],"espejo":true},{"tipo":"caja","pos":[0,-1.8,0],"tam":[14,4.2,14],"resta":true,"k":0.02}],"ruido":{"fuerza":0.04,"tam":0.9},"facetas":true}
+{"op":"pieza","nombre":"raices","mat":"madera","forma":"cono","radio":0.19,"alto":0.66,"lados":5,"pos":[1.3,3.26,1],"rot":[25,0,0],"repetir":{"n":5,"eje":"y","centro":[1.3,3.26,1.4]},"facetas":true}
+{"op":"pieza","nombre":"ventana_atras_piedra","mat":"piedra","forma":"cilindro","radio":0.68,"alto":0.8,"lados":10,"bisel":0.03,"pos":[0,1.5,4.2],"rot":[90,0,0],"facetas":true}
+{"op":"pieza","nombre":"ventana_atras_marco","mat":"madera","forma":"cilindro","radio":0.54,"alto":0.9,"lados":10,"bisel":0.02,"pos":[0,1.5,4.21],"rot":[90,0,0],"facetas":true}
+{"op":"pieza","nombre":"ventana_atras_vidrio","mat":"luz","forma":"cilindro","radio":0.42,"alto":0.06,"lados":10,"pos":[0,1.5,4.66],"rot":[90,0,0],"facetas":true}
+{"op":"pieza","nombre":"ventana_atras_cruz_h","mat":"madera","forma":"caja","tam":[0.88,0.06,0.05],"pos":[0,1.5,4.7],"facetas":true}
+{"op":"pieza","nombre":"ventana_atras_cruz_v","mat":"madera","forma":"caja","tam":[0.06,0.88,0.06],"pos":[0,1.5,4.7],"facetas":true}
+{"op":"pieza","nombre":"arbusto_atras","mat":"hoja","forma":"esfera","radio":[0.52,0.45,0.45],"pos":[1.45,0.75,4.7],"espejo":true,"ruido":{"fuerza":0.03,"tam":0.3},"facetas":true}
+{"op":"pieza","nombre":"arbusto_atras_chico","mat":"hoja_clara","forma":"esfera","radio":[0.34,0.29,0.32],"pos":[2.02,0.64,4.6],"espejo":true,"ruido":{"fuerza":0.03,"tam":0.3},"facetas":true}
+{"op":"pieza","nombre":"flores_colina_rojas","mat":"rojo","forma":"esfera","radio":0.1,"pos":[0.854,2.2,3.787],"repetir":{"n":4,"eje":"y","centro":[0,2.2,0.6],"arco":100},"espejo":true,"facetas":true}
+{"op":"pieza","nombre":"flores_colina_doradas","mat":"laton","forma":"esfera","radio":0.1,"pos":[1.434,2.83,2.648],"repetir":{"n":3,"eje":"y","centro":[0,2.83,0.6],"arco":75},"espejo":true,"facetas":true}
+{"op":"pieza","nombre":"losa_1","mat":"piedra","forma":"cilindro","radio":0.4,"radio2":0.37,"alto":0.12,"lados":7,"pos":[-0.15,0.48,-4.64],"rot":[0,10,0],"facetas":true}
+{"op":"pieza","nombre":"losa_2","mat":"piedra","forma":"cilindro","radio":0.34,"radio2":0.31,"alto":0.12,"lados":6,"pos":[0.32,0.47,-5.17],"rot":[0,35,0],"facetas":true}
+{"op":"pieza","nombre":"losa_3","mat":"piedra","forma":"cilindro","radio":0.3,"radio2":0.27,"alto":0.12,"lados":6,"pos":[-0.32,0.475,-5.38],"rot":[0,20,0],"facetas":true}
+{"op":"pieza","nombre":"farol_luz","mat":"luz","forma":"caja","tam":[0.2,0.26,0.2],"bisel":0.015,"pos":[1,1.24,-4.7],"espejo":true,"facetas":true}
+{"op":"pieza","nombre":"farol_techo","mat":"oscuro","forma":"cono","radio":0.22,"alto":0.18,"lados":6,"pos":[1,1.45,-4.7],"espejo":true,"facetas":true}
+{"op":"fin","resumen":"Convertí la colina en una loma suave que abraza la casita, y le puse atrás una ventana redonda, arbustos y flores. También agrandé el camino de piedra y los faroles de la entrada."}
