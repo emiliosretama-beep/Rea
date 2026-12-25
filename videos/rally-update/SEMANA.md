@@ -5,7 +5,7 @@ Todo está comprobado en el juego (`bb38593`), y las tres mecánicas ya existen 
 Mismas reglas del reel: nada de marcas reales, sin clasificación online, sin golpes metálicos de cuchillo ni silbidos finos.
 
 ## 1. "30 minutos": el daño se siente
-> So, in my rally game, if you hit a wall, you feel it.
+> So, in my rally game, if you crash... you feel it.
 > Bend the steering, and the car pulls to one side.
 > Smash the front, and the engine loses power.
 > In the championship, you get thirty minutes to fix it, and sometimes, that's not enough for everything.
@@ -36,3 +36,28 @@ Mismas reglas del reel: nada de marcas reales, sin clasificación online, sin go
 - Primero se ve mal hecha y luego bien hecha, en la misma curva y con la misma cámara.
 
 Cierre de los tres: logo, PLAY FREE y `eragames.itch.io`.
+
+Estilo elegido por Emilio (24/12/2026): gameplay como el reel. Misma voz, trap "Need for speed" y textos grandes.
+Se arman con `promo/semana/`: `arma.py` escribe los guiones, `tomas.cjs` graba el juego y `video.sh` hace el video.
+
+## Calendario y textos para publicar
+
+Primero el reel de la actualización y luego uno cada dos días.
+
+**1. Daño**
+> Hit something and the car remembers. 30 minutes to fix it, and it's not always enough. 🔧
+> ENGINE or STEERING? Comment one 👇
+> Play free in your browser: eragames.itch.io
+> #indiegame #rally #gamedev #racinggame #indiedev
+
+**2. Copiloto**
+> Could you drive this at night just by listening? 🎧
+> 1 = super tight. 6 = keep your foot in.
+> Play free in your browser: eragames.itch.io
+> #indiegame #rally #codriver #racinggame #indiedev
+
+**3. Horquilla**
+> How to take a hairpin in 3 steps. Save it for later 📌
+> Brake. Handbrake. Full gas.
+> Play free in your browser: eragames.itch.io
+> #indiegame #rally #handbrake #racinggame #indiedev

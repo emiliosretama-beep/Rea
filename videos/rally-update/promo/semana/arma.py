@@ -25,10 +25,10 @@ def guarda(n,dura,gol,V,TM,P,S,**k):
 Y=1390   # textos abajo cuando arriba está el aviso o la tarjeta del juego
 
 # ===== 1: 30 minutos =====
-V=voz('1',[('a1',.06,2.5,[[0,'IN MY|*RALLY* GAME'],[5,'IF YOU|*CRASH*'],[8,'YOU|*FEEL* IT']],{'ya':1}),('b1',2.86,1.9,[[0,'BEND THE|*STEERING*'],[4,'THE CAR'],[6,'PULLS TO|*ONE SIDE*']],{'y':Y}),('c1',4.86,1.9,[[0,'SMASH|THE *FRONT*'],[4,'THE *ENGINE*'],[6,'LOSES|*POWER*']],{'y':Y}),
+V=voz('1',[('a1',.06,1.95,[[0,'IN MY|*RALLY* GAME'],[5,'IF YOU|*CRASH*']],{'ya':1}),('a2',2.2,.75,[[0,'YOU|*FEEL* IT']],{}),('b1',2.96,1.85,[[0,'BEND THE|*STEERING*'],[4,'THE CAR'],[6,'PULLS TO|*ONE SIDE*']],{'y':Y}),('c1',4.86,1.9,[[0,'SMASH|THE *FRONT*'],[4,'THE *ENGINE*'],[6,'LOSES|*POWER*']],{'y':Y}),
  ('d1',6.84,2.0,[[0,'IN THE|CHAMPIONSHIP'],[5,'*30 MINUTES*'],[7,'TO *FIX IT*']],{'y':300}),('d2',8.76,2.4,[[0,'AND SOMETIMES'],[3,'*NOT ENOUGH*'],[5,'FOR|*EVERYTHING*']],{'y':300}),('e1',11.16,1.5,[],{}),('e2',12.72,.9,[[0,'WHAT ARE|YOU *SAVING?*']],{'y':330,'cola':.5}),('g',14.06,2.2,[],{})])
 P,S,F=fin(14.0,16.4,14.9)
-TM=[T(0,'1_va',[[0,0],[1.,1.35]],(1.1,1.04),obt=.7),T(1.0,'1_golpe',[[0,.42],[1.,1.13],[1.12,1.23],[1.8,2.1]],(1.12,1.24),(.55,.45),tr='latigo',golpe=1.0,impacto=1),
+TM=[T(0,'1_va',[[0,0],[1.,1.35]],(1.1,1.04),obt=.7,luz=.8),T(1.0,'1_golpe',[[0,.42],[1.,1.13],[1.12,1.23],[1.8,2.1]],(1.14,1.24),(.46,.42),tr='latigo',golpe=1.0,impacto=1,luz=.85),
  T(2.8,'1_tira',[[0,.35],[1.2,1.55]],(1.0,1.03),tr='latigo'),T(4.0,'1_tira_b',[[0,1.3],[.8,2.3]],(1.0,1.03),golpe=1.0),T(4.8,'1_motor',[[0,.2],[2.,2.35]],(1.0,1.05),tr='flash',golpe=1.4),
  T(6.8,'1_asist',[[0,.4],[4.4,5.08]],(1.0,1.02),tr='latigo',osc=.3,golpe=.4),T(11.2,'1_vs',[[0,0],[2.8,2.75]],(1.0,1.03),tr='franjas',osc=.5),F]
 P=[dict(en=11.5,dur=2.5,tipo='clase',a='ENGINE',b='LESS POWER',color='#d9000d',y=850),dict(en=12.13,dur=1.87,tipo='clase',a='STEERING',b='PULLS TO ONE SIDE',color='#1f6fff',y=1420)]+P
