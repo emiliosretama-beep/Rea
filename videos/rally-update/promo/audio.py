@@ -42,7 +42,7 @@ amb = amb + reverb(amb, .7, 8) * .1; gol = gol + reverb(gol, 1.3, 4.5) * .14; go
 
 # ---------- canción ----------
 def pista(arch, bpm, caida):
-    k = 150 / bpm; ini = max(0, caida - 5); x = lee(arch, f'-ss {ini} -t 42'); f = f'{W}/_{os.getpid()}.wav'; sf.write(f, x.T, SR); x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', f'rubberband=tempo={k}:transients=crisp', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float); os.remove(f); c = (caida - ini) / k; y = buf()
+    k = 150 / bpm; ini = max(0, caida - 5); x = lee(arch, f'-ss {ini} -t {max(42, DUR * 1.12 + 8):.1f}'); f = f'{W}/_{os.getpid()}.wav'; sf.write(f, x.T, SR); x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', f'rubberband=tempo={k}:transients=crisp', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float); os.remove(f); c = (caida - ini) / k; y = buf()
     def trozo(t0, t1, desde):
         i, n = int((c + desde * B) * SR), int((t1 - t0) * SR); z = x[:, max(0, i):max(0, i) + n].copy(); r = int(.006 * SR); z[:, :r] *= np.linspace(0, 1, r); z[:, -r:] *= np.linspace(1, 0, r); return z
     pre = trozo(0, verde, -verde / B); p = np.linspace(0, 1, pre.shape[1]) ** 2; put(y, pre if E.get('clara') else (filt(pre, 700) * (1 - p) + filt(pre, 5000) * p) * .7, 0)

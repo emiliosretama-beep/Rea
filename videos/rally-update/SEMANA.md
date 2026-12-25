@@ -84,3 +84,11 @@ actualización, solo si la versión nueva ya está en itch.io (por eso va al fin
 > Do you know the real car? Comment below 👇
 > Play free in your browser: eragames.itch.io
 > #rally #groupb #indiegame #racinggame #indiedev
+
+## Corrección de Emilio (25/12/2026): ritmo de los videos
+
+"Siento que los videos son muy rápidos, hazlos más largos y cuenta más, y los carros se ven muy lentos."
+
+- **Duración:** de 45 a 70 s cuando hay historia, con tomas de 3 a 5 s y pausas entre frases (`CALMA=1` en `voz_bloques.py`, `RITMO` bajo en `corta.py`).
+- **Carros a velocidad real:** grabar con `q:5` (el juego mueve el mundo a 0.8 de lo que marca el velocímetro; `q:4` y `q:3` se ven lentos), cámara baja y
+  lente abierta, y sin estirar la toma en el montaje. La cámara lenta, solo para un choque.
