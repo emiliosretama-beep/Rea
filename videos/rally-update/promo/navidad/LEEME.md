@@ -9,3 +9,9 @@ palabra por palabra que pasa detrás del carro. **No** se usó su canción ("Las
 
 Pasos: `LISTA=navidad/lista.cjs node semana/tomas.cjs 2 crudo`, `luces.py crudo tomas <clip>`, `arma.py`, y luego `voz.py`, `textos.cjs`,
 `audio.py` (con `--pista 1005.mp3 140 15.42`) y `render.py` con `GUION=navidad/guion.json`.
+
+## Versión para la canción original (`arma_app.py`)
+
+Emilio quiere "Last Christmas". La grabación y la letra tienen derechos, así que no van en el archivo: él agrega la canción desde la música
+de Instagram o TikTok al publicar. Este montaje va sin música ni voz, con cortes a 107.1 bpm, y el texto es una historia propia. La primera
+palabra cantada debe entrar cerca del segundo 0.5.
