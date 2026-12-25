@@ -49,25 +49,25 @@ actualización, solo si la versión nueva ya está en itch.io (por eso va al fin
 > Hit something and the car remembers. 30 minutes to fix it, and it's not always enough. 🔧
 > ENGINE or STEERING? Comment one 👇
 > Play free in your browser: eragames.itch.io
-> #indiegame #rally #gamedev #racinggame #indiedev
+> #rally #rallycar #cars #carlovers #racinggame
 
 **2. Copiloto**
 > Could you drive this at night just by listening? 🎧
 > 1 = super tight. 6 = keep your foot in.
 > Play free in your browser: eragames.itch.io
-> #indiegame #rally #codriver #racinggame #indiedev
+> #rally #rallycar #codriver #cars #racinggame
 
 **3. Horquilla**
 > How to take a hairpin in 3 steps. Save it for later 📌
 > Brake. Handbrake. Full gas.
 > Play free in your browser: eragames.itch.io
-> #indiegame #rally #handbrake #racinggame #indiedev
+> #rally #handbrake #drift #cars #racinggame
 
 **4. Con qué carro empezar** (pedido el 25/12/2026: "explique algo del juego y al final diga comments")
 > New to rally? Don't start with the fastest car. Start with Rally 3 🟢
 > What should I explain next? Comment below 👇
 > Play free in your browser: eragames.itch.io
-> #indiegame #rally #racinggame #gamedev #indiedev
+> #rally #rallycar #cars #racing #racinggame
 
 - Datos del menú "Choose a class": Rally 3 "Easiest to start with", Rally 2 "Fast and balanced", Rally 1 "for experts". Están también en la estable.
 - Montaje: `promo/semana/arma4.py`.
@@ -83,7 +83,7 @@ actualización, solo si la versión nueva ya está en itch.io (por eso va al fin
 > In 1983, a car like this was never supposed to win. It won the title by 2 points. 🏆
 > Do you know the real car? Comment below 👇
 > Play free in your browser: eragames.itch.io
-> #rally #groupb #indiegame #racinggame #indiedev
+> #rally #groupb #rallycar #classiccars #cars
 
 ## Corrección de Emilio (25/12/2026): ritmo de los videos
 
@@ -114,7 +114,7 @@ En los videos, `voz_es.py` no pone el brillo de 3 y 5 kHz porque ya lo pone `aud
 > En 1983, un carro así no tenía oportunidad. Ganó el título por 2 puntos. 🏆
 > ¿Sabes cuál es el carro real? Coméntalo 👇
 > Juega gratis en tu navegador: eragames.itch.io
-> #rally #grupob #juegosindie #videojuegos #hechoenmexico
+> #rally #grupob #autosclasicos #carros #autos
 
 ## Video 1, versión larga (`arma7.py`, 44.7 s): reemplaza a la de 17.6 s
 
@@ -124,4 +124,6 @@ Grabado con la **estable del repositorio** (`GAME=<juego>/index.html`, del 24/12
 > Every crash has a price. 💥 30 minutes to fix the car. It's never enough.
 > Engine or steering: what are you fixing first? 👇
 > Play free in your browser: eragames.itch.io
-> #rally #racinggame #indiegame #indiedev #gamedev
+> #rally #rallycar #cars #carlovers #racinggame
+
+**Hashtags (Emilio, 25/12/2026):** nada de #indiegame, #indiedev, #gamedev ni parecidos; van de carros y rally. Se queda #racinggame para que se sepa que es un juego.
