@@ -3,11 +3,11 @@
 from arma import *
 B6=json.load(open(H+'/bloques6.json')); D6={i:t for ps in B6.values() for i,t in ps}; D6.update({i:t for ps in json.load(open(H+'/bloques5.json')).values() for i,t in ps if i in ('h1','h2','g')})
 SUB=dict(a1=[[0,'IN *1983*'],[4,'A CAR|LIKE THIS'],[8,'WAS *NEVER*'],[10,'SUPPOSED|TO *WIN*']],b1=[[0,'*FOUR-WHEEL*|DRIVE'],[2,'CHANGED|*EVERYTHING*']],b2=[[0,'THE YEAR|BEFORE'],[3,'IT WON|THE *TITLE*']],c1=[[0,'ON *SNOW*'],[2,'ON *GRAVEL*'],[4,'ON *ICE*'],[6,'IT HAD|*MORE GRIP*']],
- d1=[[0,'BUT|*ONE TEAM*'],[3,'SAID *NO*']],d2=[[0,'A *LIGHT*|CAR'],[5,'WITH|*REAR-WHEEL*']],e1=[[0,'ON PAPER'],[2,'THEY HAD|*NO CHANCE*']],f1=[[0,'THEN CAME'],[2,'*MONTE*|*CARLO*']],f2=[[0,'SOME ROADS|WERE *DRY*'],[6,'AND SOME'],[10,'COVERED|IN *SNOW*']],
+ d1=[[0,'BUT|*ONE TEAM*'],[3,'SAID *NO*']],d2=[[0,'THEY *BUILT*'],[3,'A *LIGHT*|CAR'],[6,'WITH|*REAR-WHEEL*']],e1=[[0,'ON PAPER'],[2,'THEY HAD|*NO CHANCE*']],f1=[[0,'THEN CAME'],[2,'*MONTE*|*CARLO*']],f2=[[0,'SOME ROADS|WERE *DRY*'],[6,'AND SOME'],[10,'COVERED|IN *SNOW*']],
  i1=[[0,'SO THEY HAD'],[3,'A *WILD* IDEA']],i2=[[0,'THEY *STOPPED*'],[2,'IN THE MIDDLE|OF A STAGE'],[8,'JUST TO|CHANGE *TIRES*']],j1=[[0,'AND IT|*WORKED!*']],j2=[[0,'THEY FINISHED'],[2,'*1ST*'],[3,'AND *2ND*']],k1=[[0,'AFTER THAT'],[2,'IT WAS *WAR*']],k2=[[0,'THOSE|*TWO TEAMS*'],[3,'WON *10*'],[5,'OF THE *12*|RALLIES']],
  l1=[[0,'AND WITH'],[2,'*2 RALLIES*|TO GO']],l2=[[0,'THE *REAR-WHEEL*|TEAM'],[5,"DIDN'T EVEN"],[7,'*SHOW UP*']],m1=[[0,'AND THEY|*STILL* WON']],m2=[[0,'BY *2 POINTS*']],n1=[[0,'THE NEXT YEAR'],[3,'*FOUR-WHEEL*'],[6,'TOOK|*IT ALL*']],n2=[[0,'AND NO|*REAR-WHEEL*'],[5,'CAR HAS WON'],[8,'THAT TITLE|*SINCE*']],
  o1=[[0,"THAT'S WHY"],[2,'*OUR GAME*|HAS'],[5,'THE|*CENTELLA*']],o2=[[0,'OVER *300*|HORSEPOWER'],[4,'*REAR-WHEEL*|DRIVE'],[6,'AND IT LOVES'],[9,'TO GO|*SIDEWAYS!*']],g=[],h1=[],h2=[])
-EN=dict(a1=.15,b1=4.8,b2=7.2,c1=9.25,d1=12.8,d2=14.35,e1=16.6,f1=19.05,f2=20.7,i1=24.0,i2=26.0,j1=29.4,j2=30.6,k1=33.1,k2=34.95,l1=38.0,l2=39.9,m1=43.2,m2=44.6,n1=46.4,n2=48.55,o1=51.9,o2=54.3,g=59.08,h1=61.65,h2=63.1)
+EN=dict(a1=.15,b1=4.8,b2=7.2,c1=9.25,d1=12.8,d2=14.05,e1=16.6,f1=19.05,f2=20.7,i1=24.0,i2=26.0,j1=29.4,j2=30.6,k1=33.1,k2=34.95,l1=38.0,l2=39.9,m1=43.2,m2=44.6,n1=46.4,n2=48.55,o1=51.9,o2=54.3,g=59.08,h1=61.65,h2=63.1)
 EX=dict(a1={'ya':1},m1={'y':330},m2={'y':330,'cola':.5},l2={'cola':.6},o1={'y':400})
 V=[dict(id=i,en=en,di=D6[i],max=9,sub=SUB[i],**EX.get(i,{})) for i,en in EN.items()]
 P,S,F=fin(59.0,64.2,60.0); P[0]['dur']=2.45

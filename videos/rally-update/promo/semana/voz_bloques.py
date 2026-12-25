@@ -7,7 +7,7 @@ torch.set_num_threads(4)
 from chatterbox.tts import ChatterboxTTS
 B=json.load(open(sys.argv[1])); O=sys.argv[2]; os.makedirs(O,exist_ok=True)
 M=glob.glob('/home/user/artemnovitckii/claude-animation-skills/kit/models/sherpa-onnx-nemo-parakeet*/')[0]; r=sherpa_onnx.OfflineRecognizer.from_transducer(encoder=M+'encoder.int8.onnx',decoder=M+'decoder.int8.onnx',joiner=M+'joiner.int8.onnx',tokens=M+'tokens.txt',model_type='nemo_transducer',num_threads=2)
-N={'break':'brake','1':'one','2':'two','3':'three','4':'four','10':'ten','12':'twelve','5':'five','30':'thirty'}; lim=lambda s:[N.get(w,w) for w in re.sub(r"[^a-z0-9' ]",' ',s.lower().replace('500','five hundred').replace('300','three hundred').replace('1983','nineteen eighty three').replace("manufacturers'",'manufacturers').replace("manufacturer's",'manufacturers')).split()]
+N={'break':'brake','1':'one','2':'two','3':'three','4':'four','10':'ten','12':'twelve','5':'five','30':'thirty'}; lim=lambda s:[N.get(w,w) for w in re.sub(r"[^a-z0-9' ]",' ',s.lower().replace('500','five hundred').replace('300','three hundred').replace('25','twenty five').replace('1983','nineteen eighty three').replace("manufacturers'",'manufacturers').replace("manufacturer's",'manufacturers')).split()]
 m=ChatterboxTTS.from_pretrained(device='cpu'); bien={b:0 for b in B}
 for k,(sem,ex,cfg) in enumerate([(917,.65,.35),(934,.75,.35),(951,.6,.4),(968,.8,.35)] if os.environ.get('CALMA') else [(934,1.0,.35),(917,.9,.4),(951,1.0,.4),(968,.8,.45),(985,1.05,.35)]):
     for b,ps in B.items():
