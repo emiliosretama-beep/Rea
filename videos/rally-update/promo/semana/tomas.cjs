@@ -24,7 +24,7 @@ const pagina=()=>{const upd=updateCamera;window.CAM=null;window.m2=v=>Math.round
   va(D.st,D.car,D.o||{});S.cd=.05;let n=0;while((S.mode!=='run'||S.car.ti<m2(D.m0))&&n++<120*200)tick(FIX);S.car.a0s=S.car.a;await carga();CAM=D.cam||null;if(D.cab){settings.cam=3;CAM=null;placeCamera();}
   window.IN0=playerInput;if(D.manos){const f=eval(D.manos);playerInput=()=>f(IN0(),S.car.ti*SP*K,S.car);}if(D.antes)await eval('(async()=>{'+D.antes+'})()');window.CADA=D.cada?eval(D.cada):null;for(let i=0;i<20;i++){render(1/60);}};
  window.cuadro=(f,N,q,v)=>{window.FR=f/N;if(CADA)CADA(f,N);for(let i=0;i<q;i++){tick(FIX);S.car.a0s+=angNorm(S.car.a-S.car.a0s)*.07;}if(v){render(q/120);if(S.mode==="run")updateHUD();}};};
-(async()=>{const J=(SOLO.length?SOLO:Object.keys(T)).sort((a,b)=>T[b].n-T[a].n);await Promise.all(Array(HOJA?3:4).fill(0).map(async()=>{while(J.length){const k=J.shift(),D=T[k],t0=Date.now(),{b,p}=await abre({dsf:ESC});try{await p.evaluate(choque);await p.evaluate(pagina);
+(async()=>{const J=(SOLO.length?SOLO:Object.keys(T)).sort((a,b)=>T[b].n-T[a].n);await Promise.all(Array(4).fill(0).map(async()=>{while(J.length){const k=J.shift(),D=T[k],t0=Date.now(),{b,p}=await abre({dsf:ESC});try{await p.evaluate(choque);await p.evaluate(pagina);
  await p.evaluate(e=>{gfx().prMax=e;applyGfx();resize();},ESC);
  await p.evaluate(D=>prep(D),D);let ff;if(!HOJA)ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','14',`${OUT}/${k}.mp4`]);
  const dom=D.ver||D.dom||D.asist,cada=Math.max(1,Math.floor(D.n/8));let g=0;
