@@ -118,7 +118,7 @@ En los videos, `voz_es.py` no pone el brillo de 3 y 5 kHz porque ya lo pone `aud
 
 ## Video 1, versión larga (`arma7.py`, 44.7 s): reemplaza a la de 17.6 s
 
-Grabado con la versión publicada (`GAME=<juego>/index.html`), así que se puede subir ya. Datos del código: motor hasta 5 pasos de 5 min (25), dirección pasos de
+Grabado con la **estable del repositorio** (`GAME=<juego>/index.html`, del 24/12). OJO: falta confirmar con Emilio que esa sea la que está en itch.io; si sigue la del 15/11, esa no tiene la asistencia de 30 minutos y primero hay que subir la estable. Datos del código: motor hasta 5 pasos de 5 min (25), dirección pasos de
 4 min (28 en el ejemplo), asistencia de 30 min después de los tramos 2, 4, 6 y 8, y el daño pasa al siguiente tramo.
 
 > Every crash has a price. 💥 30 minutes to fix the car. It's never enough.
