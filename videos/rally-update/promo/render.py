@@ -54,12 +54,13 @@ def pega(f, im, cx, cy, sc=1., rot=0., op=1., dy=0, dx=0):
     R = math.hypot(w, h) * sc / 2 + 4; y0, y1, x0, x1 = (int(max(0, cy + dy - R)), int(min(Y, cy + dy + R)), int(max(0, cx + dx - R)), int(min(X, cx + dx + R)))
     if y1 <= y0 or x1 <= x0: return
     A[0, 2] -= x0; A[1, 2] -= y0; o = cv2.warpAffine(im, A, (x1 - x0, y1 - y0), flags=cv2.INTER_AREA if sc < .8 else cv2.INTER_LINEAR) * op; f[y0:y1, x0:x1] = f[y0:y1, x0:x1] * (1 - o[..., 3:]) + o[..., :3]
-def textos(f, t):
+def textos(f, t, atras=False):
     bt = math.exp(-((t - GO['verde']) % B) / .09)
     for n, e in enumerate(TX):
-        if not e['a'] - 1e-6 <= t < e['b']: continue
+        if bool(e.get('atras')) != atras or not e['a'] - 1e-6 <= t < e['b']: continue
         u = t - e['a']; im = capa(e); k = e['anim']; q = e['b'] - t; lado = 1 if n % 2 else -1; op = min(1, q / .05) if t < G['dura'] - .3 else 1
-        if k in ('golpe', 'cifra'):   # cae grande y rebota
+        if k == 'letra': p = 1 - (1 - min(1, u / .12)) ** 2; pega(f, im, e['x'], e['y'], 1.32 - .32 * p + .012 * bt, 0, min(op, .3 + p))
+        elif k in ('golpe', 'cifra'):   # cae grande y rebota
             p = 1 if e['a'] == 0 else min(1, u / .13); sc = 1.75 - .83 * p if p < 1 else 1 - .08 * math.exp(-max(0, u - .13) / .05); rot = lado * (7 * (1 - p) + 1.4); sc *= 1 + .02 * u; op = min(op, .35 + p)
             pega(f, im, CX, e['y'], sc, rot, op)
         elif k == 'clase': p = min(1, u / .1); pega(f, im, CX, e['y'], (1.25 - .25 * p) * (1 + .02 * bt), 0, 1)
@@ -83,8 +84,11 @@ def cuadro(i):
         z = max(z, 1.0 + 2.2 * abs(math.radians(r)) + 2 * min(60, abs(dy)) / Y); c, q = math.cos(math.radians(r)) / z, math.sin(math.radians(r)) / z
         mx, my = X / 2 / z, Y / 2 / z; ex, ey = min(max(cx, mx), X - mx), min(max(cy, my), Y - my)   # el recuadro nunca se sale del metraje
         px, py = gx - X / 2 - dx, gy - Y / 2 - dy; sx, sy = px * c + py * q + ex, -px * q + py * c + ey
+        if j == K // 2: ULT = sx.astype(np.float32), sy.astype(np.float32)
         k = fr + w * ob * min(2.2, vel); fxx = cv2.remap(fl, sx, sy, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REFLECT_101); src = a if fr < .5 else b; k = k if fr < .5 else k - 1
         mezcla += cv2.remap(src, sx - fxx[..., 0] * k, sy - fxx[..., 1] * k, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101).astype(np.float32)
+    if s.get('atras'):   # silueta del carro con la misma cámara: el texto pasa por detrás
+        SIL = cv2.remap(cv2.cvtColor(fuente(s['clip'] + '_m', n if fr < .5 else n + 1), cv2.COLOR_BGR2GRAY), *ULT, cv2.INTER_LINEAR).astype(np.float32)[..., None] / 255
     f = mezcla / K; gr2 = abs(camara(s, t)[1] - camara(s, min(s['fin'] - 1e-4, t + .8 / FPS))[1])   # barrido: borrón horizontal ancho
     if gr2 > 60: bw = int(min(620, gr2 * 1.1)) | 1; f = cv2.blur(cv2.blur(f, (bw, 1)), (max(3, bw // 3) | 1, 1))
     f = f + (f - cv2.GaussianBlur(f, (0, 0), 2.2)) * .45; gr = s.get('gris', 0) * (max(0, 1 - max(0, t - GO['choque']) / .5) if 'impacto' in s else 1) * min(1, u / .3); f = color(np.clip(f if 'luz' not in s else 255 * (np.clip(f, 0, 255) / 255) ** (1 / s['luz']), 0, 255), gr)
@@ -95,6 +99,7 @@ def cuadro(i):
         if q.get('tr') == 'franjas': franjas(f, t, q['en'])
     y0 = 760; f[:y0] *= (1 - .26 * (1 - gy[:y0, :, None] / y0))   # sombra suave detrás del texto de arriba
     if t >= GO['fin']: f *= 1 - .28 * min(1, (t - GO['fin']) / .3)
+    if s.get('atras'): f0 = f.copy(); textos(f, t, True); f = f * (1 - SIL) + f0 * SIL
     textos(f, t); return (np.clip(f, 0, 1) * 255 + .5).astype(np.uint8)
 def tramo(a):
     k, i0, i1 = a; o = f'{W}/parte_{k:02d}.mp4'; p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{X}x{Y}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', '-threads', '1', o], stdin=subprocess.PIPE)

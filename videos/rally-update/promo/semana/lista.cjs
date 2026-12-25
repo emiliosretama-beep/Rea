@@ -21,5 +21,15 @@ module.exports={
 '3_freno':{st:'portugal',car:'r2',m0:500,n:60,q:3,o:PT,cam:{at:[4.6,4.0],la:[-1.6,-1.2],al:.75,fov:.85,ade:1.5}},
 '3_mano':{st:'portugal',car:'r2',m0:540,n:75,q:2,o:PT,cam:{at:[1.8,2.8],la:[-3.6,-3.2],al:.8,fov:.9,ade:-.4}},
 '3_arriba':{st:'portugal',car:'r2',m0:536,n:100,q:2,o:PT,cam:{fija:[560,4.5,10.5,.8],mira:[553,-.5,0]}},
-'3_gas':{st:'portugal',car:'r2',m0:560,n:75,q:3,o:PT,cam:{at:[-5.6,-5],la:[2,-1.4],al:.8,fov:.85,ade:.3}}
+'3_gas':{st:'portugal',car:'r2',m0:560,n:75,q:3,o:PT,cam:{at:[-5.6,-5],la:[2,-1.4],al:.8,fov:.85,ade:.3}},
+// --- 4: con qué carro empezar ---
+'4_menu':{n:60,dom:1,pantalla:'cat',toca:[26,'#catL button',2]},
+'4_rapido':{st:'portugal',car:'lince',m0:512,n:70,q:3,o:PT,cam:{fija:[556,9,2.2,1.0],mira:[538,0,.6]},manos:MAL},
+'4_r4':{st:'asfalto',car:'lino',m0:118,n:70,q:3,o:{season:'otono'},cam:{at:[-5.6,-4.4],la:[2.6,1.2],al:.95,fov:.85,ade:.3}},
+'4_r3':{st:'bosque',car:'fiera',m0:1535,n:75,q:3,o:{season:'otono'},cam:{fija:[1580,-6.5,1.6,.9]}},
+'4_r3b':{st:'bosque',car:'fiera',m0:1300,n:60,q:3,o:{season:'otono'},cam:{at:6,la:0,al:2,fov:.95,ade:4}},
+'4_r2':{st:'colinas',car:'lanza',m0:1262,n:75,q:3,cam:{fija:[1322,5.2,1.0,.75]}},
+'4_r1':{st:'finlandia',car:'r1',m0:1815,n:75,q:3,o:{season:'verano'},cam:{fija:[1885,5.6,.9,.7]}},
+'4_leg':{st:'asfalto',car:'centella',m0:795,n:80,q:3,o:{season:'otono'},cam:{fija:[826,9.5,3.4,1.0],mira:[818,0,.4]}},
+'4_leg2':{st:'desierto',car:'coyote',m0:955,n:80,q:3,cam:{fija:[975,-9,3,1.0],mira:[968,0,.4]}}
 };
