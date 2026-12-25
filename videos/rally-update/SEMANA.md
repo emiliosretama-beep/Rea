@@ -92,3 +92,18 @@ actualización, solo si la versión nueva ya está en itch.io (por eso va al fin
 - **Duración:** de 45 a 70 s cuando hay historia, con tomas de 3 a 5 s y pausas entre frases (`CALMA=1` en `voz_bloques.py`, `RITMO` bajo en `corta.py`).
 - **Carros a velocidad real:** grabar con `q:5` (el juego mueve el mundo a 0.8 de lo que marca el velocímetro; `q:4` y `q:3` se ven lentos), cámara baja y
   lente abierta, y sin estirar la toma en el montaje. La cámara lenta, solo para un choque.
+
+## Doblaje al español (idea de Emilio, 25/12/2026, sin aprobar todavía)
+
+Pidió estudiar la voz del reel de Rally Vendetta, que narra en español. Se copia la forma de hablar, no el timbre de esa persona.
+Medido con `promo/semana/prosodia.py` (mismo método para todas):
+
+| | Vendetta | Kokoro tal cual (Alex / Santa) | Con `anima.py` (Alex / Santa) |
+|---|---|---|---|
+| Tono medio | 165 Hz | 132 / 129 | 163 / 162 |
+| Rango del tono (semitonos) | 19 | 11.3 / 14.5 | 17.7 / 18 |
+| Tiempo callado | 4% | 13% / 12% | 5% / 3% |
+| Brillo (2-6 kHz contra 150-1000 Hz) | -5.7 dB | -11.3 / -10.4 | -5.2 / -5.4 |
+
+Receta: Kokoro `em_alex` o `em_santa`, `speed=1.12`, frases con signos de admiración, pausas de 0.12 s, `anima.py <in> <out> 163 1.65` (Alex) o `1.2` (Santa)
+y ecualizador con 3 y 5 kHz arriba. `prosodia.py` y `anima.py` usan `praat-parselmouth`. Falta que Emilio elija voz.
