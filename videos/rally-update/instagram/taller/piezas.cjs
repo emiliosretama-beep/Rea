@@ -1,6 +1,6 @@
 // Las piezas de la carpeta. RAW=<fotos y capas>/ SAL=<salida>/ [EXT=.png] [X=4] node componer.cjs piezas.cjs [filtro]
 // Idea que las une: la palabra va DETRÁS del paisaje y del carro (cielo -> palabra -> escena recortada), como un póster de la carrera.
-const {logo,palabra}=require('./componer.cjs');const R=process.env.RAW,O=process.env.SAL,E=process.env.EXT||'.jpg',X=+process.env.X||4;
+const {logo,palabra}=require('./componer.cjs');const R=process.env.RAW,O=process.env.SAL,E=process.env.EXT||'.jpg',X=+process.env.X||4,YA=process.env.PRONTO?'Coming soon':'Play it now';   // PRONTO=1 para anunciar algo que todavía no se puede jugar
 const img=(n,e='')=>`<img class=f src="file://${R}${n}.png" style="${e}">`,g=e=>`<div class=g style="${e}"></div>`;
 const pl=(c,s,x,y,h,e='')=>`<div class="pl ${c}" style="font-size:${s}px;left:${x}px;top:${y}px;${e}"><span>${h}</span></div>`;
 const sombra='filter:drop-shadow(0 5px 0 rgba(8,9,12,.38)) drop-shadow(0 10px 22px rgba(0,0,0,.32))';
@@ -15,7 +15,7 @@ const poster=(out,n,L,{ar,ab,abY=562,abC='ama',col='#fff',h=720,f='',paso,pieY,f
 const PA=[['mc','Monte Carlo',80],['se','Sweden',82],['pt','Portugal',82],['fi','Finland',80],['gr','Greece',98],['es','Spain',82]],a0=134,ha=82;
 const paises={out:O+'3-campeonato'+E,w:540,h:720,x:X,html:g('background:#101216')+palabra(28,30,484,62,'6 COUNTRIES','color:#fff')+`<div style="position:absolute;left:30px;top:101px;font-size:23px;font-weight:700">12 stages, one champion</div>`
  +PA.map(([k,t,y],i)=>`<div style="position:absolute;left:0;top:${a0+i*(ha+3)}px;width:540px;height:${ha}px;overflow:hidden"><img src="file://${R}p-${k}.png" style="position:absolute;width:${k==='gr'?560:504}px;left:${k==='gr'?96:80}px;top:${-y}px;filter:contrast(1.08) saturate(1.18) brightness(1.06)"><div class=g style="background:linear-gradient(90deg,#0b0d12 14%,rgba(11,13,18,.72) 36%,transparent 60%)"></div><div style="position:absolute;left:30px;top:50%;font-size:43px;font-weight:900;text-transform:uppercase;line-height:1;transform:translateY(-46%) skewX(-10deg);white-space:nowrap">${t}</div>${k==='gr'?`<div class="pl roj" style="font-size:21px;left:163px;top:29px"><span>New</span></div>`:''}</div>`).join('')
- +logo(30,650,46)+pl('ama',24,0,664,'Coming soon','left:auto;right:30px')};
+ +logo(30,650,46)+pl('ama',24,0,664,YA,'left:auto;right:30px')};
 
 // once carros recortados, cada categoría en su color
 const C=[['Rally 1','#c4000c','#fff',['r1','lince'],['Titán R1','Lince R1']],['Rally 2','#ffd500','#101216',['r2','lanza'],['Nopal R2','Lanza R2']],['Rally 3','#1f9c54','#fff',['fiera'],['Fiera R3']],['Rally 4','#2570e8','#fff',['lino','rayo'],['Lino 208','Rayo R4']],['Legend','#f08a24','#101216',['coloso','centella','saeta','coyote'],['Coloso','Centella','Saeta','Coyote']]];
@@ -26,7 +26,7 @@ const carros={out:O+'7-once-carros'+E,w:540,h:720,x:X,html:g('background:#101216
  +logo(30,652,46)+`<div style="position:absolute;right:30px;bottom:31px;font-size:21px;font-weight:700">eragames.itch.io</div>`};
 
 module.exports=[
- poster('1-grecia/1-anuncio'+E,'gr-ruinas',[['GREECE',112,268]],{ar:['New stage','roj',44],ab:'Coming soon'}),
+ poster('1-grecia/1-anuncio'+E,'gr-ruinas',[['GREECE',112,268]],{ar:['New stage','roj',44],ab:YA}),
  poster('1-grecia/2-horquillas'+E,'gr-horq',[['HAIRPINS',84,176]],{frente:1,ab:'Climb through the pines',paso:2}),
  poster('1-grecia/3-salto'+E,'gr-salto',[['JUMP',112,262]],{ab:'Fly off the ridge',paso:3}),
  poster('1-grecia/4-mina'+E,'gr-mina',[['MINE',118,262]],{ab:'Red earth, loose rock',paso:4}),
