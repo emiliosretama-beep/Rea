@@ -1,6 +1,6 @@
 ---
 tipo: portada
-actualizado: 2026-12-23
+actualizado: 2026-12-25
 ---
 # 🌅 Inicio · Centro de mando de Emilio
 
@@ -51,7 +51,7 @@ Paraguas: [[eragames]] agrupa los juegos.
 - [ ] Emilio: confirmar estado, link y siguiente paso de cada juego.
 - [ ] Emilio: confirmar que <https://eragames.itch.io> es su perfil.
 - [ ] Emilio: ¿44meterfrontage y FRENTE 44 son el mismo juego?
-- [ ] **Fusionar esta rama a `master`**: los chats nuevos salen de `master` y sin eso no ven `memoria/` ni la regla de CLAUDE.md.
-- [ ] Muchos proyectos viven en ramas `claude/...` sin fusionar a `master`: decidir cuáles se fusionan.
+- [x] **Pasar todo a `master`**: hecho el 2026-12-25 (`c0f018270`), menos `assets-3d/` y `skills-empaquetadas/`, que siguen en la rama `claude/beautiful-ptolemy-whcwyl` (no borrarla).
+- [ ] Otros proyectos viven en ramas `claude/...` sin fusionar a `master`: decidir cuáles se fusionan.
 
 > ⚠️ El repo `emiliosretama-beep/rea` es **público**: esta memoria se puede leer en GitHub. Nada de datos de clientes, claves ni teléfonos aquí.
