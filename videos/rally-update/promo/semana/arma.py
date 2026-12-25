@@ -53,12 +53,12 @@ C=[dict(ks=['L2'],en=4.88),dict(ks=['R5'],en=6.92),dict(ks=['ice'],en=11.72),dic
 guarda(2,20.8,dict(verde=2.0,fin=17.2,click=19.6,apagada=[[12.4,17.2]]),V,TM,P,S,copiloto=C)
 
 # ===== 3: la horquilla =====
-V=voz('3',[('a1',.06,1.85,[[0,'*THIS* CORNER'],[2,'IS GOING TO'],[5,'*CATCH YOU*|OUT']],{'ya':1,'y':Y}),('b1',2.06,1.9,[[0,'GO IN|*TOO FAST*'],[5,'THE CAR JUST'],[8,'GOES|*STRAIGHT ON*']],{}),('c1',4.86,1.8,[[2,'*EARLY!*'],[3,'IN A|*STRAIGHT LINE*']],{'y':Y}),('d1',6.86,2.2,[[0,'*TURN IN*'],[5,'JUST FOR|A *MOMENT*']],{'y':Y}),
+V=voz('3',[('a1',.06,1.85,[[0,'*THIS* CORNER'],[2,'IS GOING TO'],[5,'*CATCH YOU*|OUT']],{'ya':1,'y':Y}),('b1',2.06,1.9,[[0,'GO IN|*TOO FAST*'],[5,'THE CAR JUST'],[8,'GOES|*STRAIGHT ON*']],{}),('c1',4.86,1.8,[[2,'*EARLY!*'],[3,'IN A|*STRAIGHT LINE*']],{'y':Y}),('d1',6.86,2.2,[[0,'*TURN IN*'],[2,'.',-900],[5,'JUST FOR|A *MOMENT*']],{'y':Y}),
  ('e1',9.26,1.2,[[0,'*LET GO*']],{'y':Y}),('f1',12.44,.8,[[0,'NOW *YOU*|TRY!']],{'cola':.0}),('g',13.26,2.2,[],{})])
 P,S,F=fin(13.2,15.6,14.1)
 TM=[T(0,'3_ent',[[0,.1],[2.,1.9]],(1.0,1.05)),T(2.0,'3_mal',[[0,.55],[1.7,2.4],[2.,2.44]],(1.08,1.16),(.5,.52),tr='flash',golpe=1.6),T(4.0,'3_rew',[[0,.1],[.8,2.3]],(1.12,1.08),(.5,.52),gris=.75,golpe=.5),T(4.8,'3_freno',[[0,.1],[2.,1.9]],(1.02,1.07),tr='franjas'),
  T(6.8,'3_arriba',[[0,.45],[1.6,3.0]],(1.02,1.1),tr='latigo'),T(8.4,'3_mano',[[0,.7],[.8,1.9]],(1.02,1.08),golpe=1.2),T(9.2,'3_gas',[[0,.1],[1.6,2.4]],(1.02,1.08),tr='flash',golpe=1.4),T(10.8,'3_bien',[[0,.95],[2.4,3.15]],(1.1,1.16),(.5,.52),tr='latigo',golpe=1.),F]
-P=[dict(en=4.0,dur=.8,a='REWIND',b='LET\'S FIX THAT',y=455),dict(en=4.9,dur=1.85,tipo='paso',a='1',b='BRAKE',y=430),dict(en=7.3,dur=1.85,tipo='paso',a='2',b='HANDBRAKE',y=430),dict(en=9.6,dur=1.15,tipo='paso',a='3',b='FULL GAS',y=430)]+P
+P=[dict(en=4.0,dur=.8,a='REWIND',b='LET\'S FIX THAT',y=455),dict(en=4.9,dur=1.85,tipo='paso',a='1',b='BRAKE',y=430),dict(en=7.36,dur=.88,tipo='paso',a='2',b='HANDBRAKE',y=Y),dict(en=9.6,dur=1.15,tipo='paso',a='3',b='FULL GAS',y=430)]+P
 S+=[motor(0,2.,.6,.8,.75,hi=2600),*corte(2.0,1.1),g('Big_cinematic_impact',2.0,.9,ini=2.05),motor(2.0,1.7,.75,.98,1.0),grava(2.4,1.5,1.0),g('Fast_car_drive_by',3.75,1.4,v=.66,hi=2600,pan=[-.2,.8]),g('Drum_deep_impact',3.98,1.,v=.7),
  a('Racing_motorcycle_speeding_up',4.0,.8,.8,ini=1.2,v=1.8,v1=1.2,rev=1,entra=.02,sale=.1,hi=3500),*corte(4.8),motor(4.8,2.,.8,.45,.85),grava(5.2,1.5,.9),g('Car_door_slam',4.92,.9,v=.9),*corte(6.8,.8),motor(6.8,2.4,.48,.42,.6),g('Metal_tank_gear_shift',7.36,1.0,v=.7,hi=1500),g('Car_door_slam',7.32,.9,v=.85),grava(7.4,1.8,1.25),*corte(8.4,.7),
  *corte(9.2),motor(9.2,1.6,.55,1.0,1.15,dist=.4),a('Dirt_debris_falling',9.3,1.4,1.0,ini=.2,hi=4200,sale=.4),g('Car_door_slam',9.62,.9,v=.8),*corte(10.8),motor(10.8,1.3,.8,.45,.9),motor(12.1,1.1,.5,.95,1.1),grava(11.4,1.6,1.1),a('Huge_crowd_cheering_victory',10.9,2.4,.6,ini=.9,entra=.3,sale=.6),g('Cinematic_trailer_riser',13.15,.8,d=2.2,sale=.02)]
