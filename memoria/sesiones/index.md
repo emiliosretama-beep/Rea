@@ -2,6 +2,7 @@
 
 Bitácora de chats, la más nueva arriba. La skill `relevo` añade las entradas.
 
+- [[sesiones/2026-12-26-ganchos-y-desarmar-reels]]: videos-verticales-ia califica ganchos y desarma reels.
 - [[sesiones/2026-12-23-limpieza-instrucciones]]: limpieza de CLAUDE.md, memoria y descripciones de las 14 skills, con pruebas de disparo.
 - [[sesiones/2026-12-11-reel-plan-de-claude]]: reel "El Plan de Claude" (parodia original, beat propio 77 BPM, gameplay real de Born to Rally).
 - [[sesiones/2026-12-04-sim-bosque-real]]: simulador de neuroevolución en el KBR Bosque Real (OSM, física de kart, 5 semillas).
