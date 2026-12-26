@@ -57,6 +57,8 @@ bash promo/semana/suave.sh salida.wav final.mp3 -2 3
 
 Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas, Horquilla, 1983, reel de la actualización y Con qué carro empezar. No rehacerlos salvo que él lo pida. Lo siguiente es un video nuevo.
 
+**Canal de YouTube:** <https://www.youtube.com/@BorntoRally-x9p> (`UCEs2_7buARVotLd0zxEtPhA`). Vistas sin iniciar sesión: `https://www.youtube.com/feeds/videos.xml?channel_id=...`. «¿Quién salta más lejos?» (`-v2`) se publicó el 26/12 a las 18:39 UTC, con el título «Juega en eragames.itch.io»: 258 vistas en la primera hora y cuarto. Es la prueba en español: comparar a las 48 h (28/12) con los de inglés (26/12: Nopal R2 de noche 296, historia 135, 226 y 6).
+
 **Serie nueva (26/12/2026).** Emilio no quiso la historia de 1998 (guion y voces A/B guardados) ni otras historias; pidió ideas de otro tipo y le encantaron las cuatro. Una por día, voz oficial en español, gameplay:
 
 1. **¿Quién salta más lejos?** (hoy) `salto.json`, `estilo_salto.txt`, voz `voces/salto-oficial.flac`, tomas `lista_salto.cjs`. Metros medidos con `salto_fondo.cjs portugal 1200 1377`, todos a fondo: Lino 48.9, Nopal R2 58.1, Centella 63.3, Titán R1 67.4, Coloso 74.9. **Hecho y entregado el 26/12/2026** (`video-8-quien-salta-mas-lejos-v2.mp4`, 42 s; voz aprobada; regrabado con la 26.12-C, que corrige las ruedas en el aire). Montaje `arma_salto.py <W> tomas_salto.log` -> `guionsalto.json`; las placas `cuenta` (contador en vivo) y `tabla` ya están en `textos.cjs`.
