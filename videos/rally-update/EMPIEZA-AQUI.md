@@ -47,17 +47,14 @@ bash promo/semana/suave.sh salida.wav final.mp3 -2 3
 
 ## Pendientes, en orden
 
+> 26/12/2026: los videos 1 y 2 de esta lista quedaron marcados como subidos. Se conserva cómo se hicieron.
+
 1. **Video de 1983 en español con la voz oficial: montaje listo, falta el sí de Emilio a la vista previa.** Guion `promo/semana/guion1983.json` (78.4 s). Rehacerlo: `ffmpeg` de `voces/historia-1983-oficial.flac` a `<W>/crudo.wav` -> `revisa_historia.py` (saca los tiempos) -> `suave.sh crudo.wav acabada.wav -2 3` y copiar `crudo.wav.palabras.json` como `acabada.wav.palabras.json` -> `corta_oficial.py acabada.wav historia1983hablada.json <W> anclas1983.json` -> `arma1983.py <W>` -> `textos.cjs`, `audio.py`, `render.py` con `GUION=.../guion1983.json`. La voz va en su toma original, sin mover pausas. "Born to Rally": en el montaje está la toma original (A); la B, con pronunciación más americana, es `voces/born-to-rally-opcion-B.flac` (la frase empieza en 5.18 s). Emilio elige.
 2. **Horquilla (27/12):** versión nueva con la voz 4 y tomas a velocidad real: `lista3.cjs` (tomas), `horquilla4.json` + `anclas3.json` (voz), `arma3v4.py` -> `guion3v4.json`. Falta el sí de Emilio; si no, se publica la anterior. **Con qué carro empezar (29/12):** falta rehacerlo con la voz 4. Textos en `TEXTOS-PARA-GRABAR.md`.
 3. Emilio pidió ideas de juegos; le gustó o no, sin respuesta: Copilotos, A ciegas (modo de Born to Rally), Micro Loco, 30 minutos, Una bola, Ruleta de llantas. Eso va en el chat del juego.
 
 ## Calendario (7:00 pm, hora de México)
 
-| Día | Video | Archivo (Emilio ya lo tiene) |
-|---|---|---|
-| 26/12 | Manejar a ciegas | video-7-manejar-a-ciegas.mp4 |
-| 27/12 | Horquilla | video-3-horquilla.mp4 |
-| 28/12 | Reel de la actualización, solo si la versión nueva ya está en itch.io | born-to-rally-promo.mp4 |
-| 29/12 | Con qué carro empezar | video-4-con-que-carro-empezar.mp4 |
+Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas, Horquilla, 1983, reel de la actualización y Con qué carro empezar. No rehacerlos salvo que él lo pida. Lo siguiente es un video nuevo.
 
 Los faros apagados de "Manejar a ciegas" se hicieron para el video: el juego no tiene ese modo.
