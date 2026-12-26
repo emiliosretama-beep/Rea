@@ -9,6 +9,6 @@ def perfil(f):
         if len(z)>15: loc.append(12*np.log2(np.percentile(z,90)/np.percentile(z,10)))
     m=np.median(v); sal=np.abs(np.diff(12*np.log2(np.maximum(h,1))))[(h[1:]>0)&(h[:-1]>0)]
     return dict(tono=float(m),rango=float(12*np.log2(np.percentile(v,95)/np.percentile(v,5))),mov=float(np.median(loc)) if loc else 0,pico=float(12*np.log2(np.percentile(v,97)/m)),saltos=float((sal>4).sum()/s.duration),dur=s.duration)
-def lejos(q,r): r=R[r]; return sum(PESO[k]*(12*abs(np.log2(q[k]/r[k])) if k=='tono' else max(0,r[k]-q[k])) for k in PESO)+.5*q['saltos']   # 0 = igual de vivo; pasarse de vivo no resta
+def lejos(q,r): r=R[r]; return sum(PESO[k]*(12*abs(np.log2(q[k]/r[k])) if k=='tono' else abs(r[k]-q[k])) for k in PESO)+.5*q['saltos']   # 0 = mismo estilo; cuenta igual quedarse corto que pasarse de actuado
 if __name__=='__main__':
     for f in sys.argv[2:]: q=perfil(f); print(f.split('/')[-1].ljust(24),'lejos %.2f'%lejos(q,sys.argv[1]),{k:round(x,1) for k,x in q.items()})

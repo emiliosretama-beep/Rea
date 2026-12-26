@@ -4,6 +4,7 @@ import sys,os,json,time,numpy as np,torch,soundfile as sf; sys.path.insert(0,os.
 from cbx_es import carga
 base,HF,O,n0,n1=sys.argv[1:6]; ids=sys.argv[6:]; torch.set_num_threads(2); os.makedirs(O,exist_ok=True); m=carga(); m.prepare_conditionals(base,exaggeration=1.4)
 EX=dict(suspenso=(1.1,.4,.85),normal=(1.2,.4,.85),fuerza=(1.4,.4,.9),sorpresa=(1.4,.4,.9),euforia=(1.5,.4,.9))
+if os.environ.get('EXA'): EX={k:(float(os.environ['EXA']),float(os.environ.get('CFG','.5')),float(os.environ.get('TEMP','.75'))) for k in EX}   # misma intensidad en todo: narrador serio
 def corta(w): w=np.asarray(w,np.float32).reshape(-1); i=np.where(np.abs(w)>.012*np.abs(w).max()/.5)[0]; return w[max(0,i[0]-int(.015*m.sr)):i[-1]+int(.08*m.sr)]
 def di(x,e,l='es'): ex,c,t=EX[e]; return corta(m.generate(x,language_id=l,exaggeration=ex,cfg_weight=c,temperature=t).squeeze().numpy())
 for n in range(int(n0),int(n1)):
