@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 const [,,F,OUT,E0,W0,FIL]=process.argv;const ESC=+E0||.5,W=+W0||4;let J=[];
 if(require.main===module){fs.mkdirSync(OUT,{recursive:true});J=JSON.parse(fs.readFileSync(F));if(FIL)J=J.filter(j=>FIL.split(',').some(f=>j.id.startsWith(f)));}
 exports.abre=abre;async function abre(w,h,dsf){const {abre:A}=require(R+'/tools/video/base.js');const {b,p}=await A({dsf});await p.setViewportSize({width:w,height:h});
- await p.evaluate(pr=>{for(const k in GFX)GFX[k].prMax=pr;for(const k in AIR)AIR[k].n=0;/* sin polen ni cristales en el aire: en una foto fija parecen basura */settings.gfx='ultra';settings.lang='en';applyLang();applyGfx();resize();
+ await p.evaluate(pr=>{for(const k in GFX)GFX[k].prMax=pr;for(const k in AIR)AIR[k].n=0;/* sin polen ni cristales en el aire: en una foto fija parecen basura */settings.gfx='ultra';escCero();escPon=()=>{};/* que no baje la calidad solo porque la máquina va lenta: apagaba el resplandor */settings.lang='en';applyLang();applyGfx();resize();
   // cámara fija respecto al carro (rumbo real) o a la pista
   window.punto=(m,off,y)=>{const T=S.trk,i=clamp(Math.round(T.startI+m/(SP*K)),1,T.N-2),a=T.as[i],x=T.xs[i]*K-Math.sin(a)*off,z=T.ys[i]*K+Math.cos(a)*off;return [x,S.W.H(x,z)+y,z];};
   window.metro=()=>(S.car.ti-S.trk.startI)*SP*K;
