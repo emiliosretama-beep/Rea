@@ -63,6 +63,15 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
 
 **Subir y medir solo (pedido por Emilio el 26/12/2026):** la opción elegida para proponer es **Metricool** (conector oficial de Claude, funciona en el plan gratis: 1 marca, 20 publicaciones al mes, 30 días de estadísticas; Instagram, TikTok y YouTube). Sus términos piden mayoría de edad: la cuenta la abre un adulto. Descartado: API de Instagram (a las apps nuevas les pide portafolio comercial o página de Facebook) y APIs propias de YouTube y TikTok (sin auditoría, lo subido queda privado). **Nunca publicar sin su sí a cada video.**
 
+**Metricool conectado (26/12/2026).** Conector de Claude «Metricool Social Media Management»; marca
+`9295727`, zona America/Mexico_City, con Instagram @born.rally, TikTok @born.to.rally y YouTube Born to Rally.
+- Primera lectura, recién conectado: 0 filas en las tres redes aunque sí hay videos publicados (falta que
+  sincronice; no es un cero real). Volver a leer con los campos `IGRE..`, `TKPO..` y `YTVP..`.
+- Según la herramienta: programa en las tres redes, con primer comentario y etiqueta de IA (`isAiGenerated`,
+  `isAigc`, `isAiGeneratedContent`). El video y la portada se dan por **link público** (Google Drive sirve si
+  Emilio lo enlaza en Metricool). En TikTok personal la portada propia se ignora. ❓ Sin probar todavía.
+- Nada se programa ni se publica sin el «súbelo» de Emilio para ese video.
+
 **Serie nueva (26/12/2026).** Emilio no quiso la historia de 1998 (guion y voces A/B guardados) ni otras historias; pidió ideas de otro tipo y le encantaron las cuatro. Una por día, voz oficial en español, gameplay:
 
 1. **¿Quién salta más lejos?** (hoy) `salto.json`, `estilo_salto.txt`, voz `voces/salto-oficial.flac`, tomas `lista_salto.cjs`. Metros medidos con `salto_fondo.cjs portugal 1200 1377`, todos a fondo: Lino 48.9, Nopal R2 58.1, Centella 63.3, Titán R1 67.4, Coloso 74.9. **Hecho y entregado el 26/12/2026** (`video-8-quien-salta-mas-lejos-v2.mp4`, 42 s; voz aprobada; regrabado con la 26.12-C, que corrige las ruedas en el aire). Montaje `arma_salto.py <W> tomas_salto.log` -> `guionsalto.json`; las placas `cuenta` (contador en vivo) y `tabla` ya están en `textos.cjs`.
