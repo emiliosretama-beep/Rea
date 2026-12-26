@@ -19,8 +19,8 @@ Proyecto: [[skills]]. Pedido desde el chat de videos.
 - No se probó con un video real; solo la extracción de cuadros con un video de prueba.
 
 ## Quedó pendiente
-- [ ] Emilio: decidir si pasa a `master`.
-- [ ] Emilio: reemplazar la skill en su cuenta (Ajustes → Capacidades → Skills).
+- [x] Pasado a `master` con el sí de Emilio.
+- [ ] Emilio: reemplazar la skill en su cuenta (botón «Save plugin» del archivo `.plugin`; desde la nube no se puede guardar solo).
 - [ ] Emilio: tramo y mejor tiempo real para "Gánale a Emilio".
 
 ## Siguiente paso (para el próximo chat)
