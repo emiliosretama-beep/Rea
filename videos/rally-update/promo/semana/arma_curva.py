@@ -20,9 +20,9 @@ def pase(cam,m0,cortes,fin_):   # un solo pase del coche; en cada corte cambia e
         k=f'c_{mu}_{cam}'; s=seg(k,m); L.append((round(t,3),k,round(s,3),x)); m=met(k,s+(cortes[j+1][0] if j+1<len(cortes) else fin_)-t)
 g1=lambda q=.8,**k: dict(golpe=q,**k)
 a4,v0=e('1a',4),e('2a')
-pase('cur',462,[(0,'ver',{}),(a4,'llu',g1(tr='flash')),(a4+.42,'oto',g1()),(a4+.84,'inv',g1()),(a4+1.26,'nev',g1())],e('1a',10)); b=(v0-e('1a',10))/4
-pase('alto',479,[(e('1a',10)+j*b,m,g1(tr='flash') if not j else g1()) for j,m in enumerate(('noc','nll','oto','inv'))],v0)
-t=e('2a',1); pase('det',468,[(v0,'ver',g1(1.2,tr='franjas'))],t); pase('cur',470,[(t,'ver',g1())],e('2b'))
+pase('cur',459,[(0,'ver',{}),(a4,'llu',g1(tr='flash')),(a4+.42,'oto',g1()),(a4+.84,'inv',g1()),(a4+1.26,'nev',g1())],e('1a',10)); b=(v0-e('1a',10))/4
+pase('alto',472.5,[(e('1a',10)+j*b,m,g1(tr='flash') if not j else g1()) for j,m in enumerate(('noc','nll','oto','inv'))],v0)
+t=e('2a',1); pase('det',468,[(v0,'ver',g1(1.2,tr='franjas'))],t); pase('cur',461,[(t,'ver',g1())],e('2b'))
 t=e('2b',5); pase('cur',462,[(e('2b'),'llu',g1(1.2,tr='flash'))],t); pase('det',484,[(t,'llu',g1())],e('3a'))
 pase('alto',482,[(e('3a'),'oto',g1(1.2,tr='flash'))],e('3b')); t=e('3b',1)
 pase('cur',473,[(e('3b'),'inv',g1(1.2,tr='flash'))],t); pase('det',478,[(t,'inv',g1())],e('3c'))
@@ -30,8 +30,8 @@ pase('cur',472,[(e('3c'),'nev',g1(1.2,tr='flash'))],e('4a')); t=e('4a',2)
 pase('cur',468,[(e('4a'),'noc',g1(1.2,tr='flash'))],t); pase('det',476,[(t,'noc',g1())],e('4b'))
 pase('cur',464,[(e('4b'),'nll',g1(1.2,tr='flash'))],e('5a')); t,u=e('5a',2),e('5a',4)
 pase('det',472,[(e('5a'),'ver',g1(tr='latigo')),(t,'nev',g1(tr='flash'))],u); b=(e('5b')-u)/4
-pase('alto',477,[(u+j*b,m,g1()) for j,m in enumerate(('ver','nev','ver','nev'))],e('5b'))
-t=e('5b',7,.35); pase('cur',466,[(e('5b'),'nev',g1(1.2,tr='flash')),(t,'ver',g1())],e('5b',8)); pase('alto',483,[(e('5b',8),'nev',g1(1.6,tr='flash'))],e('6a'))
+pase('alto',471,[(u+j*b,m,g1()) for j,m in enumerate(('ver','nev','ver','nev'))],e('5b'))
+t=e('5b',7,.35); pase('cur',459,[(e('5b'),'nev',g1(1.2,tr='flash')),(t,'ver',g1())],e('5b',8)); pase('alto',477,[(e('5b',8),'nev',g1(1.6,tr='flash'))],e('6a'))
 b=(CF-e('6a'))/7; pase('cur',474,[(e('6a')+j*b,m,g1(.7,**({'tr':'flash'} if not j else {}))) for j,m in enumerate(MU)],CF)
 TM=[]; FL=[]
 for k,(en,c,s,x) in enumerate(L):
@@ -44,8 +44,8 @@ for n,((m,a0),(_,a1)) in enumerate(zip(SEC,SEC[1:])):
     P+=[dict(en=a0,dur=round(a1-a0-.01,3),tipo='barra',a=n+1,de=7,y=285),dict(en=round(a0+.04,3),dur=round(a1-a0-.06,3),tipo='clase',a=MU[m][0],b=MU[m][1],color=MU[m][2],y=1420)]
 P+=[dict(en=e('5b',1),dur=round(e('5b',8)-e('5b',1)-.02,3),tipo='clase',a='2:16.9',b='NEVANDO',color='#5b6b86',y=1200),dict(en=e('5b',7,.35),dur=round(e('5b',8)-e('5b',7,.35)-.02,3),tipo='clase',a='2:02.8',b='EN VERANO',color='#12a150',y=1430),
     dict(en=round(w('5b',8),3),dur=round(e('6a')-w('5b',8)-.02,3),tipo='cifra',a='+14',b='S',y=500,tam=360)]
-Q=-900; SUB={'1a':[[0,'MIRA BIEN|*ESTA CURVA*'],[4,'LA VAS A VER'],[8,'*7 VECES*'],[10,'Y NUNCA|*IGUAL*']],'2a':[[0,'.',Q],[3,'EL COCHE|*AGARRA*',560]],'2b':[[0,'.',Q],[5,'Y YA|*RESBALA*',560]],'3c':[[0,'¿Y SI ENCIMA|*NIEVA?*',560]],'4b':[[0,'.',Q],[2,'.',Q]],
- '5a':[[0,'MISMO *COCHE*'],[2,'MISMO *TRAMO*'],[4,'¿CUÁNTO|*CAMBIA?*']],'5b':[[0,'*NEVANDO*'],[2,'*14 SEGUNDOS*|MÁS'],[8,'.',Q]],'6a':[[0,'¿EN CUÁL|*CORRERÍAS TÚ?*']]}
+Q=-900; SUB={'1a':[[0,'MIRA BIEN|*ESTA CURVA*'],[4,'LA VAS A VER'],[8,'*7 VECES*'],[10,'Y NUNCA|*IGUAL*',350]],'2a':[[0,'.',Q],[3,'EL COCHE|*AGARRA*',560]],'2b':[[0,'.',Q],[5,'Y YA|*RESBALA*',560]],'3c':[[0,'¿Y SI ENCIMA|*NIEVA?*',560]],'4b':[[0,'.',Q],[2,'.',Q]],
+ '5a':[[0,'MISMO *COCHE*'],[2,'MISMO *TRAMO*'],[4,'¿CUÁNTO|*CAMBIA?*',350]],'5b':[[0,'*NEVANDO*'],[2,'*14 SEGUNDOS*|MÁS'],[8,'.',Q]],'6a':[[0,'¿EN CUÁL|*CORRERÍAS TÚ?*']]}
 V=[dict(id=i,en=EN[i],di=HI[i],max=9,sub=SUB.get(i,[]),**({'ya':1} if i=='1a' else {'cola':.3})) for i in EN]
 for en,fi,c,s in FL:
     d=fi-en; _,mu,cam=c.split('_'); S+=[g('Drum_deep_impact',en+.01,.8 if d>.6 else .6,d=.6,sale=.3),g('Deep_air_woosh',en,.5 if d>.6 else .3,v=1.25)]
