@@ -15,7 +15,7 @@ sa,sb,sc=seg('f_a_cab',1220)-(ra['res']-a0),freno-(rb['res']-b0),seg('f_c_cab',1
 L=[(0,'f_c_fija',.95,dict(golpe=1.)),(e('1a',2),'f_b_cab',4.6,{}),(e('1a',6),'f_a_cab',5.4,dict(golpe=.7)),(e('1a',10),'f_b_det',1.0,dict(golpe=1.1)),(e('1a',11),'f_a_det',.6,dict(golpe=1.1)),
  (e('1b',0,.1),'f_b_fija',.75,dict(tr='flash',golpe=1.2)),(e('1b',8),'f_a_fija',.4,dict(golpe=.9)),
  (a0,'f_a_cab',sa,dict(tr='franjas',osc=.4)),(round(ra['res']+.75,3),'f_a_det',.9,dict(golpe=1.1)),(e('2b',7),'f_a_fija',.75,dict(golpe=.9)),
- (b0,'f_b_cab',sb,dict(tr='franjas',osc=.4)),(round(rb['res']+.8,3),'f_b_det',1.35,dict(golpe=1.1)),(e('3b',6),'f_b_fija',.9,dict(golpe=.9)),
+ (b0,'f_b_cab',sb,dict(tr='franjas',osc=.4)),(round(rb['res']+.3,3),'f_b_det',1.0,dict(golpe=1.1)),(xf:=round(rb['res']+3.25,3),'f_b_fija',1.38,dict(golpe=.9)),
  (c0,'f_c_cab',sc,dict(tr='franjas',osc=.4)),(round(rc['res']+.8,3),'f_c_fija',.3,dict(golpe=.8)),(e('4c'),'f_c_det',.2,dict(tr='flash',golpe=1.6)),(e('4c',4),'f_c_fija',.75,dict(golpe=1.)),(e('4c',7),'f_c_det',1.8,dict(golpe=.9)),
  (e('5a',0,.1),'f_a_det',.3,dict(tr='latigo'))]
 TM=[]; FL=[]
@@ -33,7 +33,7 @@ for n,(r,t0,txt) in enumerate(((ra,a0,'IZQUIERDA 6'),(rb,b0,'DERECHA 3 LARGA'),(
 cl=lambda a,b,co,t0,t1: P.append(dict(en=round(t0,3),dur=round(t1-t0,3),tipo='clase',a=a,b=b,color=co,y=440))
 cl('¡LE PISAS!','A FONDO','#12a150',ra['res'],w('2b',2)-.03); cl('¡FRENAS!','','#d9000d',rb['res'],w('3b',1)-.03)
 for r,fr in ((ra,'2b'),(rb,'3b'),(rc,'4c')):   # velocímetro real de la toma, 10 veces por segundo
-    q=r['res'] if fr!='4c' else e('4c'); hasta=EN[fr]+TI[fr]['dur']
+    q=r['res'] if fr!='4c' else e('4c'); hasta=min(EN[fr]+TI[fr]['dur'],xf if fr=='3b' else 99)   # al cambiar de cámara la toma repite la frenada: sin velocímetro
     while q<hasta-.05:
         en,fi,c,s=next(z for z in reversed(FL) if z[0]<=q+1e-3); n=min(q+.1,fi,hasta); v=DAT[c][min(len(DAT[c])-1,int((s+q-en)*30))][1]; P.append(dict(en=round(q,3),dur=round(n-q,3),tipo='cuenta',a=str(v),b='KM/H',tam=210,y=1340)); q=n
 SUB={'1a':[[0,'TU *COPILOTO*'],[2,'CANTA LA|*CURVA*'],[6,'TIENES|*2 SEGUNDOS*'],[10,'*¿FRENAS...*'],[11,'O LE|*PISAS?*']],'1b':[[0,'UNA *PISTA*'],[2,'EL *1*|LA MÁS CERRADA'],[8,'EL *6*|LA MÁS ABIERTA']],'2b':[[0,'.',-900],[2,'CASI *170*'],[7,'Y NI ROZAS|EL *FRENO*']],'3b':[[0,'.',-900],[1,'Y *FUERTE*'],[3,'DE *160*...'],[6,'A *60*']],'3c':[[0,'SI NO...'],[2,'TE VAS|AL *CAMPO*']],'4a':[[0,'Y LA|*TERCERA*'],[3,'TIENE|*TRAMPA*']],'4b':[[0,'*HIELO*'],[1,'FRENAS,|*¿NO?*']],'4c':[[0,'*¡PUES NO!*'],[2,'A *FONDO*'],[4,'CASI *150*'],[7,'SOBRE|*HIELO*']],'5a':[[0,'¿CUÁNTAS|HABÉIS *ACERTADO?*'],[3,'SED|*SINCEROS*']]}
