@@ -149,3 +149,17 @@ carro, las letras, el lugar ni la música. Emilio eligió Nopal R2, bengalas roj
 - `tomas-noche.cjs` + `arma_noche.py` (14.56 s). `escena.cjs` dice al final de cada toma si hubo golpes: **no se entrega ninguna que diga CHOCA**.
 - Canción: "Audio original" de digiglow_agency en Instagram; la app dice que puede contener *galangbr - My Pride*. La agrega Emilio desde Instagram, empezando en 0:00;
   no va dentro del video ni en el repositorio. Golpe fuerte cada 1.213 s, cambio en 4.85 s y caída en 9.70 s.
+
+## Voz en español: ya no es Alex (25/12/2026)
+
+Emilio: "corrige la voz de Alex, se escucha como tartamuda, corrige y prueba hasta que suene de verdad". La causa era `anima.py`: al subirle el tono le metía saltos y microcortes.
+**No volver a usar `voz_es.py` ni `anima.py`.** Ahora: Supertonic 3, voz `M1`, sin retocar el tono (`voz_es2.py`), 4 tomas por frase y `juez_es.py` elige la mejor.
+
+| | Alex en el video | Voz nueva |
+|---|---|---|
+| Naturalidad (DNSMOS P.808, de 5) | 3.7 a 3.8 | 3.5 a 4.5, casi todas cerca de 4 |
+| Saltos de tono por segundo | 0.3 a 0.7 | 0 en 22 de 26 frases |
+
+- `oye_es.py` transcribe en español (Whisper small): **siempre se corre sobre la mezcla final antes de entregar**.
+- "Rallies" se escribe "ralis" en el texto para la voz; "Born to Rally" se genera aparte en inglés con la misma voz.
+- La licencia (OpenRAIL) pide decir que la voz está hecha con IA: activar esa etiqueta al publicar o ponerlo en la descripción.
