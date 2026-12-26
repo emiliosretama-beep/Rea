@@ -141,3 +141,11 @@ carro, las letras, el lugar ni la música. Emilio eligió Nopal R2, bengalas roj
 > 290 hp, 4×4. Would you take it to Monte Carlo at night?
 > Play free in your browser: eragames.itch.io
 > #rally #rallycar #cars #carlovers #racinggame
+
+### Versión 2 (la buena), pedida por Emilio el 25/12/2026
+
+"Todo debe de ser de noche, quita la música, el cabrón choca, que vaya rápido", "y todo en Montecarlo". En la versión 1 el freno de mano estrellaba el carro en el cierre.
+
+- `tomas-noche.cjs` + `arma_noche.py` (14.56 s). `escena.cjs` dice al final de cada toma si hubo golpes: **no se entrega ninguna que diga CHOCA**.
+- Canción: "Audio original" de digiglow_agency en Instagram; la app dice que puede contener *galangbr - My Pride*. La agrega Emilio desde Instagram, empezando en 0:00;
+  no va dentro del video ni en el repositorio. Golpe fuerte cada 1.213 s, cambio en 4.85 s y caída en 9.70 s.

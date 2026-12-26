@@ -5,9 +5,9 @@ module.exports=()=>{const N={season:'invierno',night:true,rev:true},st='montecar
  // cámara fija junto al camino: el carro pasa volando
  pasa=(m,dur,pe,f,x={})=>({st,o:N,m,q:6,dur,cuadro:`t=>{QC={pe:${JSON.stringify(pe)},t:[0,0,.75],f:${f}};}`,...x}),
  val=(a,b,p)=>({prep:`(()=>{valla(${a},${b},${p});for(let i=0;i<45;i++)render(1/30);})()`});
-const T=[0,.5,1.0,1.75,2.5];   // NO, PAL, R2, faros, arranca
+const G=1.213,T=[0,G/2,G,2*G,3*G];   // NO, PAL, R2, faros, arranca: en los golpes de la canción que eligió Emilio (uno fuerte cada 1.213 s; la caída, en 9.703)
 return {
-'n_nombre':{st,o:N,m:900,dur:3.15,
+'n_nombre':{st,o:N,m:900,dur:4.1,
  prep:`(()=>{const T=${JSON.stringify(T)},c=S.car,X=c.x*K,Z=c.y*K,f=[Math.cos(c.a),Math.sin(c.a)],w=(ad,la,y)=>{const x=X+f[0]*ad-f[1]*la,z=Z+f[1]*ad+f[0]*la;return {x,z,y:S.W.H(x,z)+y};};
   const v=(g,d,s)=>{const a=g*Math.PI/180;return [-Math.cos(a)*d-Math.sin(a)*s,-Math.sin(a)*d+Math.cos(a)*s];};window.HL0=S.env.hl;S.env.hl=0;window.TSIL=T;window.CARRO0={x:c.x,y:c.y,a:c.a,h:c.h};
   const A=v(34,3.6,-2.7),C=v(18,3.8,2.7),E=v(2,4.6,-3.1),H=v(-2,4.6,3.2);
@@ -20,9 +20,10 @@ return {
 // detalles con el carro a fondo
 'n_rin':j(1560,.5,{e:[2.7,2.4,.55],t:[1.25,.8,.42],f:.5},{e:[2.1,2.5,.5],t:[1.2,.8,.4],f:.46}),
 'n_faro':j(884,.5,{e:[4.9,2.6,.9],t:[1.8,.35,.68],f:.5},{e:[4.7,1.9,.85],t:[1.8,.25,.68],f:.47},{prep:`(()=>{valla(884,930,7);S.env.hl*=.22;for(let i=0;i<45;i++)render(1/30);})()`}),
-'n_lado':j(1620,.5,{e:[2.6,4.0,.8],t:[1.4,.9,.7],f:.72},{e:[-1.2,4.0,.8],t:[-1.2,.9,.72],f:.72}),
+'n_lado':j(1668,.75,{e:[2.6,4.0,.8],t:[1.4,.9,.7],f:.72},{e:[-1.2,4.0,.8],t:[-1.2,.9,.72],f:.72}),
 'n_cola':j(1690,.5,{e:[-4.6,1.7,.75],t:[-1.6,.2,.75],f:.62},{e:[-4.4,.9,.7],t:[-1.6,.1,.75],f:.6}),
 // a toda velocidad
+'n_piso':j(118,.85,{e:[-3.3,1.75,.32],t:[1.6,.95,.55],f:1.0},{e:[-2.7,1.6,.28],t:[1.6,.95,.5],f:1.1},val(120,175,8)),
 'n_calle':pasa(168,.85,[198,-2.5,.55],1.15,val(172,214,8)),
 'n_frente':j(1650,.85,{e:[4.6,-1.9,.5],t:[0,.1,.95],f:1.15},{e:[4.0,-1.2,.42],t:[0,.1,.95],f:1.25}),
 'n_cabina':{st,o:N,m:888,q:6,dur:.85,cab:1,cuadro:`t=>{QC=null;}`,...val(890,945,7)},
@@ -34,5 +35,5 @@ return {
  prep:`(()=>{valla(90,350,9);for(let i=0;i<40;i++)render(1/30);})()`,
  cuadro:`t=>{const u=t/5.4,a=(-26+50*u)*Math.PI/180,R=6.4-.5*u,s=.015*Math.sin(t*57)+.01*Math.sin(t*91);window.AS=window.AS==null?S.car.a:AS+angNorm(S.car.a-AS)*.16;const c=S.car,d=AS-c.a;QC={e:[R*Math.cos(a+d),R*Math.sin(a+d),.8+s],t:[0,0,1.86],f:1.2};despeja();
   const at=AS+a*.86,X=c.x*K-Math.cos(at)*2.6,Z=c.y*K-Math.sin(at)*2.6,y=c.h,par=t0=>{const d=t-t0;return d<0?null:(d>.05&&d<.1)?0:1;};
-  TXT=[renglon('BORN TO',[X,y+3.95,Z],at,4.2,1.05,[par(0)]),renglon('RALLY',[X,y+1.75,Z],at,4.75,1.95,[par(.45)])];}`},
+  TXT=[renglon('BORN TO',[X,y+3.95,Z],at,4.2,1.05,[par(0)]),renglon('RALLY',[X,y+1.75,Z],at,4.75,1.95,[par(.6065)])];}`},
 };};
