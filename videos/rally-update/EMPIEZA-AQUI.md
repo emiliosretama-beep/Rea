@@ -57,6 +57,11 @@ bash promo/semana/suave.sh salida.wav final.mp3 -2 3
 
 Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas, Horquilla, 1983, reel de la actualización y Con qué carro empezar. No rehacerlos salvo que él lo pida. Lo siguiente es un video nuevo.
 
-**Video de hoy (26/12/2026): "A medio kilómetro de la meta", historia real de 1998.** Elegido por Emilio: historia real, voz oficial en español, gameplay. Guion `promo/semana/historia1998.json`, estilo `estilo_1998.txt`, tomas de voz `voces/historia-1998-A` (modelo normal) y `-B` (modelo ligero). Datos comprobados: Gran Bretaña 1998, necesitaba ser cuarto, motor roto en el último tramo (las fuentes dan de 200 a 500 m: decir "menos de medio kilómetro"); el rival, 2 puntos arriba, ya estaba fuera por aceite y un bloque de hormigón. Sin nombrar piloto ni marcas. **Falta su sí al audio antes de renderizar.**
+**Serie nueva (26/12/2026).** Emilio no quiso la historia de 1998 (guion y voces A/B guardados) ni otras historias; pidió ideas de otro tipo y le encantaron las cuatro. Una por día, voz oficial en español, gameplay:
+
+1. **¿Quién salta más lejos?** (hoy) `salto.json`, `estilo_salto.txt`, voz `voces/salto-oficial.flac`, tomas `lista_salto.cjs`. Metros medidos con `salto_fondo.cjs portugal 1200 1377`, todos a fondo: Lino 48.9, Nopal R2 58.1, Centella 63.3, Titán R1 67.4, Coloso 74.9. **Falta su sí al audio antes de renderizar.**
+2. ¿Frenas o le pisas?: en cabina, el copiloto canta la curva y hay 2 segundos para decidir; tres rondas.
+3. Misma curva, otro mundo: el mismo coche y la misma curva en verano, lluvia, nieve y noche, al ritmo de la música.
+4. Carrera de categorías: Rally 4, Rally 1 y una Legend en el mismo tramo, pantalla dividida y cronómetro.
 
 Los faros apagados de "Manejar a ciegas" se hicieron para el video: el juego no tiene ese modo.
