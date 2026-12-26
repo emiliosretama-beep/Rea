@@ -303,3 +303,5 @@ Plan: un adulto crea la clave gratis en AI Studio y la guarda en el formulario s
 | 3 `es-es-podcaster-7` (51, radio) | 12.9 | 115 / 184 Hz | 3.4 / 4.2 / 2.1 |
 
 Límite gratis: a la tercera petición seguida contesta 429; el programa espera y reintenta. "Born to Rally" sale con acento español en las tres (en la 2 suena a "vol en tu rally"). Pendiente: que Emilio elija.
+
+**VOZ OFICIAL EN ESPAÑOL, elegida por Emilio (26/12/2026, "la uno está cabrona"): Gemini TTS `es-es-concierge-4`** con `estilo_gemini.txt` y acabado `suave.sh entrada salida -2 3`. Sustituye a `VOZ-APROBADA`. La historia de 1983 completa ya está grabada: `voces/google-concierge-4.mp3` (77 s). Falta: "Born to Rally" con mejor pronunciación y montar el video con `subtitulos_hablada.json`.
