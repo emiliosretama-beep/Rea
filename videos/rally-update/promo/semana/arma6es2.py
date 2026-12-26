@@ -19,17 +19,21 @@ L=[(round(max(0,q[0]),3),*q[1:]) for q in L]; M=[]   # si una escena dura más q
 LIBRE=iter([('6_c_polvo',2.68),('6_c_monte',2.9),('6_tunel',2.2),('6_c_curva',1.0),('6_c_persigue',2.7)])
 for k,(en,c,s,e) in enumerate(L):
     sig=L[k+1][0] if k+1<len(L) else CF; d=sig-en
+    if c=='6_vacio': M.append((en,c,0,dict(e,_v=round(min(1,(LAR[c]-.05)/d),3)))); continue   # nadie llega: la carretera se queda vacía toda la frase (un poco más lenta), sin otra toma
     if s+d>LAR[c]: s=max(0,round(LAR[c]-d-.02,3))
     M.append((en,c,s,e))
     if d>LAR[c]-s+.01: c2,s2=next(LIBRE); x=round(sig-min(.95,d-LAR[c]+s+.12),3); print('entra',c2,'en',x,'porque',c,'no alcanza',round(d,2)); M.append((x,c2,s2,{}))
 VI=(0,4.6,7.0,9.0,9.8,10.6,11.4,12.6,16.2,18.6,22.2,23.8,25.8,29.0,31.0,33.0,34.2,35.4,36.6,37.8,39.8,43.0,46.2,48.2,51.8,53.0,54.2,56.2,57.4); q=dict((c,None) for c in ()); NV=[L[j][0] for j in (0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,25,27,28,29,30,31)]
 X=[*VI,59.0]; Y=[*NV,CF]; f=lambda t: round(float(np.interp(t,X,Y)),3)
-exec(open(H+'/arma6es.py').read().split("SUB=dict(")[0].split("X,Y=")[0] if False else "SUB=dict("+open(H+'/arma6es.py').read().split("SUB=dict(")[1].split("\nEN=dict(")[0]); SUB['l2']=[[0,'EL DE TRACCIÓN|*TRASERA*'],[4,'YA NI|SIQUIERA'],[7,'SE *PRESENTÓ*']]
+exec(open(H+'/arma6es.py').read().split("SUB=dict(")[0].split("X,Y=")[0] if False else "SUB=dict("+open(H+'/arma6es.py').read().split("SUB=dict(")[1].split("\nEN=dict(")[0]); SUB['k2']=[[0,'ENTRE LOS|*DOS EQUIPOS*'],[4,'GANARON *10*'],[6,'DE LAS *12*|CARRERAS']]; SUB['l1']=[[0,'Y CUANDO|FALTABAN'],[3,'*2* CARRERAS']]; SUB['l2']=[[0,'EL DE TRACCIÓN|*TRASERA*'],[4,'YA NI|SIQUIERA'],[7,'SE *PRESENTÓ*']]
 EX=dict(a1={'ya':1},m1={'y':330},m2={'y':330,'cola':.4},l2={'cola':.7},o1={'y':400},o2={'cola':.6}); V=[dict(id=i,en=EN[i],di=HI[i],max=9,sub=SUB[i],**EX.get(i,{})) for i in EN]
 CC=round(FN['h2']+.25,3); FINAL=round(CC+1.2,2); P,S,F=fin(CF,CC,round(CF+1.0,3)); P[0]['dur']=round(w('h1')-CF-.15,2); P[1].update(a='JUEGA GRATIS',b='EN TU NAVEGADOR'); d1984=w('n1')-.1
 P=[dict(en=0,dur=round(w('m1')-.1,2),tipo='vhs',a='PLAY ▶ 1983',x=330,y=215),dict(en=round(d1984,2),dur=round(w('o1')-.1-d1984,2),tipo='vhs',a='PLAY ▶ 1984',x=330,y=215),dict(en=w('m1'),dur=round(w('n1')-.22-w('m1'),2),tipo='clase',a='4×4',b='TRACCIÓN EN LAS 4',color='#5a6472',y=880),dict(en=w('m1'),dur=round(w('n1')-.22-w('m1'),2),tipo='clase',a='4×2',b='TRACCIÓN TRASERA',color='#e10600',y=1135),
  dict(en=round(w('o2',4),2),dur=round(CF-w('o2',4)-.05,2),tipo='clase',a='RALLY LEGEND',b='CENTELLA 82',color='#ff8a00',y=1400),*P,dict(en=round(w('h1')-.05,2),dur=round(FINAL-w('h1')+.05,2),tipo='comenta',a='¿SABES CUÁL ES<br>EL <em>CARRO REAL?</em>',b='COMÉNTALO ABAJO',y=500)]
-TM=[R(en,(M[k+1][0] if k+1<len(M) else CF),c,s,**e) for k,(en,c,s,e) in enumerate(M)]+[F]
+TM=[]
+for k,(en,c,s,e) in enumerate(M):
+    e=dict(e); v=e.pop('_v',1); q=R(en,(M[k+1][0] if k+1<len(M) else CF),c,s,**e); q['t']=[[x,round(s+(y-s)*v,3)] for x,y in q['t']]; TM.append(q)
+TM.append(F)
 for s in S0:
     if s['en']>=58.8: continue
     q=dict(s,en=f(s['en']))

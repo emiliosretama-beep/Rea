@@ -163,3 +163,17 @@ Emilio: "corrige la voz de Alex, se escucha como tartamuda, corrige y prueba has
 - `oye_es.py` transcribe en español (Whisper small): **siempre se corre sobre la mezcla final antes de entregar**.
 - "Rallies" se escribe "ralis" en el texto para la voz; "Born to Rally" se genera aparte en inglés con la misma voz.
 - La licencia (OpenRAIL) pide decir que la voz está hecha con IA: activar esa etiqueta al publicar o ponerlo en la descripción.
+
+### Segunda corrección de la voz (26/12/2026)
+
+Emilio: "está mucho mejor, pero hay veces donde falla con las pausas, las emociones y las pronunciaciones, revisa".
+
+- **Se graba por bloques, no por frases** (`historia1983es.json` + `graba_es.py`): la emoción y las pausas siguen de una frase a otra. Cada bloque lleva su intención (suspenso, fuerza, euforia...).
+- **`juez2_es.py`** revisa palabra por palabra, si hay pausa donde hay puntuación y si el tono corresponde a la intención. `monta_voz_es.py` deja cada pausa en su medida y `arma6es2.py` hace que las escenas sigan a la voz.
+- **No escribir "rallies" en guiones en español**: la voz le mueve el acento. Se dice "carreras".
+- **Ojo con `estricto_es.py`**: en clips cortos inventa sílabas repetidas ("pero-ero") y se salta los números. Antes de creerle, repetir con medio segundo de silencio delante o con el bloque completo, y comparar con `oye_es.py`.
+- La toma tiene que coincidir con lo que se dice: en "ya ni siquiera se presentó" la carretera va vacía.
+
+## Manejar a ciegas (26/12/2026, 7:00 pm)
+
+"Could you drive blind?", 18 s, Montecarlo de noche desde la cabina, sin música, con las llamadas reales del copiloto (`presenta/tomas-ciegas.cjs`, `arma_ciegas.py`). Lo oscuro va aclarado para que se distinga en un celular con luz de día.
