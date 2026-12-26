@@ -70,6 +70,15 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
 - Según la herramienta: programa en las tres redes, con primer comentario y etiqueta de IA (`isAiGenerated`,
   `isAigc`, `isAiGeneratedContent`). El video y la portada se dan por **link público** (Google Drive sirve si
   Emilio lo enlaza en Metricool). En TikTok personal la portada propia se ignora. ❓ Sin probar todavía.
+- **Probado (26/12/2026):** «¿Frenas o le pisas?» publicado en YouTube con Metricool a las 14:53 (México):
+  <https://www.youtube.com/shorts/R8Q9JmMcMwY>. Camino: commit del MP4 en `publicar/` → link
+  `raw.githubusercontent.com` con el SHA → `createScheduledPost`. Metricool guarda su copia (idéntica) y luego se
+  borra el archivo de la rama, aunque queda en el historial (~50 MB). Los releases dan 403 en estos chats.
+  Google Drive no aparece en Conexiones.
+- **Etiqueta de IA en YouTube:** Emilio no la quiere porque cree que quita público. La ayuda oficial
+  (support.google.com/youtube/answer/14328491) exime las tomas de videojuegos y dice que la etiqueta no limita el
+  alcance; la voz sintética genérica no la menciona. Para gameplay, `isAiGeneratedContent: false`. TikTok e
+  Instagram tienen reglas propias: revisarlas antes de programar ahí.
 - Nada se programa ni se publica sin el «súbelo» de Emilio para ese video.
 
 **Serie nueva (26/12/2026).** Emilio no quiso la historia de 1998 (guion y voces A/B guardados) ni otras historias; pidió ideas de otro tipo y le encantaron las cuatro. Una por día, voz oficial en español, gameplay:
