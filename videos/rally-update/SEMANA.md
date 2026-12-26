@@ -201,3 +201,5 @@ Pendiente: que Emilio elija estilo; con ese se rehace la historia de 1983.
 - Medido, muestra contra Corvette: tono 131/127 Hz, énfasis 8.0/7.6, hueco mediano 0.56/0.57 s, cuerpo 2.6/2.5 dB.
 
 **Versión 2 ("aún más parecida"):** la primera estaba demasiado actuada. Ahora `EXA=.6 graba_cbx.py base_seria.wav ...` (narrador serio), `atempo=1.05` y `pule_corvette.sh`. Distancia de estilo: 4.33 -> 1.58 (el propio Corvette da 1.51 con la misma regla). Pendiente: aprobación de Emilio antes de renderizar.
+
+**Casting de voces (Emilio: "no me gusta, todavía no se parece").** Con el estilo igualado, lo que oye distinto es el timbre. Se le mandaron 6 narradores sintéticos con la misma frase: 1 `am_onyx` (92 Hz), 2 `bm_lewis` (110), 3 `am_michael` (126), 4 `em_alex` (132, única base nativa en español), 5 `bm_george` (138), 6 `am_fenrir` (140). Se hace con `bases_casting.py` -> `casting_es.py` -> `iguala_casting.py`. Otras salidas: voz de catálogo con licencia o la propia voz de Emilio, con su permiso.
