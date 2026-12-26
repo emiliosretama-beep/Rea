@@ -211,3 +211,5 @@ Pendiente: que Emilio elija estilo; con ese se rehace la historia de 1983.
 - `12 palabras` se parece a Tony / Marcos / Bobby (0.95). La del karting no salió en el catálogo.
 
 **Emilio confirmó: Rodrigo comercial** (`HfvB83WfJmz9muzlBPPN`) es la voz oficial de los videos en español. Para los de inglés se le propusieron Titan (`dtSEyYGNJqjrtBArPCVZ`, recomendada: hecha para narraciones de TikTok/YouTube y cercana a Rodrigo), Marcus (`y0s2ExEMuum3muUnA6Zd`) y Pulse (`mhgBlD8CmCSdwLDOIJpA`). `eleven.py` genera toda la narración en una toma con los tiempos de cada palabra. **Falta el acceso:** cuenta con licencia comercial y clave en el entorno (`api.elevenlabs.io`, encabezado `xi-api-key`), o que Emilio genere el audio en la página y lo mande.
+
+**Emilio eligió Titan** (`dtSEyYGNJqjrtBArPCVZ`) para los videos en inglés. Los textos por grabar están en `TEXTOS-PARA-GRABAR.md`; primero la horquilla, que sale el 27/12.
