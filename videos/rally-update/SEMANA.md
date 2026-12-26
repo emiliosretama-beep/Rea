@@ -269,3 +269,5 @@ Receta: `escenas_actuadas.json` (persona fija + dirección de actor por escena) 
 - **El guion está hablado, no leído**: reacciones ("y ojo", "pues no", "¿y sabes qué?"), repetir para asombrarse, risa escrita ("jajaja").
 
 Receta que lo logró: `misma_voz.py` con `LIMPIA=<B clavada>`, referencia `voces/voz-B-sorprendida` y temperatura .95, sobre `GUION-1983-HABLADO.md`. Salió con risa real, 150 a 162 Hz y la misma persona (0.95).
+
+**Emilio descartó la B viva (26/12/2026):** "el jaja está de la verga y otra vez está artificial, hay que quitar esta de base y hacer una nueva con lo que ya sabemos". Causa probable: demasiados pasos (bajar tono, exagerar, convertir, ecualizar hasta 14 dB). **Reglas nuevas:** nada de risas escritas; la voz nace actuada en `disena_voz.py` y casi no se procesa; como mucho UN paso de `misma_voz.py` con la muestra sin tocar. Casting nuevo en `voces_nuevas.json`.
