@@ -63,6 +63,12 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
 
 **Subir y medir solo (pedido por Emilio el 26/12/2026):** la opción elegida para proponer es **Metricool** (conector oficial de Claude, funciona en el plan gratis: 1 marca, 20 publicaciones al mes, 30 días de estadísticas; Instagram, TikTok y YouTube). Sus términos piden mayoría de edad: la cuenta la abre un adulto. Descartado: API de Instagram (a las apps nuevas les pide portafolio comercial o página de Facebook) y APIs propias de YouTube y TikTok (sin auditoría, lo subido queda privado). **Nunca publicar sin su sí a cada video.**
 
+**Misma curva, otro mundo (para el 27/12, en marcha).** Guion `promo/semana/curva.json`, voz
+`voces/curva-oficial.flac` (**esperando el sí de Emilio; no renderizar antes**), tomas `lista_curva.cjs` (7 mundos × 3
+cámaras: `cur`, `det`, `alto`), trabajo en `$VIDEOS_TMP/wcurva`. Medido con `mide_curva.cjs` (Nopal, piloto automático del
+juego, bosque entero, sin golpes): verano 122.8 s, otoño 125.7, lluvia 133.4, invierno 133.4, noche y lluvia 136.8,
+nevada 136.9. De noche en seco tarda igual que de día: no decir que la noche te hace más lento.
+
 **Metricool conectado (26/12/2026).** Conector de Claude «Metricool Social Media Management»; marca
 `9295727`, zona America/Mexico_City, con Instagram @born.rally, TikTok @born.to.rally y YouTube Born to Rally.
 - Primera lectura, recién conectado: 0 filas en las tres redes aunque sí hay videos publicados (falta que
