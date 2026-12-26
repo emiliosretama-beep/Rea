@@ -72,6 +72,10 @@ So, do you know the real car? Tell me in the comments!
 
 ## 4. Historia de 1983 en español · voz: Rodrigo - Spanish Commercial
 
+Gratis en <https://json2video.com/ai-voices/elevenlabs/voices/HfvB83WfJmz9muzlBPPN/> (hasta 60 s por audio, por eso va en dos partes).
+
+Parte 1:
+
 ```
 En mil novecientos ochenta y tres, un carro así no tenía ninguna oportunidad de ganar.
 
@@ -88,7 +92,11 @@ Entonces llegó Montecarlo. Había partes secas, y partes llenas de nieve.
 ¡Y se les ocurrió una locura! Pararse a la mitad del tramo, solo para cambiar las llantas.
 
 ¡Y funcionó! ¡Quedaron primero, y segundo!
+```
 
+Parte 2:
+
+```
 Después de eso, fue la guerra. Entre los dos equipos ganaron diez de las doce carreras.
 
 Y cuando faltaban dos carreras, el de tracción trasera... ya ni siquiera se presentó.

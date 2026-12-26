@@ -236,3 +236,5 @@ Emilio: "investiga cómo hicieron esas voces y recréalas lo mejor que puedas". 
 | Distancia de actuación | 0.2 | 4.0 | 2.5 |
 
 Pedir más energía en la descripción cambia de persona y se va a 200 Hz: no hacerlo.
+
+**Emilio quiere a Rodrigo de verdad, no una imitación** ("sigue muy grave, quiero que sea idéntica a Rodrigo"). Dejar de imitarlo. Camino encontrado: JSON2Video deja generar con Rodrigo (y con Titan) con cuenta gratis y sin tarjeta, hasta 60 s por audio; su página dice que se puede publicar en YouTube, TikTok y anuncios. No se leyeron sus términos (edad mínima): que los revise con un adulto. Con el audio que mande: alinear palabras, ajustar escenas, enseñárselo y **no renderizar sin su visto bueno**.
