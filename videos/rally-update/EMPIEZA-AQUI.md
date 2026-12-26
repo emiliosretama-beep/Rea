@@ -76,6 +76,11 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
   `raw.githubusercontent.com` con el SHA → `createScheduledPost`. Metricool guarda su copia (idéntica) y luego se
   borra el archivo de la rama, aunque queda en el historial (~50 MB). Los releases dan 403 en estos chats.
   Google Drive no aparece en Conexiones.
+- **CASILLAS DE YOUTUBE elegidas por Emilio (26/12/2026), usarlas en todos los videos sin volver a preguntar:**
+  uso de IA **No** (`isAiGeneratedContent: false`), para niños **No** (`madeForKids: false`), categoría
+  **Videojuegos** (`GAMING`), avisar a suscriptores **Sí** (`notifySubscribers: true`); Short público.
+  Excepción: si el video lleva escenas realistas o música principal hechas con IA, avisarle, porque ahí YouTube
+  obliga a marcarla. El «súbelo» de cada video sigue haciendo falta. Faltan por preguntar las de TikTok e Instagram.
 - **Etiqueta de IA en YouTube:** Emilio no la quiere porque cree que quita público. La ayuda oficial
   (support.google.com/youtube/answer/14328491) exime las tomas de videojuegos y dice que la etiqueta no limita el
   alcance; la voz sintética genérica no la menciona. Para gameplay, `isAiGeneratedContent: false`. TikTok e
