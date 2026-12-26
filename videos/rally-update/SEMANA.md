@@ -293,3 +293,13 @@ Emilio oyó la historia completa y dice que estas voces "no tienen muy buen acab
 - Google Chirp 3 HD: 1 millón de letras gratis al mes, pero pide activar cobro con tarjeta. Azure: 500 mil letras gratis al mes.
 
 Plan: un adulto crea la clave gratis en AI Studio y la guarda en el formulario seguro (`generativelanguage.googleapis.com`, encabezado `x-goog-api-key`); luego casting de voces de España con el guion fijo, midiendo con `acento_espana.py`.
+
+**Gemini TTS ya funciona** (clave gratis guardada por Emilio como secreto de red en el entorno Juegos, 26/12/2026; `gemini_voz.py`). 2,150 voces, 12 de hombre con acento castellano. Casting de 7; finalistas con la historia completa (guion fijo, `estilo_gemini.txt`), una sola toma, acabado `suave.sh ... -2 3`:
+
+| Voz | Acento (dB) | Tono normal / sube | Contraste (tono, golpe, volumen) |
+|---|---|---|---|
+| 1 `es-es-concierge-4` (35 años) | 16.5 | 125 / 249 Hz | 4.0 / 5.6 / 2.7 |
+| 2 `es-es-csagent-3` (32) | 17.7 | 111 / 197 Hz | 2.8 / 5.8 / 2.2 |
+| 3 `es-es-podcaster-7` (51, radio) | 12.9 | 115 / 184 Hz | 3.4 / 4.2 / 2.1 |
+
+Límite gratis: a la tercera petición seguida contesta 429; el programa espera y reintenta. "Born to Rally" sale con acento español en las tres (en la 2 suena a "vol en tu rally"). Pendiente: que Emilio elija.
