@@ -63,6 +63,13 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
 
 **Subir y medir solo (pedido por Emilio el 26/12/2026):** la opción elegida para proponer es **Metricool** (conector oficial de Claude, funciona en el plan gratis: 1 marca, 20 publicaciones al mes, 30 días de estadísticas; Instagram, TikTok y YouTube). Sus términos piden mayoría de edad: la cuenta la abre un adulto. Descartado: API de Instagram (a las apps nuevas les pide portafolio comercial o página de Facebook) y APIs propias de YouTube y TikTok (sin auditoría, lo subido queda privado). **Nunca publicar sin su sí a cada video.**
 
+**Prueba de nieve (26/12/2026, solo prueba).** La hizo el chat «Born to Rally: jefe»: rama del juego
+`claude/born-to-rally-jolt-dev`, commit `f37a87c`, `python3 tools/nieve/construir.py salida.html` (Suecia, Nopal R2).
+Efectos en `NV.on.{huellas,salpica,sucio,haz}` (true/false); `NV.mug` 0 a 1.3; `NV.cond` 0 día, 1 nevada, 2 noche, 3 noche
+con nevada, y luego `nvCorre()`. Para grabar: `ERASplash.skip()`, ocultar `#nv`, llamar a `tick()` y `render(dt)`. Tomas de
+antes y después: m1140 de día por detrás; m572 de noche, de lado y por delante. **Todavía no está en el juego**: no
+anunciarlo en un video como algo que ya viene sin que Emilio lo decida.
+
 **Misma curva, otro mundo (para el 27/12, en marcha).** Guion `promo/semana/curva.json`, voz
 `voces/curva-oficial.flac` (**esperando el sí de Emilio; no renderizar antes**), tomas `lista_curva.cjs` (7 mundos × 3
 cámaras: `cur`, `det`, `alto`), trabajo en `$VIDEOS_TMP/wcurva`. Medido con `mide_curva.cjs` (Nopal, piloto automático del
