@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Oído estricto: escribe lo que suena, sin adivinar por contexto (NeMo CTC en/de/es/fr), con el tiempo de cada palabra. Sirve para cazar malas pronunciaciones y pausas fuera de lugar.
    estricto_es.py archivo.wav "texto" [...]"""
-import sys,glob,re,difflib,unicodedata,numpy as np,soundfile as sf,sherpa_onnx
+import sys,os,glob,re,difflib,unicodedata,numpy as np,soundfile as sf,sherpa_onnx
 from scipy.signal import resample_poly
 from math import gcd
-M=glob.glob('/tmp/claude-0/s/909459313920/scratchpad/whisper/ctc/sherpa-onnx-nemo*/')[0]
+M=glob.glob(os.environ.get('VIDEOS_TMP','/home/user/videos-tmp')+'/whisper/ctc/sherpa-onnx-nemo*/')[0]
 R=sherpa_onnx.OfflineRecognizer.from_nemo_ctc(model=M+'model.int8.onnx',tokens=M+'tokens.txt',num_threads=2,decoding_method='greedy_search')
 def sin(s): s=''.join(c for c in unicodedata.normalize('NFD',s.lower()) if unicodedata.category(c)!='Mn' or c=='̃'); s=unicodedata.normalize('NFC',s); return re.sub(r'[^a-zñ ]',' ',s).split()
 def son(w):   # cómo suena: junta letras que en México se dicen igual

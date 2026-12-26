@@ -54,3 +54,13 @@ propia ERA Studio.
   academy.claude.com), sigue `videos/lecciones/README.md`: corre primero
   `bash videos/setup.sh`, copia `videos/lecciones/plantilla/` (motor 1920x1080
   con la Lección 1 de Claude 101 como ejemplo) y produce un video de ≈4 min.
+
+## Videos de Born to Rally
+
+- Antes de nada, lee `videos/rally-update/EMPIEZA-AQUI.md`: arranque, gustos de
+  Emilio, voz oficial, pendientes y calendario.
+- Voz oficial en español: Gemini TTS `es-es-concierge-4`
+  (`promo/semana/gemini_voz.py`). Mándale el audio completo y espera su sí
+  antes de renderizar.
+- Los efectos y la canción son de Mixkit: se bajan con `promo/prepara.sh` y no
+  se suben al repositorio.

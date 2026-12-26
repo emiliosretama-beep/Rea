@@ -2,7 +2,7 @@
 import sys,re,difflib,unicodedata,numpy as np,soundfile as sf,sherpa_onnx
 from scipy.signal import resample_poly
 from math import gcd
-W='/tmp/claude-0/s/909459313920/scratchpad/whisper/sherpa-onnx-whisper-small/'
+import os; W=os.environ.get('VIDEOS_TMP','/home/user/videos-tmp')+'/whisper/sherpa-onnx-whisper-small/'
 R=sherpa_onnx.OfflineRecognizer.from_whisper(encoder=W+'small-encoder.int8.onnx',decoder=W+'small-decoder.int8.onnx',tokens=W+'small-tokens.txt',language='es',task='transcribe',num_threads=2)
 N={'1983':'mil novecientos ochenta y tres','10':'diez','12':'doce','300':'trescientos','4x4':'cuatro por cuatro','4':'cuatro','2':'dos','1':'uno','290':'doscientos noventa'}
 def lim(s): s=''.join(c for c in unicodedata.normalize('NFD',s.lower()) if unicodedata.category(c)!='Mn'); s=re.sub(r'[^a-z0-9 ]',' ',s); return ' '.join(N.get(w,w) for w in s.split()).split()

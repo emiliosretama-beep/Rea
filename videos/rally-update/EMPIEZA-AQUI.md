@@ -1,0 +1,60 @@
+# Empieza aquí: videos de Born to Rally
+
+Resumen para un chat nuevo (26/12/2026). El historial completo está en `SEMANA.md` (decisiones de cada video y de la voz) y `PLAN.md` (reel de la actualización).
+
+## Arranque
+
+1. `bash videos/rally-update/promo/prepara.sh` (instala todo, baja sonidos y reconocedores; probado).
+2. `export VIDEOS_TMP=/home/user/videos-tmp` y clonar el juego `emiliosretama-beep/Rally` en `/home/user/emiliosretama-beep/rally` (solo lectura; rama `claude/born-to-rally-jolt-dev`; `index.html` = estable, `born-to-rally-DEV.html` = DEV).
+3. La clave de Google para la voz ya está guardada en el entorno **Juegos** como secreto de red. Nunca pedirla en el chat.
+
+## Cómo trabaja Emilio
+
+- Español corto, directo y relajado. Dicta por voz: interpretar sin hacerlo notar. No darle la razón por inercia.
+- **Antes de renderizar un video con voz, mandarle el audio completo y esperar su sí.**
+- Antes de un video nuevo, preguntar el estilo de animación (regla de `CLAUDE.md`).
+- No le gusta: jaja escrito, voz grave o que retumbe, pedazos pegados, voz muy procesada, acento latino en el narrador español, música simple, golpes de metal o cuchillo, hashtags de indie/dev. Usar `#rally #rallycar #cars #carlovers #racinggame`.
+- Le gusta: ritmo vivo, asombro de verdad, carros a velocidad real, noche con neón rojo, Montecarlo. **Ninguna toma donde el carro choque.**
+- Nunca nombrar marcas ni carros reales. Cierre: `eragames.itch.io`, "Play free".
+- No clonar voces ajenas (Rodrigo, Rally Vendetta, etc.). No saltarse inicios de sesión de Instagram.
+- No decir que algo "suena bien": no se puede oír. Medir, decirlo y que él decida.
+
+## Voz oficial
+
+**Español:** Gemini TTS, voz `es-es-concierge-4` ("la uno está cabrona").
+
+```
+python3 promo/semana/gemini_voz.py di es-es-concierge-4 texto.txt salida.wav promo/semana/estilo_gemini.txt
+bash promo/semana/suave.sh salida.wav final.mp3 -2 3
+```
+
+- Texto hablado y en español de España ("¿sabéis?", "os leo", "coche"), sin risas escritas, una sola toma.
+- Revisar siempre: `revisa_historia.py` (palabras), `acento_espana.py` (más de 7 dB), `gravesagudos.py` y `revision/actua.py` (que no quede grave ni plana).
+- Plan gratis: tras varias peticiones responde 429; el programa espera solo. Al publicar, activar la etiqueta de contenido hecho con IA.
+
+**Inglés:** Emilio eligió Titan (ElevenLabs, de pago) antes de tener Google. Falta un casting de voces en inglés con Gemini, parecidas a Titan: joven, grave con fuerza, para Shorts. La anterior era Chatterbox.
+
+## Cómo se hace un video
+
+`guion*.json` -> voz -> `textos.cjs <W>` -> `audio.py <W> $VIDEOS_TMP/sfx --pista $VIDEOS_TMP/musica/Need_for_speed.mp3 140.04 12.02` -> `render.py <W> <tomas>` (`--cuadros t,...` para vista previa) -> `revision/revisa.sh video.mp4 hoja.png`.
+
+- `GUION=` ruta del guion; `COPILOTO=` clips de voz del copiloto; `NODE_PATH=/home/user/artemnovitckii/claude-animation-skills/kit/node_modules`; `<W>` ruta absoluta con `voz/<id>.wav`, `voz/tiempos.json` (segundos de cada palabra).
+- `"voz_lista": true` en el guion si la voz ya viene tratada.
+- Tomas nuevas del juego: `promo/semana/tomas.cjs` y `promo/presenta/escena.cjs` (avisa "CHOCA").
+
+## Pendientes, en orden
+
+1. **Video de 1983 en español con la voz oficial.** Audio listo: `voces/historia-1983-oficial.flac` (77 s). Guion: `promo/semana/historia1983hablada.json`; subtítulos: `subtitulos_hablada.json`; tomas: `tomas-1983/`; montaje de referencia: `promo/semana/arma6es2.py` (las escenas siguen a la voz). Falta cortar la voz por frase con sus tiempos, adaptar el montaje a los ids nuevos (1a a 6b) y ver qué hacer con "Born to Rally", que lo dice con acento español. En "ya ni se presentó" la carretera va vacía. Enseñarle la vista previa antes del render final.
+2. **Horquilla (27/12)** y **Con qué carro empezar (29/12):** ya existen con la voz anterior. Mejorarlos con voz nueva en inglés si da tiempo. Textos en `TEXTOS-PARA-GRABAR.md`.
+3. Emilio pidió ideas de juegos; le gustó o no, sin respuesta: Copilotos, A ciegas (modo de Born to Rally), Micro Loco, 30 minutos, Una bola, Ruleta de llantas. Eso va en el chat del juego.
+
+## Calendario (7:00 pm, hora de México)
+
+| Día | Video | Archivo (Emilio ya lo tiene) |
+|---|---|---|
+| 26/12 | Manejar a ciegas | video-7-manejar-a-ciegas.mp4 |
+| 27/12 | Horquilla | video-3-horquilla.mp4 |
+| 28/12 | Reel de la actualización, solo si la versión nueva ya está en itch.io | born-to-rally-promo.mp4 |
+| 29/12 | Con qué carro empezar | video-4-con-que-carro-empezar.mp4 |
+
+Los faros apagados de "Manejar a ciegas" se hicieron para el video: el juego no tiene ese modo.
