@@ -1,18 +1,16 @@
-p_r1 110 cuadros 136s m 1393 v 164  DESPEGA 96
-p_centella 110 cuadros 136s m 1388 v 159  DESPEGA 100
-p_r2 110 cuadros 137s m 1383 v 153  DESPEGA 104
-p_lino 110 cuadros 139s m 1373 v 140  
-g_lino 85 cuadros 124s m 1441 v 133  DESPEGA 20|ATERRIZA 69 49.4 m golpes 0
-g_r2 85 cuadros 124s m 1450 v 145  DESPEGA 18|ATERRIZA 71 58.4 m golpes 0
-v_lino 85 cuadros 136s m 1451 v 136  DESPEGA 11|ATERRIZA 59 48.3 m golpes 0
-p_coloso 110 cuadros 137s m 1399 v 172  DESPEGA 93
-v_r2 85 cuadros 120s m 1459 v 148  DESPEGA 9|ATERRIZA 62 58.4 m golpes 0
-g_centella 85 cuadros 124s m 1453 v 151  DESPEGA 18|ATERRIZA 73 63.3 m golpes 0
-v_centella 85 cuadros 117s m 1463 v 154  DESPEGA 9|ATERRIZA 64 63.3 m golpes 0
-g_r1 85 cuadros 123s m 1457 v 155  DESPEGA 17|ATERRIZA 74 67.6 m golpes 0
-v_r1 85 cuadros 103s m 1466 v 158  DESPEGA 9|ATERRIZA 65 66.4 m golpes 0
-v_coloso 85 cuadros 97s m 1472 v 165  DESPEGA 8|ATERRIZA 68 74.8 m golpes 0
-g_coloso 85 cuadros 101s m 1462 v 163  DESPEGA 16|ATERRIZA 76 74.8 m golpes 0
+p_centella 110 cuadros 119s m 1388 v 159  DESPEGA 100
+p_r1 110 cuadros 124s m 1393 v 164  DESPEGA 96
+p_r2 110 cuadros 125s m 1383 v 153  DESPEGA 104
+p_lino 110 cuadros 134s m 1373 v 140  
+g_lino 85 cuadros 114s m 1441 v 133  DESPEGA 20|ATERRIZA 69 49.4 m golpes 0
+v_lino 85 cuadros 115s m 1451 v 136  DESPEGA 11|ATERRIZA 59 48.3 m golpes 0
+p_coloso 110 cuadros 121s m 1399 v 172  DESPEGA 93
+g_r2 85 cuadros 116s m 1450 v 145  DESPEGA 18|ATERRIZA 71 58.4 m golpes 0
+v_r2 85 cuadros 106s m 1459 v 148  DESPEGA 9|ATERRIZA 62 58.4 m golpes 0
+g_centella 85 cuadros 107s m 1453 v 151  DESPEGA 18|ATERRIZA 73 63.3 m golpes 0
+v_centella 85 cuadros 114s m 1463 v 154  DESPEGA 9|ATERRIZA 64 63.3 m golpes 0
+g_r1 85 cuadros 109s m 1457 v 155  DESPEGA 17|ATERRIZA 74 67.6 m golpes 0
+g_coloso 85 cuadros 90s m 1462 v 163  DESPEGA 16|ATERRIZA 76 74.8 m golpes 0
+v_r1 85 cuadros 92s m 1466 v 158  DESPEGA 9|ATERRIZA 65 66.4 m golpes 0
+v_coloso 85 cuadros 91s m 1472 v 165  DESPEGA 8|ATERRIZA 68 74.8 m golpes 0
 FIN
-
-[exited with code 0]
