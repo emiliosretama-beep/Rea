@@ -18,9 +18,14 @@ Proyecto: [[skills]]. Pedido desde el chat de videos.
 - "Por qué el cielo es azul": solo reels-explicativos-3d (2/2).
 - No se probó con un video real; solo la extracción de cuadros con un video de prueba.
 
+## Después
+- La cuenta de Emilio ya tenía una versión más completa (canal de datos curiosos, zona segura en px, revisión del MP4). Se copió a `master` y solo se corrigió la descripción (sin "siempre" ni "aunque no diga", límite con reels-explicativos-3d).
+- 6 frases de disparo: cielo azul solo reels-3d (2/2); datos curiosos solo esta (2/2). La descripción de la cuenta tampoco chocaba en esas pruebas.
+- Aprendizaje: antes de editar una skill, revisar también si otro chat la cambió en la cuenta.
+
 ## Quedó pendiente
 - [x] Pasado a `master` con el sí de Emilio.
-- [ ] Emilio: reemplazar la skill en su cuenta (botón «Save plugin» del archivo `.plugin`; desde la nube no se puede guardar solo).
+- [ ] Emilio: guardar en su cuenta el segundo `.plugin` (solo cambia la descripción).
 - [ ] Emilio: tramo y mejor tiempo real para "Gánale a Emilio".
 
 ## Siguiente paso (para el próximo chat)

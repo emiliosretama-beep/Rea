@@ -61,6 +61,7 @@ Qué productos digitales con IA pide la gente ahora: oportunidades de negocio.
 ### videos-verticales-ia
 Reels, TikToks y Shorts 9:16: guiones, prompts de video IA o video con Remotion.
 Desde el 2026-12-26 también califica 3 ganchos antes de grabar y desarma un reel que funcionó para escribir uno propio.
+También hace guiones de datos curiosos para el canal, con fuentes (sin mezclarlo con ERAGames).
 
 ### animacion
 Todas las de animación y video en una: monitos, 3D tipo Zack D. Films, kurzgesagt, mapa con ruta, Remotion, lecciones horizontales. En su rama manda sobre `videos-verticales-ia`.
