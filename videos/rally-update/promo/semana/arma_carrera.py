@@ -12,15 +12,15 @@ TM=[]; FL=[]
 for k,(en,c,s,o) in enumerate(L):
     fi=L[k+1][0] if k+1<len(L) else CF; d=round(fi-en,3); la=len(D(c))/30
     if s+d>la-.03: s2=round(la-.03-d,3); print('ajusta',c,s,'->',s2,'dura',d); assert s2>=-.001,('NO ALCANZA',c,d,la); s=max(0,s2)
-    TM.append(T(en,c,[[0,s],[d,round(s+d,3)]],(1.0,1.04) if c!='par' else (1.0,1.06),luz=1.25 if c[:2]=='s_' else .95,**o)); FL.append((en,fi,c,s))
+    TM.append(T(en,c,[[0,s],[d,round(s+d,3)]],(1.0,1.04) if c!='par' else (1.0,1.06),luz=1.5 if c[:2]=='s_' else .95,**o)); FL.append((en,fi,c,s))
 P,S1,F=fin(CF,round(EN['5c']+TI['5c']['dur']-.75,3),e('5c',3)); FINAL=round(EN['5c']+TI['5c']['dur']+1.1,2); F['t'][-1][0]=round(FINAL-CF,2); P[0]['dur']=round(FINAL-CF,2); P[1].update(a='JUEGA GRATIS',b='EN TU NAVEGADOR',dur=round(FINAL-P[1]['en'],2))
 # cinco segundos para elegir
 c0=round(ya-5.02,3)
 P.append(dict(en=round(w('1b')-.05,3),dur=round(ya-w('1b')-.0,3),tipo='frase',a='ELIGE *UNO*',y=300,tam=190))
-for i in range(5): P.append(dict(en=round(c0+i,3),dur=.97,tipo='cifra',a=str(5-i),b='',y=1400,tam=300))
+for i in range(5): P.append(dict(en=round(c0+i,3),dur=.97,tipo='cifra',a=str(5-i),b='',y=1440,tam=300))
 P.append(dict(en=round(ya,3),dur=round(w('2a')-ya-.08,3),tipo='frase',a='*¡YA!*',y=700,tam=300))
 V0=dict(lino=17,r2=8,coloso=3,r1=0); cl=lambda en,fi,a,b,c,y=1400: P.append(dict(en=round(en,3),dur=round(fi-en,3),tipo='clase',a=a,b=b,color=c,y=y))
-cl(e('2a',1),e('2b')-.02,'LINO','SALE PRIMERO','#1f6fff'); cl(e('2b',3),e('2c')-.02,'NOPAL','9 SEGUNDOS DESPUÉS','#12a150'); cl(e('2c',1),e('2d')-.02,'COLOSO','5 SEGUNDOS DESPUÉS','#ff8a00'); cl(e('2d',4),e('3a')-.02,'TITÁN','EL MÁS RÁPIDO · SALE ÚLTIMO','#d9000d')
+cl(e('2a',1),e('2b')-.02,'LINO','17 S DE VENTAJA','#1f6fff'); cl(e('2b',3),e('2c')-.02,'NOPAL','8 S DE VENTAJA','#12a150'); cl(e('2c',1),e('2d')-.02,'COLOSO','3 S DE VENTAJA','#ff8a00'); cl(e('2d',4),e('3a')-.02,'TITÁN','SIN VENTAJA','#d9000d')
 for en,fi,c,s in FL:   # metros reales que le faltan al Titán para alcanzar al líder
     if c in ('p1','p2','p3'):
         q=en; d=D(c)
