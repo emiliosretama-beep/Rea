@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Qué tan cerca está una toma del ESTILO de las referencias (no de la persona): tono, cuánto se mueve, énfasis y ritmo. parecido.py <corvette|palabras|karting> tomas.wav...   (vozlab)"""
 import sys,numpy as np,parselmouth
-R=dict(corvette=dict(tono=127,rango=15.0,mov=6.2,pico=7.6),palabras=dict(tono=135,rango=15.5,mov=9.5,pico=7.0),karting=dict(tono=145,rango=17.4,mov=11.0,pico=9.9)); PESO=dict(tono=1/3.,rango=1/3.,mov=1/2.,pico=1/2.)
+R=dict(corvette=dict(tono=127,rango=15.0,mov=6.2,pico=7.6),palabras=dict(tono=135,rango=15.5,mov=9.5,pico=7.0),rodrigo=dict(tono=130,rango=15.5,mov=10.1,pico=11.3),karting=dict(tono=145,rango=17.4,mov=11.0,pico=9.9)); PESO=dict(tono=1/3.,rango=1/3.,mov=1/2.,pico=1/2.)
 def perfil(f):
     s=parselmouth.Sound(f).convert_to_mono(); p=s.to_pitch_ac(time_step=.01,pitch_floor=75,pitch_ceiling=420,voicing_threshold=.5); h=p.selected_array['frequency']; v=h[h>0]; loc=[]
     for i in range(0,max(1,len(h)-60),30):

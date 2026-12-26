@@ -221,3 +221,18 @@ Emilio: "investiga cómo hicieron esas voces y recréalas lo mejor que puedas". 
 - Toda la narración va en **una sola toma** (15 s de voz en 50 s), sin cortar ni rellenar pausas. Antes sonaba pegado por eso.
 - Finalistas: A `baritono` semilla 24 (133 Hz, estilo 1.52; el Corvette da 1.51), B `historia` semilla 11, C `docu` semilla 21 (100 Hz).
 - La misma semilla con otro texto puede dar otra persona: al grabar la historia completa, comprobar que la voz sigue siendo la elegida. Límite de largo obligatorio (a veces no para de hablar).
+
+**Emilio eligió la B** ("me gusta la B pero todavía la podemos mejorar, que sea como Rodrigo comercial"). La B es una voz **propia**, creada por descripción; sus muestras están en `voces/`. Receta para que actúe como un comercial sin cambiar de persona ni copiar a Rodrigo:
+
+1. `voz-B-original` bajada un poco (`asetrate=24000*0.92,aresample=24000,atempo=1.087`) = quién habla.
+2. `exagera_ref.py ... 1.45 1.1 128` sobre esa muestra = cómo actúa. **Solo se exagera la referencia, nunca el audio final.**
+3. `LIMPIA=<1> misma_voz.py base <2> ... ` (Qwen3-TTS Base): toda la narración en una toma; probar 3 o 4 semillas y elegir con `parecido.py rodrigo`.
+4. `iguala_sonido.py` + `pule_suave.sh`: ecualiza sin comprimir (la versión anterior estaba aplastada).
+
+| | Rodrigo comercial | B original | B mejorada |
+|---|---|---|---|
+| Tono (Hz) | 131 | 148 | 129 |
+| Énfasis (semitonos) | 11.3 | 7.5 | 9.2 |
+| Distancia de actuación | 0.2 | 4.0 | 2.5 |
+
+Pedir más energía en la descripción cambia de persona y se va a 200 Hz: no hacerlo.
