@@ -3,7 +3,7 @@
    gemini_voz.py voces [filtro...]                         lista las voces del catálogo (guarda voces_gemini.json en la carpeta actual)
    gemini_voz.py di <voz> <texto.txt> <salida.wav> [estilo.txt]
    Solo voces de catálogo o diseñadas por descripción: no usar la réplica con la voz de otra persona."""
-import sys,json,base64,time,urllib.request,urllib.error
+import os,sys,json,base64,time,urllib.request,urllib.error
 B='https://generativelanguage.googleapis.com/v1beta/'
 def pide(ruta,datos=None):
     for k in range(4):
@@ -11,6 +11,7 @@ def pide(ruta,datos=None):
         try: return json.load(urllib.request.urlopen(q,timeout=300))
         except urllib.error.HTTPError as e:
             m=e.read().decode()[:400]
+            if 'per day' in m: sys.exit('CUPO DEL DÍA AGOTADO: '+m)   # esperar no sirve: probar MODELO=gemini-3.8-flash-lite-tts
             if e.code in (429,503) and k<3: print('espera',e.code,flush=True); time.sleep(20*(k+1)); continue
             sys.exit(f'Google respondió {e.code}: {m}')
 def voces():
@@ -18,7 +19,7 @@ def voces():
     while True:
         r=pide('voices?pageSize=200'+(f'&pageToken={t}' if t else '')); R+=r.get('voices',[]); t=r.get('nextPageToken') or r.get('next_page_token')
         if not t: return R
-def di(voz,texto,sal,estilo=None,modelo='gemini-3.8-flash-tts'):
+def di(voz,texto,sal,estilo=None,modelo=os.environ.get('MODELO','gemini-3.8-flash-tts')):
     c=dict(type='text',text=texto)
     if estilo: c['annotations']=[dict(type='speech_metadata',style=estilo)]
     r=pide('interactions',dict(model=modelo,input=[dict(type='user_input',content=[c])],response_format=dict(type='audio'),generation_config=dict(speech_config=[dict(voice=voz)])))

@@ -32,7 +32,9 @@ bash promo/semana/suave.sh salida.wav final.mp3 -2 3
 - Revisar siempre: `revisa_historia.py` (palabras), `acento_espana.py` (más de 7 dB), `gravesagudos.py` y `revision/actua.py` (que no quede grave ni plana).
 - Plan gratis: tras varias peticiones responde 429; el programa espera solo. Al publicar, activar la etiqueta de contenido hecho con IA.
 
-**Inglés:** Emilio eligió Titan (ElevenLabs, de pago) antes de tener Google. Falta un casting de voces en inglés con Gemini, parecidas a Titan: joven, grave con fuerza, para Shorts. La anterior era Chatterbox.
+**Inglés:** casting con Gemini hecho (26/12/2026), falta que Emilio elija: `voces/ingles-1-en-us-concierge-4.mp3`, `-2-puck`, `-3-algenib`, `-4-en-us-commercial-6`. Todas con el texto de Horquilla, `estilo_gemini_en.txt` y `suave.sh ... 0 3`. La 1 es la más rápida (15.4 s) y la única que el reconocedor entendió sin un solo cambio. Se descartaron fenrir (muy aguda, 182 Hz), sadachbia y en-us-mako. Referencia: Titan (joven, grave con fuerza).
+
+**Cupo gratis de Google:** 10 audios al día en `gemini-3.8-flash-tts`. Al acabarse, `MODELO=gemini-3.8-flash-lite-tts` tiene cupo aparte y las mismas voces (1, 2 y 4 salieron con ese; la 3 con el normal).
 
 ## Cómo se hace un video
 
@@ -44,7 +46,7 @@ bash promo/semana/suave.sh salida.wav final.mp3 -2 3
 
 ## Pendientes, en orden
 
-1. **Video de 1983 en español con la voz oficial.** Audio listo: `voces/historia-1983-oficial.flac` (77 s). Guion: `promo/semana/historia1983hablada.json`; subtítulos: `subtitulos_hablada.json`; tomas: `tomas-1983/`; montaje de referencia: `promo/semana/arma6es2.py` (las escenas siguen a la voz). Falta cortar la voz por frase con sus tiempos, adaptar el montaje a los ids nuevos (1a a 6b) y ver qué hacer con "Born to Rally", que lo dice con acento español. En "ya ni se presentó" la carretera va vacía. Enseñarle la vista previa antes del render final.
+1. **Video de 1983 en español con la voz oficial: montaje listo, falta el sí de Emilio a la vista previa.** Guion `promo/semana/guion1983.json` (78.4 s). Rehacerlo: `ffmpeg` de `voces/historia-1983-oficial.flac` a `<W>/crudo.wav` -> `revisa_historia.py` (saca los tiempos) -> `suave.sh crudo.wav acabada.wav -2 3` y copiar `crudo.wav.palabras.json` como `acabada.wav.palabras.json` -> `corta_oficial.py acabada.wav historia1983hablada.json <W> anclas1983.json` -> `arma1983.py <W>` -> `textos.cjs`, `audio.py`, `render.py` con `GUION=.../guion1983.json`. La voz va en su toma original, sin mover pausas. "Born to Rally": en el montaje está la toma original (A); la B, con pronunciación más americana, es `voces/born-to-rally-opcion-B.flac` (la frase empieza en 5.18 s). Emilio elige.
 2. **Horquilla (27/12)** y **Con qué carro empezar (29/12):** ya existen con la voz anterior. Mejorarlos con voz nueva en inglés si da tiempo. Textos en `TEXTOS-PARA-GRABAR.md`.
 3. Emilio pidió ideas de juegos; le gustó o no, sin respuesta: Copilotos, A ciegas (modo de Born to Rally), Micro Loco, 30 minutos, Una bola, Ruleta de llantas. Eso va en el chat del juego.
 
