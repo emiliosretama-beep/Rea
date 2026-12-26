@@ -283,3 +283,13 @@ Cómo se logró: descripción **en español** con acento de Valladolid y texto c
 **VOZ APROBADA POR EMILIO (26/12/2026, dijo "Sí"):** `voces/VOZ-APROBADA.flac` (+ `.txt`), 135 Hz, acento de España 12 dB. Es la voz oficial de los videos en español. Para cualquier texto nuevo se usa **esa muestra como única referencia** (`misma_voz.py base VOZ-APROBADA.wav VOZ-APROBADA.txt texto.txt Spanish salida 1,2 .85`), sin `LIMPIA` ni mezcla: con la mezcla, el texto largo se fue a 101 Hz. Comprobar siempre: acento de más de 7 dB, tono normal de 125 a 150 Hz y `revisa_historia.py`. Subtítulos del guion nuevo: `subtitulos_hablada.json`.
 
 **Historia de 1983 completa con la voz aprobada:** `voces/historia-1983-voz.flac` (semilla 1, 64 s, 143 Hz, acento 13.8 dB, guion completo) y `...-toma2.flac` (semilla 2, 141 Hz, 11.3 dB). Acabado `suave.sh entrada salida -5 4`. Pendiente: visto bueno de Emilio al audio completo; después, montar el video con `subtitulos_hablada.json` y enseñárselo.
+
+### ¿Hay un "ElevenLabs gratis" con mejor acabado? (26/12/2026, revisado en páginas oficiales)
+
+Emilio oyó la historia completa y dice que estas voces "no tienen muy buen acabado".
+
+- **ElevenLabs gratis:** 10 mil créditos al mes, sin licencia comercial, hay que poner "elevenlabs.io" en el título, algunas voces cerradas, mayores de 18.
+- **Gemini 3.8 Flash TTS (Google AI Studio): la mejor opción gratis.** Entrada y salida "Free of charge", cientos de voces con acentos, dirección de estilo, etiquetas como `<laugh>`, `<gasp>`, `<short pause>`. Google no reclama la propiedad del audio. Condiciones: **mayor de 18**, uso "profesional o de negocio", lo que se escribe puede usarse para mejorar sus productos, México incluido. No clonar voces ajenas con su función de réplica.
+- Google Chirp 3 HD: 1 millón de letras gratis al mes, pero pide activar cobro con tarjeta. Azure: 500 mil letras gratis al mes.
+
+Plan: un adulto crea la clave gratis en AI Studio y la guarda en el formulario seguro (`generativelanguage.googleapis.com`, encabezado `x-goog-api-key`); luego casting de voces de España con el guion fijo, midiendo con `acento_espana.py`.
