@@ -191,3 +191,11 @@ Reels: Corvette (narrador de historia), 12 palabras (explicador rápido), kartin
 
 Receta: `cbx_es.py` (Chatterbox multilingüe con base de Supertonic M1; tarda 1 min por frase) -> `ritmo_voz.py` (pausas del estilo) -> `pule_voz.sh` (cuerpo, brillo, volumen parejo, a 48 kHz). La voz nunca se baja a 24 kHz: por eso sonaba apagada.
 Pendiente: que Emilio elija estilo; con ese se rehace la historia de 1983.
+
+### Emilio eligió: la voz del Corvette (25/12/2026, noche)
+
+"La quiero idéntica a esta" (reel DhXiKAIuFV0). **No se clona la voz de esa cuenta**; se iguala el estilo. **No renderizar ningún video hasta que Emilio apruebe la voz** (lo pidió así).
+
+- Ese narrador tiene **acento de España** (la c/z suena unos 12 dB más floja que la s). Con base latina nunca iba a sonar igual.
+- Receta: `base_corvette.py` -> `graba_cbx.py` (3 tomas, elegir con `parecido.py corvette`) -> `ritmo_voz.py` -> `pule_corvette.sh`.
+- Medido, muestra contra Corvette: tono 131/127 Hz, énfasis 8.0/7.6, hueco mediano 0.56/0.57 s, cuerpo 2.6/2.5 dB.
