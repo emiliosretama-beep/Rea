@@ -262,3 +262,10 @@ Lo que hace el narrador del Corvette, frase por frase (`actua.py`):
 - Calla 1.4 s antes del giro. Una sola palabra explota por frase. Baja el volumen en los detalles.
 
 Receta: `escenas_actuadas.json` (persona fija + dirección de actor por escena) -> `disena_voz.py` actúa -> se baja al tono de la B (`asetrate=24000*0.8,atempo=1.25`) -> la B la hace suya: `misma_voz.py` imitando esa toma (más limpia, 4.15 a 4.29) o `pasa_actuacion.py` (conserva más la sorpresa, 3.8). **Siempre transcribir después**: sin bajar antes el tono, "ganó" sonaba a "que no". `balance.py` con `SINCOMP=1 LUFS=-18` para no aplastar los volúmenes.
+
+**Referencia final de Emilio: la voz de Rally Vendetta** (reels DhX55zzguJO con 113 mil likes, DhXaSCvA3AG y DhVI1d4AKLJ): "quiero una así, con el asombro, la risa, el acento... pero ya tenemos la base de la última que hiciste". No se copia su voz ni sus frases; se aprende cómo actúa:
+
+- Tono normal de **160 a 187 Hz** (la B clavada en 130 sonaba a documental). Pausas de 0.2 s y una grande para el golpe. Volumen que sube y baja unos 4 dB.
+- **El guion está hablado, no leído**: reacciones ("y ojo", "pues no", "¿y sabes qué?"), repetir para asombrarse, risa escrita ("jajaja").
+
+Receta que lo logró: `misma_voz.py` con `LIMPIA=<B clavada>`, referencia `voces/voz-B-sorprendida` y temperatura .95, sobre `GUION-1983-HABLADO.md`. Salió con risa real, 150 a 162 Hz y la misma persona (0.95).
