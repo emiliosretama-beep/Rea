@@ -57,4 +57,6 @@ bash promo/semana/suave.sh salida.wav final.mp3 -2 3
 
 Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas, Horquilla, 1983, reel de la actualización y Con qué carro empezar. No rehacerlos salvo que él lo pida. Lo siguiente es un video nuevo.
 
+**Video de hoy (26/12/2026): "A medio kilómetro de la meta", historia real de 1998.** Elegido por Emilio: historia real, voz oficial en español, gameplay. Guion `promo/semana/historia1998.json`, estilo `estilo_1998.txt`, tomas de voz `voces/historia-1998-A` (modelo normal) y `-B` (modelo ligero). Datos comprobados: Gran Bretaña 1998, necesitaba ser cuarto, motor roto en el último tramo (las fuentes dan de 200 a 500 m: decir "menos de medio kilómetro"); el rival, 2 puntos arriba, ya estaba fuera por aceite y un bloque de hormigón. Sin nombrar piloto ni marcas. **Falta su sí al audio antes de renderizar.**
+
 Los faros apagados de "Manejar a ciegas" se hicieron para el video: el juego no tiene ese modo.
