@@ -1,0 +1,127 @@
+# Empieza aquí: videos de Born to Rally
+
+Resumen para un chat nuevo (26/12/2026). El historial completo está en `SEMANA.md` (decisiones de cada video y de la voz) y `PLAN.md` (reel de la actualización).
+
+## Arranque
+
+1. `bash videos/rally-update/promo/prepara.sh` (instala todo, baja sonidos y reconocedores; probado).
+2. `export VIDEOS_TMP=/home/user/videos-tmp` y clonar el juego `emiliosretama-beep/Rally` en `/home/user/emiliosretama-beep/rally` (solo lectura; rama `claude/born-to-rally-jolt-dev`; `index.html` = estable, `born-to-rally-DEV.html` = DEV).
+3. La clave de Google para la voz ya está guardada en el entorno **Juegos** como secreto de red. Nunca pedirla en el chat.
+
+## Cómo trabaja Emilio
+
+- Español corto, directo y relajado. Dicta por voz: interpretar sin hacerlo notar. No darle la razón por inercia.
+- **Antes de renderizar un video con voz, mandarle el audio completo y esperar su sí.**
+- Antes de un video nuevo, preguntar el estilo de animación (regla de `CLAUDE.md`).
+- No le gusta: jaja escrito, voz grave o que retumbe, pedazos pegados, voz muy procesada, acento latino en el narrador español, música simple, golpes de metal o cuchillo, hashtags de indie/dev. Usar `#rally #rallycar #cars #carlovers #racinggame`.
+- Le gusta: ritmo vivo, asombro de verdad, carros a velocidad real, noche con neón rojo, Montecarlo. **Ninguna toma donde el carro choque.**
+- Nunca nombrar marcas ni carros reales. Cierre: `eragames.itch.io`, "Play free".
+- No clonar voces ajenas (Rodrigo, Rally Vendetta, etc.). No saltarse inicios de sesión de Instagram.
+- **Vistas previas siempre fluidas (30 cuadros por segundo).** Una de 3 por segundo le pareció "todo trabado".
+- No decir que algo "suena bien": no se puede oír. Medir, decirlo y que él decida.
+
+## Voz oficial
+
+**Español:** Gemini TTS, voz `es-es-concierge-4` ("la uno está cabrona").
+
+```
+python3 promo/semana/gemini_voz.py di es-es-concierge-4 texto.txt salida.wav promo/semana/estilo_gemini.txt
+bash promo/semana/suave.sh salida.wav final.mp3 -2 3
+```
+
+- Texto hablado y en español de España ("¿sabéis?", "os leo", "coche"), sin risas escritas, una sola toma.
+- Revisar siempre: `revisa_historia.py` (palabras), `acento_espana.py` (más de 7 dB), `gravesagudos.py` y `revision/actua.py` (que no quede grave ni plana).
+- Plan gratis: tras varias peticiones responde 429; el programa espera solo. Al publicar, activar la etiqueta de contenido hecho con IA.
+
+**Inglés: voz oficial elegida por Emilio (26/12/2026): la 4, `en-us-commercial-6`**, con `estilo_gemini_en.txt` y `suave.sh entrada salida 0 3` (muestra: `voces/ingles-4-en-us-commercial-6.mp3`). Se generó con `MODELO=gemini-3.8-flash-lite-tts`; usar siempre ese modelo con esta voz para que suene igual.
+
+**Cupo gratis de Google:** 10 audios al día en `gemini-3.8-flash-tts`. Al acabarse, `MODELO=gemini-3.8-flash-lite-tts` tiene cupo aparte y las mismas voces (1, 2 y 4 salieron con ese; la 3 con el normal).
+
+## Cómo se hace un video
+
+`guion*.json` -> voz -> `textos.cjs <W>` -> `audio.py <W> $VIDEOS_TMP/sfx --pista $VIDEOS_TMP/musica/Need_for_speed.mp3 140.04 12.02` -> `render.py <W> <tomas>` (`--cuadros t,...` para vista previa) -> `revision/revisa.sh video.mp4 hoja.png`.
+
+- `GUION=` ruta del guion; `COPILOTO=` clips de voz del copiloto; `NODE_PATH=/home/user/artemnovitckii/claude-animation-skills/kit/node_modules`; `<W>` ruta absoluta con `voz/<id>.wav`, `voz/tiempos.json` (segundos de cada palabra).
+- `"voz_lista": true` en el guion si la voz ya viene tratada.
+- Tomas nuevas del juego: `promo/semana/tomas.cjs` y `promo/presenta/escena.cjs` (avisa "CHOCA").
+
+## Pendientes, en orden
+
+> 26/12/2026: los videos 1 y 2 de esta lista quedaron marcados como subidos. Se conserva cómo se hicieron.
+
+1. **Video de 1983 en español con la voz oficial: montaje listo, falta el sí de Emilio a la vista previa.** Guion `promo/semana/guion1983.json` (78.4 s). Rehacerlo: `ffmpeg` de `voces/historia-1983-oficial.flac` a `<W>/crudo.wav` -> `revisa_historia.py` (saca los tiempos) -> `suave.sh crudo.wav acabada.wav -2 3` y copiar `crudo.wav.palabras.json` como `acabada.wav.palabras.json` -> `corta_oficial.py acabada.wav historia1983hablada.json <W> anclas1983.json` -> `arma1983.py <W>` -> `textos.cjs`, `audio.py`, `render.py` con `GUION=.../guion1983.json`. La voz va en su toma original, sin mover pausas. "Born to Rally": en el montaje está la toma original (A); la B, con pronunciación más americana, es `voces/born-to-rally-opcion-B.flac` (la frase empieza en 5.18 s). Emilio elige.
+2. **Horquilla (27/12):** versión nueva con la voz 4 y tomas a velocidad real: `lista3.cjs` (tomas), `horquilla4.json` + `anclas3.json` (voz), `arma3v4.py` -> `guion3v4.json`. Falta el sí de Emilio; si no, se publica la anterior. **Con qué carro empezar (29/12):** falta rehacerlo con la voz 4. Textos en `TEXTOS-PARA-GRABAR.md`.
+3. Emilio pidió ideas de juegos; le gustó o no, sin respuesta: Copilotos, A ciegas (modo de Born to Rally), Micro Loco, 30 minutos, Una bola, Ruleta de llantas. Eso va en el chat del juego.
+
+## Calendario (7:00 pm, hora de México)
+
+Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas, Horquilla, 1983, reel de la actualización y Con qué carro empezar. No rehacerlos salvo que él lo pida. Lo siguiente es un video nuevo.
+
+**Canal de YouTube:** <https://www.youtube.com/@BorntoRally-x9p> (`UCEs2_7buARVotLd0zxEtPhA`). Vistas sin iniciar sesión: `https://www.youtube.com/feeds/videos.xml?channel_id=...`. «¿Quién salta más lejos?» (`-v2`) se publicó el 26/12 a las 18:39 UTC, con el título «Juega en eragames.itch.io»: 258 vistas en la primera hora y cuarto. Es la prueba en español: comparar a las 48 h (28/12) con los de inglés (26/12: Nopal R2 de noche 296, historia 135, 226 y 6).
+
+**TikTok:** <https://www.tiktok.com/@born.to.rally>. Vistas sin iniciar sesión: `yt-dlp --flat-playlist -J <url>`. El 26/12 (19:55 UTC): «Frenas» ya subido a las 19:00 UTC (48 vistas, 7 me gusta) y «Saltos» a las 18:41 (38 y 6); los anteriores en inglés, de 180 a 669. **Instagram** pide iniciar sesión: Emilio manda captura, no saltárselo.
+
+**Subir y medir solo (pedido por Emilio el 26/12/2026):** la opción elegida para proponer es **Metricool** (conector oficial de Claude, funciona en el plan gratis: 1 marca, 20 publicaciones al mes, 30 días de estadísticas; Instagram, TikTok y YouTube). Sus términos piden mayoría de edad: la cuenta la abre un adulto. Descartado: API de Instagram (a las apps nuevas les pide portafolio comercial o página de Facebook) y APIs propias de YouTube y TikTok (sin auditoría, lo subido queda privado). **Nunca publicar sin su sí a cada video.**
+
+**El coche tiene que trazar bien (queja de Emilio, 26/12/2026: «dile al piloto que maneje bien»).** El piloto del juego
+(`botInput`) en horquillas se cruza 53°, se endereza y vuelve a girar a tope: se ve torpe. Para las tomas usar
+`promo/semana/pilota.cjs` (en la lista: `pil:{...}`), con números buscados por clima con `busca_pilota.cjs` y guardados en
+`pilota_curva.json`: entra abierto, un solo derrape de 32 a 39°, vértice y salida abierta. Antes de grabar cualquier toma
+con horquilla, medir la trazada y verla desde arriba.
+
+**Carrera con ventaja (para el 27/12, en marcha).** Lección de «Misma curva»: sin nada en juego, aburre; que haya apuesta,
+persecución y sorpresa. Cuatro recorridos reales de `vallserena` (`graba_pista.cjs`, seco, piloto 1.4) superpuestos en la
+misma pista con `carrera.cjs`; carriles solo al final. Solos: Titán 97.94 s, Coloso 100.80, Nopal 105.57, Lino 114.60.
+Ventaja: Lino 17 s, Nopal 8, Coloso 3, Titán 0. Llegan: **Nopal 97.57**, Lino 97.60, Coloso 97.80, Titán 97.94. El Titán pasa
+al Coloso hacia t=88 y el Coloso se lo devuelve en la recta (t=96-97). Emilio dudó de que el Coloso ganara al Titán: hay que
+dejar claro en pantalla que es con ventaja y que el Titán es el más rápido. Cortar las tomas de meta antes de t=97.65 (luego
+se enciman). Guion `carrera.json`, voz `voces/carrera-oficial.flac` (**aprobada**). Pidió formar los coches en la pista y dar 5 s para elegir: silencio de 4.51 s en el segundo 5.08 (`con5.wav`), tomas `lista_carrera.cjs`, montaje `arma_carrera.py`.
+
+**Prueba de nieve (26/12/2026, solo prueba).** La hizo el chat «Born to Rally: jefe»: rama del juego
+`claude/born-to-rally-jolt-dev`, commit `f37a87c`, `python3 tools/nieve/construir.py salida.html` (Suecia, Nopal R2).
+Efectos en `NV.on.{huellas,salpica,sucio,haz}` (true/false); `NV.mug` 0 a 1.3; `NV.cond` 0 día, 1 nevada, 2 noche, 3 noche
+con nevada, y luego `nvCorre()`. Para grabar: `ERASplash.skip()`, ocultar `#nv`, llamar a `tick()` y `render(dt)`. Tomas de
+antes y después: m1140 de día por detrás; m572 de noche, de lado y por delante. **Todavía no está en el juego**: no
+anunciarlo en un video como algo que ya viene sin que Emilio lo decida.
+
+**Misma curva, otro mundo (para el 27/12, **hecho y entregado el 26/12**, la v1 no gustó por la conducción; **DESCARTADO por Emilio: «es aburrido»**)** Montaje `arma_curva.py`. Guion `promo/semana/curva.json`, voz
+`voces/curva-oficial.flac` (la escuchó y pidió ver el video), tomas `lista_curva.cjs` (7 mundos × 3
+cámaras: `cur`, `det`, `alto`), trabajo en `$VIDEOS_TMP/wcurva`. Medido con `mide_curva.cjs` (Nopal, piloto automático del
+juego, bosque entero, sin golpes): verano 122.8 s, otoño 125.7, lluvia 133.4, invierno 133.4, noche y lluvia 136.8,
+nevada 136.9. De noche en seco tarda igual que de día: no decir que la noche te hace más lento.
+
+**Metricool conectado (26/12/2026).** Conector de Claude «Metricool Social Media Management»; marca
+`9295727`, zona America/Mexico_City, con Instagram @born.rally, TikTok @born.to.rally y YouTube Born to Rally.
+- Primera lectura, recién conectado: 0 filas en las tres redes aunque sí hay videos publicados (falta que
+  sincronice; no es un cero real). Volver a leer con los campos `IGRE..`, `TKPO..` y `YTVP..`.
+- Según la herramienta: programa en las tres redes, con primer comentario y etiqueta de IA (`isAiGenerated`,
+  `isAigc`, `isAiGeneratedContent`). El video y la portada se dan por **link público** (Google Drive sirve si
+  Emilio lo enlaza en Metricool). En TikTok personal la portada propia se ignora. ❓ Sin probar todavía.
+- **Probado (26/12/2026):** «¿Frenas o le pisas?» publicado en YouTube con Metricool a las 14:53 (México):
+  <https://www.youtube.com/shorts/R8Q9JmMcMwY>. Minutos después
+  YouTube lo daba como eliminado por el dueño del canal (salió con la etiqueta de IA y a Emilio no le gustó). Camino: commit del MP4 en `publicar/` → link
+  `raw.githubusercontent.com` con el SHA → `createScheduledPost`. Metricool guarda su copia (idéntica) y luego se
+  borra el archivo de la rama, aunque queda en el historial (~50 MB). Los releases dan 403 en estos chats.
+  Google Drive no aparece en Conexiones.
+- Frenas vuelto a publicar sin etiqueta el 26/12 a las 15:01: <https://www.youtube.com/shorts/PXUht8W1N_Q>.
+- **CASILLAS DE YOUTUBE elegidas por Emilio (26/12/2026), usarlas en todos los videos sin volver a preguntar:**
+  uso de IA **No** (`isAiGeneratedContent: false`), para niños **No** (`madeForKids: false`), categoría
+  **Videojuegos** (`GAMING`), avisar a suscriptores **Sí** (`notifySubscribers: true`); Short público.
+  Excepción: si el video lleva escenas realistas o música principal hechas con IA, avisarle, porque ahí YouTube
+  obliga a marcarla. El «súbelo» de cada video sigue haciendo falta. Faltan por preguntar las de TikTok e Instagram.
+- **Etiqueta de IA en YouTube:** Emilio no la quiere porque cree que quita público. La ayuda oficial
+  (support.google.com/youtube/answer/14328491) exime las tomas de videojuegos y dice que la etiqueta no limita el
+  alcance; la voz sintética genérica no la menciona. Para gameplay, `isAiGeneratedContent: false`. TikTok e
+  Instagram tienen reglas propias: revisarlas antes de programar ahí.
+- Nada se programa ni se publica sin el «súbelo» de Emilio para ese video.
+
+**Serie nueva (26/12/2026).** Emilio no quiso la historia de 1998 (guion y voces A/B guardados) ni otras historias; pidió ideas de otro tipo y le encantaron las cuatro. Una por día, voz oficial en español, gameplay:
+
+1. **¿Quién salta más lejos?** (hoy) `salto.json`, `estilo_salto.txt`, voz `voces/salto-oficial.flac`, tomas `lista_salto.cjs`. Metros medidos con `salto_fondo.cjs portugal 1200 1377`, todos a fondo: Lino 48.9, Nopal R2 58.1, Centella 63.3, Titán R1 67.4, Coloso 74.9. **Hecho y entregado el 26/12/2026** (`video-8-quien-salta-mas-lejos-v2.mp4`, 42 s; voz aprobada; regrabado con la 26.12-C, que corrige las ruedas en el aire). Montaje `arma_salto.py <W> tomas_salto.log` -> `guionsalto.json`; las placas `cuenta` (contador en vivo) y `tabla` ya están en `textos.cjs`.
+> Datos medidos para los tres siguientes: `DATOS-JUEGO-SERIE.md`.
+
+2. **¿Frenas o le pisas?** (para el 27/12): guion `frenas.json`, voz `voces/frenas-oficial.flac`, tomas `lista_frenas.cjs` (probadas: sin golpes ni salidas). Voz: `corta_oficial.py ... anclas_frenas.json` y luego `hueco_copiloto.py <W>`, que alarga tres silencios para meter al copiloto (audios en `$VIDEOS_TMP/copi_es`, sacados de `VO_DATA.es`) y 2 s para decidir. **Hecho y entregado el 26/12/2026** (`video-9-frenas-o-le-pisas.mp4`, 50 s). Montaje `arma_frenas.py <W> <tomas>` -> `guionfrenas.json`, con `COPILOTO=$VIDEOS_TMP/copi_es`; al final, limitador en ffmpeg (`volume=-0.3dB`, `alimiter` a 192 kHz con `limit=0.82`) porque la mezcla pasaba de -1 dBTP. Es de los primeros en español: Emilio quiere ver cómo le va.
+3. Misma curva, otro mundo: el mismo coche y la misma curva en verano, lluvia, nieve y noche, al ritmo de la música.
+4. Carrera de categorías: Rally 4, Rally 1 y una Legend en el mismo tramo, pantalla dividida y cronómetro.
+
+Los faros apagados de "Manejar a ciegas" se hicieron para el video: el juego no tiene ese modo.

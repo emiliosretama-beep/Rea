@@ -1,0 +1,41 @@
+{
+ "dura": 18.0,
+ "golpes": {"verde": 0.39, "beat": 0.5602, "fin": 15.516, "click": 17.197},
+ "voz": [
+  {"id": "a1", "en": 0.35, "di": "Dashing through the snow!", "max": 3, "sub": []}
+ ],
+ "letras": [
+  
+ ],
+ "tomas": [
+  {"en": 0, "clip": "n1", "t": [[0, 0.0], [2.071, 2.2]], "z": [1.03, 1.09], "c": [0.5, 0.5], "luz": 0.76, "atras": 1},
+  {"en": 2.071, "clip": "danado_salida", "t": [[0, 0.03], [2.241, 1.14]], "z": [1.04, 1.12], "c": [0.5, 0.5], "luz": 0.76, "tr": "flash", "golpe": 1.6},
+  {"en": 4.312, "clip": "danado_salida2", "t": [[0, 0.03], [2.2399999999999993, 1.45]], "z": [1.06, 1.02], "c": [0.5, 0.5], "luz": 0.76, "tr": "latigo", "golpe": 1.0},
+  {"en": 6.552, "clip": "n7", "t": [[0, 0.1], [2.2409999999999997, 2.1]], "z": [1.03, 1.09], "c": [0.5, 0.5], "luz": 0.76, "atras": 1, "tr": "franjas", "golpe": 1.0},
+  {"en": 8.793, "clip": "n2", "t": [[0, 0.05], [2.2410000000000014, 2.45]], "z": [1.03, 1.09], "c": [0.5, 0.5], "luz": 0.76, "atras": 1, "tr": "flash", "golpe": 1.6},
+  {"en": 11.034, "clip": "n3", "t": [[0, 0.2], [2.2409999999999997, 1.93]], "z": [1.03, 1.09], "c": [0.5, 0.5], "luz": 0.76, "atras": 1, "tr": "latigo", "golpe": 1.0},
+  {"en": 13.275, "clip": "n5", "t": [[0, 0.4], [2.2409999999999997, 2.85]], "z": [1.03, 1.09], "c": [0.5, 0.5], "luz": 0.76, "atras": 1, "tr": "franjas", "golpe": 1.0},
+  {"en": 15.516, "clip": "n8", "t": [[0, 1.2], [2.484, 3.95]], "z": [1.03, 1.1], "c": [0.5, 0.5], "luz": 0.76, "atras": 1, "golpe": 1.0, "osc": 0.6}
+ ],
+ "placas": [
+  {"en": 15.616, "dur": 2.384, "tipo": "cierre", "link": "eragames.itch.io", "y": 1375}
+ ],
+ "sonidos": [
+  {"s": "Winter_wind_loop", "en": 0, "d": 17.8, "g": 0.35, "entra": 0.1, "sale": 0.8, "v": 1.1},
+  {"s": "Racing_motorcycle_speeding_up", "en": 0, "d": 2.07, "g": 0.8, "ini": 1.6, "v": 0.6, "v1": 0.8, "entra": 0.12, "sale": 0.12, "dist": 0.25},
+  {"s": "Fast_car_drive_by", "en": 1.82, "g": 1.0, "al": "pico", "bus": "golpe", "v": 0.66, "hi": 2600, "pan": [-0.5, 0.7]},
+  {"s": "Truck_crash_with_explosion", "en": 2.071, "g": 1.2, "al": "pico", "bus": "golpe"},
+  {"s": "Car_door_slam", "en": 2.071, "g": 1.2, "al": "pico", "bus": "golpe", "v": 0.55},
+  {"s": "Motocross_motorcycle_engine", "en": 2.071, "d": 2.2, "g": 0.5, "ini": 1.2, "v": 0.36, "v1": 0.4, "dist": 0.5, "entra": 0.2, "sale": 0.2},
+  {"s": "Motocross_motorcycle_engine", "en": 4.312, "d": 2.2, "g": 1.0, "ini": 3.2, "v": 0.46, "v1": 0.75, "dist": 0.5, "entra": 0.04, "sale": 0.2},
+  {"s": "Racing_motorcycle_speeding_up", "en": 6.552, "d": 2.2, "g": 0.8, "ini": 1.6, "v": 0.6, "v1": 0.8, "entra": 0.12, "sale": 0.12, "dist": 0.25},
+  {"s": "Huge_crowd_cheering_victory", "en": 6.552, "d": 2.3, "g": 0.8, "ini": 0.9, "entra": 0.15, "sale": 0.4},
+  {"s": "Fast_car_drive_by", "en": 8.49, "g": 1.0, "al": "pico", "bus": "golpe", "v": 0.66, "hi": 2600, "pan": [-0.5, 0.7]},
+  {"s": "Racing_motorcycle_speeding_up", "en": 8.793, "d": 2.2, "g": 0.8, "ini": 1.6, "v": 0.62, "v1": 0.85, "entra": 0.12, "sale": 0.12, "dist": 0.25},
+  {"s": "Fast_car_drive_by", "en": 10.73, "g": 1.0, "al": "pico", "bus": "golpe", "v": 0.66, "hi": 2600, "pan": [-0.5, 0.7]},
+  {"s": "Motocross_motorcycle_engine", "en": 11.034, "d": 2.2, "g": 0.9, "ini": 3.2, "v": 0.62, "v1": 0.7, "entra": 0.05, "sale": 0.2, "dist": 0.3},
+  {"s": "Racing_motorcycle_speeding_up", "en": 13.275, "d": 2.2, "g": 0.8, "ini": 1.6, "v": 0.78, "v1": 0.5, "entra": 0.12, "sale": 0.12, "dist": 0.25},
+  {"s": "Fast_car_drive_by", "en": 15.22, "g": 1.0, "al": "pico", "bus": "golpe", "v": 0.66, "hi": 2600, "pan": [-0.5, 0.7]},
+  {"s": "Racing_motorcycle_speeding_up", "en": 15.516, "d": 3.2, "g": 0.4, "ini": 1.4, "v": 0.5, "v1": 0.62, "entra": 0.3, "sale": 0.8}
+ ]
+}
