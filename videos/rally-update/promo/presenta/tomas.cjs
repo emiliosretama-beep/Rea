@@ -28,11 +28,11 @@ return {
 'a_rueda':acc('portugal',P,1000,5,`t=>({e:[2.7,2.1,.5],t:[.95,.75,.5],f:.78})`,2,{mud:.45}),
 'a_pueblo':acc('grecia',G,866,5,`t=>({pe:[893,-2.3,.6],t:[0,0,.8],f:.95})`),
 'a_nieve':acc('suecia',I,818,5,`t=>({e:[-5.0,-1.9,1.1],t:[4,0,.9],f:1.1})`),
-'a_noche':acc('montecarlo',N,880,5,`t=>({e:[-5.4,1.6,1.2],t:[5,0,1.0],f:1.15})`,2,{prep:`(()=>{for(let i=0;i<50;i++)render(1/30);})()`}),
+'a_noche':acc('montecarlo',N,880,5,`t=>({e:[-5.4,1.6,1.2],t:[5,0,1.0],f:1.15})`,2,{prep:`(()=>{valla(880,940,7);for(let i=0;i<50;i++)render(1/30);})()`}),
 'a_mina':acc('grecia',G,1339,5,`t=>({pe:[1357,2.6,.55],t:[0,0,.7],f:.95})`),
 // final: derrape con freno de mano en la horquilla; BORN TO (0) y RALLY (2)
 'p_final':{st:'montecarlo',o:N,m:1000,q:4,dur:15*B+.6,
- prep:`(()=>{const B=${B};window.BB=B;window.HL0=S.env.hl;const b=playerInput;playerInput=()=>{const i=b();if(TT0>.25&&TT0<2.6&&Math.abs(i.steer)>.12){i.hand=(TT0*5|0)%3?1:0;i.gas=1;i.brake=0;i.steer=Math.sign(i.steer);}return i;};S.W.xfans=[];for(let i=0;i<40;i++)render(1/30);})()`,
+ prep:`(()=>{const B=${B};window.BB=B;window.HL0=S.env.hl;const b=playerInput;playerInput=()=>{const i=b();if(TT0>.25&&TT0<2.6&&Math.abs(i.steer)>.12){i.hand=(TT0*5|0)%3?1:0;i.gas=1;i.brake=0;i.steer=Math.sign(i.steer);}return i;};valla(996,1124,8);for(let i=0;i<40;i++)render(1/30);})()`,
  cuadro:`t=>{const B=BB,u=t/(15*B),a=(-30+58*u)*Math.PI/180,R=6.6;window.AS=window.AS==null?S.car.a:AS+angNorm(S.car.a-AS)*.05;const c=S.car,d=AS-c.a;QC={e:[R*Math.cos(a+d),R*Math.sin(a+d),.85],t:[0,0,1.86],f:1.12};
   const at=AS+a*.86,X=c.x*K-Math.cos(at)*2.6,Z=c.y*K-Math.sin(at)*2.6,y=c.h,par=t0=>{const d=t-t0;return d<0?null:(d>.07&&d<.12)?0:1;};
   TXT=[renglon('BORN TO',[X,y+3.95,Z],at,4.2,1.05,[par(0)]),renglon('RALLY',[X,y+1.75,Z],at,4.75,1.95,[par(2*B)])];}`},

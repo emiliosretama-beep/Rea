@@ -127,3 +127,17 @@ Grabado con la **estable del repositorio** (`GAME=<juego>/index.html`, del 24/12
 > #rally #rallycar #cars #carlovers #racinggame
 
 **Hashtags (Emilio, 25/12/2026):** nada de #indiegame, #indiedev, #gamedev ni parecidos; van de carros y rally. Se queda #racinggame para que se sepa que es un juego.
+
+## Video 6: presentación del Nopal R2 (25/12/2026, 20.4 s, sin voz)
+
+Referencia de Emilio: el reel de presentación de un carro de Rally Vendetta. Se copió la estructura (nombre por sílabas a oscuras, luz, detalles, acción, logo), no el
+carro, las letras, el lugar ni la música. Emilio eligió Nopal R2, bengalas rojas y pidió cambiar la librea: va la **Frenazzo 22**.
+
+- Carpeta `promo/presenta/`: `letras.mjs` (letras 3D desde la fuente del juego), `escena.cjs` (las mete en el juego, bengalas y faros), `tomas.cjs`, `arma.py`.
+- La canción va a su tempo real (`--pista ... 150 12.02` = sin estirar, 140.04 bpm); todo cae en sus golpes. En `render.py`, `crudo` deja pasar el neón casi sin filtro.
+- Sale Grecia y el Montecarlo nuevo: solo se sube si esa versión está en itch.io.
+
+> NO. PAL. R2. 🌵🔥
+> 290 hp, 4×4. Would you take it to Monte Carlo at night?
+> Play free in your browser: eragames.itch.io
+> #rally #rallycar #cars #carlovers #racinggame

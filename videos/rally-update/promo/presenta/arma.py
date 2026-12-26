@@ -3,13 +3,13 @@
 import sys,os; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','semana'))
 from arma import *
 B=60/140.04; b=lambda n: round(n*B,3); A0,A1,A2=12,20,32; FINAL=round(b(A2)+15*B+.25,2)
-TM=[T(0,'p_nombre',[[0,0],[b(12),b(12)]],(1.0,1.0),osc=0.)]
+TM=[T(0,'p_nombre',[[0,0],[b(12),b(12)]],(1.0,1.0),osc=0.,crudo=.9)]
 det=[('d_rin',2),('d_faro',1),('d_cofre',1),('d_aleron',1),('d_frente',1),('d_lado',2)]; acc=[('a_salto',2),('a_rueda',2),('a_pueblo',2),('a_nieve',2),('a_mina',2),('a_noche',2)]; n=A0; cor=[]
 for i,(c,g_) in enumerate(det+acc):
-    TM.append(T(b(n),c,[[0,.05],[b(g_),round(.05+b(g_),3)]],(1.0,1.03) if i<6 else (1.02,1.05),tr='flash' if n in (A0,A1) else 'latigo' if i>=6 else None,golpe=1.4 if n in (A0,A1) else .5 if i<6 else .9)); cor.append((n,c,g_)); n+=g_
+    TM.append(T(b(n),c,[[0,.05],[b(g_),round(.05+b(g_),3)]],(1.0,1.03) if i<6 else (1.02,1.05),tr='flash' if n in (A0,A1) else 'latigo' if i>=6 else None,golpe=1.4 if n in (A0,A1) else .5 if i<6 else .9,crudo=.7 if c=='a_noche' else None)); cor.append((n,c,g_)); n+=g_
 TM=[{k:v for k,v in t.items() if v is not None} for t in TM]
-TM.append(T(b(A2),'p_final',[[0,0],[round(FINAL-b(A2),3),round(FINAL-b(A2),3)]],(1.0,1.0),tr='flash',golpe=1.2,osc=0.))
-P=[dict(en=b(18)+.05,dur=b(2)-.1,tipo='clase',a='290 HP',b='4×4',color='#1f9c54',y=1330),dict(en=b(A2+5),dur=round(FINAL-b(A2+5),2),tipo='boton',a='PLAY FREE',b='IN YOUR BROWSER',link='eragames.itch.io',y=1400)]
+TM.append(T(b(A2),'p_final',[[0,0],[round(FINAL-b(A2),3),round(FINAL-b(A2),3)]],(1.0,1.0),tr='flash',golpe=1.2,osc=0.,crudo=.9))
+P=[dict(en=b(18)+.05,dur=b(2)-.1,tipo='clase',a='290 HP',b='4×4',color='#1f9c54',y=1330),dict(en=b(A2+5),dur=round(FINAL-b(A2+5),2),tipo='boton',a='',b='PLAY FREE IN YOUR BROWSER',link='eragames.itch.io',y=1500)]
 ben=lambda t,q=1.: [g('Fast_rocket_whoosh',t,.55*q,hi=5200,d=1.1,sale=.6),g('Drum_deep_impact',t,1.15*q,v=.85),g('Big_cinematic_impact',t,.95*q,ini=2.05),g('Knocking_sub_bass',t,.9*q,d=.5)]
 R2=lambda t,d,v0=.62,v1=.95,q=.85: motor(t,d,v0,v1,q)
 S=[*ben(0,1.),*ben(b(3),1.),*ben(b(6),1.25),a('Huge_crowd_cheering_victory',0,b(12),.35,ini=.9,entra=.6,sale=.5),a('Huge_crowd_cheering_victory',b(6),b(6)-.5,.55,ini=3.,entra=.1,sale=.4),
