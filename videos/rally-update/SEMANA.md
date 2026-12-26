@@ -250,3 +250,5 @@ Pedir más energía en la descripción cambia de persona y se va a 200 Hz: no ha
 Medido, Rodrigo contra B nueva 1: tono normal 130/133 Hz, sube a 225/232 Hz, énfasis 11.3/10.8. Usar siempre `gravesagudos` por bandas: "grave" para él es el retumbe, no la nota.
 
 **Números que pidió Emilio para la voz B:** graves 80-160 Hz a -3, tono normal 130 Hz, sube hasta 225 Hz, agudos 4-7 kHz a -26. Logrado con la toma `J_1` (semilla 1): `asetrate=24000*0.973,aresample=24000,atempo=1.02775` y `balance.py` con sus valores por defecto. Medido en el archivo final con `gravesagudos.py`: -2.8, 129 Hz, 227 Hz y -25.7. Pendiente: su visto bueno para grabar la historia completa.
+
+**Clavados (26/12/2026):** Emilio pidió cerrar las décimas. `clava.py` deja la toma `J_1` en -3.0 dB, 130 Hz, 225 Hz y -26.0 dB (medido con decimales en el archivo final): `voces/voz-B-clavada.mp3`. Mueve el tono variando la velocidad (sin PSOLA) y el sonido con ecualizador `[-14.4, -10.4, 3.0, 6.5, -7.05, -7.5]`. Las mediciones de tono bailan hasta 2 a 5 Hz con cambios mínimos: en la narración completa se buscan los mismos valores **de promedio**, no frase por frase.
