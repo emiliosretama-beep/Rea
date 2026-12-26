@@ -63,6 +63,12 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
 
 **Subir y medir solo (pedido por Emilio el 26/12/2026):** la opción elegida para proponer es **Metricool** (conector oficial de Claude, funciona en el plan gratis: 1 marca, 20 publicaciones al mes, 30 días de estadísticas; Instagram, TikTok y YouTube). Sus términos piden mayoría de edad: la cuenta la abre un adulto. Descartado: API de Instagram (a las apps nuevas les pide portafolio comercial o página de Facebook) y APIs propias de YouTube y TikTok (sin auditoría, lo subido queda privado). **Nunca publicar sin su sí a cada video.**
 
+**El coche tiene que trazar bien (queja de Emilio, 26/12/2026: «dile al piloto que maneje bien»).** El piloto del juego
+(`botInput`) en horquillas se cruza 53°, se endereza y vuelve a girar a tope: se ve torpe. Para las tomas usar
+`promo/semana/pilota.cjs` (en la lista: `pil:{...}`), con números buscados por clima con `busca_pilota.cjs` y guardados en
+`pilota_curva.json`: entra abierto, un solo derrape de 32 a 39°, vértice y salida abierta. Antes de grabar cualquier toma
+con horquilla, medir la trazada y verla desde arriba.
+
 **Prueba de nieve (26/12/2026, solo prueba).** La hizo el chat «Born to Rally: jefe»: rama del juego
 `claude/born-to-rally-jolt-dev`, commit `f37a87c`, `python3 tools/nieve/construir.py salida.html` (Suecia, Nopal R2).
 Efectos en `NV.on.{huellas,salpica,sucio,haz}` (true/false); `NV.mug` 0 a 1.3; `NV.cond` 0 día, 1 nevada, 2 noche, 3 noche
@@ -70,7 +76,7 @@ con nevada, y luego `nvCorre()`. Para grabar: `ERASplash.skip()`, ocultar `#nv`,
 antes y después: m1140 de día por detrás; m572 de noche, de lado y por delante. **Todavía no está en el juego**: no
 anunciarlo en un video como algo que ya viene sin que Emilio lo decida.
 
-**Misma curva, otro mundo (para el 27/12, **hecho y entregado el 26/12**, esperando el «súbelo»)** Montaje `arma_curva.py`. Guion `promo/semana/curva.json`, voz
+**Misma curva, otro mundo (para el 27/12, **hecho y entregado el 26/12**, la v1 no gustó por la conducción; v2 regrabándose con el piloto nuevo)** Montaje `arma_curva.py`. Guion `promo/semana/curva.json`, voz
 `voces/curva-oficial.flac` (la escuchó y pidió ver el video), tomas `lista_curva.cjs` (7 mundos × 3
 cámaras: `cur`, `det`, `alto`), trabajo en `$VIDEOS_TMP/wcurva`. Medido con `mide_curva.cjs` (Nopal, piloto automático del
 juego, bosque entero, sin golpes): verano 122.8 s, otoño 125.7, lluvia 133.4, invierno 133.4, noche y lluvia 136.8,
