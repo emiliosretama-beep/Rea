@@ -9,7 +9,7 @@ exports.abre=abre;async function abre(w,h,dsf){const {abre:A}=require(R+'/tools/
   // cámara fija respecto al carro (rumbo real) o a la pista
   window.punto=(m,off,y)=>{const T=S.trk,i=clamp(Math.round(T.startI+m/(SP*K)),1,T.N-2),a=T.as[i],x=T.xs[i]*K-Math.sin(a)*off,z=T.ys[i]*K+Math.cos(a)*off;return [x,S.W.H(x,z)+y,z];};
   window.metro=()=>(S.car.ti-S.trk.startI)*SP*K;
-  window.pose=q=>{const c=S.car,X=c.x*K,Z=c.y*K,f=[Math.cos(c.a),Math.sin(c.a)],v=([a,l,y])=>[X+f[0]*a-f[1]*l,c.h+y,Z+f[1]*a+f[0]*l];const cam=S.cam;const e=q.pe?punto(...q.pe):v(q.e),t=q.pt?punto(...q.pt):v(q.t);e[1]=Math.max(e[1],S.W.H(e[0],e[2])+.25);cam.eye=e;cam.tgt=t;cam.up=[Math.sin(q.r||0)*-f[1],Math.cos(q.r||0),Math.sin(q.r||0)*f[0]];cam.fov=q.f;};
+  window.pose=q=>{const c=S.car,X=c.x*K,Z=c.y*K,f=[Math.cos(c.a),Math.sin(c.a)],v=([a,l,y])=>[X+f[0]*a-f[1]*l,c.h+y,Z+f[1]*a+f[0]*l];const cam=S.cam;const e=q.we?[...q.we]:q.pe?punto(...q.pe):v(q.e),t=q.wt||(q.pt?punto(...q.pt):v(q.t));e[1]=Math.max(e[1],S.W.H(e[0],e[2])+.25);cam.eye=e;cam.tgt=t;cam.up=[Math.sin(q.r||0)*-f[1],Math.cos(q.r||0),Math.sin(q.r||0)*f[0]];cam.fov=q.f;};
   // capas para componer: 'carro' deja solo el carro, 'sin' lo quita; el cielo se pinta liso (dos colores) para sacar su silueta exacta
   window.CAPA='';const liso=GL.prog(`#version 300 es
 layout(location=0) in vec3 aPos;void main(){gl_Position=vec4(aPos.xy,1.0,1.0);}`,`#version 300 es

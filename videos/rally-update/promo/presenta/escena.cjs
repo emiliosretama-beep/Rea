@@ -3,7 +3,7 @@
 const F=require('../../instagram/taller/foto.cjs'),fs=require('fs'),{spawn}=require('child_process');
 const [,,TOMA,OUT,E0,HOJA]=process.argv,ESC=+E0||.5,LIB=+(process.env.LIB??1),L=JSON.parse(fs.readFileSync(process.env.LETRAS));
 const B=60/140.04;   // un golpe de la música
-const T=require('./tomas.cjs')(B);if(TOMA==='lista'){console.log(Object.keys(T).join(' '));process.exit();}
+const T=require(process.env.TOMAS||'./tomas.cjs')(B);if(TOMA==='lista'){console.log(Object.keys(T).join(' '));process.exit();}
 const pagina=(L)=>{
  // mallas de las letras: apagadas (metal oscuro, las ilumina la escena) y encendidas (color por encima de 1 = brilla y suelta resplandor)
  window.LET={};for(const k in L)LET[k]={caja:L[k].caja,partes:L[k].partes.map(g=>{const n=g.p.length/3,mk=(cara,lado)=>{const c=new Float32Array(n*3);for(let i=0;i<n;i++)c.set(g.cara[i]?cara:lado,i*3);return GL.mesh({p:g.p,n:g.n,c});};return {on:mk([3.1,.62,.38],[1.12,.07,.05]),off:mk([.16,.05,.05],[.1,.03,.03])};})};
@@ -23,9 +23,9 @@ const pagina=(L)=>{
   if(dt<=0||b.luz||S.parts.length>520)continue;b.a=(b.a||0)+dt*7;while(b.a>=1){b.a-=1;const R=()=>Math.random(),l=3.4+R()*1.6;S.parts.push({x:b.x+(R()-.5)*.15,y:b.y,z:b.z+(R()-.5)*.15,vx:.25+(R()-.5)*.7,vy:1.25+R()*.7,vz:.12+(R()-.5)*.7,life:l,max:l,size:.42+R()*.16,col:[.95,.13,.09],hard:0,hu:6.4,rj:1,gy:b.y-2.2,a0:.42});}}};
 };
 (async()=>{const D=T[TOMA],t00=Date.now(),{b,p}=await F.abre(540,960,ESC);await p.evaluate(pagina,L);
- await p.evaluate(async([D,LIB])=>{for(const l of libLista('r2'))delete l.need;settings.libs=Object.assign({},settings.libs,{r2:LIB});va(D.st,'r2',D.o);await new Promise(r=>setTimeout(r,1400));ensureCar();S.cd=.05;let n=0;while((S.mode==='countdown'||metro()<D.m)&&n++<30000)tick(FIX);S.parts.length=0;S.mud=D.mud||0;S.shake=0;window.QT=D.q||0;window.TT0=-1;await new Promise(r=>setTimeout(r,500));ensureCar();},[{st:D.st,o:D.o,m:D.m,mud:D.mud,q:D.q},LIB]);
- if(D.prep)await p.evaluate(D.prep);const N=Math.round(D.dur*30);let ff;const H=HOJA?HOJA.split(',').map(Number):null;
+ await p.evaluate(async([D,LIB])=>{for(const l of libLista('r2'))delete l.need;settings.libs=Object.assign({},settings.libs,{r2:LIB});va(D.st,'r2',D.o);await new Promise(r=>setTimeout(r,1400));ensureCar();S.cd=.05;let n=0;while((S.mode==='countdown'||metro()<D.m)&&n++<30000)tick(FIX);S.parts.length=0;S.mud=D.mud||0;S.shake=0;window.QT=D.q||0;window.HIT0=S.hits;window.TT0=-1;await new Promise(r=>setTimeout(r,500));ensureCar();},[{st:D.st,o:D.o,m:D.m,mud:D.mud,q:D.q},LIB]);
+ if(D.cab)await p.evaluate(()=>{settings.cam=3;placeCamera();});if(D.prep)await p.evaluate(D.prep);const N=Math.round(D.dur*30);let ff;const H=HOJA?HOJA.split(',').map(Number):null;
  if(!H)ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','13',`${OUT}/${TOMA}.mp4`]);
  for(let f=0;f<N;f++){const t=f/30,ver=!H||H.some(h=>Math.abs(h-t)<.017);const u=await p.evaluate(([t,ver,src])=>{window.TT0=t;if(window.QT&&t>0)for(let i=0;i<QT;i++)tick(FIX);(window.CUADRO=window.CUADRO||eval(src))(t);if(!ver){render(1/30);return null;}render(1/30);return cv.toDataURL('image/jpeg',.96);},[t,ver,'('+D.cuadro.toString()+')']);
   if(!u)continue;const j=Buffer.from(u.split(',')[1],'base64');if(H)fs.writeFileSync(`${OUT}/${TOMA}_${t.toFixed(2)}.jpg`,j);else if(!ff.stdin.write(j))await new Promise(r=>ff.stdin.once('drain',r));}
- if(ff){ff.stdin.end();await new Promise(r=>ff.on('close',r));}console.log(TOMA,N+' cuadros',((Date.now()-t00)/1000).toFixed(0)+'s',p.errs.slice(0,3).join('|'));await b.close();process.exit();})();
+ if(ff){ff.stdin.end();await new Promise(r=>ff.on('close',r));}const fin=await p.evaluate(()=>[S.hits-HIT0,Math.round(metro()),Math.round(Math.hypot(S.car.vx,S.car.vy)*PX2KMH)]);console.log(TOMA,fin[0]?'*** CHOCA '+fin[0]:'sin golpes','metro '+fin[1],fin[2]+' km/h',N+' cuadros',((Date.now()-t00)/1000).toFixed(0)+'s',p.errs.slice(0,3).join('|'));await b.close();process.exit();})();
