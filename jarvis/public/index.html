@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>ERA</title>
+    <meta name="claude:viewport-fit-sides" content="cover" />
+    <meta
+      name="description"
+      content="ERA, el asistente personal de Emilio: chat, tareas, memoria, centro de mando y modo escritorio."
+    />
+    <meta name="theme-color" content="#080b1f" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <!-- El mismo reinicio que pone el visor de claude.ai al publicar la página. -->
+    <style>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      body {
+        margin: 0;
+      }
+      [hidden]:not([hidden="until-found" i]) {
+        display: none !important;
+      }
+    </style>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Antes de pintar: el tema guardado en este dispositivo (sin destello
+         blanco al abrir de noche). tema.js maneja los botones. -->
+    <script data-tema>
+      try {
+        if (localStorage.getItem("jarvis:tema") === "noche")
+          document.documentElement.dataset.tema = "noche";
+      } catch {}
+    </script>
+    <div class="app" id="app" data-view="empty" data-core="idle" data-panel="">
+      <div class="shell" id="shell">
+        <header class="top">
+          <div class="brand">
+            <span class="core-slot core-slot--mini" id="miniCore"></span>
+            <div class="brand-text">
+              <h1 class="wordmark">
+                <span class="logo-placa"
+                  ><img src="data:image/png;base64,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" alt="ERA" width="50" height="24"
+                /></span>
+              </h1>
+              <p class="status" id="status" role="status">conectando…</p>
+            </div>
+          </div>
+          <div class="top-actions">
+            <button
+              class="tool tool--icon"
+              id="temaToggle"
+              type="button"
+              data-tema-toggle
+              aria-pressed="false"
+              aria-label="Modo noche"
+            ></button>
+            <button
+              class="tool"
+              id="openDesk"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Modo escritorio: botones y widgets"
+            >
+              <span class="tool-label tool-label--wide">Escritorio</span>
+            </button>
+            <button
+              class="tool"
+              id="openMando"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Mando: proyectos e ideas"
+            >
+              <span class="tool-label tool-label--wide">Mando</span>
+            </button>
+            <button
+              class="tool"
+              id="openTasks"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Tareas"
+            >
+              <span class="tool-label tool-label--mid">Tareas</span>
+              <span class="tool-count" id="taskCount" hidden>0</span>
+            </button>
+            <button
+              class="tool"
+              id="openMemory"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Memoria"
+            >
+              <span class="tool-label tool-label--wide">Memoria</span>
+            </button>
+            <button
+              class="tool tool--icon"
+              id="newChat"
+              type="button"
+              aria-label="Nueva conversación"
+              hidden
+            ></button>
+          </div>
+        </header>
+
+        <nav class="modes" id="modes" aria-label="Modo de ERA"></nav>
+
+        <div class="notice" id="notice" hidden>
+          <p id="noticeText"></p>
+          <button type="button" id="noticeButton">Entendido</button>
+        </div>
+
+        <main class="main" id="main">
+          <section class="hero" id="hero" aria-label="Inicio">
+            <span class="core-slot core-slot--hero" id="heroCore"></span>
+            <h2 class="greeting" id="greeting"></h2>
+            <p class="telemetry" id="telemetry"></p>
+            <!-- Tablero: tres instrumentos con datos reales; cada uno abre lo suyo. -->
+            <div class="cluster" id="cluster" hidden>
+              <button type="button" class="instrument instrument--foco" id="focusLine" hidden>
+                <span class="instrument-label">Foco de hoy</span>
+                <span class="instrument-value" id="focusLineText"></span>
+                <span class="instrument-sub" id="focusLineNext"></span>
+              </button>
+              <button type="button" class="instrument instrument--agenda" id="agendaLine">
+                <span class="instrument-label">Agenda</span>
+                <span class="instrument-value" id="agendaValue"></span>
+                <span class="instrument-sub" id="agendaSub"></span>
+              </button>
+              <button type="button" class="instrument instrument--avisos" id="avisosLine">
+                <span class="instrument-label">Claude Code</span>
+                <span class="instrument-value" id="avisosValue"></span>
+                <span class="instrument-sub" id="avisosSub"></span>
+              </button>
+            </div>
+            <!-- Mini reproductor: abre ERA Música, que vive fuera de Claude. -->
+            <a
+              class="musicbar"
+              id="musicLine"
+              href="https://emiliosretama-beep.github.io/Rea/musica/"
+              target="_blank"
+              rel="noopener"
+              aria-label="Abrir ERA Música: portada, controles y letra (se abre aparte)"
+            >
+              <span class="musicbar-icon" id="musicIcon" aria-hidden="true"></span>
+              <span class="musicbar-text">
+                <span class="musicbar-title">ERA Música</span>
+                <span class="musicbar-sub">Portada, controles y letra</span>
+              </span>
+              <span class="musicbar-out" id="musicOut" aria-hidden="true"></span>
+            </a>
+            <div class="chips" id="chips"></div>
+          </section>
+          <ol class="log" id="log" aria-label="Conversación"></ol>
+        </main>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <div class="voice-hint" id="voiceHint" hidden>
+            <p id="voiceHintText" role="status"></p>
+            <button type="button" id="voiceSettings">Cambiar voz</button>
+          </div>
+          <!-- Fotos elegidas para el próximo mensaje (miniaturas con ✕). -->
+          <ul class="attachments" id="attachments" aria-label="Fotos para enviar" hidden></ul>
+          <button
+            class="round round--photo"
+            id="attach"
+            type="button"
+            aria-label="Mandar fotos (cámara o fototeca)"
+            hidden
+          ></button>
+          <input class="sr-only" id="attachInput" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true" />
+          <label class="sr-only" for="input">Mensaje para ERA</label>
+          <textarea
+            id="input"
+            rows="1"
+            maxlength="8000"
+            placeholder="Escribe o dicta…"
+          ></textarea>
+          <button
+            class="round round--mic"
+            id="mic"
+            type="button"
+            aria-label="Conversar con ERA por voz"
+            aria-pressed="false"
+            hidden
+          ></button>
+          <button
+            class="round round--send"
+            id="send"
+            type="submit"
+            aria-label="Enviar mensaje"
+          ></button>
+        </form>
+      </div>
+
+      <aside class="side" id="side" aria-label="Mando, tareas y memoria">
+        <div class="side-head">
+          <div class="side-tabs">
+            <button
+              type="button"
+              class="mode"
+              data-pane="mando"
+              aria-pressed="false"
+            >
+              Mando
+            </button>
+            <button
+              type="button"
+              class="mode"
+              data-pane="tasks"
+              aria-pressed="true"
+            >
+              Tareas
+            </button>
+            <button
+              type="button"
+              class="mode"
+              data-pane="memory"
+              aria-pressed="false"
+            >
+              Memoria
+            </button>
+            <button
+              type="button"
+              class="mode"
+              data-pane="voice"
+              aria-pressed="false"
+            >
+              Voz
+            </button>
+          </div>
+          <button
+            class="tool tool--icon"
+            id="closeSide"
+            type="button"
+            aria-label="Cerrar"
+          ></button>
+        </div>
+
+        <div class="sync" id="syncNote" hidden>
+          <p id="syncText"></p>
+          <button type="button" id="syncRetry" hidden>Reintentar</button>
+        </div>
+
+        <section
+          class="pane"
+          id="paneTasks"
+          data-pane-name="tasks"
+          aria-labelledby="tasksTitle"
+        >
+          <div class="pane-head">
+            <h2 id="tasksTitle">Tareas</h2>
+            <span class="pane-total" id="taskTotal"></span>
+          </div>
+          <form class="add" id="taskForm" autocomplete="off">
+            <label class="sr-only" for="taskInput">Nueva tarea</label>
+            <input
+              id="taskInput"
+              type="text"
+              maxlength="280"
+              placeholder="Nueva tarea"
+              enterkeyhint="done"
+            />
+            <button type="submit">Agregar</button>
+          </form>
+          <ul class="rows" id="taskList"></ul>
+        </section>
+
+        <section
+          class="pane"
+          id="paneMemory"
+          data-pane-name="memory"
+          aria-labelledby="memoryTitle"
+        >
+          <div class="pane-head">
+            <h2 id="memoryTitle">Memoria</h2>
+            <span class="pane-total" id="memoryTotal"></span>
+          </div>
+          <form class="add" id="memoryForm" autocomplete="off">
+            <label class="sr-only" for="memoryInput">Dato para recordar</label>
+            <input
+              id="memoryInput"
+              type="text"
+              maxlength="500"
+              placeholder="Dato para recordar"
+              enterkeyhint="done"
+            />
+            <button type="submit">Guardar</button>
+          </form>
+          <ul class="rows" id="memoryList"></ul>
+          <p class="pane-hint">No guardes contraseñas ni datos delicados.</p>
+        </section>
+
+        <section
+          class="pane"
+          id="paneMando"
+          data-pane-name="mando"
+          aria-labelledby="mandoTitle"
+        >
+          <div class="pane-head">
+            <div class="mando-brand">
+              <span class="logo-placa"
+                ><img src="data:image/png;base64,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" alt="ERA" width="50" height="24"
+              /></span>
+              <h2 id="mandoTitle">Mando</h2>
+            </div>
+            <span class="pane-total" id="mandoTotal"></span>
+          </div>
+          <div class="copy-box" id="copyBox" hidden>
+            <p>No pude copiar solo. Mantén presionado el texto y elige Copiar.</p>
+            <label class="sr-only" for="copyArea">Texto para copiar</label>
+            <textarea id="copyArea" rows="6" readonly></textarea>
+            <button type="button" id="copyClose">Listo</button>
+          </div>
+          <div class="focus-card" id="focusCard"></div>
+          <h3 class="pane-sub">Proyectos</h3>
+          <ul class="projects" id="projectList"></ul>
+          <h3 class="pane-sub">Ideas</h3>
+          <form class="add" id="ideaForm" autocomplete="off">
+            <label class="sr-only" for="ideaInput">Nueva idea</label>
+            <input
+              id="ideaInput"
+              type="text"
+              maxlength="280"
+              placeholder="Nueva idea"
+              enterkeyhint="done"
+            />
+            <button type="submit">Anotar</button>
+          </form>
+          <ul class="rows" id="ideaList"></ul>
+          <details class="fold">
+            <summary>Skills: copiar prompt para Claude Code</summary>
+            <div class="skill-groups" id="skillList"></div>
+          </details>
+          <details class="fold">
+            <summary>Accesos rápidos</summary>
+            <ul class="links" id="shortcutList"></ul>
+          </details>
+        </section>
+
+        <section
+          class="pane"
+          id="paneVoice"
+          data-pane-name="voice"
+          aria-labelledby="voiceTitle"
+        >
+          <div class="pane-head">
+            <h2 id="voiceTitle">Voz</h2>
+          </div>
+          <label class="check" for="voiceOn">
+            <input type="checkbox" id="voiceOn" checked />
+            <span>Contestar hablando cuando le hablo</span>
+          </label>
+          <div class="field">
+            <label for="voiceSelect">Voz de ERA</label>
+            <div class="field-row">
+              <select id="voiceSelect"></select>
+              <button type="button" id="voiceTest">Probar</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="voiceVolume">Volumen de la voz</label>
+            <input type="range" id="voiceVolume" min="0" max="100" step="5" />
+          </div>
+          <p class="pane-hint" id="voiceNote"></p>
+        </section>
+      </aside>
+
+      <!-- Vista previa del PDF (pdfview.js): las páginas tal como se guardan. -->
+      <section
+        class="pdfview"
+        id="pdfView"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pdfViewTitle"
+        aria-describedby="pdfViewInfo"
+        hidden
+      >
+        <div class="pdfview-pages" id="pdfViewPages" tabindex="-1"></div>
+        <header class="pdfview-top">
+          <button class="tool tool--icon" id="pdfViewClose" type="button" aria-label="Cerrar la vista previa"></button>
+          <div class="pdfview-heading">
+            <h2 id="pdfViewTitle">Vista previa</h2>
+            <p id="pdfViewInfo"></p>
+          </div>
+          <button class="tool" id="pdfViewZoom" type="button" aria-pressed="false">
+            <span class="pdfview-zoom-label">Ampliar</span>
+          </button>
+        </header>
+        <footer class="pdfview-bottom">
+          <p class="pdfview-hint" id="pdfViewHint">Al guardar se abre Compartir: puedes guardarlo en Archivos, mandarlo o imprimirlo.</p>
+          <button class="btn-era pdfview-save" id="pdfViewSave" type="button">Guardar PDF</button>
+        </footer>
+      </section>
+
+      <section
+        class="desk"
+        id="desk"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deskTitle"
+        hidden
+      >
+        <header class="desk-top">
+          <span class="logo-placa"
+            ><img src="data:image/png;base64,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" alt="ERA" width="50" height="24"
+          /></span>
+          <h2 class="sr-only" id="deskTitle">Escritorio de ERA</h2>
+          <nav class="desk-tabs" id="deskTabs" aria-label="Páginas"></nav>
+          <div class="desk-actions">
+            <button
+              class="tool tool--icon"
+              id="deskAwake"
+              type="button"
+              aria-pressed="true"
+              aria-label="Mantener la pantalla encendida"
+            ></button>
+            <button
+              class="tool tool--icon"
+              id="deskTema"
+              type="button"
+              data-tema-toggle
+              aria-pressed="false"
+              aria-label="Modo noche"
+            ></button>
+            <button
+              class="tool tool--icon"
+              id="deskFull"
+              type="button"
+              aria-label="Pantalla completa"
+              hidden
+            ></button>
+            <button class="tool" id="deskEdit" type="button" aria-pressed="false">
+              Editar
+            </button>
+            <button
+              class="tool tool--icon"
+              id="deskClose"
+              type="button"
+              aria-label="Salir del escritorio"
+            ></button>
+          </div>
+        </header>
+        <div class="desk-pagetools" id="deskPageTools" hidden>
+          <label class="sr-only" for="deskPageName">Nombre de la página</label>
+          <input id="deskPageName" type="text" maxlength="24" enterkeyhint="done" />
+          <button type="button" class="tool tool--icon" id="deskPageBack" aria-label="Mover la página antes"></button>
+          <button type="button" class="tool tool--icon" id="deskPageForward" aria-label="Mover la página después"></button>
+          <button type="button" class="tool" id="deskPageRemove">Borrar</button>
+          <button type="button" class="tool" id="deskPageAdd">+ Página</button>
+        </div>
+        <p class="desk-note" id="deskNote" role="status" hidden></p>
+        <div class="desk-copy" id="deskCopy" hidden>
+          <p>No pude copiar solo. Mantén presionado el texto y elige Copiar.</p>
+          <label class="sr-only" for="deskCopyArea">Texto para copiar</label>
+          <textarea id="deskCopyArea" rows="4" readonly></textarea>
+          <button type="button" id="deskCopyClose">Listo</button>
+        </div>
+        <div class="desk-pages" id="deskPages"></div>
+        <form
+          class="desk-sheet"
+          id="deskSheet"
+          autocomplete="off"
+          aria-labelledby="deskSheetTitle"
+          hidden
+        ></form>
+      </section>
+
+      <div class="gate" id="keyGate" hidden>
+        <form class="gate-card" id="keyForm" autocomplete="off">
+          <h2>Clave de ERA</h2>
+          <p>
+            Es la contraseña que pusiste en Cloudflare como JARVIS_CLAVE. Se
+            guarda en este dispositivo.
+          </p>
+          <label class="sr-only" for="keyInput">Clave de ERA</label>
+          <input
+            id="keyInput"
+            type="password"
+            autocomplete="current-password"
+            enterkeyhint="go"
+          />
+          <p class="gate-error" id="keyError" role="status"></p>
+          <button type="submit">Entrar</button>
+        </form>
+      </div>
+
+      <div class="toast" id="toast" role="status" hidden></div>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

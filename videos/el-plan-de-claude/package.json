@@ -1,0 +1,20 @@
+{
+  "name": "el-plan-de-claude",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts PlanDeClaude out/el-plan-de-claude.mp4",
+    "render:sin-musica": "remotion render src/index.ts PlanDeClaudeSinMusica out/el-plan-de-claude-sin-musica.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}

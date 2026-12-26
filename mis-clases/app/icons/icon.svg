@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1a2573"/>
+  <!-- marcatextos: el trazo amarillo que subraya la clase -->
+  <rect x="92" y="300" width="328" height="64" rx="32" fill="#ffe45c" transform="rotate(-6 256 332)"/>
+  <!-- micrófono -->
+  <g fill="none" stroke="#f4f6ff" stroke-width="24" stroke-linecap="round">
+    <path d="M150 250a106 106 0 0 0 212 0"/>
+    <path d="M256 356v52M206 410h100"/>
+  </g>
+  <rect x="198" y="100" width="116" height="214" rx="58" fill="#f4f6ff"/>
+  <path d="M230 168h52M230 204h52M230 240h52" stroke="#1a2573" stroke-width="12" stroke-linecap="round" opacity=".28"/>
+</svg>
