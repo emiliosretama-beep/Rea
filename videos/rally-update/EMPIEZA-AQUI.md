@@ -69,6 +69,14 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
 `pilota_curva.json`: entra abierto, un solo derrape de 32 a 39°, vértice y salida abierta. Antes de grabar cualquier toma
 con horquilla, medir la trazada y verla desde arriba.
 
+**Carrera con ventaja (para el 27/12, en marcha).** Lección de «Misma curva»: sin nada en juego, aburre; que haya apuesta,
+persecución y sorpresa. Cuatro recorridos reales de `vallserena` (`graba_pista.cjs`, seco, piloto 1.4) superpuestos en la
+misma pista con `carrera.cjs`; carriles solo al final. Solos: Titán 97.94 s, Coloso 100.80, Nopal 105.57, Lino 114.60.
+Ventaja: Lino 17 s, Nopal 8, Coloso 3, Titán 0. Llegan: **Nopal 97.57**, Lino 97.60, Coloso 97.80, Titán 97.94. El Titán pasa
+al Coloso hacia t=88 y el Coloso se lo devuelve en la recta (t=96-97). Emilio dudó de que el Coloso ganara al Titán: hay que
+dejar claro en pantalla que es con ventaja y que el Titán es el más rápido. Cortar las tomas de meta antes de t=97.65 (luego
+se enciman). Guion `carrera.json`, voz `voces/carrera-oficial.flac` (**esperando su sí; no renderizar antes**).
+
 **Prueba de nieve (26/12/2026, solo prueba).** La hizo el chat «Born to Rally: jefe»: rama del juego
 `claude/born-to-rally-jolt-dev`, commit `f37a87c`, `python3 tools/nieve/construir.py salida.html` (Suecia, Nopal R2).
 Efectos en `NV.on.{huellas,salpica,sucio,haz}` (true/false); `NV.mug` 0 a 1.3; `NV.cond` 0 día, 1 nevada, 2 noche, 3 noche
@@ -76,7 +84,7 @@ con nevada, y luego `nvCorre()`. Para grabar: `ERASplash.skip()`, ocultar `#nv`,
 antes y después: m1140 de día por detrás; m572 de noche, de lado y por delante. **Todavía no está en el juego**: no
 anunciarlo en un video como algo que ya viene sin que Emilio lo decida.
 
-**Misma curva, otro mundo (para el 27/12, **hecho y entregado el 26/12**, la v1 no gustó por la conducción; v2 con el piloto nuevo entregada: `video-10-misma-curva-v2.mp4`, esperando el «súbelo»)** Montaje `arma_curva.py`. Guion `promo/semana/curva.json`, voz
+**Misma curva, otro mundo (para el 27/12, **hecho y entregado el 26/12**, la v1 no gustó por la conducción; **DESCARTADO por Emilio: «es aburrido»**)** Montaje `arma_curva.py`. Guion `promo/semana/curva.json`, voz
 `voces/curva-oficial.flac` (la escuchó y pidió ver el video), tomas `lista_curva.cjs` (7 mundos × 3
 cámaras: `cur`, `det`, `alto`), trabajo en `$VIDEOS_TMP/wcurva`. Medido con `mide_curva.cjs` (Nopal, piloto automático del
 juego, bosque entero, sin golpes): verano 122.8 s, otoño 125.7, lluvia 133.4, invierno 133.4, noche y lluvia 136.8,
