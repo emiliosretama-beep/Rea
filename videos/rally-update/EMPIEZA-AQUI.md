@@ -59,7 +59,7 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
 
 **Serie nueva (26/12/2026).** Emilio no quiso la historia de 1998 (guion y voces A/B guardados) ni otras historias; pidió ideas de otro tipo y le encantaron las cuatro. Una por día, voz oficial en español, gameplay:
 
-1. **¿Quién salta más lejos?** (hoy) `salto.json`, `estilo_salto.txt`, voz `voces/salto-oficial.flac`, tomas `lista_salto.cjs`. Metros medidos con `salto_fondo.cjs portugal 1200 1377`, todos a fondo: Lino 48.9, Nopal R2 58.1, Centella 63.3, Titán R1 67.4, Coloso 74.9. **Falta su sí al audio antes de renderizar.**
+1. **¿Quién salta más lejos?** (hoy) `salto.json`, `estilo_salto.txt`, voz `voces/salto-oficial.flac`, tomas `lista_salto.cjs`. Metros medidos con `salto_fondo.cjs portugal 1200 1377`, todos a fondo: Lino 48.9, Nopal R2 58.1, Centella 63.3, Titán R1 67.4, Coloso 74.9. **Hecho y entregado el 26/12/2026** (`video-8-quien-salta-mas-lejos.mp4`, 42 s; voz aprobada). Montaje `arma_salto.py <W> tomas_salto.log` -> `guionsalto.json`; las placas `cuenta` (contador en vivo) y `tabla` ya están en `textos.cjs`.
 2. ¿Frenas o le pisas?: en cabina, el copiloto canta la curva y hay 2 segundos para decidir; tres rondas.
 3. Misma curva, otro mundo: el mismo coche y la misma curva en verano, lluvia, nieve y noche, al ritmo de la música.
 4. Carrera de categorías: Rally 4, Rally 1 y una Legend en el mismo tramo, pantalla dividida y cronómetro.

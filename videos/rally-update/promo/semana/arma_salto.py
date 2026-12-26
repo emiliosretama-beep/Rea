@@ -24,7 +24,7 @@ x=e('4a',3); L+=[(e('4a',0,.1),'p_centella',1.9,dict(tr='franjas')),(x,'v_centel
 x=e('5a',7); L+=[(e('5a',0,.1),'p_r1',.55,dict(tr='franjas')),(x,'v_r1',cae('r1',w('5b')+.05-x),dict(golpe=.9)),(round(w('5b')+.65,3),'g_r1','r',{})]
 x=e('6a',3); L+=[(e('6a',0,.1),'p_coloso',2.2,dict(tr='latigo')),(x,'v_coloso',cae('coloso',w('6b')+.05-x),dict(golpe=1.1)),(round(w('6b')+.57,3),'g_coloso','r',dict(tr='flash',golpe=1.6))]
 x6=e('6c',0,.45); L+=[(x6,'v_coloso',round(DA['v_coloso'][0]-.1,3),dict(golpe=.8))]
-tb=round(w('6c',4)+.5,3); L+=[(tb,'p_centella',.6,dict(tr='latigo'))]
+tb=round(w('6c',4)+.58,3); L+=[(tb,'p_centella',.6,dict(tr='latigo'))]
 FL=[]; TM=[]
 for k,(en,c,s,x) in enumerate(L):
     fin_=L[k+1][0] if k+1<len(L) else CF; d=round(fin_-en,3)
@@ -47,7 +47,7 @@ for c,(en,fi,s) in IN.items():   # contador en vivo y cifra final al aterrizar
     while q<d1-.02: n=min(d1,q+1/15); m=int(MET[c]*(q-d0)/(d1-d0)); P.append(dict(en=round(q,3),dur=round(n-q,3),tipo='cuenta',a=str(m),b='M',y=470)); q=n
     P.append(dict(en=round(d1,3),dur=round((x6 if c=='coloso' else vis[c][1] if c!='lino' else e('2b',4,.15))-d1-.02,3),tipo='cifra',a=str(round(MET[c])),b='M',y=470))
 s=[q[3] for q in FL if q[0]==x6][0]; d0,d1=x6+DA['v_coloso'][0]-s,x6+DA['v_coloso'][1]-s; q=d0; print('en el aire',round(d1-d0,2),'s; la tabla entra en',tb,'y aterriza en',round(d1,2))
-while q<min(d1,tb)-.02: n=min(d1,tb,q+1/15); P.append(dict(en=round(q,3),dur=round(n-q,3),tipo='cuenta',a='%.1f'%(q-d0),b='S',y=470)); q=n
+while q<min(d1,tb)-.02: n=min(d1,tb,q+1/15); P.append(dict(en=round(q,3),dur=round(n-q,3),tipo='cuenta',a='%.1f'%(min(n,d1)-d0+.02),b='S',y=470)); q=n
 P.append(dict(en=tb,dur=round(CF-tb-.02,3),tipo='tabla',filas=[[NOM[c][0],round(MET[c])] for c in reversed(CO)],y=1000))
 Q=-900; SUB={'1a':[[0,'¿CUÁL SALTA|*MÁS LEJOS?*'],[7,'ELIGE *UNO*'],[9,'*¡YA!*']],'1b':[[0,'MISMO *SALTO*'],[2,'A *FONDO*'],[4,'SIN *FRENAR*']],'2a':[[0,'EMPIEZA|EL *PEQUEÑO*'],[3,'.',Q]],'2b':[[0,'.',Q],[4,'OYE,|*NADA MAL*']],'4a':[[0,'AHORA UNA|*LEYENDA*'],[3,'.',Q]],'5a':[[0,'Y EL *RALLY 1*'],[4,'*520* CABALLOS'],[7,'ESTE *GANA FIJO*',1180],[10,'*¿NO?*',1180]],'6a':[[0,'PUES QUEDA|*UNO*'],[3,'DE LOS *80*',1180]],'6c':[[0,'EN EL *AIRE*',1180]],'7a':[[0,'¿HABÉIS|*ACERTADO?*',420]]}
 V=[dict(id=i,en=EN[i],di=HI[i],max=9,sub=SUB.get(i,[]),**({'ya':1} if i=='1a' else {'cola':.3} if i=='7a' else {})) for i in EN]
