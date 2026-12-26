@@ -203,3 +203,9 @@ Pendiente: que Emilio elija estilo; con ese se rehace la historia de 1983.
 **Versión 2 ("aún más parecida"):** la primera estaba demasiado actuada. Ahora `EXA=.6 graba_cbx.py base_seria.wav ...` (narrador serio), `atempo=1.05` y `pule_corvette.sh`. Distancia de estilo: 4.33 -> 1.58 (el propio Corvette da 1.51 con la misma regla). Pendiente: aprobación de Emilio antes de renderizar.
 
 **Casting de voces (Emilio: "no me gusta, todavía no se parece").** Con el estilo igualado, lo que oye distinto es el timbre. Se le mandaron 6 narradores sintéticos con la misma frase: 1 `am_onyx` (92 Hz), 2 `bm_lewis` (110), 3 `am_michael` (126), 4 `em_alex` (132, única base nativa en español), 5 `bm_george` (138), 6 `am_fenrir` (140). Se hace con `bases_casting.py` -> `casting_es.py` -> `iguala_casting.py`. Otras salidas: voz de catálogo con licencia o la propia voz de Emilio, con su permiso.
+
+**Encontrada: la voz del Corvette es (casi seguro) "Rodrigo", del catálogo de ElevenLabs.** Emilio dijo que la había oído en muchos videos, y eso dio la pista. Comparando con 254 muestras públicas, las 3 primeras son Rodrigo: Spanish Commercial `HfvB83WfJmz9muzlBPPN`, Entertainment Host `Ol36Ik3IUXEnXKMyM7Sr`, Documentary Narrator `v2UIb6nJm38uahTHNpTv`. Parecido 0.950 contra el promedio de Rodrigo (el reel consigo mismo: 0.963; nuestra versión 2: 0.702).
+
+- La voz se **contrata**, no se copia. Falta que Emilio la confirme de oído y consiga un plan con licencia comercial.
+- Con los motores gratis no se insiste más: grababa por pedazos y rellenaba con silencio total, y por eso sonaban pegadas. Con Rodrigo se genera **toda la narración en una sola toma**.
+- `12 palabras` se parece a Tony / Marcos / Bobby (0.95). La del karting no salió en el catálogo.
