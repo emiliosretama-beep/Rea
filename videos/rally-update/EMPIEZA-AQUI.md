@@ -75,7 +75,7 @@ misma pista con `carrera.cjs`; carriles solo al final. Solos: Titán 97.94 s, Co
 Ventaja: Lino 17 s, Nopal 8, Coloso 3, Titán 0. Llegan: **Nopal 97.57**, Lino 97.60, Coloso 97.80, Titán 97.94. El Titán pasa
 al Coloso hacia t=88 y el Coloso se lo devuelve en la recta (t=96-97). Emilio dudó de que el Coloso ganara al Titán: hay que
 dejar claro en pantalla que es con ventaja y que el Titán es el más rápido. Cortar las tomas de meta antes de t=97.65 (luego
-se enciman). Guion `carrera.json`, voz `voces/carrera-oficial.flac` (**esperando su sí; no renderizar antes**).
+se enciman). Guion `carrera.json`, voz `voces/carrera-oficial.flac` (**aprobada**). Pidió formar los coches en la pista y dar 5 s para elegir: silencio de 4.51 s en el segundo 5.08 (`con5.wav`), tomas `lista_carrera.cjs`, montaje `arma_carrera.py`.
 
 **Prueba de nieve (26/12/2026, solo prueba).** La hizo el chat «Born to Rally: jefe»: rama del juego
 `claude/born-to-rally-jolt-dev`, commit `f37a87c`, `python3 tools/nieve/construir.py salida.html` (Suecia, Nopal R2).
