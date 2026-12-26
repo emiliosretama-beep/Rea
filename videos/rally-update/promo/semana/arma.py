@@ -19,6 +19,7 @@ def fin(f,click,boton):   # cierre igual al del reel
 def guarda(n,dura,gol,V,TM,P,S,**k):
     S.sort(key=lambda s:s['en']); G=dict(dura=dura,golpes=gol,voz=V,tomas=TM,placas=P,sonidos=S,**k); w=lambda o: json.dumps(o,ensure_ascii=False)
     s='{\n "dura": %s,\n "golpes": %s'%(dura,w(gol))
+    if G.get('voz_lista'): s+=',\n "voz_lista": true'   # la voz ya viene tratada (pule_voz.sh)
     for l in ('voz','tomas','placas','copiloto','sonidos'):
         if l in G: s+=',\n "%s": [\n  '%l+',\n  '.join(w(e) for e in G[l])+'\n ]'
     open(f'{H}/guion{n}.json','w').write(s+'\n}\n')
