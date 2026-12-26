@@ -177,3 +177,17 @@ Emilio: "está mucho mejor, pero hay veces donde falla con las pausas, las emoci
 ## Manejar a ciegas (26/12/2026, 7:00 pm)
 
 "Could you drive blind?", 18 s, Montecarlo de noche desde la cabina, sin música, con las llamadas reales del copiloto (`presenta/tomas-ciegas.cjs`, `arma_ciegas.py`). Lo oscuro va aclarado para que se distinga en un celular con luz de día.
+
+### Voces de referencia que pidió Emilio (26/12/2026)
+
+Reels: Corvette (narrador de historia), 12 palabras (explicador rápido), karting (retador). Se copia la **forma de hablar**, nunca se clona la voz: de base solo se usa voz sintética propia.
+
+| | Corvette | 12 palabras | Karting |
+|---|---|---|---|
+| Tono (Hz) | 127 | 135 | 145 |
+| Movimiento del tono (semitonos) | 6.2 | 9.5 | 11.0 |
+| Pausa mediana / máxima (s) | 0.57 / 1.45 | 0.15 / 0.18 | 0.50 / silencio para jugar |
+| Brillo 5-10 kHz (dB) | -27 | -22 | -21 |
+
+Receta: `cbx_es.py` (Chatterbox multilingüe con base de Supertonic M1; tarda 1 min por frase) -> `ritmo_voz.py` (pausas del estilo) -> `pule_voz.sh` (cuerpo, brillo, volumen parejo, a 48 kHz). La voz nunca se baja a 24 kHz: por eso sonaba apagada.
+Pendiente: que Emilio elija estilo; con ese se rehace la historia de 1983.
