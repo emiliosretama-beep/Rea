@@ -240,3 +240,11 @@ Pedir más energía en la descripción cambia de persona y se va a 200 Hz: no ha
 **Emilio quiere a Rodrigo de verdad, no una imitación** ("sigue muy grave, quiero que sea idéntica a Rodrigo"). Dejar de imitarlo. Camino encontrado: JSON2Video deja generar con Rodrigo (y con Titan) con cuenta gratis y sin tarjeta, hasta 60 s por audio; su página dice que se puede publicar en YouTube, TikTok y anuncios. No se leyeron sus términos (edad mínima): que los revise con un adulto. Con el audio que mande: alinear palabras, ajustar escenas, enseñárselo y **no renderizar sin su visto bueno**.
 
 **Corrección (26/12/2026): el camino gratis de JSON2Video no sirve para publicar.** Emilio lo probó: el plan gratis mete **música de fondo**, marca de agua, 500 letras por texto y la descarga sale con candado. Mandó grabaciones de pantalla; la voz sí es Rodrigo, pero vienen con música y les faltan dos pedazos (de "llenas de nieve" a "¡Quedaron primero, y segundo!" y de "tu navegador" al final). **No quitar esa música ni usar esas grabaciones en un video publicado**: es justo lo que cobra esa página. Camino recomendado: ElevenLabs Starter (1 dólar el primer mes, con licencia comercial, texto completo en una toma), a nombre de un adulto.
+
+**Aclaración de Emilio (26/12/2026): no quiere una copia de Rodrigo, quiere su voz B con los graves y agudos de Rodrigo.** La B mejorada sonaba "muy grave" aunque el tono fuera igual: tenía 5 dB de más entre 80 y 160 Hz. Receta nueva:
+
+1. `voz-B-ligera` (la B original con `asetrate=24000*1.06,aresample=24000,atempo=0.9434`: más joven) = quién habla.
+2. `voz-B-ligera-actuacion` (`exagera_ref.py ... 1.5 1.1 140`) = cómo actúa.
+3. `misma_voz.py` con `LIMPIA=`, semillas 1 a 3, y `balance.py` para el sonido (seis bandas: -3 -1 -8 -13 -26 -30 dB, sin comprimir).
+
+Medido, Rodrigo contra B nueva 1: tono normal 130/133 Hz, sube a 225/232 Hz, énfasis 11.3/10.8. Usar siempre `gravesagudos` por bandas: "grave" para él es el retumbe, no la nota.
