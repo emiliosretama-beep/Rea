@@ -70,7 +70,7 @@ con nevada, y luego `nvCorre()`. Para grabar: `ERASplash.skip()`, ocultar `#nv`,
 antes y después: m1140 de día por detrás; m572 de noche, de lado y por delante. **Todavía no está en el juego**: no
 anunciarlo en un video como algo que ya viene sin que Emilio lo decida.
 
-**Misma curva, otro mundo (para el 27/12, en render)** Montaje `arma_curva.py`. Guion `promo/semana/curva.json`, voz
+**Misma curva, otro mundo (para el 27/12, **hecho y entregado el 26/12**, esperando el «súbelo»)** Montaje `arma_curva.py`. Guion `promo/semana/curva.json`, voz
 `voces/curva-oficial.flac` (la escuchó y pidió ver el video), tomas `lista_curva.cjs` (7 mundos × 3
 cámaras: `cur`, `det`, `alto`), trabajo en `$VIDEOS_TMP/wcurva`. Medido con `mide_curva.cjs` (Nopal, piloto automático del
 juego, bosque entero, sin golpes): verano 122.8 s, otoño 125.7, lluvia 133.4, invierno 133.4, noche y lluvia 136.8,
