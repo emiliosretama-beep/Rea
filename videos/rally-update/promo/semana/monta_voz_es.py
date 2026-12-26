@@ -6,7 +6,7 @@ from scipy.signal import resample_poly
 HF,D,E,W=sys.argv[1:5]; sys.argv=['juez2_es.py','nada',HF,D]
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'juez2_es.py')).read(); a=src.index("from estricto_es import sin,son"); b=src.index("fin={}; malos=[]"); cab=src[:src.index("if M=='palabras'")]; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 exec(cab.replace("__file__","HF_")if False else cab.replace("os.path.abspath(__file__)","'%s/x'"%os.path.dirname(os.path.abspath(__file__)))); exec(src[a:b].replace("O=sys.argv[4]; os.makedirs(O,exist_ok=True); W,TO,MO=(json.load(open(f'{D}/{q}.json')) for q in ('palabras','tono','mos'))","PAL=json.load(open(D+'/palabras.json'))"))
-os.makedirs(W+'/voz',exist_ok=True); EL=json.load(open(E+'/elegidas.json')); TI={}; BL=[]
+os.makedirs(W+'/voz',exist_ok=True); EL=json.load(open(E+'/elegidas.json')); TI={}; BL=[]; TODO=[]
 for i,b in B.items():
     k=EL[i]; a_,sr=sf.read(f'{D}/{k}.wav',dtype='float32'); T,ini,mal,det=alinea(i,PAL[k][0]); Z,e=silencios(a_,sr); n=len(T)
     ini=[t if t is not None else np.nan for t in ini]; ini[0]=0.; ini=np.interp(range(n),[q for q in range(n) if ini[q]==ini[q]],[t for t in ini if t==t]); trozos=[]; p0=0.; q0=0; sal=np.zeros(0,np.float32); nuevo=[0.]*n; cortes=[]
@@ -29,8 +29,15 @@ for i,b in B.items():
         if finfr: cortes.append((len(sal)/sr,g+.0)); sal=np.concatenate([sal,np.zeros(int(g*sr),np.float32)])
         else: sal=np.concatenate([sal,np.zeros(int(g*sr),np.float32)])
         p0=max(0,s1-.03) if z else s1; q0=q+1
-    ids=[f for f,_ in b['f']]; x0=0.; pico=np.abs(sal).max()
-    for f,(c,g) in zip(ids,cortes):
-        w=sal[int(x0*sr):int(c*sr)]/pico*.8; y=resample_poly(w,80,147).astype(np.float32); sf.write(f'{W}/voz/{f}.wav',y,24000); qs=[q for q in range(n) if T[q][0]==f]
-        TI[f]=dict(dur=round(len(y)/24000,3),palabras=[[T[q][1],round(max(0,nuevo[q]-x0),3)] for q in qs]); BL.append([i,f,round(g,3)]); x0=c+g
+    TODO.append((i,b,T,n,sal,sr,cortes,nuevo))
+# acabado de narrador sobre toda la narración junta (para que el volumen sea parejo) y corte por frase a 48 kHz
+import subprocess
+sr=TODO[0][5]; sil_=np.zeros(int(.6*sr),np.float32); todo=np.concatenate([np.r_[q[4]/np.abs(q[4]).max()*.8,sil_] for q in TODO]); X=W+'/voz/_todo.wav'; Y=W+'/voz/_pulida.wav'; sf.write(X,todo,sr)
+subprocess.run(['bash',os.path.join(os.environ.get('AQ',os.path.dirname('/home/user/Rea/videos/rally-update/promo/semana/x')),'pule_voz.sh'),X,Y],check=True); pu,sp=sf.read(Y,dtype='float32'); base=0.
+for i,b,T,n,sal,sr,cortes,nuevo in TODO:
+    x0=0.
+    for f,(c,g) in zip([f for f,_ in b['f']],cortes):
+        y=pu[int((base+x0)*sp):int((base+c)*sp)].copy(); m=int(.006*sp); y[:m]*=np.linspace(0,1,m); y[-m:]*=np.linspace(1,0,m); sf.write(f'{W}/voz/{f}.wav',y,sp)
+        TI[f]=dict(dur=round(len(y)/sp,3),palabras=[[T[q][1],round(max(0,nuevo[q]-x0),3)] for q in range(n) if T[q][0]==f]); BL.append([i,f,round(g,3)]); x0=c+g
+    base+=(len(sal)+len(sil_))/sr
 json.dump(TI,open(W+'/voz/tiempos.json','w'),ensure_ascii=False,indent=1); json.dump(BL,open(W+'/voz/bloques.json','w')); print({f:TI[f]['dur'] for f in TI})

@@ -6,15 +6,15 @@ M,HF,D=sys.argv[1:4]; H=json.load(open(HF)); L=sorted(glob.glob(D+'/*_*.wav')); 
 if M=='palabras':
     from estricto_es import oye; json.dump({nom(f):oye(f) for f in L},open(D+'/palabras.json','w'),ensure_ascii=False); print('palabras',len(L)); sys.exit()
 if M=='tono':
-    from traba import mide; import parselmouth; R={}
-    for f in L: h=parselmouth.Sound(f).to_pitch_ac(time_step=.01,pitch_floor=75,pitch_ceiling=420).selected_array['frequency']; h=h[h>0]; q=mide(f); R[nom(f)]=[float(np.median(h)),float(12*np.log2(np.percentile(h,95)/np.percentile(h,5))),float(q['saltos_s']),float(q['cortes_s'])]
+    from traba import mide; import parselmouth; from parecido import perfil,lejos; R={}
+    for f in L: h=parselmouth.Sound(f).to_pitch_ac(time_step=.01,pitch_floor=75,pitch_ceiling=420).selected_array['frequency']; h=h[h>0]; q=mide(f); R[nom(f)]=[float(np.median(h)),float(12*np.log2(np.percentile(h,95)/np.percentile(h,5))),float(q['saltos_s']),float(q['cortes_s']),float(lejos(perfil(f),'karting' if B[nom(f).split('_')[0]]['emo'] in ('euforia','sorpresa') else 'corvette'))]
     json.dump(R,open(D+'/tono.json','w')); print('tono',len(L)); sys.exit()
 if M=='mos':
     from scipy.signal import resample_poly; from math import gcd; from speechmos import dnsmos; R={}
     for f in L: a,sr=sf.read(f,dtype='float32'); g=gcd(sr,16000); a=resample_poly(a,16000//g,sr//g); a=np.r_[a/np.abs(a).max()*.7,np.zeros(3200)]; a=np.tile(a,int(np.ceil(16000*9.1/len(a)))); r=dnsmos.run(a,16000); R[nom(f)]=[float(r['p808_mos']),float(r['ovrl_mos'])]
     json.dump(R,open(D+'/mos.json','w')); print('mos',len(L)); sys.exit()
 from estricto_es import sin,son
-O=sys.argv[4]; os.makedirs(O,exist_ok=True); W,TO,MO=(json.load(open(f'{D}/{q}.json')) for q in ('palabras','tono','mos')); PAU={',':.17,'.':.36,'…':.52,'!':.34,'?':.34}
+O=sys.argv[4]; os.makedirs(O,exist_ok=True); W,TO,MO=(json.load(open(f'{D}/{q}.json')) for q in ('palabras','tono','mos')); PAU={',':.2,'.':.46,'…':.7,'!':.4,'?':.4}   # ritmo de narrador de historia (referencia: Corvette)
 IGUAL={'born':'','to':'','rally':'','ralis':'rallies','montecarlo':'monte carlo'}   # el inglés se revisa aparte
 def texto(i):   # palabras del guion con la pausa que piden después
     R=[]
@@ -62,8 +62,8 @@ for i,b in B.items():
                 if z: usados.add(max(z,key=lambda s:s[1]-s[0]))
                 else: falta+=1.2 if T[q][3] else .5
         sobra=sum((s[1]-s[0])*8 for s in Z if s not in usados and s[0]>.05 and s[1]<d-.1 and s[1]-s[0]>.13)
-        to,ra,sa,co=TO[k]; emo=dict(suspenso=.02*(ra-11)-.008*(to-125),normal=.03*(ra-11),fuerza=.06*(ra-11)+.004*(to-125),sorpresa=.06*(ra-11)+.012*(to-125),euforia=.06*(ra-11)+.016*(to-130))[b['emo']]
-        P.append((-14*mal-falta-sobra+1.4*(MO[k][0]-4)+max(-.8,min(1.2,emo))-.4*sa,k,mal,det,falta,sobra,to,ra,MO[k][0]))
+        to,ra,sa,co,le=(TO[k]+[None])[:5]; emo=dict(suspenso=.02*(ra-11)-.008*(to-125),normal=.03*(ra-11),fuerza=.06*(ra-11)+.004*(to-125),sorpresa=.06*(ra-11)+.012*(to-125),euforia=.06*(ra-11)+.016*(to-130))[b['emo']]
+        P.append((-14*mal-falta-sobra+1.4*(MO[k][0]-4)+(max(-.8,min(1.2,emo)) if le is None else -.22*le)-.4*sa,k,mal,det,falta,sobra,to,ra,MO[k][0]))
     P.sort(reverse=True); s,k,mal,det,falta,sobra,to,ra,mo=P[0]; print(f"{i} {b['emo']:9} {k} nota {s:.2f} pronuncia {100*(1-mal):.0f}% {det} pausas que faltan {falta:.1f} de más {sobra:.1f} | tono {to:.0f} rango {ra:.0f} natural {mo:.2f}"); fin[i]=k
     if det or falta>1 or sobra>1.2: malos.append(i)
 json.dump(fin,open(O+'/elegidas.json','w')); print('REPETIR',malos)

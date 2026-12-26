@@ -59,10 +59,11 @@ mus = mus * signal.lfilter([.004], [1, -.996], hueco)
 
 # ---------- voz ----------
 vz = np.zeros(N)
-for f in G['voz']: a, sr = sf.read(f'{W}/voz/{f["id"]}.wav'); a = signal.resample_poly(a, 2, 1); i = int(f['en'] * SR); j = min(N, i + len(a)); vz[i:j] += a[:j - i]
-vz = filt(vz, 90, 'high'); pres = filt(vz, [2200, 9000], 'band'); vz = vz - .25 * filt(vz, [180, 420], 'band') + 1.1 * pres + .35 * filt(np.tanh(pres * 9) / 9, 4500, 'high')   # clara y cerca del micrófono, como el reel de referencia
-sil = signal.lfilter([.004], [1, -.996], np.abs(filt(vz, [5500, 9500], 'band'))); vz = vz - filt(vz, [5500, 9500], 'band') * np.clip((sil - .02) * 14, 0, .6);   # suaviza las eses
-niv = np.sqrt(signal.lfilter([.0008], [1, -.9992], vz ** 2) + 1e-9); vz = vz * np.minimum(3.2, (.12 / np.maximum(niv, .02)) ** .5); vz = np.tanh(vz * 1.4) / 1.15
+for f in G['voz']: a, sr = sf.read(f'{W}/voz/{f["id"]}.wav'); a = a if sr == SR else signal.resample_poly(a, SR // np.gcd(SR, sr), sr // np.gcd(SR, sr)); i = int(f['en'] * SR); j = min(N, i + len(a)); vz[i:j] += a[:j - i]
+if not G.get('voz_lista'):   # las voces que ya pasaron por pule_voz.sh no se vuelven a tratar
+    vz = filt(vz, 90, 'high'); pres = filt(vz, [2200, 9000], 'band'); vz = vz - .25 * filt(vz, [180, 420], 'band') + 1.1 * pres + .35 * filt(np.tanh(pres * 9) / 9, 4500, 'high')   # clara y cerca del micrófono, como el reel de referencia
+    sil = signal.lfilter([.004], [1, -.996], np.abs(filt(vz, [5500, 9500], 'band'))); vz = vz - filt(vz, [5500, 9500], 'band') * np.clip((sil - .02) * 14, 0, .6);   # suaviza las eses
+    niv = np.sqrt(signal.lfilter([.0008], [1, -.9992], vz ** 2) + 1e-9); vz = vz * np.minimum(3.2, (.12 / np.maximum(niv, .02)) ** .5); vz = np.tanh(vz * 1.4) / 1.15
 vz *= 10 ** ((-14.6 - L.integrated_loudness(vz)) / 20) if G['voz'] else 0   # hay videos sin voz
 voz = np.stack([vz, vz]) + reverb(np.stack([vz, vz]), .45, 13) * .06
 rad = np.zeros(N)   # la voz real del copiloto del juego, como por el intercomunicador

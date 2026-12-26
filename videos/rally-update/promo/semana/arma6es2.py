@@ -4,7 +4,7 @@ import sys; W=sys.argv[1]
 from arma6 import *
 import numpy as np
 S0=[dict(s) for s in S]; TI=json.load(open(W+'/voz/tiempos.json')); BL=json.load(open(W+'/voz/bloques.json')); HI={i:t for b in json.load(open(H+'/historia1983es.json')) for i,t in b['f']}
-ANTES=dict(A=.15,B=.5,C=.45,D=.55,E=.45,F=.6,I=.5,J=.45,K=.65,L=.55,M=1.05,N=.6,O=.6,G=.75,H=.45); EN={}; t=0.; prev=None   # silencio antes de cada bloque
+ANTES=dict(A=.12,B=.6,C=.5,D=.65,E=.55,F=.7,I=.55,J=.5,K=.7,L=.6,M=1.2,N=.65,O=.65,G=.75,H=.5); EN={}; t=0.; prev=None   # silencio antes de cada bloque
 for i,f,g_ in BL:
     if i!=prev: t+=ANTES[i]
     EN[f]=round(t,3); t+=TI[f]['dur']+(g_ if g_ else 0); prev=i
@@ -40,4 +40,4 @@ for s in S0:
     if s.get('entra') and s.get('d',0)>=.8: q['d']=round(max(.3,f(s['en']+s['d'])-q['en']),3)
     S.append(q)
 S+=[g('Cinematic_trailer_riser',CF-.05,.7,d=1.4,sale=.02),g('Deep_air_woosh',w('h1'),.9,v=1.25),g('Drum_deep_impact',w('h1')+.04,.9,d=.7,sale=.35)]
-guarda('6es2',FINAL,dict(verde=L[1][0],fin=CF,click=CC,apagada=[[L[10][0],L[14][0]]],huecos=[[L[21][0],L[22][0]],[round(L[27][0]-.4,3),L[27][0]]]),V,TM,P,S); print('dura',FINAL)
+guarda('6es2',FINAL,dict(verde=L[1][0],fin=CF,click=CC,apagada=[[L[10][0],L[14][0]]],huecos=[[L[21][0],L[22][0]],[round(L[27][0]-.4,3),L[27][0]]]),V,TM,P,S,voz_lista=True); print('dura',FINAL)
