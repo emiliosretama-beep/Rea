@@ -69,7 +69,7 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
 `pilota_curva.json`: entra abierto, un solo derrape de 32 a 39°, vértice y salida abierta. Antes de grabar cualquier toma
 con horquilla, medir la trazada y verla desde arriba.
 
-**Carrera con ventaja (para el 27/12, en marcha).** Lección de «Misma curva»: sin nada en juego, aburre; que haya apuesta,
+**Carrera con ventaja (para el 27/12): entregada el 26/12, `video-10-carrera-con-ventaja.mp4`, esperando el «súbelo».** Lección de «Misma curva»: sin nada en juego, aburre; que haya apuesta,
 persecución y sorpresa. Cuatro recorridos reales de `vallserena` (`graba_pista.cjs`, seco, piloto 1.4) superpuestos en la
 misma pista con `carrera.cjs`; carriles solo al final. Solos: Titán 97.94 s, Coloso 100.80, Nopal 105.57, Lino 114.60.
 Ventaja: Lino 17 s, Nopal 8, Coloso 3, Titán 0. Llegan: **Nopal 97.57**, Lino 97.60, Coloso 97.80, Titán 97.94. El Titán pasa
