@@ -7,9 +7,10 @@ def filtro(E): return 'aresample=48000:resampler=swr:filter_size=64,highpass=f=7
 def mide(f):
     a,sr=sf.read(f); n=int(.03*sr); e=np.array([np.sqrt((a[i:i+n]**2).mean()) for i in range(0,len(a)-n,n)]); x=np.concatenate([a[i*n:(i+1)*n] for i in np.where(e>np.percentile(e,95)*.12)[0]]); w,p=welch(x,sr,nperseg=2048); b=lambda l,u:10*np.log10(p[(w>=l)&(w<u)].mean()); return np.array([b(*z) for z in Z])-b(300,1000)
 def haz(E,sal,g=0): subprocess.run(['ffmpeg','-v','error','-y','-i',A,'-af',filtro(E)+f',volume={g}dB,alimiter=limit=0.84:level=false:attack=4:release=80','-ac','1','-ar','48000',sal],check=True)
-for _ in range(9):
-    haz(E,B); v=mide(B); d=np.array(O)-v; e=np.abs(d).sum()
-    if mejor is None or e<mejor[0]: mejor=(e,E.copy(),v)
-    if np.abs(d).max()<1: break
-    E=np.clip(E+d*.6,-14,12)
-haz(mejor[1],B); r=subprocess.run(['ffmpeg','-hide_banner','-i',B,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr; I=float([l for l in r.splitlines() if ' I:' in l][-1].split()[1]); haz(mejor[1],B,round(-16-I,2)); print(B,'balance',mejor[2].round(0).astype(int).tolist(),'pedido',[int(x) for x in O],'ecualizador',mejor[1].round(1).tolist())
+G=0.
+for _ in range(16):   # se mide siempre el archivo final, ya con su volumen, para clavar los números
+    haz(E,B,round(G,2)); r=subprocess.run(['ffmpeg','-hide_banner','-i',B,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr; I=float([l for l in r.splitlines() if ' I:' in l][-1].split()[1]); v=mide(B); d=np.array(O)-v; e=np.abs(d).max()+abs(-16-I)*.2
+    if mejor is None or e<mejor[0]: mejor=(e,E.copy(),v,G)
+    if np.abs(d).max()<.3 and abs(-16-I)<.4: break
+    E=np.clip(E+d*.55,-16,14); G+=(-16-I)*.8
+haz(mejor[1],B,round(mejor[3],2)); print(B,'balance',mejor[2].round(1).tolist(),'pedido',O,'ecualizador',mejor[1].round(1).tolist())
