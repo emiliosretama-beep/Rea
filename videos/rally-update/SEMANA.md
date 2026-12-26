@@ -199,3 +199,5 @@ Pendiente: que Emilio elija estilo; con ese se rehace la historia de 1983.
 - Ese narrador tiene **acento de España** (la c/z suena unos 12 dB más floja que la s). Con base latina nunca iba a sonar igual.
 - Receta: `base_corvette.py` -> `graba_cbx.py` (3 tomas, elegir con `parecido.py corvette`) -> `ritmo_voz.py` -> `pule_corvette.sh`.
 - Medido, muestra contra Corvette: tono 131/127 Hz, énfasis 8.0/7.6, hueco mediano 0.56/0.57 s, cuerpo 2.6/2.5 dB.
+
+**Versión 2 ("aún más parecida"):** la primera estaba demasiado actuada. Ahora `EXA=.6 graba_cbx.py base_seria.wav ...` (narrador serio), `atempo=1.05` y `pule_corvette.sh`. Distancia de estilo: 4.33 -> 1.58 (el propio Corvette da 1.51 con la misma regla). Pendiente: aprobación de Emilio antes de renderizar.
