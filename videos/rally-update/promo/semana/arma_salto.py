@@ -3,7 +3,7 @@
    arma_salto.py <W> <tomas.log>   (antes: corta_oficial.py)   -> guionsalto.json"""
 import sys,re; W,LOG=sys.argv[1:3]
 from arma import *
-S=[]   # arma.py deja efectos de otro video
+ruido_=a; S=[]   # arma.py deja efectos de otro video
 TI=json.load(open(W+'/voz/tiempos.json')); EN=json.load(open(W+'/voz/entradas.json')); HI={i:t for b in json.load(open(H+'/salto.json')) for i,t in b['f']}
 w=lambda f,n=0: EN[f]+TI[f]['palabras'][n][1]; e=lambda f,n=0,a=.08: round(w(f,n)-a,3)
 DA={}; LAR={}
@@ -18,12 +18,12 @@ L=[]; paso=(e('1b',0)-0)/5
 for k,c in enumerate(CO): L.append((round(k*paso,3),'g_'+c,None,dict(golpe=1.0,**(dict(tr='flash') if k==4 else {}))))
 L+=[(e('1b'),'p_coloso',1.0,dict(tr='flash',golpe=1.4)),(e('1b',4),'p_r1',1.9,dict(golpe=.9))]
 t=round(w('2b')+.05-(DA['v_lino'][1]-.2),3)   # el primero se ve volar entero
-L+=[(v0,'p_lino',1.9,dict(tr='franjas')),(t,'v_lino',.2,dict(golpe=.9)),(e('2b',4,.15),'g_lino','r',{})]
-x=e('3a',0,.1); L+=[(x,'v_r2',cae('r2',w('3b')+.05-x),dict(tr='latigo',golpe=1.)),(round(w('3b',2)+.25,3),'g_r2','r',{})]
-x=e('4a',3); L+=[(e('4a',0,.1),'p_centella',1.9,dict(tr='franjas')),(x,'v_centella',cae('centella',w('4b')+.05-x),dict(golpe=.9)),(round(w('4b',2)+.25,3),'g_centella','r',{})]
-x=e('5a',7); L+=[(e('5a',0,.1),'p_r1',.55,dict(tr='franjas')),(x,'v_r1',cae('r1',w('5b')+.05-x),dict(golpe=.9)),(round(w('5b',2)+.2,3),'g_r1','r',{})]
-x=e('6a',3); L+=[(e('6a',0,.1),'p_coloso',2.2,dict(tr='latigo')),(x,'v_coloso',cae('coloso',w('6b')+.05-x),dict(golpe=1.1)),(e('6b',4),'g_coloso','r',dict(tr='flash',golpe=1.6))]
-x6=e('6c',0,.1); L+=[(x6,'v_coloso',round(DA['v_coloso'][0]-.1,3),dict(golpe=.8))]
+L+=[(v0,'p_lino',1.9,dict(tr='franjas')),(t,'v_lino',.2,dict(golpe=.9)),(round(t+2.05,3),'g_lino','r',{}),(xr:=round(w('2b',6)+.14,3),'p_r2',.5,dict(tr='franjas'))]
+x=e('3a',0,.1); L+=[(x,'v_r2',cae('r2',w('3b')+.05-x),dict(golpe=1.)),(round(w('3b')+.65,3),'g_r2','r',{})]
+x=e('4a',3); L+=[(e('4a',0,.1),'p_centella',1.9,dict(tr='franjas')),(x,'v_centella',cae('centella',w('4b')+.05-x),dict(golpe=.9)),(round(w('4b')+.65,3),'g_centella','r',{})]
+x=e('5a',7); L+=[(e('5a',0,.1),'p_r1',.55,dict(tr='franjas')),(x,'v_r1',cae('r1',w('5b')+.05-x),dict(golpe=.9)),(round(w('5b')+.65,3),'g_r1','r',{})]
+x=e('6a',3); L+=[(e('6a',0,.1),'p_coloso',2.2,dict(tr='latigo')),(x,'v_coloso',cae('coloso',w('6b')+.05-x),dict(golpe=1.1)),(round(w('6b')+.57,3),'g_coloso','r',dict(tr='flash',golpe=1.6))]
+x6=e('6c',0,.45); L+=[(x6,'v_coloso',round(DA['v_coloso'][0]-.1,3),dict(golpe=.8))]
 tb=round(w('6c',4)+.5,3); L+=[(tb,'p_centella',.6,dict(tr='latigo'))]
 FL=[]; TM=[]
 for k,(en,c,s,x) in enumerate(L):
@@ -39,7 +39,7 @@ for k,c in enumerate(CO): lab(c,k*paso,(k+1)*paso-.01,1330)
 IN={}
 for en,fi,c,s in FL:
     if c[0]=='v' and en!=x6: IN[c[2:]]=(en,fi,s)
-vis={'lino':(v0,L[[q[1] for q in L].index('v_r2')][0]),'r2':(IN['r2'][0],e('4a',0,.1)),'centella':(e('4a',0,.1),e('5a',0,.1)),'r1':(e('5a',0,.1),e('6a',0,.1)),'coloso':(IN['coloso'][0],tb)}
+vis={'lino':(v0,xr),'r2':(xr,e('4a',0,.1)),'centella':(e('4a',0,.1),e('5a',0,.1)),'r1':(e('5a',0,.1),e('6a',0,.1)),'coloso':(IN['coloso'][0],tb)}
 for c,(a,b) in vis.items(): lab(c,a,b-.01)
 ATE={}
 for c,(en,fi,s) in IN.items():   # contador en vivo y cifra final al aterrizar
@@ -58,7 +58,7 @@ for en,fi,c,s in FL:
     else:
         a0,a1=(en+DA[c][0]-s,en+DA[c][1]-s); S.append(motor(en,d,.95,.8,.55,ini=ini,s=m))
         if k=='v': S.append(nieve(max(en,a0),max(.4,min(fi,a1)-max(en,a0)),.8))
-        if k=='v' and a1<fi: S+=[g('Body_impact_falling_into_the_sand',a1,1.3,v=.8,hi=2800),g('Drum_deep_impact',a1,1.1,d=.7,sale=.35),grava(a1,max(.4,fi-a1),1.2),a('Huge_crowd_cheering_victory',a1-.15,min(2.2,41-a1),.45 if car!='coloso' else .8,ini=.9,entra=.1,sale=.7)]
+        if k=='v' and a1<fi: S+=[g('Body_impact_falling_into_the_sand',a1,1.3,v=.8,hi=2800),g('Drum_deep_impact',a1,1.1,d=.7,sale=.35),grava(a1,max(.4,fi-a1),1.2),ruido_('Huge_crowd_cheering_victory',a1-.15,min(2.2,41-a1),.45 if car!='coloso' else .8,ini=.9,entra=.1,sale=.7)]
         if k=='g': S.append(g('Fast_car_drive_by',en+min(d*.5,max(.1,a0-en+.35)),.9,v=.8,hi=3200,pan=[-.7,.8]))
 S+=S1+[g('Cinematic_trailer_riser',ATE['coloso']-.02,.8,d=2.,sale=.02),g('Big_cinematic_impact',ATE['coloso'],.9,ini=2.05),g('Cinematic_trailer_riser',CF-.05,.6,d=1.4,sale=.02),g('Deep_air_woosh',w('7c'),.9,v=1.25)]
 guarda('salto',FINAL,dict(verde=e('1b'),fin=CF,click=P[1]['en']+P[1]['dur']-1.2,huecos=[[round(ATE['coloso']-.32,3),round(ATE['coloso'],3)]]),V,[*TM,F],P,S,voz_lista=True); print('dura',FINAL,'aterrizajes',{c:round(x,2) for c,x in ATE.items()},'cifras de la voz',[round(w(f),2) for f in ('2b','3b','4b','5b','6b')])
