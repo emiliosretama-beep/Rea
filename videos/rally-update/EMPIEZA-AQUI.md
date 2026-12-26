@@ -76,6 +76,7 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
   `raw.githubusercontent.com` con el SHA → `createScheduledPost`. Metricool guarda su copia (idéntica) y luego se
   borra el archivo de la rama, aunque queda en el historial (~50 MB). Los releases dan 403 en estos chats.
   Google Drive no aparece en Conexiones.
+- Frenas vuelto a publicar sin etiqueta el 26/12 a las 15:01: <https://www.youtube.com/shorts/PXUht8W1N_Q>.
 - **CASILLAS DE YOUTUBE elegidas por Emilio (26/12/2026), usarlas en todos los videos sin volver a preguntar:**
   uso de IA **No** (`isAiGeneratedContent: false`), para niños **No** (`madeForKids: false`), categoría
   **Videojuegos** (`GAMING`), avisar a suscriptores **Sí** (`notifySubscribers: true`); Short público.
