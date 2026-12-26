@@ -213,3 +213,11 @@ Pendiente: que Emilio elija estilo; con ese se rehace la historia de 1983.
 **Emilio confirmó: Rodrigo comercial** (`HfvB83WfJmz9muzlBPPN`) es la voz oficial de los videos en español. Para los de inglés se le propusieron Titan (`dtSEyYGNJqjrtBArPCVZ`, recomendada: hecha para narraciones de TikTok/YouTube y cercana a Rodrigo), Marcus (`y0s2ExEMuum3muUnA6Zd`) y Pulse (`mhgBlD8CmCSdwLDOIJpA`). `eleven.py` genera toda la narración en una toma con los tiempos de cada palabra. **Falta el acceso:** cuenta con licencia comercial y clave en el entorno (`api.elevenlabs.io`, encabezado `xi-api-key`), o que Emilio genere el audio en la página y lo mande.
 
 **Emilio eligió Titan** (`dtSEyYGNJqjrtBArPCVZ`) para los videos en inglés. Los textos por grabar están en `TEXTOS-PARA-GRABAR.md`; primero la horquilla, que sale el 27/12.
+
+### Voces creadas por descripción (26/12/2026)
+
+Emilio: "investiga cómo hicieron esas voces y recréalas lo mejor que puedas". Las de catálogo son locutores reales con 30 min a 3 h de estudio y un modelo entrenado solo para cada uno (documentación de ElevenLabs). **No se clona a Rodrigo ni a nadie.** En su lugar: **Qwen3-TTS VoiceDesign 1.7B** (Apache 2.0, Hugging Face oficial) crea una voz original desde una descripción: `disena_voz.py` + `disenos_voz.json`.
+
+- Toda la narración va en **una sola toma** (15 s de voz en 50 s), sin cortar ni rellenar pausas. Antes sonaba pegado por eso.
+- Finalistas: A `baritono` semilla 24 (133 Hz, estilo 1.52; el Corvette da 1.51), B `historia` semilla 11, C `docu` semilla 21 (100 Hz).
+- La misma semilla con otro texto puede dar otra persona: al grabar la historia completa, comprobar que la voz sigue siendo la elegida. Límite de largo obligatorio (a veces no para de hablar).
