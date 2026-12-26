@@ -42,7 +42,7 @@ amb = amb + reverb(amb, .7, 8) * .1; gol = gol + reverb(gol, 1.3, 4.5) * .14; go
 
 # ---------- canción ----------
 def pista(arch, bpm, caida):
-    k = 150 / bpm; ini = max(0, caida - 5); x = lee(arch, f'-ss {ini} -t {max(42, DUR * 1.12 + 8):.1f}'); f = f'{W}/_{os.getpid()}.wav'; sf.write(f, x.T, SR); x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', f'rubberband=tempo={k}:transients=crisp', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float); os.remove(f); c = (caida - ini) / k; y = buf()
+    k = 150 / bpm; ini = max(0, caida - 8); x = lee(arch, f'-ss {ini} -t {max(45, DUR * 1.12 + 11):.1f}'); f = f'{W}/_{os.getpid()}.wav'; sf.write(f, x.T, SR); x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-af', f'rubberband=tempo={k}:transients=crisp', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float); os.remove(f); c = (caida - ini) / k; y = buf()
     def trozo(t0, t1, desde):
         i, n = int((c + desde * B) * SR), int((t1 - t0) * SR); z = x[:, max(0, i):max(0, i) + n].copy(); r = int(.006 * SR); z[:, :r] *= np.linspace(0, 1, r); z[:, -r:] *= np.linspace(1, 0, r); return z
     pre = trozo(0, verde, -verde / B); p = np.linspace(0, 1, pre.shape[1]) ** 2; put(y, pre if E.get('clara') else (filt(pre, 700) * (1 - p) + filt(pre, 5000) * p) * .7, 0)
@@ -63,7 +63,8 @@ for f in G['voz']: a, sr = sf.read(f'{W}/voz/{f["id"]}.wav'); a = signal.resampl
 vz = filt(vz, 90, 'high'); pres = filt(vz, [2200, 9000], 'band'); vz = vz - .25 * filt(vz, [180, 420], 'band') + 1.1 * pres + .35 * filt(np.tanh(pres * 9) / 9, 4500, 'high')   # clara y cerca del micrófono, como el reel de referencia
 sil = signal.lfilter([.004], [1, -.996], np.abs(filt(vz, [5500, 9500], 'band'))); vz = vz - filt(vz, [5500, 9500], 'band') * np.clip((sil - .02) * 14, 0, .6);   # suaviza las eses
 niv = np.sqrt(signal.lfilter([.0008], [1, -.9992], vz ** 2) + 1e-9); vz = vz * np.minimum(3.2, (.12 / np.maximum(niv, .02)) ** .5); vz = np.tanh(vz * 1.4) / 1.15
-vz *= 10 ** ((-14.6 - L.integrated_loudness(vz)) / 20); voz = np.stack([vz, vz]) + reverb(np.stack([vz, vz]), .45, 13) * .06
+vz *= 10 ** ((-14.6 - L.integrated_loudness(vz)) / 20) if G['voz'] else 0   # hay videos sin voz
+voz = np.stack([vz, vz]) + reverb(np.stack([vz, vz]), .45, 13) * .06
 rad = np.zeros(N)   # la voz real del copiloto del juego, como por el intercomunicador
 for r in G.get('copiloto', []):
     a = np.concatenate([np.concatenate([lee(f"{os.environ['COPILOTO']}/{k}.mp3").mean(0), np.zeros(int(.03 * SR))]) for k in r['ks']]); a = np.tanh(filt(filt(a / np.abs(a).max(), 380, 'high'), 3600) * 2.2) * .5 * r.get('g', 1); i = int(r['en'] * SR); j = min(N, i + len(a)); rad[i:j] += a[:j - i]
@@ -85,7 +86,7 @@ def master(x, obj=-13.4):
         g *= 10 ** (d / 20)
     f = int(.35 * SR); y[:, -f:] *= np.linspace(1, 0, f) ** .7; return y
 cama = (baja(m, act) * (1 - .55 * fuerza) * tens + fx) * (1 - .62 * act2)   # la voz manda: música y efectos bajan cuando habla
-habla = act2 > .5; nv = lambda x: 20 * np.log10(np.sqrt((x[:, habla] ** 2).mean()) + 1e-6); print('voz por encima de lo demás al hablar: %.1f dB' % (nv(voz) - nv(cama)))
+habla = act2 > .5 if G['voz'] else np.ones(N, bool); nv = lambda x: 20 * np.log10(np.sqrt((x[:, habla] ** 2).mean()) + 1e-6); print('voz por encima de lo demás al hablar: %.1f dB' % (nv(voz) - nv(cama)))
 def brillo(x): P = np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(x, 3072)[::1536] * np.hanning(3072), axis=1)) ** 2; fr = np.fft.rfftfreq(3072, 1 / SR); p = P.mean(0); return 10 * np.log10(p[(fr > 2000) & (fr < 7000)].sum() / p[(fr > 150) & (fr < 1000)].sum())
 print('claridad de la voz %.1f dB (referencia -5.6)' % brillo(vz))
 S = arg('--sale', 1, ['mezcla'])[0]
