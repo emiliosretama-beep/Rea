@@ -130,6 +130,12 @@ nevada 136.9. De noche en seco tarda igual que de día: no decir que la noche te
   (support.google.com/youtube/answer/14328491) exime las tomas de videojuegos y dice que la etiqueta no limita el
   alcance; la voz sintética genérica no la menciona. Para gameplay, `isAiGeneratedContent: false`. TikTok e
   Instagram tienen reglas propias: revisarlas antes de programar ahí.
+- **27/12/2026: el del próximo carro lo sube Emilio** («mejor lo subo yo»), en las tres redes. No publicarlo desde aquí. Dejó sin elegir las
+  casillas de TikTok e Instagram: preguntárselas solo si vuelve a pedir que se suba algo ahí.
+- Reglas de voz con IA: TikTok pide etiquetar audio realista hecho con IA, e Instagram también; desde el 2/12/2026 Instagram puede dejar de recomendar
+  lo que detecta sin etiquetar, y a veces el perfil (about.fb.com, «Our approach to labeling AI-generated content»). Decírselo; no ocultar la
+  voz. Alternativa sin etiqueta: versión sin voz.
+- «¿Frenas o le pisas?» (PXUht8W1N_Q) aparece eliminado de YouTube por el dueño del canal (visto el 27/12/2026).
 - Nada se programa ni se publica sin el «súbelo» de Emilio para ese video.
 
 **Serie nueva (26/12/2026).** Emilio no quiso la historia de 1998 (guion y voces A/B guardados) ni otras historias; pidió ideas de otro tipo y le encantaron las cuatro. Una por día, voz oficial en español, gameplay:
