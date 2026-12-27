@@ -32,16 +32,21 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 
 | Carro | TikTok | YouTube | Total | Nota |
 |---|---|---|---|---|
-| Subaru Impreza | 11 | 0 | 11 | seis piden el clásico (dos «98», un «99», dos «22B» y el 555 de McRae), uno el WRC 2004, uno el WRX STI nuevo y tres sin decir cuál (uno puso solo «subaru»); una persona lo escribió tres veces, cuenta una |
-| Toyota Supra MK4 | 0 | 4 | 4 | uno dijo solo «Supra»; otro lo pide con sonido del turbo |
-| GR Yaris | 4 | 0 | 4 | uno es «Un gazu» (❓ falta confirmarlo) y otro dijo solo «Toyota yaris» |
+| Subaru Impreza | 15 | 0 | 15 | ocho piden el clásico (tres «98», un «99», un «96», dos «22B» y el 555 de McRae), dos el 2004, uno el WRX STI nuevo y cuatro sin decir cuál; una persona lo escribió tres veces, cuenta una |
+| Toyota Supra MK4 | 2 | 4 | 6 | uno de YouTube dijo solo «Supra»; uno de TikTok puso «esta el toyota supra» (❓ quizá preguntaba) |
+| GR Yaris | 5 | 0 | 5 | uno es «Un gazu» (❓ falta confirmarlo); dos dijeron solo «Toyota yaris» y uno de ellos votó también Impreza |
 | Polo R | 1 | 0 | 1 | lo pidió dos veces la misma persona, cuenta una |
 | Mustang 4.ª generación, amarillo | 1 | 0 | 1 | |
 | ❓ «El de red bull» | 1 | 0 | 1 | falta saber qué carro es |
 | Ford Escort de Ken Block | 1 | 0 | 1 | |
-| Lancia Delta S4 | 1 | 0 | 1 | |
+| Lancia Delta S4 | 2 | 0 | 2 | |
+| Peugeot 205 T16 | 2 | 0 | 2 | uno dijo solo «Peugeot 205» |
+| ❓ Peugeot 206 | 1 | 0 | 1 | escribió «Peugeot 2006 de rally» |
+| Toyota Corolla AE86 | 1 | 0 | 1 | |
+| Nissan GT-R R35 | 1 | 0 | 1 | |
+| Caparo T1 | 1 | 0 | 1 | la misma persona puso «o el sperling» (❓ quizá McMurtry Spéirling) |
 | Lancia Stratos | 0 | 1 | 1 | |
-| Mitsubishi Lancer Evo | 2 | 1 | 3 | dos el VI y uno «8 o 9»; uno votó Subaru o Evo y cuenta en los dos |
+| Mitsubishi Lancer Evo | 4 | 1 | 5 | dos el VI, uno el IX y dos «8 o 9»; uno votó Subaru o Evo y cuenta en los dos |
 | Ford Puma WRC | 1 | 0 | 1 | |
 | Mazda RX-7 | 0 | 1 | 1 | |
 | Mazda 787B | 0 | 1 | 1 | |
@@ -49,7 +54,7 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 | Nissan Tsuru | 0 | 1 | 1 | |
 | Buick LaCrosse 2007 | 0 | 1 | 1 | fue un meme |
 
-Corte: 27/12/2026. TikTok, 12:13 hora de México; YouTube, capturas de Emilio de las 03:19 (11 comentarios del video de los votos).
+Corte: 27/12/2026. TikTok, 14:51 hora de México; YouTube, capturas de Emilio de las 03:19 (11 comentarios del video de los votos).
 
 ## Respuestas
 La herramienta (`--todos`) enseña las que Emilio ya pegó; las pendientes se le dan en el chat.

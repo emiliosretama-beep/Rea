@@ -11,14 +11,18 @@ vid=[l.split('\t') for l in r.stdout.splitlines() if l.count('\t')==5]
 if not vid: sys.exit('TikTok no dio la lista de videos: '+r.stderr[-300:])
 vistos=set(json.load(open(V))) if os.path.exists(V) else set(); nuevos=0
 for i,ts,vi,li,co,ti in vid:
-    L=[]; cur=0; err=''
-    for _ in range(10):
-        q=urllib.request.Request(f'https://www.tiktok.com/api/comment/list/?aid=1988&aweme_id={i}&count=30&cursor={cur}',headers={'User-Agent':UA,'Referer':f'https://www.tiktok.com/@{CUENTA}/video/{i}'})
-        try: d=json.loads(urllib.request.urlopen(q,timeout=25).read() or b'{}')
-        except Exception as e: err=str(e)[:80]; break
-        L+=d.get('comments') or []
-        if not d.get('has_more'): break
-        cur=d.get('cursor',0)
+    D={}; err=''
+    for n in (30,50,20):  # TikTok repite o se salta comentarios entre páginas: se pide con tres tamaños y se juntan por número
+        cur=0
+        for _ in range(10):
+            q=urllib.request.Request(f'https://www.tiktok.com/api/comment/list/?aid=1988&aweme_id={i}&count={n}&cursor={cur}',headers={'User-Agent':UA,'Referer':f'https://www.tiktok.com/@{CUENTA}/video/{i}'})
+            try: d=json.loads(urllib.request.urlopen(q,timeout=25).read() or b'{}')
+            except Exception as e: err=str(e)[:80]; break
+            for c in d.get('comments') or []: D[c['cid']]=c
+            if not d.get('has_more'): break
+            cur=d.get('cursor',0)
+        if co=='0': break
+    L=list(D.values())
     v=[c for c in L if TODOS or c['cid'] not in vistos]
     print(f"\n== {ti.strip()} | {hora(int(ts))} | {vi} vistas, {li} me gusta, TikTok marca {co} comentarios, se ven {len(L)}{' | ERROR '+err if err else ''}\n   https://www.tiktok.com/@{CUENTA}/video/{i}")
     for c in sorted(v,key=lambda c:c['create_time']):
