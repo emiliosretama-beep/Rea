@@ -81,8 +81,8 @@ se enciman). Guion `carrera.json`, voz `voces/carrera-oficial.flac` (**aprobada*
 `carriles.py` reparte carriles, `pista_seis.json.gz`). Ventajas: Lino 14 s, Fiera 10, Coyote 9, Nopal 7.5, Coloso 2.5, Titán 0. El Titán
 sale último y pasa a Coyote (t 69.3), Coloso (73.3), Fiera (76.2), Lino (83.2) y Nopal (96.3, a 60 m de la meta). Llegan: Titán 97.94,
 Nopal 98.07, Coloso 98.30, Lino 100.60, Fiera 100.82, Coyote 101.05. No enseñar la horquilla del m 411: ahí el piloto del juego derrapa 48°.
-Tomas `lista_seis.cjs` (cabina con `cam:{cab:1}`, `cap` = pegada al coche, `via` = dron o frente). Guion propuesto `seis.json`; la voz
-necesita cupo nuevo (se renueva sobre las 08:00 UTC) y el sí de Emilio al audio antes del render.
+Tomas `lista_seis.cjs` (cabina con `cam:{cab:1}`, `cap` = pegada al coche, `via` = dron o frente). Guion `seis.json` aprobado; voz `voces/seis-oficial.flac` (Emilio pidió recibir ya el video terminado, sin parar por la voz); montaje `arma_seis.py`. Nota: la voz
+gratis da 10 audios al día por modelo y el 27/12 se renovó hacia las 00:00 UTC.
 
 **Prueba de nieve (26/12/2026, solo prueba).** La hizo el chat «Born to Rally: jefe»: rama del juego
 `claude/born-to-rally-jolt-dev`, commit `f37a87c`, `python3 tools/nieve/construir.py salida.html` (Suecia, Nopal R2).
