@@ -30,15 +30,23 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 - Un voto por persona y por carro, sumando todas las redes. Los «me gusta» de un comentario van aparte, no son votos.
 - Si no se entiende qué carro es, se anota con ❓ y se le propone a Emilio una pregunta para confirmarlo.
 
-| Carro | Votos | Nota |
-|---|---|---|
-| Subaru Impreza 98/99 | 4 | TikTok: dos «98», un «99» y un «22B» (es el Impreza de 1998) |
-| GR Yaris | 2 | TikTok: «Yaris gr rally 2» y «Un gazu» (❓ este falta confirmarlo) |
-| Polo R | 1 | TikTok: lo pidió dos veces la misma persona, cuenta una |
-| Mustang 4.ª generación, amarillo | 1 | TikTok |
-| ❓ «El de red bull» | 1 | TikTok: falta saber qué carro es |
+| Carro | TikTok | YouTube | Total | Nota |
+|---|---|---|---|---|
+| Subaru Impreza 98/99 | 4 | 0 | 4 | dos «98», un «99» y un «22B» (es el Impreza de 1998) |
+| Toyota Supra MK4 | 0 | 4 | 4 | uno dijo solo «Supra»; otro lo pide con sonido del turbo |
+| GR Yaris | 2 | 0 | 2 | uno es «Un gazu» (❓ falta confirmarlo) |
+| Polo R | 1 | 0 | 1 | lo pidió dos veces la misma persona, cuenta una |
+| Mustang 4.ª generación, amarillo | 1 | 0 | 1 | |
+| ❓ «El de red bull» | 1 | 0 | 1 | falta saber qué carro es |
+| Lancia Stratos | 0 | 1 | 1 | |
+| Mitsubishi Lancer Evo VI | 0 | 1 | 1 | |
+| Mazda RX-7 | 0 | 1 | 1 | |
+| Mazda 787B | 0 | 1 | 1 | |
+| BMW M4 | 0 | 1 | 1 | |
+| Nissan Tsuru | 0 | 1 | 1 | |
+| Buick LaCrosse 2007 | 0 | 1 | 1 | fue un meme |
 
-Corte: 27/12/2026, 02:58 hora de México.
+Corte: 27/12/2026. TikTok, 03:08 hora de México; YouTube, capturas de Emilio de las 03:19 (11 comentarios del video de los votos).
 
 ## Respuestas
 La herramienta (`--todos`) enseña las que Emilio ya pegó; las pendientes se le dan en el chat.
