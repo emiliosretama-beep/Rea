@@ -90,7 +90,7 @@ gratis da 10 audios al día por modelo y el 27/12 se renovó hacia las 00:00 UTC
 zoom ni temblor) y cortes al cuadro exacto. Los rivales salían transparentes en cabina porque el fantasma del juego se pinta sin
 profundidad: ya corregido. Mirar siempre un cuadro de cabina en grande antes de mandar el video.
 
-**El próximo carro (27/12/2026): entregado, `video-11-proximo-carro.mp4`, esperando su sí.** Pedido por un comentario; Emilio lo confirmó. 12 s, sin voz, sin marcas ni promesa de modelo o
+**El próximo carro (27/12/2026): v2 entregada, `video-11-proximo-carro-v2.mp4`, esperando su sí.** Emilio pidió voz y que las tomas tuvieran sentido: ahora se ven los 11 carros formados y un lugar vacío (`lista_carro.cjs`, `hueco` en `carrera.cjs`; voz `voces/carro-oficial.flac`, sin la última frase). Pedido por un comentario; Emilio lo confirmó. 12 s, sin voz, sin marcas ni promesa de modelo o
 fecha: garaje con los 11 carros, plataforma vacía, «¿Qué carro agregamos?». `garaje.cjs`, `arma_carro.py`, trabajo en `$VIDEOS_TMP/wcarro`.
 Publicarlo otro día que la carrera.
 
