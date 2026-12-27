@@ -69,13 +69,20 @@ Emilio pidió el 26/12/2026 marcar **todo como subido**: Daño, Manejar a ciegas
 `pilota_curva.json`: entra abierto, un solo derrape de 32 a 39°, vértice y salida abierta. Antes de grabar cualquier toma
 con horquilla, medir la trazada y verla desde arriba.
 
-**Carrera con ventaja (para el 27/12): entregada el 26/12, `video-10-carrera-con-ventaja.mp4`, esperando el «súbelo».** Lección de «Misma curva»: sin nada en juego, aburre; que haya apuesta,
+**Carrera con ventaja (para el 27/12): entregada el 26/12, `video-10-carrera-con-ventaja.mp4`, **Emilio la vio: «está padre», pero la quiere más larga y cinematográfica, con más curvas, cámara interior, rebases y recorrido.**  Lección de «Misma curva»: sin nada en juego, aburre; que haya apuesta,
 persecución y sorpresa. Cuatro recorridos reales de `vallserena` (`graba_pista.cjs`, seco, piloto 1.4) superpuestos en la
 misma pista con `carrera.cjs`; carriles solo al final. Solos: Titán 97.94 s, Coloso 100.80, Nopal 105.57, Lino 114.60.
 Ventaja: Lino 17 s, Nopal 8, Coloso 3, Titán 0. Llegan: **Nopal 97.57**, Lino 97.60, Coloso 97.80, Titán 97.94. El Titán pasa
 al Coloso hacia t=88 y el Coloso se lo devuelve en la recta (t=96-97). Emilio dudó de que el Coloso ganara al Titán: hay que
 dejar claro en pantalla que es con ventaja y que el Titán es el más rápido. Cortar las tomas de meta antes de t=97.65 (luego
 se enciman). Guion `carrera.json`, voz `voces/carrera-oficial.flac` (**aprobada**). Pidió formar los coches en la pista y dar 5 s para elegir: silencio de 4.51 s en el segundo 5.08 (`con5.wav`), tomas `lista_carrera.cjs`, montaje `arma_carrera.py`.
+
+**Carrera de seis, cinematográfica (para el 27/12, en marcha).** `vallserena`, recorridos reales (`graba_pista.cjs` de los 11 coches,
+`carriles.py` reparte carriles, `pista_seis.json.gz`). Ventajas: Lino 14 s, Fiera 10, Coyote 9, Nopal 7.5, Coloso 2.5, Titán 0. El Titán
+sale último y pasa a Coyote (t 69.3), Coloso (73.3), Fiera (76.2), Lino (83.2) y Nopal (96.3, a 60 m de la meta). Llegan: Titán 97.94,
+Nopal 98.07, Coloso 98.30, Lino 100.60, Fiera 100.82, Coyote 101.05. No enseñar la horquilla del m 411: ahí el piloto del juego derrapa 48°.
+Tomas `lista_seis.cjs` (cabina con `cam:{cab:1}`, `cap` = pegada al coche, `via` = dron o frente). Guion propuesto `seis.json`; la voz
+necesita cupo nuevo (se renueva sobre las 08:00 UTC) y el sí de Emilio al audio antes del render.
 
 **Prueba de nieve (26/12/2026, solo prueba).** La hizo el chat «Born to Rally: jefe»: rama del juego
 `claude/born-to-rally-jolt-dev`, commit `f37a87c`, `python3 tools/nieve/construir.py salida.html` (Suecia, Nopal R2).
