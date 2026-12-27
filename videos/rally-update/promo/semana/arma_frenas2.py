@@ -11,12 +11,14 @@ CF=e('5b',0,.1); ra,rb,rc=RO['a'],RO['b'],RO['c']
 def seg(k,m): return next(i for i,x in enumerate(DAT[k]) if x[0]>=m)/30
 
 a0,b0,c0=e('2a',0,.12),e('3a',0,.12),e('4a',0,.12)
-cc=next(i for i,x in enumerate(DAT['f_c_cab']) if x[0]>1990 and x[1]<149)/30; jj=next(i for i,x in enumerate(DAT['f_j_cab']) if x[0]>1175 and x[2])/30; vu=lambda k: next(i for i,x in enumerate(DAT[k]) if x[5] and x[0]>1195)/30   # vu: despegue
-sa,sb,sc=seg('f_a_cab',1995)-(ra['res']-a0),cc-(rb['res']-b0),jj-(rc['res']-c0)   # la decisión acaba justo al llegar a la curva (o al último punto para frenar)
-L=[(0,'f_k_fija',vu('f_k_fija')-.05,dict(golpe=1.)),(e('1a',2),'f_a_cab',.25,{}),(e('1a',4),'f_a_fija',.35,dict(golpe=.9)),(e('1a',9),'f_j_det',.75,dict(golpe=1.1)),(e('1a',10),'f_a_det',.6,dict(golpe=1.1)),
- (e('1b',0,.1),'f_a_fija',0.,dict(tr='flash',golpe=1.2)),(e('1b',6),'f_a_det',1.2,dict(golpe=.9)),
- (a0,'f_a_cab',sa,dict(tr='franjas',osc=.4)),(e('2b',2),'f_a_det',.55,dict(golpe=1.1)),(e('2b',4),'f_a_fija',.3,dict(golpe=.9)),
- (b0,'f_c_cab',sb,dict(tr='franjas',osc=.4)),(e('3b',1),'f_c_fija',.1,dict(golpe=.9)),(e('3c'),'f_a_fija',.6,dict(tr='flash',golpe=1.2)),(e('3c',2),'f_c_fija',1.0,dict(tr='flash',golpe=1.4)),(e('3c',4),'f_c_det',.8,dict(golpe=.9)),
+cc=next(i for i,x in enumerate(DAT['f_c_cab']) if x[0]>1700 and x[2])/30; jj=next(i for i,x in enumerate(DAT['f_j_cab']) if x[0]>1175 and x[2])/30; vu=lambda k: next(i for i,x in enumerate(DAT[k]) if x[5] and x[0]>1195)/30   # vu: despegue
+sa,sb,sc=seg('f_a_cab',1745)-(ra['res']-a0),cc-(rb['res']-b0),jj-(rc['res']-c0)   # la decisión acaba justo al llegar a la curva (o al último punto para frenar)
+pa=lambda k,m=1785: seg(k,m)   # segundo de la toma en que pasa junto a la cámara fija
+AF,CF1=pa('f_a_fija'),pa('f_c_fija'); AD=seg('f_a_det',1758)
+L=[(0,'f_k_fija',vu('f_k_fija')-.05,dict(golpe=1.)),(e('1a',2),'f_a_cab',.6,{}),(e('1a',4),'f_a_fija',AF-1.15,dict(golpe=.9)),(e('1a',9),'f_j_det',.75,dict(golpe=1.1)),(e('1a',10),'f_a_det',AD-.2,dict(golpe=1.1)),
+ (e('1b',0,.1),'f_a_fija',AF-1.4,dict(tr='flash',golpe=1.2)),(e('1b',6),'f_a_det',AD-.9,dict(golpe=.9)),
+ (a0,'f_a_cab',sa,dict(tr='franjas',osc=.4)),(e('2b',2),'f_a_det',AD+.1,dict(golpe=1.1)),(e('2b',4),'f_a_fija',AF-1.2,dict(golpe=.9)),
+ (b0,'f_c_cab',sb,dict(tr='franjas',osc=.4)),(e('3b',1),'f_c_fija',.1,dict(golpe=.9)),(e('3c'),'f_a_fija',AF-.85,dict(tr='flash',golpe=1.2)),(e('3c',2),'f_c_fija',CF1-.8,dict(tr='flash',golpe=1.4)),(e('3c',4),'f_c_det',.35,dict(golpe=.9)),
  (c0,'f_j_cab',sc,dict(tr='franjas',osc=.4)),(e('4b',1),'f_j_det',.95,dict(golpe=1.)),(e('4c',0,.1),'f_k_det',vu('f_k_det')-1.05,dict(golpe=1.1)),(e('4d',0,.1),'f_k_fija',vu('f_k_fija')-.1,dict(tr='flash',golpe=1.2)),(e('4d',4),'f_k_lado',vu('f_k_lado')+.05,dict(golpe=1.4)),
  (e('5a',0,.1),'f_j_fija',1.75,dict(tr='latigo'))]
 TM=[]; FL=[]
@@ -47,8 +49,8 @@ for en,fi,c,s in FL:
         if va-en>.25: S.append(grava(en,min(d,va-en),.8))
         if en<ca<fi-.1: S+=[g('Body_impact_falling_into_the_sand',ca,1.1,v=.7,hi=2600),a('Dirt_debris_falling',ca+.03,min(1.2,fi-ca),.8,ini=.2,hi=4200,sale=.4)]
         if en<=va+.06<fi: S.append(g('Fast_air_sweep_transition',max(va,en)+.05,.7,v=.8))
-    else: S+=[motor(en,d,.88,1.0,.9),grava(en+.05,max(.5,d-.05),.7)]
-    if 'fija' in c: S.append(g('Fast_car_drive_by',en+max(.2,{'a':1.43,'c':1.95,'k':2.55,'j':3.65}[c[2]]-s),1.1,v=.8,hi=3200,pan=[-.7,.8]))
+    else: S.append(motor(en,d,.88,1.0,.9))   # asfalto: sin piedras
+    if 'fija' in c: S.append(g('Fast_car_drive_by',en+max(.2,{'a':AF-.35,'c':CF1-.35,'k':2.55,'j':3.65}[c[2]]-s),1.1,v=.8,hi=3200,pan=[-.7,.8]))
     if '_c_' in c: S.append(a('Lluvia_codigo',en,d,.85 if 'cab' in c else .7,ini=1.,entra=.12,sale=.12,**({'hi':3800} if 'cab' in c else {})))
 S.append(a('Stadium_joy_shouting_crowd',e('4c',2),2.8,.35,ini=5.2,entra=.3,sale=.8))
 for r in (ra,rb,rc): S+=[g('Knocking_sub_bass',r['fin']+j*.5,1.5,d=.25) for j in range(4)]+[g('Big_cinematic_impact',r['res'],.75,ini=2.05)]
