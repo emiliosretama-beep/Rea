@@ -15,7 +15,7 @@ cc=next(i for i,x in enumerate(DAT['f_c_cab']) if x[0]>1990 and x[1]<149)/30; jj
 sa,sb,sc=seg('f_a_cab',1995)-(ra['res']-a0),cc-(rb['res']-b0),jj-(rc['res']-c0)   # la decisión acaba justo al llegar a la curva (o al último punto para frenar)
 L=[(0,'f_k_fija',vu('f_k_fija')-.05,dict(golpe=1.)),(e('1a',2),'f_a_cab',.25,{}),(e('1a',4),'f_a_fija',.35,dict(golpe=.9)),(e('1a',9),'f_j_det',.75,dict(golpe=1.1)),(e('1a',10),'f_a_det',.6,dict(golpe=1.1)),
  (e('1b',0,.1),'f_a_fija',0.,dict(tr='flash',golpe=1.2)),(e('1b',6),'f_a_det',1.2,dict(golpe=.9)),
- (a0,'f_a_cab',sa,dict(tr='franjas',osc=.4)),(e('2b',2),'f_a_det',.55,dict(golpe=1.1)),(e('2b',4),'f_a_fija',.75,dict(golpe=.9)),
+ (a0,'f_a_cab',sa,dict(tr='franjas',osc=.4)),(e('2b',2),'f_a_det',.55,dict(golpe=1.1)),(e('2b',4),'f_a_fija',.3,dict(golpe=.9)),
  (b0,'f_c_cab',sb,dict(tr='franjas',osc=.4)),(e('3b',1),'f_c_fija',.1,dict(golpe=.9)),(e('3c'),'f_a_fija',.6,dict(tr='flash',golpe=1.2)),(e('3c',2),'f_c_fija',1.0,dict(tr='flash',golpe=1.4)),(e('3c',4),'f_c_det',.8,dict(golpe=.9)),
  (c0,'f_j_cab',sc,dict(tr='franjas',osc=.4)),(e('4b',1),'f_j_det',.95,dict(golpe=1.)),(e('4c',0,.1),'f_k_det',vu('f_k_det')-1.05,dict(golpe=1.1)),(e('4d',0,.1),'f_k_fija',vu('f_k_fija')-.1,dict(tr='flash',golpe=1.2)),(e('4d',4),'f_k_lado',vu('f_k_lado')+.05,dict(golpe=1.4)),
  (e('5a',0,.1),'f_j_fija',1.75,dict(tr='latigo'))]
