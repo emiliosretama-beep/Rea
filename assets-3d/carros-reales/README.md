@@ -88,3 +88,5 @@ Las cabinas usan `generador/cabina/leyenda.js`: casco encogido a cada auto y rel
 
 ## Polo R de rally
 `glb/polo_r_rally_lowpoly.glb` (blanco), `_lowpoly_librea.glb`, `_cabina.glb` y 4 libreas en `libreas/polo_r/`. Medidas reales (3.976 × 1.820 × 1.356 m, 2.480 m entre ejes); forma sacada de fotos con `generador/legend/m_polo.py`. Sin logos de la marca.
+
+Hyundai i20 N Rally1 y Ford Puma Rally1 tienen 4 libreas extra cada uno en `libreas/pilotos/` (se dibujan con `cuerpo21.txt`, `arma21.py` y `monta21.py`).

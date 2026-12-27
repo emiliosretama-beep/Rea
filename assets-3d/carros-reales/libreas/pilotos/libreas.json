@@ -98,5 +98,45 @@
   "auto": "renault_clio_rally4_lowpoly.glb",
   "rines": "#2b2d31",
   "inspirada_en": "Clio Rally4 #28 ERA, con marcas inventadas"
+ },
+ "hyundai_i20n_rally1_naranja": {
+  "auto": "hyundai_i20n_rally1_lowpoly.glb",
+  "rines": "#f4511e",
+  "inspirada_en": "i20 N Rally1, colores de 2023"
+ },
+ "hyundai_i20n_rally1_ondas": {
+  "auto": "hyundai_i20n_rally1_lowpoly.glb",
+  "rines": "#1b1c20",
+  "inspirada_en": "i20 N Rally1, colores de 2025"
+ },
+ "hyundai_i20n_rally1_hielo": {
+  "auto": "hyundai_i20n_rally1_lowpoly.glb",
+  "rines": "#4b4e57",
+  "inspirada_en": "i20 WRC de exhibicion de 2016"
+ },
+ "hyundai_i20n_rally1_remolino": {
+  "auto": "hyundai_i20n_rally1_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "i20 WRC, camuflaje de pruebas"
+ },
+ "ford_puma_rally1_celeste": {
+  "auto": "ford_puma_rally1_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "Puma Rally1, colores de 2023"
+ },
+ "ford_puma_rally1_roja": {
+  "auto": "ford_puma_rally1_lowpoly.glb",
+  "rines": "#cfd2d4",
+  "inspirada_en": "Puma Rally1 rojo, blanco y negro, Portugal 2025"
+ },
+ "ford_puma_rally1_verde": {
+  "auto": "ford_puma_rally1_lowpoly.glb",
+  "rines": "#f4f5f6",
+  "inspirada_en": "Puma Rally1, colores de 2026"
+ },
+ "ford_puma_rally1_camuflaje": {
+  "auto": "ford_puma_rally1_lowpoly.glb",
+  "rines": "#dfe6ec",
+  "inspirada_en": "Puma Rally1 prototipo, Goodwood 2021"
  }
 }
