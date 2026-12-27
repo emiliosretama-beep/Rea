@@ -21,14 +21,14 @@
   {"en": 8.6, "clip": "gar2", "t": [[0, 0], [3.6, 3.6]], "z": [1.0, 1.03], "c": [0.5, 0.5], "luz": 1.3, "obt": 0.35, "golpe": 1.2, "tr": "flash"}
  ],
  "placas": [
-  {"en": 0, "dur": 2.58, "tipo": "frase", "a": "FALTA|*UN CARRO*", "y": 1160, "tam": 190},
-  {"en": 1.467, "dur": 1.113, "tipo": "frase", "a": "*?*", "y": 850, "tam": 330},
+  {"en": 0, "dur": 2.58, "tipo": "frase", "a": "FALTA|*UN CARRO*", "y": 1250, "tam": 180},
+  {"en": 1.467, "dur": 1.113, "tipo": "frase", "a": "*?*", "y": 800, "tam": 300},
   {"en": 2.6, "dur": 5.98, "tipo": "frase", "a": "¿QUÉ CARRO|*AGREGAMOS?*", "y": 420, "tam": 165},
   {"en": 2.7, "dur": 2.88, "tipo": "clase", "a": "YA HAY 11", "b": "CARROS EN EL JUEGO", "color": "#1f6fff", "y": 1390},
   {"en": 5.6, "dur": 2.98, "tipo": "clase", "a": "AYÚDANOS", "b": "A ELEGIR EL 12", "color": "#d9000d", "y": 1390},
-  {"en": 8.6, "dur": 3.6, "tipo": "frase", "a": "*?*", "y": 850, "tam": 330},
-  {"en": 8.6, "dur": 3.6, "tipo": "frase", "a": "¿CUÁL|*QUIERES?*", "y": 1130, "tam": 175},
-  {"en": 8.95, "dur": 3.25, "tipo": "clase", "a": "COMÉNTALO", "b": "Y LO TOMAMOS EN CUENTA", "color": "#d9000d", "y": 1420}
+  {"en": 8.6, "dur": 3.6, "tipo": "frase", "a": "*?*", "y": 800, "tam": 300},
+  {"en": 8.6, "dur": 3.6, "tipo": "frase", "a": "¿CUÁL *QUIERES?*", "y": 1110, "tam": 150},
+  {"en": 8.95, "dur": 3.25, "tipo": "clase", "a": "COMÉNTALO", "b": "Y LO TOMAMOS EN CUENTA", "color": "#d9000d", "y": 1330}
  ],
  "sonidos": [
   {"s": "Metal_tank_gear_shift", "en": 0.0, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.1, "hi": 2200},
