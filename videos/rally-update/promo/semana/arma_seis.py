@@ -8,7 +8,7 @@ w=lambda f,n=0: EN[f]+TI[f]['palabras'][n][1]; LIS={m[0]:float(m[1]) for m in __
 D=lambda k: json.load(open(f'{TT}/{k}.datos.json')); g1=lambda q=.8,**k: dict(golpe=q,**k); CF=82.9
 L=[(0,'o2',.5,{}),(1.3,'morro',.3,g1(1.,tr='flash')),(3.62,'np1',.9,g1(1.)),(6.45,'par6',0,g1(1.,tr='franjas')),(14.40,'s1',.05,g1(1.6,tr='flash')),(15.7,'s2',.3,g1()),(16.55,'s3',.35,g1()),(17.35,'esp',.3,g1(.6)),(19.5,'cab0',.2,g1(.5)),
  (24.5,'c153',.75,g1(tr='latigo')),(27.3,'rued1',.6,g1()),(29.6,'c507',.88,g1()),(32.0,'c622',.0,g1(tr='latigo')),(34.0,'cab622',2.5,g1()),(36.1,'n1',1.0,g1(1.,tr='franjas')),(39.0,'n2',.6,g1()),(42.0,'dron9',.3,g1(tr='latigo')),(44.8,'rueda',.6,g1()),(46.8,'c1130',1.42,g1()),
- (49.0,'o1cab',.3,g1(1.,tr='flash')),(50.3,'o1',.8,g1()),(52.2,'o2',.1,g1(tr='latigo')),(55.5,'o3',.05,g1()),(57.9,'tele',1.0,g1()),(60.2,'o4cab',.2,g1()),(61.4,'o4',.8,g1()),(63.4,'np1',.5,g1(1.,tr='franjas')),(66.6,'f_rue',.3,g1()),(69.2,'f_cab',2.9,g1()),(71.3,'f_dron',1.6,g1(tr='latigo')),(72.7,'f_fr',.4,g1()),
+ (49.0,'o1cab',.3,g1(1.,tr='flash')),(50.3,'o1',.8,g1()),(52.2,'o2',.1,g1(tr='latigo')),(55.5,'o3',.05,g1()),(57.9,'tele',1.0,g1()),(60.2,'o4',.1,g1()),(63.4,'np1',.5,g1(1.,tr='franjas')),(66.6,'f_rue',.3,g1()),(69.2,'f_cab',2.9,g1()),(71.3,'f_dron',1.6,g1(tr='latigo')),(72.7,'f_fr',.4,g1()),
  (75.45,'meta',.3,g1(1.6,tr='flash')),(78.65,'gana',0,g1()),(81.9,'f_dron',.1,g1())]
 TM=[]; FL=[]
 fr=lambda x: round(round(x*30)/30,4)   # cortes y tomas al cuadro exacto: así el render no mezcla dos cuadros
