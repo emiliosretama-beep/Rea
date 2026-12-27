@@ -165,3 +165,5 @@ nevada 136.9. De noche en seco tarda igual que de día: no decir que la noche te
 Los faros apagados de "Manejar a ciegas" se hicieron para el video: el juego no tiene ese modo.
 
 **Comentarios y votos (27/12):** Emilio pidió un chat exclusivo. Lleva `comunidad/LEEME.md` (guía y conteo) y `comunidad/comentarios.py` (lee los comentarios públicos de TikTok). Este chat sigue solo con los videos.
+
+**¿Frenas o le pisas? 2 (27/12, 2:15 am):** voz grabada y **enviada a Emilio, esperando su sí**. Dos tomas en `voces/frenas2-toma-A.flac` (recomendada) y `-B.flac` (más dramática). Montaje ya armado con la A, sin renderizar: `suave.sh toma acabada.wav -2 3` -> `revisa_historia.py` -> `corta_oficial.py ... anclas_frenas2.json` -> `hueco_copiloto.py <W> '[["a","2a","2b",["R6"]],["b","3a","3b",["L6"]],["c","4a","4b",["R6"]]]'` -> `lluvia.py` (lluvia hecha por código) -> `arma_frenas2.py <W> <W>/t` -> `textos.cjs`, `audio.py`, `render.py` con `GUION=.../guionfrenas2.json`. 48.2 s; cuadros revisados. Si elige la B hay que medir anclas nuevas. El nombre del juego va arriba desde el segundo 0 (placa `marca`), porque en la parte 1 preguntaron cómo se llama.

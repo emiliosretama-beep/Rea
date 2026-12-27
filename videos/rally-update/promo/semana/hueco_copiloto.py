@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Abre sitio para el copiloto y los 2 segundos de decidir: solo alarga tres silencios que ya estaban en la voz, no toca las frases. hueco_copiloto.py <W>  -> actualiza entradas.json y escribe rondas.json; deja <W>/audio_guia.wav para escuchar"""
+"""Abre sitio para el copiloto y los 2 segundos de decidir: solo alarga tres silencios que ya estaban en la voz, no toca las frases. hueco_copiloto.py <W> [rondas en JSON: [[ronda, frase de antes, frase de la respuesta, [notas]]...]]  -> actualiza entradas.json y escribe rondas.json; deja <W>/audio_guia.wav para escuchar"""
 import sys,json,os,subprocess,numpy as np,soundfile as sf
 from scipy import signal
 W=sys.argv[1]; C=os.environ['VIDEOS_TMP']+'/copi_es'; TI=json.load(open(W+'/voz/tiempos.json')); F=json.load(open(W+'/voz/entradas_0.json')) if os.path.exists(W+'/voz/entradas_0.json') else json.load(open(W+'/voz/entradas.json')); json.dump(F,open(W+'/voz/entradas_0.json','w'))
-RON=[('a','2a','2b',['L6']),('b','3a','3b',['R3','long']),('c','4a','4b',['caution','L6','wIce'])]; SR=48000
+RON=json.loads(sys.argv[2]) if len(sys.argv)>2 else [('a','2a','2b',['L6']),('b','3a','3b',['R3','long']),('c','4a','4b',['caution','L6','wIce'])]; SR=48000
 lee=lambda k:np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{C}/{k}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
 ids=list(F); d=0.; EN={}; R=[]
 for i in ids:
