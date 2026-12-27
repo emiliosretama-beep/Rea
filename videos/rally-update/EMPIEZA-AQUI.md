@@ -187,4 +187,5 @@ Descartada pero buena para otra parte: `asfalto` m463, «Izquierda 6, 40, derech
 - **Montaje:** `corta_oficial.py ... anclas_subito.json` -> `pitido.py` -> `arma_subito.py <W> <W>/t` (26.3 s; la música cae en «Imperio»; 1.75 s de acción sin voz antes de «Hecho en 21 horas») -> `textos.cjs`, `audio.py`, `render.py`. Placa nueva `coment` (comentario real; `[190]` = tachón de 190 px, con pitido). Portada `portada_subito.cjs`. Los 73 comentarios y la hora de la pregunta son del 27/12 a las 17:25.
 - **Librea del video: «ERAGames 1»** (la pidió Emilio con captura, 27/12): `LIBS='{"subito":2}'` en `tomas.cjs` y `carrera.cjs`, `LIB=2` en `escena.cjs`. Es de las que se ganan jugando; la que viene abierta es la azul con el 3.
 - **La versión con el Súbito ya está en itch.io** (captura de Emilio, 27/12 a las 5:39 pm): ya se puede decir que está en el juego.
+- **Entregado el 27/12 a las 6:00 pm:** `video-13-subito-imperio.mp4` (26.3 s) y portada. El pico del sonido salió en −0.8 dB: se bajó a −1.1 con `alimiter=limit=0.80` sin volver a renderizar. Falta su «súbelo». Título: «Lo pidieron en los comentarios. 21 horas después… 👀 #rally».
 
