@@ -32,7 +32,7 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 
 | Carro | TikTok | YouTube | Total | Nota |
 |---|---|---|---|---|
-| Subaru Impreza | 9 | 0 | 9 | seis piden el clásico (dos «98», un «99», dos «22B» y el 555 de McRae), uno el WRX STI nuevo y dos sin decir cuál; una persona lo escribió tres veces, cuenta una |
+| Subaru Impreza | 11 | 0 | 11 | seis piden el clásico (dos «98», un «99», dos «22B» y el 555 de McRae), uno el WRC 2004, uno el WRX STI nuevo y tres sin decir cuál (uno puso solo «subaru»); una persona lo escribió tres veces, cuenta una |
 | Toyota Supra MK4 | 0 | 4 | 4 | uno dijo solo «Supra»; otro lo pide con sonido del turbo |
 | GR Yaris | 4 | 0 | 4 | uno es «Un gazu» (❓ falta confirmarlo) y otro dijo solo «Toyota yaris» |
 | Polo R | 1 | 0 | 1 | lo pidió dos veces la misma persona, cuenta una |
@@ -41,14 +41,15 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 | Ford Escort de Ken Block | 1 | 0 | 1 | |
 | Lancia Delta S4 | 1 | 0 | 1 | |
 | Lancia Stratos | 0 | 1 | 1 | |
-| Mitsubishi Lancer Evo VI | 0 | 1 | 1 | |
+| Mitsubishi Lancer Evo | 2 | 1 | 3 | dos el VI y uno «8 o 9»; uno votó Subaru o Evo y cuenta en los dos |
+| Ford Puma WRC | 1 | 0 | 1 | |
 | Mazda RX-7 | 0 | 1 | 1 | |
 | Mazda 787B | 0 | 1 | 1 | |
 | BMW M4 | 0 | 1 | 1 | |
 | Nissan Tsuru | 0 | 1 | 1 | |
 | Buick LaCrosse 2007 | 0 | 1 | 1 | fue un meme |
 
-Corte: 27/12/2026. TikTok, 11:26 hora de México; YouTube, capturas de Emilio de las 03:19 (11 comentarios del video de los votos).
+Corte: 27/12/2026. TikTok, 12:13 hora de México; YouTube, capturas de Emilio de las 03:19 (11 comentarios del video de los votos).
 
 ## Respuestas
 La herramienta (`--todos`) enseña las que Emilio ya pegó; las pendientes se le dan en el chat.
