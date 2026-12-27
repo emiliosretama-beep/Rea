@@ -132,6 +132,9 @@ nevada 136.9. De noche en seco tarda igual que de día: no decir que la noche te
   Instagram tienen reglas propias: revisarlas antes de programar ahí.
 - **27/12/2026: el del próximo carro lo sube Emilio** («mejor lo subo yo»), en las tres redes. No publicarlo desde aquí. Dejó sin elegir las
   casillas de TikTok e Instagram: preguntárselas solo si vuelve a pedir que se suba algo ahí.
+- Emilio ya subió el del próximo carro a TikTok (26/12, 20:13 México); Instagram, según él, también (sin poder verlo desde aquí).
+- **Vistas en TikTok, 26/12 a las 20:32 México:** «¿Frenas o le pisas?» **5860** (433 me gusta, 10 comentarios, a 7.5 h de salir), saltos
+  1059 (76), y los anteriores en inglés entre 364 y ~670. El formato de reto con cuenta atrás es, de momento, el que mejor funciona.
 - Reglas de voz con IA: TikTok pide etiquetar audio realista hecho con IA, e Instagram también; desde el 2/12/2026 Instagram puede dejar de recomendar
   lo que detecta sin etiquetar, y a veces el perfil (about.fb.com, «Our approach to labeling AI-generated content»). Decírselo; no ocultar la
   voz. Alternativa sin etiqueta: versión sin voz.
