@@ -1,0 +1,27 @@
+{
+ "subaru_impreza_legend_98": {
+  "auto": "subaru_impreza_legend_lowpoly.glb",
+  "rines": "#c8a047",
+  "inspirada_en": "1997-98, azul con media luna y aletas amarillas"
+ },
+ "subaru_impreza_legend_22b": {
+  "auto": "subaru_impreza_legend_lowpoly.glb",
+  "rines": "#cfa648",
+  "inspirada_en": "22B de calle, 1998, azul liso"
+ },
+ "subaru_impreza_legend_2004": {
+  "auto": "subaru_impreza_legend_lowpoly.glb",
+  "rines": "#b8903f",
+  "inspirada_en": "2004, ola amarilla (solo la decoracion: la carroceria es la del 98)"
+ },
+ "subaru_impreza_legend_99": {
+  "auto": "subaru_impreza_legend_lowpoly.glb",
+  "rines": "#c8a047",
+  "inspirada_en": "1999, media luna con estela amarilla"
+ },
+ "subaru_impreza_legend_95": {
+  "auto": "subaru_impreza_legend_lowpoly.glb",
+  "rines": "#c39a44",
+  "inspirada_en": "1995, azul marino con arcos amarillos"
+ }
+}

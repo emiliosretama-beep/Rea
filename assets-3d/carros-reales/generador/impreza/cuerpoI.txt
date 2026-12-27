@@ -1,0 +1,39 @@
+ // ---- Impreza: medias lunas, arcos y rayos; cada motivo se dibuja en (u,v) y se lleva al costado, al cofre o a la cajuela
+ const pol=(P,c)=>crudo(`<polygon points="${P.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ')}" fill="${c}"/>`);
+ const COFRE=(yc,k,x0=0)=>(P,c)=>pol(P.map(([u,v])=>[A.o.a[0]+(yc-(v-.6)*k-A.lo[1])*e,A.o.a[1]+((u+.25)*k+x0-A.lo[0])*e]),c), CAJUELA=(zc,k,x0=0)=>(P,c)=>pol(P.map(([u,v])=>[A.o.t[0]+(-(u+.25)*k+x0-A.lo[0])*e,A.o.t[1]+(A.hi[2]-zc-(v-.6)*k)*e]),c);
+ const mueveP=(en,du,dv)=>(P,c)=>en(P.map(([u,v])=>[u+du,v+dv]),c);
+ const rayo=(u,v,s,c,en=poli)=>en([[.05,.16],[-.11,-.02],[-.02,-.02],[-.06,-.17],[.11,.03],[.02,.03]].map(p=>[u+p[0]*s,v+p[1]*s]),c);
+ const luna=(en,c)=>banda([[-.66,.225],[-.24,.33],[.10,.52],[.19,.70],[.06,.825],[-.25,.865],[-.70,.850]],[[-.66,.225],[-.34,.42],[-.13,.59],[-.08,.70],[-.13,.765],[-.32,.800],[-.70,.850]],c,en);
+ const aletas=(en,c)=>{for(const [u,v,k] of [[-.24,.775,1],[-.47,.79,.92],[-.69,.80,.80]]) banda([[u+.05*k,v],[u+.055*k,v-.13*k],[u-.10*k,v-.33*k]],[[u-.085*k,v+.005],[u-.055*k,v-.14*k],[u-.10*k,v-.33*k]],c,en)};
+ const cometa=(en,c)=>{banda([[-.74,.225],[-.25,.245],[.10,.38],[.215,.565],[.12,.745],[-.10,.835],[-.42,.880]],[[-.74,.225],[-.30,.300],[-.04,.42],[.045,.565],[-.02,.68],[-.16,.755],[-.42,.800]],c,en); for(const [a,b] of [[.800,.880],[.700,.765],[.620,.660]]){const i=[.880,.765,.660].indexOf(b); banda([[-.40+i*-.02,b],[-.85,b+.055-.01*i],[-1.52+i*.14,.945-.035*i]],[[-.40+i*-.02,a],[-.85,b-.005-.006*i],[-1.52+i*.14,.945-.035*i]],c,en)}};
+ const ola=(en,c)=>{banda([[-.80,.20],[.20,.20],[.74,.215],[.86,.36],[.60,.60],[.20,.775],[-.30,.870]],[[-.80,.20],[-.20,.245],[.12,.33],[.16,.46],[.02,.585],[-.20,.68],[-.50,.745]],c,en); for(const [y0,z0a,z0b,y1,z1] of [[-.28,.870,.790,-1.95,.930],[-.36,.745,.690,-1.78,.850],[-.44,.660,.615,-.98,.735]]) banda([[y0,z0a],[(y0+y1)/2,(z0a+z1)/2+.035],[y1,z1]],[[y0,z0b],[(y0+y1)/2,(z0a+z1)/2-.012],[y1,z1]],c,en)};
+ const parentesis=(en,u,v,h,n,c,gir=1)=>{const w=h*.24; banda([[u,v+h/2],[u+w*1.5*gir,v],[u,v-h/2]],[[u,v+h/2],[u+w*.55*gir,v],[u,v-h/2]],c,en); for(let i=0;i<n;i++){const x=u-h*(.27+.30*i)*gir,q=h*(.74-.05*i); banda([[x+w*.30*gir,v+q/2],[x+w*.72*gir,v+q*.05],[x-w*.45*gir,v-q/2]],[[x-w*.30*gir,v+q/2-.01*h],[x+w*.05*gir,v+q*.03],[x-w*.45*gir,v-q/2]],c,en)}};
+ const NEG='#17181d', bajos=c=>{cola([[0,z0],[1,z0],[1,.30],[0,.30]],c)};
+ if(q=='im_98'){ const F='#1443a6',Y='#dff01c',T1='#1fa3d8'; fondo(F); bajos('#0e2f7a');
+  for(const en of [poli,COFRE(1.60,.62,.0),CAJUELA(.735,.40,-.02)]){const s=mueveP(en,-.035,-.022); luna(s,T1); aletas(s,T1); luna(en,Y); aletas(en,Y)}
+  placa('3',.49,.565,.44,.50,'#f2b705'); lado(L.garrazo(Y,Y),1.02,.775,.18,.05); lado(L.frenazzo(W,W),-1.86,.52,.28,.06); lado(L.relampo(W,Y),-1.35,.80,.50,.10,2); lado(L.nopalub(Y,Y),1.86,.60,.20,.06); lado(L.eragames(W,W),-1.79,1.115,.18,.05,10);
+  arriba(L.relampo(W,Y),1.93,0,.44,.09,-90); crudo(`<rect x="${A.o.a[0]+(-.66-A.lo[1])*e}" y="${A.o.a[1]+(-.27-A.lo[0])*e}" width="${.24*e}" height="${.54*e}" fill="#fff"/>`); arriba(L.num(NEG,'','3'),-.54,0,.34,.24,90);
+  atras(L.garrazo(Y,Y),-.55,.48,.34,.08); atras(L.garrazo(Y,Y),.55,.48,.34,.08); atras(L.eragames(W,W),0,.48,.36,.05); frente(L.gravazul(W,Y),.64,.32,.15,.08); frente(L.gravazul(W,Y),-.64,.32,.15,.08); frente(L.garrazo(Y,Y),0,.475,.40,.05);
+ }
+ if(q=='im_22b'){ const F='#1b57d6',P1='#e0408f'; fondo(F); bajos('#12409f');
+  lado(L.eragames(W,P1),-1.86,.52,.24,.05); atras(L.eragames(W,P1),.55,.70,.24,.05); atras(L.eragames('#0f3a94','#0f3a94'),0,.72,.44,.06); frente(L.eragames(W,P1),.64,.32,.15,.05); frente(L.eragames(W,P1),-.64,.32,.15,.05); lado(L.gravazul(W,P1),.62,.235,.34,.045);
+  const tr=(P,c)=>poli(P,c); tr([[.60,.548],[-.84,.556],[-.84,.546],[.60,.538]],'#123f9f'); arriba(L.eragames('#1548b8','#1548b8'),1.72,0,.40,.07,-90);
+ }
+ if(q=='im_2004'){ const F='#1a4fd0',Y='#dcf01a'; fondo(F); bajos('#103a9a');
+  ola(poli,Y); for(const [u,v,s] of [[-.10,.50,.95],[-.33,.44,.62],[-.33,.60,.52],[-.55,.52,.44],[-.50,.36,.40]]) rayo(u,v,s,Y);
+  chapa('1',.50,.665,.44,.17,O); lado(L.eragames(F,F),.36,.285,.50,.055); lado(L.garrazo(W,Y),1.02,.785,.18,.05); lado(L.relampo(W,Y),-1.88,.53,.32,.075); lado(L.nopalub(W,Y),1.84,.60,.20,.06); lado(L.eragames(W,W),-1.79,1.115,.18,.05,10);
+  arriba(L.relampo(Y,W),1.68,0,.82,.17,-90); arriba(L.eragames(Y,Y),1.88,0,.48,.055,-90); arriba(L.num(Y,'','1'),-.54,0,.40,.40,90);
+  const ct=CAJUELA(.735,.34,-.02); cometa(ct,Y); atras(L.garrazo(Y,Y),-.55,.48,.34,.08); atras(L.garrazo(Y,Y),.55,.48,.34,.08); atras(L.frenazzo(W,W),0,.48,.38,.06); frente(L.gravazul(W,Y),.64,.32,.15,.08); frente(L.gravazul(W,Y),-.64,.32,.15,.08); frente(L.garrazo(Y,Y),.40,.475,.26,.05); frente(L.garrazo(Y,Y),-.40,.475,.26,.05);
+ }
+ if(q=='im_99'){ const F='#143a9c',Y='#f0ea35'; fondo(F); bajos('#0d2a74');
+  cometa(poli,Y); for(const [u,v,s] of [[-.20,.60,.80],[-.42,.56,.50],[-.28,.43,.44],[-.50,.41,.40],[-.14,.42,.34]]) rayo(u,v,s,Y); lado(L.eragames(Y,Y),-.56,.300,.42,.065);
+  placa('5',.49,.565,.44,.50,'#f0d21e'); for(const [t,z] of [[L.garrazo(Y,Y),.80],[L.nopalub(Y,Y),.735]]) lado(t,1.00,z,.16,.05); ovalo(-1.84,.53,.24,.11,Y,L.frenazzo(F,F)); ovalo(1.84,.60,.19,.075,Y,L.gravazul(F,F)); lado(L.relampo(W,W),-1.79,1.115,.18,.05,10);
+  const cf=COFRE(1.66,.50,-.02); cometa(cf,Y); for(const [u,v,s] of [[-.20,.60,.80],[-.42,.56,.50],[-.28,.43,.44]]) rayo(u,v,s,Y,cf); arriba(L.eragames(Y,Y),1.905,.04,.42,.06,-90); crudo(`<rect x="${A.o.a[0]+(-.66-A.lo[1])*e}" y="${A.o.a[1]+(-.27-A.lo[0])*e}" width="${.24*e}" height="${.54*e}" fill="#fff"/>`); arriba(L.num(NEG,'','5'),-.54,0,.34,.24,90);
+  cometa(CAJUELA(.745,.34,-.02),Y); atras(L.garrazo(Y,Y),-.55,.48,.34,.08); atras(L.garrazo(Y,Y),.55,.48,.34,.08); atras(L.eragames(W,W),0,.48,.36,.05); frente(L.gravazul(W,W),.64,.32,.15,.08); frente(L.gravazul(W,W),-.64,.32,.15,.08); frente(L.garrazo(Y,Y),.60,.478,.24,.05); frente(L.garrazo(Y,Y),-.60,.478,.24,.05);
+ }
+ if(q=='im_95'){ const F='#17236f',Y='#f2dc1c'; fondo(F); bajos('#101a55');
+  parentesis(poli,.13,.555,.56,3,Y); parentesis(poli,-1.60,.815,.23,3,Y);
+  placa('4',.50,.565,.42,.50,'#1f8fd0'); lado(L.nopalub(Y,Y),.985,.62,.14,.08); lado(L.garrazo(Y,Y),.985,.52,.14,.06); lado(L.garrazo(W,Y),-1.86,.52,.30,.07); lado(L.relampo(W,Y),1.86,.60,.20,.06); lado(L.eragames(W,W),-1.79,1.115,.18,.05,10);
+  parentesis(COFRE(1.66,1,-.02),-.02,.62,.40,3,Y); arriba(L.eragames(Y,Y),1.935,0,.50,.07,-90); arriba(L.num(Y,'','4'),-.54,0,.40,.40,90);
+  parentesis(CAJUELA(.76,1,-.02),-.08,.60,.20,3,Y); atras(L.eragames(Y,Y),0,.638,.42,.045); atras(L.garrazo(W,Y),-.55,.48,.34,.08); atras(L.nopalub(W,Y),.55,.48,.32,.08); atras(L.gravazul(W,Y),0,.47,.34,.06); frente(L.frenazzo(Y,Y),.64,.32,.15,.06); frente(L.frenazzo(Y,Y),-.64,.32,.15,.06); frente(L.relampo(W,Y),0,.475,.42,.05);
+ }
