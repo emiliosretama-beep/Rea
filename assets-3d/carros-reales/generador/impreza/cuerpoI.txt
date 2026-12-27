@@ -15,9 +15,14 @@
   arriba(L.relampo(W,Y),1.93,0,.44,.09,-90); crudo(`<rect x="${A.o.a[0]+(-.66-A.lo[1])*e}" y="${A.o.a[1]+(-.27-A.lo[0])*e}" width="${.24*e}" height="${.54*e}" fill="#fff"/>`); arriba(L.num(NEG,'','3'),-.54,0,.34,.24,90);
   atras(L.garrazo(Y,Y),-.55,.48,.34,.08); atras(L.garrazo(Y,Y),.55,.48,.34,.08); atras(L.eragames(W,W),0,.48,.36,.05); frente(L.gravazul(W,Y),.64,.32,.15,.08); frente(L.gravazul(W,Y),-.64,.32,.15,.08); frente(L.garrazo(Y,Y),0,.475,.40,.05);
  }
- if(q=='im_22b'){ const F='#1b57d6',P1='#e0408f'; fondo(F); bajos('#12409f');
-  lado(L.eragames(W,P1),-1.86,.52,.24,.05); atras(L.eragames(W,P1),.55,.70,.24,.05); atras(L.eragames('#0f3a94','#0f3a94'),0,.72,.44,.06); frente(L.eragames(W,P1),.64,.32,.15,.05); frente(L.eragames(W,P1),-.64,.32,.15,.05); lado(L.gravazul(W,P1),.62,.235,.34,.045);
-  const tr=(P,c)=>poli(P,c); tr([[.60,.548],[-.84,.556],[-.84,.546],[.60,.538]],'#123f9f'); arriba(L.eragames('#1548b8','#1548b8'),1.72,0,.40,.07,-90);
+ if(q=='im_roja'){ const R='#d81f2c',N='#20256e',Y='#f6c514',B='#f7f7f8'; fondo(R); bajos('#171b52');
+  poli([[.24,z0],[.24,.22],[.08,.42],[-.10,.66],[-.24,.86],[-.34,1.0],[-.62,1.45],[-2.2,1.45],[-2.2,z0]],N); poli([[.30,z0],[.30,.20],[.13,.42],[-.05,.66],[-.19,.86],[-.29,1.0],[-.24,1.0],[-.13,.86],[.01,.66],[.19,.42],[.36,.20],[.36,z0]].map((p,k)=>k<6?[p[0]-.045,p[1]]:[p[0]-.075,p[1]]),B);
+  for(const V of [D,I]){const [cx,cy]=V(-.24,.475),r=.150*e; crudo(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${Y}"/>`); for(let k=0;k<4;k++){const h=r*(.10+.24*k-.02*k*k),a=Math.sqrt(Math.max(0,r*r-h*h)),g=r*(.055+.022*k); crudo(`<path d="M${cx-a-4} ${cy+h} Q${cx-a*.4} ${cy+h-g*2.2} ${cx} ${cy+h} T${cx+a+4} ${cy+h}" fill="none" stroke="${N}" stroke-width="${g}"/>`)}}
+  lado(L.relampo(B,Y),-1.00,.785,.94,.19,-9); lado(L.nopalub(B,Y),-.62,.330,.30,.08); placa('7',.55,.565,.42,.50,Y); lado(L.eragames(B,B),1.00,.755,.22,.045); lado(L.garrazo(B,Y),-1.86,.52,.30,.07); lado(L.frenazzo(B,B),1.86,.60,.20,.05); lado(L.garrazo(B,Y),-1.79,1.115,.18,.05,10);
+  const ar=(P,c)=>pol(P.map(p=>[A.o.a[0]+(p[0]-A.lo[1])*e,A.o.a[1]+(p[1]-A.lo[0])*e]),c); ar([[-2.2,-.9],[-.59,-.9],[-.30,0],[-.59,.9],[-2.2,.9]],N); ar([[-.59,-.9],[-.53,-.9],[-.24,0],[-.53,.9],[-.59,.9],[-.30,0]],B);
+  const cf=(P,c)=>ar(P.map(([u,v])=>[1.60-v,u]),c); rayo(0,.06,1.25,B,cf); arriba(L.relampo(B,B),1.885,0,.74,.15,-90); arriba(L.num(B,'','7'),-.60,0,.36,.40,90);
+  cola([[0,z0],[1,z0],[1,1.41],[0,1.41]],N); cola([[0,z0],[1,z0],[1,.30],[0,.30]],'#171b52'); atras(L.relampo(B,Y),0,.735,.52,.11); atras(L.garrazo(B,Y),-.55,.48,.34,.08); atras(L.nopalub(B,Y),.55,.48,.32,.08); atras(L.eragames(B,Y),0,.48,.36,.05);
+  for(const x of [.64,-.64]){crudo(`<ellipse cx="${A.o.f[0]+(A.hi[0]-x)*e}" cy="${A.o.f[1]+(A.hi[2]-.318)*e}" rx="${.092*e}" ry="${.084*e}" fill="${Y}"/>`); frente(L.gravazul(N,N),x,.318,.13,.06)} frente(L.eragames(B,B),0,.475,.46,.05); frente(L.garrazo(B,Y),.62,.478,.22,.05); frente(L.garrazo(B,Y),-.62,.478,.22,.05);
  }
  if(q=='im_2004'){ const F='#1a4fd0',Y='#dcf01a'; fondo(F); bajos('#103a9a');
   ola(poli,Y); for(const [u,v,s] of [[-.10,.50,.95],[-.33,.44,.62],[-.33,.60,.52],[-.55,.52,.44],[-.50,.36,.40]]) rayo(u,v,s,Y);
