@@ -34,14 +34,17 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 |---|---|---|
 | Polo R | 1 | TikTok, en «¿Frenas o le pisas?» |
 | ❓ GR Yaris | 1 | TikTok, en «Próximo carro»: escribió «Un gazu» (1 me gusta). Falta confirmar |
+| Impreza 98 | 1 | TikTok, en «Próximo carro» |
 
-Corte: 26/12/2026, 20:45 hora de México.
+Corte: 26/12/2026, 20:55 hora de México.
 
-## Respuestas que Emilio ya tiene listas (no sé si las pegó)
-- «Un gazu» → «¿El GR Yaris? 👀 Anotado. ¿Quién más lo quiere?»
-- «se puede instalar por play store?» → «No está en Play Store: se juega gratis en el navegador, también en el celular 👉 eragames.itch.io»
-- «como se llama» → «Born to Rally 🏁 Gratis en eragames.itch.io»
-- «pueden agregar el polo r» → «¡Anotado! 📝 Ve al último video y vota ahí»
-- «3/3» y «todas xq soy fan del rally» → «Nivel copiloto 😎 Mañana viene uno más difícil» (solo si «¿Frenas o le pisas? 2» sale mañana)
-- «2/3» → «¿Cuál se te fue? 👀»
+## Respuestas (la herramienta enseña las que Emilio ya pegó)
+Ya contestó: «Un gazu», «como se llama», «pueden agregar el polo r», el primer «3/3» (dijo que mañana viene uno más difícil) y «se puede instalar por play store?» (puso «Todavía no»; se le propuso añadir que se juega en el navegador).
+
+Pendientes de pegar:
+- «el impreza del 98» → «¡Clasicazo! 🔥 Anotado. ¿Lo quieres en azul con rines dorados?»
+- «se puede instalar por play store?» (segunda respuesta) → «Pero no hace falta instalarlo: se juega gratis en el navegador del celular 👉 eragames.itch.io»
 - «Existen de verdad» → «Son los carros de mi juego 😄 Born to Rally, gratis en eragames.itch.io»
+- «todas xq soy fan del rally» → «Se nota 😎 ¿Cuál es tu rally favorito?»
+- «2/3» → «¿Cuál se te fue? 👀»
+- el segundo «3/3» → «¡Perfecto! 🏁 ¿Cuál te costó más?»

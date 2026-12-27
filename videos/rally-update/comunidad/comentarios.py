@@ -24,4 +24,9 @@ for i,ts,vi,li,co,ti in vid:
     for c in sorted(v,key=lambda c:c['create_time']):
         n='NUEVO ' if c['cid'] not in vistos else ''; nuevos+=bool(n); vistos.add(c['cid'])
         print(f"   {n}[{hora(c['create_time'])}] {c.get('text')!r} | {c.get('digg_count')} me gusta, {c.get('reply_comment_total') or 0} respuestas{' | ES DE EMILIO' if c.get('user',{}).get('unique_id')==CUENTA else ''}")
+        if c.get('reply_comment_total'):
+            q=urllib.request.Request(f"https://www.tiktok.com/api/comment/list/reply/?aid=1988&item_id={i}&comment_id={c['cid']}&count=20&cursor=0",headers={'User-Agent':UA,'Referer':f'https://www.tiktok.com/@{CUENTA}/video/{i}'})
+            try: R=json.loads(urllib.request.urlopen(q,timeout=25).read() or b'{}').get('comments') or []
+            except Exception as e: R=[]; print('      respuestas: no se pudieron leer',str(e)[:60])
+            for x in R: print(f"      -> {'EMILIO' if x.get('user',{}).get('unique_id')==CUENTA else 'otra persona'}: {x.get('text')!r}")
 json.dump(sorted(vistos),open(V,'w'),indent=0); print('\nnuevos:',nuevos)
