@@ -2,7 +2,7 @@ s=open('../n4/lp/decora5.mjs').read(); i=s.index(" if(k=='puma')"); f=s.index("\
 s=s.replace('function diseno({k,A}){','function diseno({k,A,q}){').replace("JSON.parse(readFileSync('hojas.json'))","JSON.parse(readFileSync('hojas6.json'))").replace("'../../fuentes/","'../fuentes/")
 a=s.index('for(const [k,A] of Object.entries(AUTOS)){'); b=s.index('await b.close()',a)
 s=s[:a]+"for(const q of LISTA){ const k={la:'lancia',sk:'sk',fi:'fiesta',pe:'p208',cl:'clio',hy:'hy',pu:'puma'}[q.slice(0,2)]; await p.evaluate(diseno,{k,A:AUTOS[k],q}); await p.waitForTimeout(80); await p.screenshot({path:'l_'+q+'.png'}); }\n"+s[b:]
-s=s.replace("const b=await chromium","const LISTA=process.argv[2]?process.argv[2].split(','):['hy_naranja','hy_ondas','hy_hielo','hy_remolino','pu_celeste','pu_roja','pu_verde','pu_camuflaje'];\nconst b=await chromium",1)
+s=s.replace("const b=await chromium","const LISTA=process.argv[2]?process.argv[2].split(','):['hy_naranja','hy_ondas','hy_hielo','hy_remolino','pu_celeste','pu_roja','pu_verde','pu_retro'];\nconst b=await chromium",1)
 open('decora21.mjs','w').write(s)
 import json
 H=json.load(open('../n4/lp/hojas.json')); H['sk']=dict(e=664,lo=[-.91,-2.05,.1],hi=[.91,2.11,1.42],o=dict(d=[40,40],i=[40,957],a=[40,1874],f=[2845,40],t=[2845,957])); H['p208']=dict(e=691,lo=[-.85,-1.95,.16],hi=[.85,2.08,1.44],o=dict(d=[41,41],i=[41,947],a=[41,1852],f=[2875,41],t=[2875,947])); H['hy']=dict(e=654,lo=[-.94,-2.04,.1],hi=[.94,2.17,1.40],o=dict(d=[39,39],i=[39,915],a=[39,1792],f=[2829,39],t=[2829,915])); json.dump(H,open('hojas6.json','w'))
