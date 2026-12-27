@@ -85,3 +85,6 @@ Las libreas de estos cuatro siguen los colores y las formas de un auto real (Pum
 `glb/<auto>_legend_lowpoly.glb` (blanco), `_lowpoly_librea.glb`, `_cabina.glb` y 16 libreas en `libreas/legend/`. `categorias.json` lista las cinco categorías y sus autos.
 Las carrocerías no salen de deformar otro auto: `generador/legend/loft.py` las arma por cuadernas con las medidas de cada `m_<auto>.py`, y `camleg.py` + `encl.mjs` las encima en las fotos. `cuerpoL.txt` dibuja las libreas (marcas inventadas).
 Las cabinas usan `generador/cabina/leyenda.js`: casco encogido a cada auto y relojes con agujas móviles (`aguja_rpm`, `aguja_velocidad`).
+
+## Polo R de rally
+`glb/polo_r_rally_lowpoly.glb` (blanco), `_lowpoly_librea.glb`, `_cabina.glb` y 4 libreas en `libreas/polo_r/`. Medidas reales (3.976 × 1.820 × 1.356 m, 2.480 m entre ejes); forma sacada de fotos con `generador/legend/m_polo.py`. Sin logos de la marca.

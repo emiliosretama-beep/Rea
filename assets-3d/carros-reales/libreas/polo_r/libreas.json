@@ -1,0 +1,22 @@
+{
+ "polo_r_rally_marino": {
+  "auto": "polo_r_rally_lowpoly.glb",
+  "rines": "#2b2d31",
+  "inspirada_en": "2015, azul marino con blanco"
+ },
+ "polo_r_rally_blanco": {
+  "auto": "polo_r_rally_lowpoly.glb",
+  "rines": "#33363b",
+  "inspirada_en": "2013, blanco con azul y gris"
+ },
+ "polo_r_rally_plata": {
+  "auto": "polo_r_rally_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "2011, plata con azul"
+ },
+ "polo_r_rally_noche": {
+  "auto": "polo_r_rally_lowpoly.glb",
+  "rines": "#8ee000",
+  "inspirada_en": "rallycross, negro con verde"
+ }
+}
