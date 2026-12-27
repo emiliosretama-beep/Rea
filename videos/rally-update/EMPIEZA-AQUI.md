@@ -163,3 +163,5 @@ nevada 136.9. De noche en seco tarda igual que de día: no decir que la noche te
 4. Carrera de categorías: Rally 4, Rally 1 y una Legend en el mismo tramo, pantalla dividida y cronómetro.
 
 Los faros apagados de "Manejar a ciegas" se hicieron para el video: el juego no tiene ese modo.
+
+**Comentarios y votos (27/12):** Emilio pidió un chat exclusivo. Lleva `comunidad/LEEME.md` (guía y conteo) y `comunidad/comentarios.py` (lee los comentarios públicos de TikTok). Este chat sigue solo con los videos.
