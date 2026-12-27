@@ -4,7 +4,7 @@ const PIL=require('./pilota_curva.json'),b={car:'subito',q:4,mg:1.4,cada:D},V={s
 module.exports={
 x_tierra:{...b,st:'bosque',o:O,pil:PIL.oto,m0:468,n:120,cam:{fija:[496,7,1.1],fov:.95}},
 x_tierra2:{...b,st:'bosque',o:O,pil:PIL.oto,m0:470,n:110,cam:{at:[-5.6,-5.2],la:[2.6,1.4],al:.9,fov:.95,ade:0}},
-x_nieve:{...b,st:'bosque',o:I,pil:PIL.inv,m0:468,n:120,cam:{at:[-5.8,-5.2],la:[-2.2,-1.0],al:.8,fov:.95,ade:0}},
+x_nieve:{...b,st:'bosque',o:I,pil:PIL.inv,m0:468,n:120,cam:{at:[-5.6,-5.0],la:[3.0,1.9],al:.85,fov:.95,ade:0}},
 x_nieve2:{...b,st:'suecia',o:I,m0:770,n:120,cam:{fija:[866,4.4,.8],fov:.95}},
 x_pase:{...b,st:'finlandia',o:V,m0:690,n:120,cam:{fija:[762,5.0,.7],fov:.9}},
 x_pase2:{...b,st:'finlandia',o:V,m0:690,n:120,cam:{at:[6.6,5.6],la:[1.4,-1.2],al:.75,fov:1.18,ade:5}},

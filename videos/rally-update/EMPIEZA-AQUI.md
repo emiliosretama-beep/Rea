@@ -185,4 +185,6 @@ Descartada pero buena para otra parte: `asfalto` m463, «Izquierda 6, 40, derech
 - **Voz enviada, falta su sí:** toma 2, `voces/subito-toma2.flac` (22.9 s), `estilo_subito.txt`.
 - **Tomas (GAME=<index.html 27.12-C>):** `lista_subito_accion.cjs` con `tomas.cjs` (derrape de 36° con `pilota_curva.json`, nieve, pasada a 180, salto por encima de la cámara), `lista_subito.cjs` con `carrera.cjs` (fila, lugar vacío, lugar ocupado; `alza` sube los carros parados, que salían hundidos) y `presenta/escena.cjs p_subito` (`CARRO=subito LIB=0 TOMAS=./tomas_subito.cjs LETRAS=letras.json T0= T1= DUR=`): todo oscuro, faros con «Súbito» y letras 3D que se prenden. Letras: `letras.mjs <ttf> letras.json "SÚBITO" "IMPERIO"` (el ttf sale de `fuentes/*.woff2` con fontTools) y colores en `on`.
 - Falta: montaje (`arma_subito.py`), comentarios reales con la marca tachada y sin nombres de usuario, portada, y no publicar hasta que suba la 27.12-C a itch.io.
+- **Librea del video: «ERAGames 1»** (la pidió Emilio con captura, 27/12): `LIBS='{"subito":2}'` en `tomas.cjs` y `carrera.cjs`, `LIB=2` en `escena.cjs`. Es de las que se ganan jugando; la que viene abierta es la azul con el 3.
+- **La versión con el Súbito ya está en itch.io** (captura de Emilio, 27/12 a las 5:39 pm): ya se puede decir que está en el juego.
 
