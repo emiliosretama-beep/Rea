@@ -135,6 +135,7 @@ nevada 136.9. De noche en seco tarda igual que de día: no decir que la noche te
 - Reglas de voz con IA: TikTok pide etiquetar audio realista hecho con IA, e Instagram también; desde el 2/12/2026 Instagram puede dejar de recomendar
   lo que detecta sin etiquetar, y a veces el perfil (about.fb.com, «Our approach to labeling AI-generated content»). Decírselo; no ocultar la
   voz. Alternativa sin etiqueta: versión sin voz.
+- El del próximo carro sí lo subí yo a YouTube el 26/12 a las 20:16 (México), a petición suya: <https://www.youtube.com/shorts/b4MGQsjDAVE>. TikTok e Instagram, él.
 - «¿Frenas o le pisas?» (PXUht8W1N_Q) aparece eliminado de YouTube por el dueño del canal (visto el 27/12/2026).
 - Nada se programa ni se publica sin el «súbelo» de Emilio para ese video.
 
