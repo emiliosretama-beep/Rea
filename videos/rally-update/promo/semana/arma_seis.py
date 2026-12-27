@@ -11,11 +11,13 @@ L=[(0,'o2',.5,{}),(1.3,'morro',.3,g1(1.,tr='flash')),(3.62,'np1',.9,g1(1.)),(6.4
  (49.0,'o1cab',.3,g1(1.,tr='flash')),(50.3,'o1',.8,g1()),(52.2,'o2',.1,g1(tr='latigo')),(55.5,'o3',.05,g1()),(57.9,'tele',1.0,g1()),(60.2,'o4cab',.2,g1()),(61.4,'o4',.8,g1()),(63.4,'np1',.5,g1(1.,tr='franjas')),(66.6,'f_rue',.3,g1()),(69.2,'f_cab',2.9,g1()),(71.3,'f_dron',1.6,g1(tr='latigo')),(72.7,'f_fr',.4,g1()),
  (75.45,'meta',.3,g1(1.6,tr='flash')),(78.65,'gana',0,g1()),(81.9,'f_dron',.1,g1())]
 TM=[]; FL=[]
+fr=lambda x: round(round(x*30)/30,4)   # cortes y tomas al cuadro exacto: así el render no mezcla dos cuadros
+L=[(fr(en),c,fr(s),o) for en,c,s,o in L]; CF=fr(CF)
 for k,(en,c,s,o) in enumerate(L):
-    fi=L[k+1][0] if k+1<len(L) else CF; d=round(fi-en,3); la=len(D(c))/30
-    if s+d>la-.03: s2=round(la-.03-d,3); print('ajusta',c,s,'->',s2,'dura',d); assert s2>=-.02,('NO ALCANZA',c,d,la); s=max(0,s2)
+    fi=L[k+1][0] if k+1<len(L) else CF; d=round(fi-en,4); la=len(D(c))/30
+    if s+d>la-.03: s2=fr(la-.034-d); print('ajusta',c,s,'->',s2,'dura',d); assert s2>=-.02,('NO ALCANZA',c,d,la); s=max(0,s2)
     lz={'s1':1.45,'s2':1.45,'s3':1.45,'esp':1.45,'c153':1.15,'n2':1.25,'c1130':1.15,'o3':1.12}.get(c,.97)
-    TM.append(T(en,c,[[0,s],[d,round(s+d,3)]],(1.0,1.0) if 'cab' in c else (1.0,1.04),luz=lz,**o)); FL.append((en,fi,c,s))
+    TM.append(T(en,c,[[0,s],[d,round(s+d,4)]],(1.0,1.0) if 'cab' in c else (1.0,1.04),luz=lz,obt=.35,**o)); FL.append((en,fi,c,s))
 P,S1,F=fin(CF,round(EN['6c']+TI['6c']['dur']-.7,3),round(w('6c',3)-.08,3)); FINAL=round(EN['6c']+TI['6c']['dur']+1.2,2); F['t'][-1][0]=round(FINAL-CF,2); P[0]['dur']=round(FINAL-CF,2); P[1].update(a='JUEGA GRATIS',b='EN TU NAVEGADOR',dur=round(FINAL-P[1]['en'],2))
 YA=w('1c'); c0=round(YA-5.02,3)
 P.append(dict(en=round(w('1b',2)-.05,3),dur=round(YA-w('1b',2),3),tipo='frase',a='ELIGE *UNO*',y=262,tam=140))
@@ -46,4 +48,4 @@ for en,fi,c,s in FL:
 S+=[g('Knocking_sub_bass',c0+i,1.7,d=.3) for i in range(5)]+[g('Metal_tank_gear_shift',c0+i,.5,hi=1800) for i in range(5)]+[g('Knocking_sub_bass',17.5+i*.62,1.3,d=.3) for i in range(4)]
 for *_,t in R: S+=[g('Big_cinematic_impact',t,.9,ini=2.05),g('Fast_car_drive_by',t-.35,1.,v=.9,hi=3200,pan=[.7,-.8])]
 S+=S1+[g('Big_cinematic_impact',YA,1.,ini=2.05),g('Cinematic_trailer_riser',w('5c')-.02,.9,d=2.4,sale=.02),a('Huge_crowd_cheering_victory',75.4,3.6,.6,ini=.9,entra=.1,sale=1.4)]
-G0=round(w('2b',1),3); guarda('seis',FINAL,dict(verde=G0,fin=CF,click=round(EN['6c']+TI['6c']['dur']-.7,3),huecos=[[c0,round(YA,3)],[19.45,G0]]),V,[*TM,F],P,S,voz_lista=True); print('dura',FINAL,len(TM),'cortes')
+G0=round(w('2b',1),3); guarda('seis',FINAL,dict(verde=G0,fin=CF,click=round(EN['6c']+TI['6c']['dur']-.7,3),huecos=[[c0,round(YA,3)],[19.45,G0]]),V,[*TM,F],P,S,voz_lista=True,calma=True); print('dura',FINAL,len(TM),'cortes')

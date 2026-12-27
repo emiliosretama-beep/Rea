@@ -77,12 +77,18 @@ al Coloso hacia t=88 y el Coloso se lo devuelve en la recta (t=96-97). Emilio du
 dejar claro en pantalla que es con ventaja y que el Titán es el más rápido. Cortar las tomas de meta antes de t=97.65 (luego
 se enciman). Guion `carrera.json`, voz `voces/carrera-oficial.flac` (**aprobada**). Pidió formar los coches en la pista y dar 5 s para elegir: silencio de 4.51 s en el segundo 5.08 (`con5.wav`), tomas `lista_carrera.cjs`, montaje `arma_carrera.py`.
 
-**Carrera de seis, cinematográfica (para el 27/12): entregada, `video-10-del-ultimo-al-primero.mp4` (1:27, 93 MB; para publicar conviene una copia más ligera), esperando el «súbelo».** `vallserena`, recorridos reales (`graba_pista.cjs` de los 11 coches,
+**Carrera de seis, cinematográfica (para el 27/12): la v1 salió trabada y con rivales transparentes en cabina; v2 en marcha (`video-10-del-ultimo-al-primero-v2.mp4`).** `vallserena`, recorridos reales (`graba_pista.cjs` de los 11 coches,
 `carriles.py` reparte carriles, `pista_seis.json.gz`). Ventajas: Lino 14 s, Fiera 10, Coyote 9, Nopal 7.5, Coloso 2.5, Titán 0. El Titán
 sale último y pasa a Coyote (t 69.3), Coloso (73.3), Fiera (76.2), Lino (83.2) y Nopal (96.3, a 60 m de la meta). Llegan: Titán 97.94,
 Nopal 98.07, Coloso 98.30, Lino 100.60, Fiera 100.82, Coyote 101.05. No enseñar la horquilla del m 411: ahí el piloto del juego derrapa 48°.
 Tomas `lista_seis.cjs` (cabina con `cam:{cab:1}`, `cap` = pegada al coche, `via` = dron o frente). Guion `seis.json` aprobado; voz `voces/seis-oficial.flac` (Emilio pidió recibir ya el video terminado, sin parar por la voz); montaje `arma_seis.py`. Nota: la voz
 gratis da 10 audios al día por modelo y el 27/12 se renovó hacia las 00:00 UTC.
+
+**Fluidez: medirla antes de entregar (queja de Emilio, 27/12/2026: «va muy trabado»).** «0 cuadros congelados» no basta. En
+`carrera.cjs` la cámara seguía el metro del juego, que avanza a saltos de 0.48 m, y temblaba hasta 50 px; ya va suavizado. Pasar siempre
+`semana/tiembla.py <tomas>` (mediana de menos de 2 px) antes del render. En persecuciones largas, `calma: true` en el guion (sin latido de
+zoom ni temblor) y cortes al cuadro exacto. Los rivales salían transparentes en cabina porque el fantasma del juego se pinta sin
+profundidad: ya corregido. Mirar siempre un cuadro de cabina en grande antes de mandar el video.
 
 **Prueba de nieve (26/12/2026, solo prueba).** La hizo el chat «Born to Rally: jefe»: rama del juego
 `claude/born-to-rally-jolt-dev`, commit `f37a87c`, `python3 tools/nieve/construir.py salida.html` (Suecia, Nopal R2).

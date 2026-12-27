@@ -30,8 +30,8 @@ def camara(s, t):   # escala, dx, dy, giro en el instante t
     u = t - s['en']; d = s['fin'] - s['en']; p = min(1, max(0, u / d)); z0, z1 = s.get('z', [1.1, 1.2]); z = z0 + (z1 - z0) * (1 - (1 - p) ** 2)
     z *= 1 + .13 * s.get('golpe', .6) * math.exp(-max(0, u) / .075)
     beat = (t - GO['verde']) % B
-    if t >= GO['verde'] and not GO['choque'] - 1.2 <= t < GO['vuelve']: z *= 1 + .022 * math.exp(-beat / .08)
-    am = 5.; rot = .25
+    if not G.get('calma') and t >= GO['verde'] and not GO['choque'] - 1.2 <= t < GO['vuelve']: z *= 1 + .022 * math.exp(-beat / .08)
+    am, rot = (1.2, .06) if G.get('calma') else (5., .25)   # calma: sin latido de zoom y casi sin temblor (persecuciones largas)
     for g in FUERTES:
         if t >= g: q = {GO['choque']: 3.4, GO['verde']: 1.6, GO['vuelve']: 1.5, GO['fin']: 1.4}.get(g, .7) * math.exp(-(t - g) / (.22 if g == GO['choque'] else .13)); am += 46 * q; rot += 1.5 * q
     am *= s.get('osc', 1)
