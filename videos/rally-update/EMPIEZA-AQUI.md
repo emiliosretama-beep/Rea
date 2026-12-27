@@ -90,10 +90,15 @@ gratis da 10 audios al día por modelo y el 27/12 se renovó hacia las 00:00 UTC
 zoom ni temblor) y cortes al cuadro exacto. Los rivales salían transparentes en cabina porque el fantasma del juego se pinta sin
 profundidad: ya corregido. Mirar siempre un cuadro de cabina en grande antes de mandar el video.
 
+**Comentarios de TikTok (26/12/2026, 20:40 México).** Carros pedidos hasta ahora: Polo R (1, en Frenas) y «un gazu» (1, en el del próximo carro;
+❓ quizá Gazoo). En Frenas la gente pone su marcador: 3/3, 3/3, 2/3 y «todas»: la parte 1 les resultó fácil, así que la 2 debe ser más difícil. Preguntas
+sin contestar: si se instala por Play Store, cómo se llama el juego y si los carros existen. Los comentarios públicos se leen con
+`https://www.tiktok.com/api/comment/list/?aid=1988&aweme_id=<id>&count=30&cursor=0`; no se puede contestar desde aquí.
+
 **¿Frenas o le pisas? 2 (en marcha, pedido por Emilio el 26/12/2026).** Las tres notas son un «seis», todo con el Titán (piloto 1.4), comprobado
 con `prueba_curva.cjs` desde seis distancias: (a) Reino Unido m2007, «Derecha 6» en seco: a fondo pasa siempre, a 3 m del centro; (b) Alemania m2418,
 «Izquierda 6»: llega a 175 y baja a 114, a fondo se sale 8 m; (c) la misma curva (a) con lluvia: a fondo se sale siempre 5 m. Trampa: la tercera es
-la primera otra vez. Guion `frenas2.json`, `estilo_frenas2.txt`, tomas `lista_frenas2.cjs`, trabajo en `$VIDEOS_TMP/wfrenas2`. Falta: voz (cupo libre
+la primera otra vez. Guion `frenas2.json`, `estilo_frenas2.txt`, tomas `lista_frenas2.cjs`, trabajo en `$VIDEOS_TMP/wfrenas2`. Guion **aprobado** por Emilio. Falta: voz (cupo libre
 sobre las 08:00 UTC del 27/12), mandarle el audio y esperar su sí, y el montaje a partir de `arma_frenas.py`.
 
 **El próximo carro (27/12/2026): v2 entregada, `video-11-proximo-carro-v2.mp4`, esperando su sí.** Emilio pidió voz y que las tomas tuvieran sentido: ahora se ven los 11 carros formados y un lugar vacío (`lista_carro.cjs`, `hueco` en `carrera.cjs`; voz `voces/carro-oficial.flac`, sin la última frase). Pedido por un comentario; Emilio lo confirmó. 12 s, sin voz, sin marcas ni promesa de modelo o
