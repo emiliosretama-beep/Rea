@@ -75,3 +75,5 @@ títulos no entren recortados (nuevo en `render.py`; sin ese campo todo sigue ig
 Entregada el 28/12 a las 00:47 (México): `reel-1-frena-tarde-v2.mp4`, 626 cuadros sin congelados, −14.2 LUFS, pico −2.0 dB. Es la buena; la v1 no se usa.
 Está en la misma nota de Jetpost (`khoinkaiqz`). Falta el veredicto de Muse y el «súbelo» de Emilio. Caption: «10 metros tarde y estás fuera 👀 / ¿Tu amigo
 pasa o se sale? Mándaselo, ya sabe quién es 👇 / Juégalo gratis en itch.io, link en el perfil / etiquetas». Hora sugerida: 13:30 de México.
+**Programado en YouTube el 28/12 a las 11:00 (México), a petición de Emilio** («sube el video a las 11am»): v2, Metricool id 490385685, título «Tu amigo frena
+10 metros tarde 👀 ¿Pasa o se sale? #rally», con sus casillas de siempre. Instagram y TikTok los sube él. No volver a subirlo.
