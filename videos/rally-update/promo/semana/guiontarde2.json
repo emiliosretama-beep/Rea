@@ -5,16 +5,16 @@
  "voz": [
   {"id": "1a", "en": 0, "di": "Tu amigo frena diez metros tarde.", "max": 9, "y": 505, "sub": [[0, "TU AMIGO FRENA|*10 METROS*|TARDE", 545]], "ya": 1},
   {"id": "1b", "en": 1.94, "di": "Mira lo que pasa.", "max": 9, "y": 505, "sub": [[0, "MIRA|LO QUE *PASA*"]], "cola": 0},
-  {"id": "2a", "en": 3.76, "di": "Tú frenas aquí.", "max": 9, "y": 505, "sub": [[0, "TÚ FRENAS|*AQUÍ*"]], "cola": 0.3},
-  {"id": "2b", "en": 4.68, "di": "Freno de mano...", "max": 9, "y": 505, "sub": [[0, "FRENO|DE *MANO*"]], "cola": 0.45},
-  {"id": "2c", "en": 5.88, "di": "y pasas.", "max": 9, "y": 505, "sub": [[0, "...Y|*PASAS*"]], "cola": 0.45},
-  {"id": "3a", "en": 6.95, "di": "Tu amigo, diez metros más tarde.", "max": 9, "y": 505, "sub": [[0, "TU AMIGO"], [2, "*10 METROS*|MÁS TARDE"]], "cola": 0.3},
-  {"id": "3b", "en": 9.15, "di": "¿Pasa... o se sale?", "max": 9, "y": 505, "sub": [[0, "¿PASA..."], [1, "O SE|*SALE?*"]], "cola": 0.3},
+  {"id": "2a", "en": 3.76, "di": "Tú frenas aquí.", "max": 9, "y": 505, "sub": [[0, "TÚ FRENAS|*AQUÍ*"]], "cola": 0.26},
+  {"id": "2b", "en": 4.68, "di": "Freno de mano...", "max": 9, "y": 505, "sub": [[0, "FRENO|DE *MANO*"]], "cola": 0.26},
+  {"id": "2c", "en": 5.88, "di": "y pasas.", "max": 9, "y": 505, "sub": [[0, "...Y|*PASAS*"]], "cola": 0.26},
+  {"id": "3a", "en": 6.95, "di": "Tu amigo, diez metros más tarde.", "max": 9, "y": 505, "sub": [[0, "TU AMIGO"], [2, "*10 METROS*|MÁS TARDE"]], "cola": 0.26},
+  {"id": "3b", "en": 9.15, "di": "¿Pasa... o se sale?", "max": 9, "y": 505, "sub": [[0, "¿PASA..."], [1, "O SE|*SALE?*"]], "cola": 0.26},
   {"id": "4a", "en": 11.73, "di": "¡Fuera!", "max": 9, "y": 505, "sub": [[0, "*¡FUERA!*"]], "cola": 0.45},
-  {"id": "5a", "en": 12.7, "di": "Lo probamos trescientas treinta y seis veces.", "max": 9, "y": 505, "sub": [[0, "LO PROBAMOS|*336 VECES*"]], "cola": 0.3},
-  {"id": "5b", "en": 14.9, "di": "Ninguna pasó.", "max": 9, "y": 505, "sub": [[0, "*NINGUNA*|PASÓ"]], "cola": 0.3},
-  {"id": "6a", "en": 16.05, "di": "Mándaselo. Ya sabe quién es.", "max": 9, "y": 505, "sub": [[0, "*MÁNDASELO*"], [1, "YA SABE|*QUIÉN ES*"]], "cola": 0.3},
-  {"id": "6b", "en": 17.96, "di": "Juega gratis a Born to Rally, en itch punto io.", "max": 9, "y": 505, "sub": [], "cola": 0.3}
+  {"id": "5a", "en": 12.7, "di": "Lo probamos trescientas treinta y seis veces.", "max": 9, "y": 505, "sub": [[0, "LO PROBAMOS|*336 VECES*"]], "cola": 0.26},
+  {"id": "5b", "en": 14.9, "di": "Ninguna pasó.", "max": 9, "y": 505, "sub": [[0, "*NINGUNA*|PASÓ"]], "cola": 0.26},
+  {"id": "6a", "en": 16.05, "di": "Mándaselo. Ya sabe quién es.", "max": 9, "y": 505, "sub": [[0, "*MÁNDASELO*"], [1, "YA SABE|*QUIÉN ES*"]], "cola": 0.26},
+  {"id": "6b", "en": 17.96, "di": "Juega gratis a Born to Rally, en itch punto io.", "max": 9, "y": 505, "sub": [], "cola": 0.26}
  ],
  "tomas": [
   {"en": 0, "clip": "t_llega", "t": [[0, 0], [2.6667, 2.667]], "z": [1.0, 1.03], "c": [0.5, 0.5], "golpe": 0.9},

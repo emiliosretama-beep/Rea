@@ -72,3 +72,6 @@ Texto: «Tu amigo frena 10 metros tarde… y ya está fuera 👀 / ¿A quién se
 con todo eso y volver a mandársela.
 **v2:** `arma_tarde2.py`, `tarde2.json`, `anclas_tarde2.json`; 20.9 s; pausas de .3 a .5 s (tabla `AIRE`), 1.5 s para decidir, `entra: 1.2` en `golpes` para que los
 títulos no entren recortados (nuevo en `render.py`; sin ese campo todo sigue igual), la toma de arriba con los coches ya en cuadro, sin leyenda y sin cola.
+Entregada el 28/12 a las 00:47 (México): `reel-1-frena-tarde-v2.mp4`, 626 cuadros sin congelados, −14.2 LUFS, pico −2.0 dB. Es la buena; la v1 no se usa.
+Está en la misma nota de Jetpost (`khoinkaiqz`). Falta el veredicto de Muse y el «súbelo» de Emilio. Caption: «10 metros tarde y estás fuera 👀 / ¿Tu amigo
+pasa o se sale? Mándaselo, ya sabe quién es 👇 / Juégalo gratis en itch.io, link en el perfil / etiquetas». Hora sugerida: 13:30 de México.
