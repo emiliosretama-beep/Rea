@@ -4,16 +4,16 @@
 import sys, os, json, numpy as np; TT, OUT = sys.argv[1:3]; B = 60 / 108.8; FPS = 24; fr = lambda x: round(round(x * FPS) / FPS, 4)
 # corre, se calla y vuelve de golpe (como el reel de referencia): Saeta | respiro | Coyote | respiro | los dos
 PL = [('s_pasa', .72, 2), ('s_rueda', .15, 2), ('s_frente', .2, 3), ('s_volante', .2, 2), ('s_relojes', .3, 1), ('s_palanca', .2, 1), ('s_escape', .46, 2), ('arboles', .3, 1),
-      ('q_frente', .2, 3), ('q_tras', .2, 3),
+      ('q_frente', .2, 2), ('q_tras', .2, 2),
       ('c_pasa', .3, 3), ('c_rueda', .2, 2), ('c_lado', .05, 2), ('c_relojes', .3, 1), ('c_frente', .3, 2), ('s_aereo', .2, 2),
-      ('q_dos', .2, 3), ('q_det', .2, 3),
+      ('q_dos', .2, 2), ('q_det', .2, 2),
       ('d_frente', .2, 4), ('d_foco', .1, 3), ('d_aereo', .2, 2), ('s_atras', .2, 2), ('d_atras', .2, 2), ('d_lejos', .15, 4)]
 t = 0; TM = []; I = {}
 for c, s, n in PL: I[c] = (fr(t), fr(s), fr(t + n * B) - fr(t)); t += n * B
 FIN = fr(t); S = {c: json.load(open(f'{TT}/{c}.son.json')) for c in I}; D = {c: json.load(open(f'{TT}/{c}.datos.json')) for c in I}
 for c, (en, s, d) in I.items():
     la = len(D[c]) / FPS; assert s + d <= la - .02, (c, s, d, la); assert not D[c][-1][2] and not sum(q[3] for q in D[c]), ('golpe o salida', c)
-    TM.append(dict(en=en, clip=c, t=[[0, s], [round(d, 4), round(s + d, 4)]], z=[1, 1], c=[.5, .5], obt=.9 if c == 'arboles' else .62, quieta=1, **({'luz': 1.45} if c == 's_escape' else {}), **({'suaviza': 26} if c == 'arboles' else {'suaviza': 16} if 'aereo' in c else {}))); print(f'{en:6.2f} {c:9} {d:.2f}s de {la:.2f}')
+    TM.append(dict(en=en, clip=c, t=[[0, s], [round(d, 4), round(s + d, 4)]], z=[1, 1], c=[.5, .5], obt=.5 if c == 'arboles' else .32, quieta=1, **({'luz': 1.45} if c == 's_escape' else {}))); print(f'{en:6.2f} {c:9} {d:.2f}s de {la:.2f}')
 def cruce(c, otro=0): Q = S[c]['cuadros']; r = [np.linalg.norm(np.subtract(q['p'], q['k2'][12:15] if otro else q['c'])) for q in Q]; return I[c][0] - I[c][1] + int(np.argmin(r)) / FPS   # cuándo pasa más cerca, en segundos del video
 C = []
 def capa(s, ini, c, db=0, des=0., hasta=None, **k):   # una capa sobre un plano: empieza 'des' segundos después del corte
@@ -33,9 +33,9 @@ for c in ('s_escape', 's_atras', 'd_frente', 'd_lejos'):   # un petardeo real en
 pasa('p_ext', 234.62, 'c_pasa', 0, eco=.16); capa('p_esc', 383.4, 'c_pasa', 5, geo=1, v=1.2, lo=70, eco=.14)
 capa('p_esc', 384.6, 'c_rueda', 0, v=1.18, v1=1.24); capa('p_esc', 340.2, 'c_frente', 1, v=1.24, v1=1.3, eco=.14); capa('p_esc', 341.7, 'c_lado', 0, v=1.26, v1=1.34, eco=.12); capa('p_esc', 389.2, 'c_relojes', -3, v=1.2, hi=3600, eco=.03)
 # respiros: pájaros, el motor al ralentí y, antes de los dos, el arranque
-for c, u in (('q_frente', 4.), ('q_tras', 5.65), ('q_dos', 20.), ('q_det', 21.65)): capa('bosque', u, c, -13, eco=0, entra=.25 if c in ('q_frente', 'q_dos') else .02, sale=.02, cola=.02)
-capa('p_esc', 2.2, 'q_frente', -15, hi=1500, eco=.25, entra=.4); capa('p_esc', 3.85, 'q_tras', -14, hi=1500, eco=.25, sale=.3)
-capa('p_esc', .82, 'q_det', -3, des=.62, eco=.12, entra=.01)
+for c, u in (('q_frente', 4.), ('q_tras', 5.1), ('q_dos', 20.), ('q_det', 21.1)): capa('bosque', u, c, -13, eco=0, entra=.25 if c in ('q_frente', 'q_dos') else .02, sale=.02, cola=.02)
+capa('p_esc', 2.2, 'q_frente', -15, hi=1500, eco=.25, entra=.4); capa('p_esc', 3.3, 'q_tras', -14, hi=1500, eco=.25, sale=.3)
+capa('p_esc', .82, 'q_det', -3, des=.33, eco=.12, entra=.01)
 # los dos: aquí sube todo
 capa('r_curva', 5.4, 'd_frente', 1, hasta=1.62, eco=.14); capa('q_cambios', 131.35, 'd_frente', 0, eco=.12); capa('p_esc', 386.7, 'd_frente', -4, v=1.24, eco=.1)
 capa('r_salida', 2.75, 'd_foco', 0, sale=1.1, eco=.12); capa('p_esc', 288.6, 'd_foco', 1, v=1.22, v1=1.36, entra=.8, eco=.12); capa('q_cambios', 133.6, 'd_foco', -4, eco=.1)

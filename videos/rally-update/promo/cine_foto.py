@@ -18,6 +18,10 @@ def mundo(T, i):
     return P, z, D, e, car, b
 def foto(im, T, i, sol, L={}):
     """im BGR uint8 a 1080x1920 -> lo mismo con luz de bosque y follaje"""
+    if L.get('real'):   # tomas grabadas con hojas.py: ya traen hojas, corteza y sombra moteada de verdad
+        f = im.astype(np.float32) / 255
+        if L.get('cab') and T.S[i].get('dial'): f = relojes(f, T, i, T.z(i), cm.base(T.S[i]['v']))
+        return (np.clip(f, 0, 1) * 255 + .5).astype(np.uint8)
     H, W = im.shape[:2]; P, z, D, e, car, b = mundo(T, i); s = np.asarray(sol, np.float32); s /= np.linalg.norm(s); a = np.cross([0, 1, 0], s).astype(np.float32); a /= np.linalg.norm(a); c = np.cross(s, a).astype(np.float32); cielo = z > 900; f = im.astype(np.float32) / 255
     hsv = cv2.cvtColor(cv2.resize(f, (w, h), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2HSV); hu, sa = hsv[..., 0], hsv[..., 1]; verde = (paso(48, 66, hu) * (1 - paso(165, 185, hu)) * paso(.16, .34, sa) * ~car * ~cielo).astype(np.float32)
     dentro = L.get('cab')

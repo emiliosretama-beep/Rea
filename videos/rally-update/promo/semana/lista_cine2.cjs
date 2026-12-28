@@ -1,5 +1,5 @@
 // Reel 2, versión película: Saeta 74 y Coyote 84 en el bosque de Alemania. Sin letras. FPS=24. Con «Outro» (108.8 golpes por minuto): un plano cada 2 golpes = 1.10 s
-const LUZ={el:44,az:180,sunCol:[1.4,1.2,.9],ambSky:[.18,.22,.27],ambGnd:[.14,.14,.11],shK:1,cloud:.05,hl:.35,grade:{tint:[1.02,1,.95],sat:.84,con:1.16,vig:.2,bloom:.34}};
+const LUZ={el:44,az:180,sunCol:[1.4,1.2,.9],ambSky:[.24,.29,.35],ambGnd:[.18,.18,.14],shK:1,cloud:.05,hl:.35,grade:{tint:[1.02,1,.95],sat:.84,con:1.16,vig:.2,bloom:.34}};
 const CAB={...LUZ,ambSky:[.42,.47,.54],ambGnd:[.32,.3,.27],sunCol:[1.7,1.42,1.0]},LEV={...CAB,ambSky:[.85,.9,.98],ambGnd:[.7,.65,.58],sunCol:[2.1,1.7,1.2]};
 const x={st:'asfalto',mg:1.4,o:{season:'verano',night:0,rain:0},luz:LUZ},s={...x,car:'saeta'},c={...x,car:'coyote'},sc={...s,cab:1,luz:CAB},cc={...c,cab:1,luz:CAB},d={...s,otro:{car:'coyote',fin:1900,gap:7.6}};
 module.exports={
@@ -16,7 +16,7 @@ s_atras:{...s,m0:1872,suave:.14,n:40,cam:"(u,t)=>({modo:'via',e:[-7.2+.6*u,.6,.5
 c_pasa:{...c,m0:1677,n:48,cam:"(u,t)=>({modo:'pista',e:[1716,3.7,.42],t:[.4,.55,0],f:.5+.42*u,r:7,lag:.85,m:1.8})"},
 c_rueda:{...c,m0:1760,n:36,cam:"(u,t)=>({e:[-3.0,.55,1.7],t:[-.8,.62,.5],f:.66,r:-9,m:.9})"},
 c_frente:{...c,m0:1850,n:40,cam:"(u,t)=>({modo:'sigue',e:[10.4-1.6*u,.62,-2.2+3.4*u],t:[0,.95,-.05],f:.5,r:-4+8*u,m:1.7})"},
-c_lado:{...c,m0:1786,n:33,cam:"(u,t)=>({modo:'sigue',e:[2.6-3.2*u,.85,7.6],t:[.7-.5*u,.75,0],f:.6,r:5,m:1.6})"},
+c_lado:{...c,m0:1786,n:33,cam:"(u,t)=>({modo:'sigue',e:[2.2-2.8*u,.8,4.7],t:[.6-.5*u,.72,0],f:.92,r:5,m:1.6})"},
 c_relojes:{...cc,m0:1885,n:30,cam:"(u,t)=>({e:[.13,.99,-.14],t:[.45,.8,-.21],f:.6,r:12,m:1.8})"},
 d_frente:{...d,m0:1712,n:66,cam:"(u,t)=>({modo:'sigue',e:[10.6-2.2*u,.6,3.6-1.9*u],t:[-2.4,1.0,-.15],f:.56,r:5-8*u,m:1.6})"},
 d_foco:{...d,m0:1752,n:44,cam:"(u,t)=>({modo:'sigue',e:[3.9,.95,2.5-.3*u],t:[-7,.8,-.55],f:.62,r:-6,m:1.5})"},

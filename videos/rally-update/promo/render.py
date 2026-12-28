@@ -166,4 +166,4 @@ if __name__ == '__main__':
     with Pool(4) as pl: pl.map(tramo, [(k, c[k], c[k + 1]) for k in solo], chunksize=1)
     partes = [f'{W}/parte_{k:02d}.mp4' for k in range(P)]
     open(f'{W}/partes.txt', 'w').write('\n'.join(f"file '{p}'" for p in partes)); out = f'{W}/born-to-rally-promo.mp4'
-    subprocess.run(f'ffmpeg -v error -y -f concat -safe 0 -i {W}/partes.txt -i {W}/mezcla.wav -map 0:v -map 1:a -c:v libx264 -preset medium -crf 19 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -af volume=-0.7dB -c:a aac -b:a 256k -shortest -movflags +faststart {out}', shell=True, check=True); print('LISTO', out)
+    subprocess.run(f'ffmpeg -v error -y -f concat -safe 0 -i {W}/partes.txt -i {W}/mezcla.wav -map 0:v -map 1:a -c:v libx264 -preset medium {"-crf 17 -maxrate 22M -bufsize 44M" if G.get("cine") else "-crf 19 -maxrate 14M -bufsize 28M"} -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -af volume=-0.7dB -c:a aac -b:a 256k -shortest -movflags +faststart {out}', shell=True, check=True); print('LISTO', out)

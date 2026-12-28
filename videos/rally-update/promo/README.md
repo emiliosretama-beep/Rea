@@ -42,5 +42,8 @@ node cine.cjs 1 $W/h s_pasa,s_frente hoja      # muestras en un minuto
 node cine.cjs 2 $W/t2                          # todas las tomas, unos 10 min, en segundo plano
 ```
 
+- **Árboles con hojas de verdad, sin desenfoque:** `python3 semana/hojas.py <juego.html> <copia.html>` hace una copia del juego solo para grabar (hojas recortadas que dan sombra moteada, corteza, pasto en manojos, grano en el asfalto y muros de piedra; sin gente ni señales). Se graba con `GAME=<copia.html>` y en el JSON de lente cada toma lleva `"real": 1`.
+- **No tapar con desenfoque:** a Emilio no le gustó («se ve todo borroso»). `k` 0 en acción, 2 a 5 en detalles y hasta 9 solo para pasar el foco; obturador `.32`. Mirar siempre un cuadro a tamaño real, no solo la hoja en miniatura.
+- `CORTA=<json>` ({toma: cuadros}) evita grabar lo que el montaje no usa. Con hojas va a 1 cuadro por segundo entre los cuatro procesos: las 24 tomas tardan unos 20 min.
 - El juego baja solo la calidad cuando va lento y entonces no hay profundidad: `cine.cjs` lo bloquea y se detiene si pasa.
 - `lag` cerca de .8 deja nítido al coche en las pasadas; con .4 sale borroso.
