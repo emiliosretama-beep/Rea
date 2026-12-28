@@ -29,14 +29,25 @@ estación no entran: **las notas no cambian con el clima**; hielo y nieve solo a
 Segunda opción: `portugal` m751, «Derecha 3 larga», 140 km/h: a 20 m pasa, a 10 m 0 de 144, se sale unos 6 m.
 Herramientas: `promo/semana/busca_frenada.cjs`, `prueba_tarde.cjs`, `prueba_mano.cjs`.
 
-## Reel 1: guion (22 s, pendiente de su visto bueno)
+## Reel 1: evaluación (27/12, Muse 7.5/10: «cambiarlo y hacerlo»)
 
-| Tiempo | Voz |
-|---|---|
-| 0-2.8 | Mándaselo al amigo que siempre frena tarde. |
-| 2.8-5.5 | (copiloto) Izquierda tres. |
-| 5.5-9 | ¿Frenas... o a fondo? |
-| 9-13 | ¡Frenas! Veinte metros antes, freno de mano... y pasas. |
-| 13-17 | Tu amigo frenó diez metros más tarde. |
-| 17-19.5 | Diez metros. Un cuarto de segundo. |
-| 19.5-22 | ¿A quién se lo mandas? Juégalo gratis en itch.io. |
+Se acepta: gancho con «10 metros tarde», más corto, una sola curva, «336», cierre con el coche en marcha y no parado.
+Se corrige: si el gancho ya dice que frena tarde, preguntar «¿frenas o a fondo?» sobra (y todos contestan A): la pregunta pasa a ser
+**«¿pasa o se sale?»** cuando llega el amigo. «336 intentos» son pruebas nuestras hechas con un programa: decir «lo probamos 336 veces», sin dar a
+entender que fueron jugadores. La cámara lenta choca con «carros a velocidad real»: solo si Emilio la aprueba. Muse dice que el primer quiz
+no paraba la acción: cierto, dejaba 2 s en cabina a velocidad real.
+Comentarios en TikTok (27/12, 18:56): «¿Cuál agregamos?» 83 con 2,584 vistas; «¿Frenas?» 33 con 37,300. Elegir algo propio hace comentar más.
+
+## Reel 1: guion v2 (unos 20 s, pendiente de su visto bueno)
+
+| Tiempo | Imagen | Texto | Voz |
+|---|---|---|---|
+| 0-3 | el coche del amigo llega lanzado | TU AMIGO FRENA 10 METROS TARDE (pequeño: IZQUIERDA 3 · 150 KM/H) | Tu amigo frena diez metros tarde. Mira lo que pasa. |
+| 3-4.5 | cabina | IZQUIERDA 3 · 150 KM/H | copiloto: Izquierda tres |
+| 4.5-8 | por fuera: frenada buena | TÚ: 20 M ANTES (pasa) | Tú frenas aquí. Freno de mano... y pasas. |
+| 8-11 | misma cámara, llega el amigo | TU AMIGO: 10 M MÁS TARDE / ¿PASA O SE SALE? 2-1 | Tu amigo, diez metros más tarde. ¿Pasa... o se sale? |
+| 11-13.5 | se sale, sin chocar | SE SALE | ¡Fuera! |
+| 13.5-17 | los dos a la vez, desde arriba | LO PROBAMOS 336 VECES. NINGUNA PASÓ | Lo probamos trescientas treinta y seis veces. Ninguna pasó. |
+| 17-20 | el coche bueno se aleja | MÁNDASELO. YA SABE QUIÉN ES / JUÉGALO GRATIS EN ITCH.IO | Mándaselo. Ya sabe quién es. Juégalo gratis en itch.io. |
+
+Texto: «Tu amigo frena 10 metros tarde… y ya está fuera 👀 / ¿A quién se lo mandas? / Juégalo gratis en itch.io / etiquetas».
