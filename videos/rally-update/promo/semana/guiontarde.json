@@ -4,7 +4,7 @@
  "voz_lista": true,
  "voz": [
   {"id": "1a", "en": 0, "di": "Tu amigo frena diez metros tarde.", "max": 9, "sub": [[0, "TU AMIGO FRENA|*10 METROS*|TARDE", 545]], "ya": 1},
-  {"id": "1b", "en": 1.94, "di": "Mira lo que pasa.", "max": 9, "sub": [[0, "MIRA|LO QUE *PASA*"]], "cola": 0.3},
+  {"id": "1b", "en": 1.94, "di": "Mira lo que pasa.", "max": 9, "sub": [[0, "MIRA|LO QUE *PASA*"]], "cola": 0},
   {"id": "2a", "en": 3.97, "di": "Tú frenas aquí.", "max": 9, "sub": [[0, "TÚ FRENAS|*AQUÍ*"]], "cola": 0.3},
   {"id": "2b", "en": 5.01, "di": "Freno de mano... y pasas.", "max": 9, "sub": [[0, "FRENO|DE *MANO*"], [3, "...Y|*PASAS*"]], "cola": 0.45},
   {"id": "3a", "en": 8.05, "di": "Tu amigo, diez metros más tarde.", "max": 9, "sub": [[0, "TU AMIGO"], [2, "*10 METROS*|MÁS TARDE"]], "cola": 0.3},

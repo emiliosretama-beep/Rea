@@ -51,3 +51,13 @@ Comentarios en TikTok (27/12, 18:56): «¿Cuál agregamos?» 83 con 2,584 vistas
 | 17-20 | el coche bueno se aleja | MÁNDASELO. YA SABE QUIÉN ES / JUÉGALO GRATIS EN ITCH.IO | Mándaselo. Ya sabe quién es. Juégalo gratis en itch.io. |
 
 Texto: «Tu amigo frena 10 metros tarde… y ya está fuera 👀 / ¿A quién se lo mandas? / Juégalo gratis en itch.io / etiquetas».
+
+## Reel 1: hecho y entregado (28/12/2026, 00:20 México)
+
+`reel-1-frena-tarde.mp4`, 25.0 s, 1080x1920, −14.3 LUFS, pico −1.9 dB, 749 cuadros sin congelados. Enviado a Emilio y a Muse (nota de Jetpost `khoinkaiqz`).
+**Falta su «súbelo».** Voz A (`voces/tarde-A1.flac`, final «Juega gratis a Born to Rally, en itch.io»; Emilio dejó elegir), `estilo_tarde.txt`, `anclas_tarde.json`.
+- Tomas: `GAME=<index.html 27.12-C> LISTA=./lista_tarde.cjs`, con `LIBS='{"subito":2}'` las `b_` (azul, 20 m) y `LIBS='{"subito":1}'` las `t_` y `dos` (rojo, 10 m).
+  Conductor: `pilota_tarde.cjs`. Nuevo en `tomas.cjs`: `ya` (los mandos rigen desde la salida) y `doble` (dos coches a la vez en la misma toma).
+- Montaje: `corta_oficial.py` -> `arma_tarde.py <W> <W>/t` -> `textos.cjs`, `audio.py`, `render.py`. `chirrido.py` crea `sfx/Chirrido_codigo.wav`
+  (el de OpenGameArt es CC-BY: obliga a dar crédito, y además se había bajado mal).
+- Aprendido: no lanzar dos grabaciones de la misma toma a la vez (se pisan el archivo) ni ponerles `timeout`; mirar `x[4]` (fuera) también en la toma de salida.

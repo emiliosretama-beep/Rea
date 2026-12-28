@@ -33,7 +33,7 @@ q=CP   # velocímetro real de la toma, 10 veces por segundo
 while q<TU-.05:
     s0=next(s for en,c,s,_ in L if en==CP); n=min(q+.1,TU); v=DAT['b_cab'][min(len(DAT['b_cab'])-1,int((s0+q-CP)*30))][1]; P.append(dict(en=round(q,3),dur=round(n-q,3),tipo='cuenta',a=str(v),b='KM/H',tam=210,y=1340)); q=n
 SUB={'1a':[[0,'TU AMIGO FRENA|*10 METROS*|TARDE',545]],'1b':[[0,'MIRA|LO QUE *PASA*']],'2a':[[0,'TÚ FRENAS|*AQUÍ*']],'2b':[[0,'FRENO|DE *MANO*'],[3,'...Y|*PASAS*']],'3a':[[0,'TU AMIGO'],[2,'*10 METROS*|MÁS TARDE']],'3b':[[0,'¿PASA...'],[1,'O SE|*SALE?*']],'4a':[[0,'*¡FUERA!*']],'5a':[[0,'LO PROBAMOS|*336 VECES*']],'5b':[[0,'*NINGUNA*|PASÓ']],'6a':[[0,'*MÁNDASELO*'],[1,'YA SABE|*QUIÉN ES*']]}
-V=[dict(id=i,en=EN[i],di=HI[i],max=9,sub=SUB.get(i,[]),**({'ya':1} if i=='1a' else {'cola':.45 if i in('4a','5b','2b') else .3})) for i in EN]
+V=[dict(id=i,en=EN[i],di=HI[i],max=9,sub=SUB.get(i,[]),**({'ya':1} if i=='1a' else {'cola':0 if i=='1b' else .45 if i in('4a','5b','2b') else .3})) for i in EN]
 chirr=lambda t,d,q_=.9: a('Chirrido_codigo',t,d,q_*.62,entra=.02,sale=.15,hi=5200)
 for k,(en,c,s,x) in enumerate(L):
     fi=L[k+1][0] if k+1<len(L) else FINAL; d=fi-en; S+=[g('Drum_deep_impact',en+.01,.8,d=.6,sale=.3),g('Deep_air_woosh',en,.5,v=1.25)]
