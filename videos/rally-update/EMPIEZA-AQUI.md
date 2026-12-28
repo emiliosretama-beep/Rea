@@ -196,4 +196,7 @@ Descartada pero buena para otra parte: `asfalto` m463, «Izquierda 6, 40, derech
   el 12.8 del video; hay que empezar 1.7 s más tarde (unas 5 rayitas) para que caiga en
   «IMPERIO» (11.1). Al 100 % la canción iguala a la voz: bajarla.
 - **v3 entregada el 27/12 a las 6:25 pm** (25.8 s, a 130): `subito-imperio-v3-SIN-cancion.mp4` y `subito-imperio-v3-musica-libre.mp4`. La v2 queda atrás. Tomas nuevas: cabina, persecución a 180 y vuelo de lado. Falta su «súbelo».
+- **PUBLICADO por Emilio el 27/12 a las 6:54 pm en TikTok, YouTube e Instagram** (Instagram, según él; TikTok y YouTube,
+  vistos). Subió su propio archivo con la canción dentro; la entrada fuerte quedó en el 13.7 y no en el 11.1. En YouTube salió
+  con el título automático «27 de diciembre de 2026»: al subirlo a mano hay que escribir el título. No volver a subirlo.
 
