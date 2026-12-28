@@ -12,7 +12,7 @@ NOC=fr(8.76); T0,T1=.97,2.56; SU=fr(NOC+T0); IM=fr(NOC+T1)   # escena.cjs p_subi
 der=lambda k: max(range(len(DAT[k])),key=lambda i: abs(DAT[k][i][6]))/30; pasa=next(i for i,x in enumerate(DAT['x_pase']) if x[0]>=762)/30; sal=next(i for i,x in enumerate(DAT['x_salto']) if x[0]>=966)/30
 a4,b4,c4=e('4a',0,.1),e('4b',0,.1),e('4c',0,.1); JP=fr(EN['4c']+TI['4c']['dur']+.12); LU=e('5a',0,.12); CF=e('6a',0,.12); FINAL=fr(EN['6b']+TI['6b']['dur']+1.75); CO=e('1b'); HU=fr(5.36)
 L=[(0,'fila',0.,dict(golpe=.8)),(fr(1.55),'hueco',0.,dict(golpe=1.)),(HU,'hueco',4.2,dict(golpe=.9,z=(1.22,1.3))),(NOC,'p_subito',0.,dict(luz=.34)),(SU,'p_subito',T0,dict(golpe=1.6,osc=.3,luz=1.06)),
- (a4,'x_tierra2',der('x_tierra2')-.75,dict(tr='flash',golpe=1.4)),(b4,'x_nieve',der('x_nieve')-.8,dict(golpe=1.2)),(c4,'x_pase',pasa-1.15,dict(golpe=1.2)),(JP,'x_salto',sal-1.35,dict(golpe=1.2)),
+ (a4,'x_tierra2',23/30,dict(tr='flash',golpe=1.4)),(b4,'x_nieve',26/30,dict(golpe=1.2)),(c4,'x_pase',pasa-1.15,dict(golpe=1.2)),(JP,'x_salto',sal-1.35,dict(golpe=1.2)),
  (LU,'lugar',0.,dict(tr='flash',golpe=1.4)),(CF,'s_final',.2,dict(tr='flash',golpe=1.8,osc=.25,z=(1.13,1.2),c=(.5,.0)))]
 TM=[]
 for k,(en,c,s,x) in enumerate(L):
