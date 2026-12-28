@@ -1,0 +1,42 @@
+# Contexto para los próximos reels (lo pasó Emilio el 27/12/2026)
+
+Cifras sacadas por **Muse** (otra IA, no accesible desde estos chats) de Instagram el 27/12/2026. **Sin comprobar.**
+
+- Funciona en @born.rally (85 seguidores): quiz «¿frenas o aceleras?» con 3 curvas, 22,130 vistas; 5 coches en la misma rampa, 4,473;
+  «Lo pidieron en los comentarios, ya está en el juego», 1,860 «en un día» (dudoso: en TikTok y YouTube salió ese mismo 27/12 por la tarde).
+- No funciona: imagen fija (28), historia de 1983 (255), textos sin gancho o con el link pegado a los hashtags.
+- Cuentas parecidas: pique entre amigos, responder a lo que hacen los jugadores, diferencias de milésimas y fecha límite.
+  Patrón: conflicto, reto o rival en la primera frase; nunca una lista de funciones.
+- Contraste medido en TikTok (27/12, 18:56): «¿Frenas?» 37,300 vistas; la segunda parte, mismo formato, 2,594. El formato no garantiza nada.
+
+**Orden:** 1) «Mándaselo al amigo que siempre frena tarde»; 2) «Soy piloto de karts e hice mi propio juego de rally»; 3) «5 coches, el mismo
+salto. ¿Cuál vuela más?»; 4) «Así se juega en el celular, sin descargar nada».
+
+**Reglas:** 1080x1920, 15 a 30 s, español, subtítulos; gancho en 2 s que se entienda sin sonido; solo jugabilidad real; no inventar récords,
+márgenes, jugadores ni funciones; no copiar videos de otras cuentas; cierre «Juégalo gratis en itch.io»; no publicar ni tocar el juego.
+Guion en tabla, texto y clips primero; su visto bueno antes de renderizar. **Antes de producir el reel 1, Emilio quiere la opinión de Muse**:
+se le escribe el mensaje, él lo pega y trae la respuesta; luego se evalúa si hacerlo u otro.
+
+**Notas y clima, comprobado en el código (27.12-C):** `buildNotes(trk, corners, kicks, hielo/nieve)` sale de la forma del tramo. La lluvia y la
+estación no entran: **las notas no cambian con el clima**; hielo y nieve solo añaden un aviso en los tramos que ya los traen.
+
+## Reel 1: medidas (estable 27.12-C, Súbito Imperio, seco)
+
+`riudecanyes` m1224-1245, «Izquierda 3» (la eligió Emilio), a unos 150 km/h:
+- frenando a 20 m: pasa (64 de 144 trazadas; con freno de mano, 62 de 192, que es lo que él haría);
+- a 17 m, con freno de mano: 3 de 192; a 15 m o menos: **0 de 144 y 0 de 192**; a fondo: 0 de 12;
+- frenando a 10 m se sale en m1239 y para a unos 10 m del centro, sin golpes. 10 m a 150 km/h son 0.24 s.
+Segunda opción: `portugal` m751, «Derecha 3 larga», 140 km/h: a 20 m pasa, a 10 m 0 de 144, se sale unos 6 m.
+Herramientas: `promo/semana/busca_frenada.cjs`, `prueba_tarde.cjs`, `prueba_mano.cjs`.
+
+## Reel 1: guion (22 s, pendiente de su visto bueno)
+
+| Tiempo | Voz |
+|---|---|
+| 0-2.8 | Mándaselo al amigo que siempre frena tarde. |
+| 2.8-5.5 | (copiloto) Izquierda tres. |
+| 5.5-9 | ¿Frenas... o a fondo? |
+| 9-13 | ¡Frenas! Veinte metros antes, freno de mano... y pasas. |
+| 13-17 | Tu amigo frenó diez metros más tarde. |
+| 17-19.5 | Diez metros. Un cuarto de segundo. |
+| 19.5-22 | ¿A quién se lo mandas? Juégalo gratis en itch.io. |

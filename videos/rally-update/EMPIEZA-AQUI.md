@@ -20,6 +20,8 @@ Resumen para un chat nuevo (26/12/2026). El historial completo está en `SEMANA.
 - **Vistas previas siempre fluidas (30 cuadros por segundo).** Una de 3 por segundo le pareció "todo trabado".
 - No decir que algo "suena bien": no se puede oír. Medir, decirlo y que él decida.
 
+> **Reels nuevos (27/12/2026): leer `reels/CONTEXTO-INSTAGRAM.md`** (datos, orden de los 4 reels, reglas y guion del primero). Cierre nuevo: «Juégalo gratis en itch.io».
+
 ## Voz oficial
 
 **Español:** Gemini TTS, voz `es-es-concierge-4` ("la uno está cabrona").
