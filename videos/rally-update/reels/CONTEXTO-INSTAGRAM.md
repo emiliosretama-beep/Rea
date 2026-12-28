@@ -99,5 +99,8 @@ lista: está en la nota de Jetpost `dkkm2d1x37`, sección «Los 12 carros». Can
   El sonido es el motor de cada coche en el juego, sin biblioteca. No lleva voz de narrador; la del copiloto es la del juego
   (hecha con IA: Qwen3-TTS), así que en Instagram y TikTok toca la etiqueta o quitar esa frase.
 - **Terminado el 28/12** (`reel-2-duelo-clasicos.mp4`, −14.1 LUFS, sin cuadros negros ni congelados) y en Jetpost para Muse: nota `4mxggbhkxx`. Falta su evaluación y el «súbelo» de Emilio.
+- **A Emilio no lo convenció (28/12):** quería uno como el reel de referencia, «sin promoción ni nada del juego, solo que se viera padre». La canción de siempre (Need for speed) es para otros videos.
+  En un video de cine: sin letras, link, pregunta, pantalla partida ni copiloto; solo imagen, motor y canción. Pidió **preguntarle primero a Muse** (canción, coches y planos, nota `4mxggbhkxx`): no rehacerlo antes.
+- **Referencia medida:** 22.7 s, unos 20 planos, volumen parejo de principio a fin. Planos que faltan: árboles barridos, escape de cerca y coche alejándose.
 - **Primera hora del Reel 1 en Instagram, según Muse:** 993 vistas, 21.1 % lo saltó, 0 compartidos y 0 comentarios.
 - **Perfil de TikTok (28/12):** 352 seguidores; el link tocable pide 1,000 o empresa verificada. Descripción en español ya propuesta a Emilio.
