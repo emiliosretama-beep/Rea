@@ -102,5 +102,12 @@ lista: está en la nota de Jetpost `dkkm2d1x37`, sección «Los 12 carros». Can
 - **A Emilio no lo convenció (28/12):** quería uno como el reel de referencia, «sin promoción ni nada del juego, solo que se viera padre». La canción de siempre (Need for speed) es para otros videos.
   En un video de cine: sin letras, link, pregunta, pantalla partida ni copiloto; solo imagen, motor y canción. Pidió **preguntarle primero a Muse** (canción, coches y planos, nota `4mxggbhkxx`): no rehacerlo antes.
 - **Referencia medida:** 22.7 s, unos 20 planos, volumen parejo de principio a fin. Planos que faltan: árboles barridos, escape de cerca y coche alejándose.
+- **Lo que pidió Emilio por medio de Muse (28/12, nota `4mxggbhkxx`):** que parezca película y no el juego; tomas como el reel de @gtoscud (`DacYpNyNSs5`); canción **«Outro» de M83**
+  (la pone él en la app; 108.8 golpes por minuto) y un motor que suene mejor que el del juego. Coches: Saeta 74 y Coyote 84.
+- **Qué hace ese reel:** 32.8 s a 24 cuadros, un corte por segundo, y **respiros**: corre, se calla unos 10 dB con el coche quieto (9-13 s y 22-26 s) y vuelve de golpe. Sin letras.
+- **Cómo se hizo la versión película:** `lista_cine2.cjs` a 24 cuadros → `cine_post.py` con `PELICULA=1` (`cine_foto.py`: luz filtrada entre hojas, follaje sobre los árboles de bloques y relojes encendidos)
+  → `arma_cine2.py` → `cine_audio.py` → `render.py`. `limpia_marcas.py` quita «ERAGAMES» y «ERA» solo en la captura.
+- **Motores reales:** paquetes gratis Sonniss GDC en archive.org (Rally Legend, 911 SC 1981, quattro 1983, Volvo de arrancones, 275 GTB). Licencia: videos y juegos, también comerciales, sin crédito; no revender los
+  sonidos sueltos ni usarlos para entrenar IA. No se suben al repo (es público): links en `promo/motores.json`. Por licencia también servirían para mejorar el motor del juego: lo decide Emilio.
 - **Primera hora del Reel 1 en Instagram, según Muse:** 993 vistas, 21.1 % lo saltó, 0 compartidos y 0 comentarios.
 - **Perfil de TikTok (28/12):** 352 seguidores; el link tocable pide 1,000 o empresa verificada. Descripción en español ya propuesta a Emilio.

@@ -3,8 +3,8 @@
    python3 render.py <carpeta_trabajo> <carpeta_clips> [--desde s --hasta s] [--cuadros 1.2,3.4]"""
 import sys, os, json, subprocess, math, numpy as np, cv2
 from multiprocessing import Pool
-HERE = os.path.dirname(os.path.abspath(__file__)); W, M = sys.argv[1], sys.argv[2]; FPS = 30; X, Y = 1080, 1920; CX = 490   # centro de la zona libre de botones (x 64 a 896, y 240 a 1490)
-G = json.load(open(os.environ.get('GUION', f'{HERE}/guion.json'))); TM = G['tomas']; NF = int(round(G['dura'] * FPS)); GO = {'rojos': [], 'choque': 1e9, 'vuelve': 1e9, **G['golpes']}; B = G['golpes'].get('beat', .4)
+HERE = os.path.dirname(os.path.abspath(__file__)); W, M = sys.argv[1], sys.argv[2]; X, Y = 1080, 1920; CX = 490   # centro de la zona libre de botones (x 64 a 896, y 240 a 1490)
+G = json.load(open(os.environ.get('GUION', f'{HERE}/guion.json'))); TM = G['tomas']; FPS = G.get('fps', 30); NF = int(round(G['dura'] * FPS)); GO = {'rojos': [], 'choque': 1e9, 'vuelve': 1e9, **G['golpes']}; B = G['golpes'].get('beat', .4)
 for i, s in enumerate(TM): s['fin'] = TM[i + 1]['en'] if i + 1 < len(TM) else G['dura']
 cv2.setNumThreads(1); gx, gy = np.meshgrid(np.arange(X, dtype=np.float32), np.arange(Y, dtype=np.float32)); dis = None; caps = {}
 r2 = ((gx - X / 2) / (X * .62)) ** 2 + ((gy - Y / 2) / (Y * .62)) ** 2; VIN = np.clip(1 - .3 * np.clip(r2 - .35, 0, None) ** 1.1, .45, 1)[..., None].astype(np.float32)
@@ -144,7 +144,7 @@ def acaba(f, s, t, i, SIL):
     for q in TM:
         if q.get('tr') == 'franjas': franjas(f, t, q['en'])
     if GRANO: f = f + np.roll(GRANO[i % 5], (i * 211 % Y, i * 97 % X), (0, 1)) * .021 * (1.15 - np.clip(f @ np.array([.114, .587, .299], np.float32), 0, 1)[..., None])   # grano de película, distinto en cada cuadro
-    y0 = 760; f[:y0] *= (1 - .26 * (crudo is None) * (1 - gy[:y0, :, None] / y0))   # sombra suave detrás del texto de arriba
+    y0 = 760 if TX or not G.get('cine') else 1; f[:y0] *= (1 - .26 * (crudo is None) * (1 - gy[:y0, :, None] / y0))   # sombra suave detrás del texto de arriba
     if t >= GO['fin'] and crudo is None and not G.get('cine'): f *= 1 - .28 * min(1, (t - GO['fin']) / .3)
     if os.environ.get('CAPA'):   # solo el carro sobre magenta, para poner texto detrás de él en CapCut con la clave de color
         k = np.clip((SIL - .35) / .4, 0, 1) if s.get('atras') else 0.; return (np.clip(f * k + np.array([1., 0., 1.], np.float32) * (1 - k), 0, 1) * 255 + .5).astype(np.uint8)
