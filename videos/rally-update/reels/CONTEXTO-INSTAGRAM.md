@@ -96,6 +96,8 @@ lista: está en la nota de Jetpost `dkkm2d1x37`, sección «Los 12 carros». Can
 - **Cómo se graba:** `promo/semana/cine.cjs` + `lista_duelo.cjs` (gráficos Ultra, ambiente Normal, luz cambiada solo en la captura, profundidad y registro del motor) → `cine_post.py` con
   `lente_duelo.json` (desenfoque de fondo real) → `junta_dos.py` (pantalla partida) → `motor_juego.cjs` (motor del propio juego en WAV) → `arma_duelo.py` → `textos.cjs`, `audio.py`, `render.py` (`"cine": true`). Detalles en `promo/README.md`.
 - **Montaje:** 20.6 s, 17 planos, cortes al ritmo; Saeta (0-8.1 s), Coyote (8.1-14.1), pantalla partida en la horquilla (14.1-18.4) y los dos juntos con el link (18.4-20.6).
-  El sonido es el motor de cada coche en el juego, sin biblioteca. No lleva voz de narrador; la del copiloto es la del juego.
+  El sonido es el motor de cada coche en el juego, sin biblioteca. No lleva voz de narrador; la del copiloto es la del juego
+  (hecha con IA: Qwen3-TTS), así que en Instagram y TikTok toca la etiqueta o quitar esa frase.
+- **Terminado el 28/12** (`reel-2-duelo-clasicos.mp4`, −14.1 LUFS, sin cuadros negros ni congelados) y en Jetpost para Muse: nota `4mxggbhkxx`. Falta su evaluación y el «súbelo» de Emilio.
 - **Primera hora del Reel 1 en Instagram, según Muse:** 993 vistas, 21.1 % lo saltó, 0 compartidos y 0 comentarios.
 - **Perfil de TikTok (28/12):** 352 seguidores; el link tocable pide 1,000 o empresa verificada. Descripción en español ya propuesta a Emilio.

@@ -6,7 +6,7 @@ from arma import *
 S=[]; P=[]; TM=[]; B=60/140.04; fr=lambda x: round(round(x*30)/30,4)
 # golpes de música de cada plano: toma, desde qué segundo, golpes, opciones
 PL=[('s_pasa',.67,3,dict(obt=.6)),('s_rueda',.25,2,dict(obt=.6)),('s_frente',.2,3,dict(obt=.6)),('s_aereo',.25,2,dict(obt=.6)),('s_volante',.3,2,dict(obt=.6)),('s_relojes',.3,2,dict(luz=1.12)),('s_palanca',.35,2,dict(luz=1.12)),('s_atras',.3,3,dict(obt=.6)),
- ('c_pasa',.67,3,dict(obt=.6)),('c_rueda',.25,2,dict(obt=.6)),('c_frente',.3,3,dict(obt=.6)),('c_lado',.3,2,dict(obt=.6)),('c_volante',.3,2,dict(obt=.6,luz=1.2)),('c_relojes',.3,2,dict(luz=1.35)),('dos_hq',.5,7,dict(obt=.6,quieta=1)),('dos_fin',.2,3,dict(obt=.6,quieta=1)),('fin',.25,5,dict(obt=.6))]
+ ('c_pasa',.67,3,dict(obt=.6)),('c_rueda',.25,2,dict(obt=.6)),('c_frente',.3,3,dict(obt=.6)),('c_lado',.1,2,dict(obt=.6)),('c_volante',.3,2,dict(obt=.6,luz=1.2)),('c_relojes',.3,2,dict(luz=1.35)),('dos_hq',.5,7,dict(obt=.6,quieta=1)),('dos_fin',.2,3,dict(obt=.6,quieta=1)),('fin',.25,5,dict(obt=.6))]
 t=0; C={}; EN=[]
 for c,s,n,x in PL: EN.append((fr(t),c,fr(s),x)); C.setdefault(c,fr(t)); t+=n*B
 FINAL=fr(t)
