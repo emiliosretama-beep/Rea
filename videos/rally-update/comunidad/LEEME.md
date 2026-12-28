@@ -44,6 +44,7 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 | Toyota Celica | 4 | 0 | 4 | dos el GT-Four, uno la quinta generación y uno sin decir cuál |
 | Toyota Corolla | 3 | 0 | 3 | dos el AE86 y uno sin decir cuál |
 | Skoda Fabia | 2 | 0 | 2 | uno el RS Rally2 de Red Bull |
+| Ford Fiesta de rally | 1 | 0 | 1 | lo mandó en foto: el verde y blanco de SpeedAgro / Xion |
 | Citroën C4 | 2 | 0 | 2 | uno puso «Xsara / c4» |
 | Citroën Xsara, Citroën C3, Fiat 128, Chevrolet Impala, Renault 5 Turbo, Renault 12, Ford Focus RS, Mazda Miata, VW CrossFox | 1 cada uno | 0 | 1 | |
 | ❓ BMW, Mazda, «toyota o un nissan», «el rally 1» | 1 cada uno | 0 | 1 | no dijeron modelo |

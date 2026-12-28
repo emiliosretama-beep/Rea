@@ -31,7 +31,7 @@ for (i,ts,vi,li,co,ti),(L,err) in zip(vid,leidos):
     print(f"\n== {ti.strip()} | {hora(int(ts))} | {vi} vistas, {li} me gusta, TikTok marca {co} comentarios, se ven {len(L)}{' | ERROR '+err if err else ''}\n   https://www.tiktok.com/@{CUENTA}/video/{i}")
     for c in sorted(v,key=lambda c:c['create_time']):
         n='NUEVO ' if c['cid'] not in vistos else ''; nuevos+=bool(n); vistos.add(c['cid'])
-        print(f"   {n}[{hora(c['create_time'])}] p{P.setdefault(c.get('user',{}).get('uid'),len(P)+1)} {c.get('text')!r} | {c.get('digg_count')} me gusta, {c.get('reply_comment_total') or 0} respuestas{' | ES DE EMILIO' if c.get('user',{}).get('unique_id')==CUENTA else ''}")
+        print(f"   {n}[{hora(c['create_time'])}] p{P.setdefault(c.get('user',{}).get('uid'),len(P)+1)} {c.get('text')!r} | {c.get('digg_count')} me gusta, {c.get('reply_comment_total') or 0} respuestas{' | TRAE FOTO: '+' '.join(((f.get('origin_url') or f.get('crop_url') or {}).get('url_list') or ['?'])[0] for f in c['image_list']) if c.get('image_list') else ''}{' | trae sticker' if c.get('sticker') else ''}{' | ES DE EMILIO' if c.get('user',{}).get('unique_id')==CUENTA else ''}")
         if c.get('reply_comment_total'):
             q=urllib.request.Request(f"https://www.tiktok.com/api/comment/list/reply/?aid=1988&item_id={i}&comment_id={c['cid']}&count=20&cursor=0",headers={'User-Agent':UA,'Referer':f'https://www.tiktok.com/@{CUENTA}/video/{i}'})
             try: R=json.loads(urllib.request.urlopen(q,timeout=25).read() or b'{}').get('comments') or []
