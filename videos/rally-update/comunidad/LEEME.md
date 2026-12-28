@@ -34,7 +34,7 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 |---|---|---|---|---|
 | Subaru Impreza | 25 | 0 | 25 | diez piden el clásico (cinco «98», un «99», un «96», dos «22B» y el 555 de McRae), dos el 2004, uno el WRX STI nuevo, uno «el subaru de Ken Block» y once sin decir cuál; una persona lo escribió tres veces, cuenta una |
 | Toyota Supra MK4 | 3 | 4 | 7 | uno de YouTube dijo solo «Supra»; en TikTok, uno puso «esta el toyota supra» (❓ quizá preguntaba) y otro «Toyota supreme k4» |
-| GR Yaris | 6 | 0 | 6 | uno es «Un gazu» (❓ falta confirmarlo); dos dijeron solo «Toyota yaris» y uno de ellos votó también Impreza |
+| GR Yaris | 7 | 0 | 7 | uno pide el Rally2 de Diego Domínguez (también lo pidieron por mensaje privado; quizá la misma persona, cuenta una); uno es «Un gazu» (❓ falta confirmarlo); dos dijeron solo «Toyota yaris» y uno de ellos votó también Impreza |
 | Polo R | 3 | 0 | 3 | uno puso «polo wrc»; otra persona lo pidió dos veces, cuenta una |
 | Mustang 4.ª generación | 2 | 0 | 2 | uno lo pide amarillo; otro dijo «de los 90» o Impala |
 | Ford Escort de Ken Block | 1 | 0 | 1 | |
@@ -48,7 +48,6 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 | Citroën C4 | 2 | 0 | 2 | uno puso «Xsara / c4» |
 | Citroën Xsara, Citroën C3, Fiat 128, Chevrolet Impala, Renault 5 Turbo, Renault 12, Ford Focus RS, Mazda Miata, VW CrossFox | 1 cada uno | 0 | 1 | |
 | ❓ BMW, Mazda, «toyota o un nissan», «el rally 1» | 1 cada uno | 0 | 1 | no dijeron modelo |
-| ❓ «Toyota de Diego Domínguez» | 1 | 0 | 1 | falta saber qué carro es |
 | BMW M3 GTR | 1 | 0 | 1 | |
 | ❓ «el gol polo» | 1 | 0 | 1 | Golf o Polo |
 | McLaren Senna | 1 | 0 | 1 | |
