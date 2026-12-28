@@ -61,3 +61,9 @@ Texto: «Tu amigo frena 10 metros tarde… y ya está fuera 👀 / ¿A quién se
 - Montaje: `corta_oficial.py` -> `arma_tarde.py <W> <W>/t` -> `textos.cjs`, `audio.py`, `render.py`. `chirrido.py` crea `sfx/Chirrido_codigo.wav`
   (el de OpenGameArt es CC-BY: obliga a dar crédito, y además se había bajado mal).
 - Aprendido: no lanzar dos grabaciones de la misma toma a la vez (se pisan el archivo) ni ponerles `timeout`; mirar `x[4]` (fuera) también en la toma de salida.
+
+**Opinión de Muse sobre el video (28/12): «regresarlo», 7/10 visual; no pudo oír el audio.** Comprobado cuadro por cuadro:
+- Falso: que diga «370 veces» (dice 336 y no hay contador), que falte el acento en «TÚ» y que el primer fotograma salga cortado.
+- Cierto: hay 9.8 s de pausas en 25 s; los titulares entran recortados unos 0.1 s (escala 1.75 en `render.py`); la leyenda ROJO/AZUL queda en el borde que tapa Instagram.
+- Propuesta v2 a Emilio (pendiente de su sí): unos 21-22 s acortando pausas sin acelerar la voz, titulares que entren completos, sin leyenda y con el
+  caption de Muse. Sus 18 s exigirían cortar frases. Hora que sugiere (opinión): 13:30 de México.
