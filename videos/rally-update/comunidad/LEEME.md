@@ -32,20 +32,20 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 
 | Carro | TikTok | YouTube | Total | Nota |
 |---|---|---|---|---|
-| Subaru Impreza | 24 | 0 | 24 | diez piden el clásico (cinco «98», un «99», un «96», dos «22B» y el 555 de McRae), dos el 2004, uno el WRX STI nuevo, uno «el subaru de Ken Block» y diez sin decir cuál; una persona lo escribió tres veces, cuenta una |
+| Subaru Impreza | 25 | 0 | 25 | diez piden el clásico (cinco «98», un «99», un «96», dos «22B» y el 555 de McRae), dos el 2004, uno el WRX STI nuevo, uno «el subaru de Ken Block» y once sin decir cuál; una persona lo escribió tres veces, cuenta una |
 | Toyota Supra MK4 | 3 | 4 | 7 | uno de YouTube dijo solo «Supra»; en TikTok, uno puso «esta el toyota supra» (❓ quizá preguntaba) y otro «Toyota supreme k4» |
-| GR Yaris | 5 | 0 | 5 | uno es «Un gazu» (❓ falta confirmarlo); dos dijeron solo «Toyota yaris» y uno de ellos votó también Impreza |
+| GR Yaris | 6 | 0 | 6 | uno es «Un gazu» (❓ falta confirmarlo); dos dijeron solo «Toyota yaris» y uno de ellos votó también Impreza |
 | Polo R | 3 | 0 | 3 | uno puso «polo wrc»; otra persona lo pidió dos veces, cuenta una |
-| Mustang 4.ª generación, amarillo | 1 | 0 | 1 | |
-| ❓ «El de red bull» | 1 | 0 | 1 | falta saber qué carro es |
+| Mustang 4.ª generación | 2 | 0 | 2 | uno lo pide amarillo; otro dijo «de los 90» o Impala |
 | Ford Escort de Ken Block | 1 | 0 | 1 | |
 | Lancia Delta | 4 | 0 | 4 | tres el S4 y uno sin decir cuál |
 | Peugeot 205 T16 | 2 | 0 | 2 | uno dijo solo «Peugeot 205» |
 | ❓ Peugeot 206 | 1 | 0 | 1 | escribió «Peugeot 2006 de rally» |
 | Toyota Celica | 4 | 0 | 4 | dos el GT-Four, uno la quinta generación y uno sin decir cuál |
 | Toyota Corolla | 3 | 0 | 3 | dos el AE86 y uno sin decir cuál |
+| Skoda Fabia | 2 | 0 | 2 | uno el RS Rally2 de Red Bull |
 | Citroën C4 | 2 | 0 | 2 | uno puso «Xsara / c4» |
-| Citroën Xsara, Citroën C3, Skoda Fabia, Renault 5 Turbo, Renault 12, Ford Focus RS, Mazda Miata, VW CrossFox | 1 cada uno | 0 | 1 | |
+| Citroën Xsara, Citroën C3, Fiat 128, Chevrolet Impala, Renault 5 Turbo, Renault 12, Ford Focus RS, Mazda Miata, VW CrossFox | 1 cada uno | 0 | 1 | |
 | ❓ BMW, Mazda, «toyota o un nissan», «el rally 1» | 1 cada uno | 0 | 1 | no dijeron modelo |
 | ❓ «Toyota de Diego Domínguez» | 1 | 0 | 1 | falta saber qué carro es |
 | BMW M3 GTR | 1 | 0 | 1 | |
@@ -66,7 +66,7 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 
 Solo cuentan los comentarios principales, no lo que se dice dentro de los hilos.
 
-Corte: 27/12/2026. TikTok, 22:08 hora de México; YouTube, capturas de Emilio de las 03:19 (11 comentarios del video de los votos).
+Corte: 27/12/2026. TikTok, 28/12 a las 00:13 hora de México; YouTube, capturas de Emilio de las 03:19 (11 comentarios del video de los votos).
 
 ## Respuestas
 La herramienta (`--todos`) enseña las que Emilio ya pegó; las pendientes se le dan en el chat.
