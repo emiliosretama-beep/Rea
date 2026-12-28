@@ -13,7 +13,7 @@ for c, s, n in PL: I[c] = (fr(t), fr(s), fr(t + n * B) - fr(t)); t += n * B
 FIN = fr(t); S = {c: json.load(open(f'{TT}/{c}.son.json')) for c in I}; D = {c: json.load(open(f'{TT}/{c}.datos.json')) for c in I}
 for c, (en, s, d) in I.items():
     la = len(D[c]) / FPS; assert s + d <= la - .02, (c, s, d, la); assert not D[c][-1][2] and not sum(q[3] for q in D[c]), ('golpe o salida', c)
-    TM.append(dict(en=en, clip=c, t=[[0, s], [round(d, 4), round(s + d, 4)]], z=[1, 1], c=[.5, .5], obt=.5 if c == 'arboles' else .32, quieta=1, **({'luz': 1.45} if c == 's_escape' else {}))); print(f'{en:6.2f} {c:9} {d:.2f}s de {la:.2f}')
+    TM.append(dict(en=en, clip=c, t=[[0, s], [round(d, 4), round(s + d, 4)]], z=[1, 1], c=[.5, .5], obt=.18 if c == 'arboles' else .22, quieta=1, **({'luz': 1.45} if c == 's_escape' else {}))); print(f'{en:6.2f} {c:9} {d:.2f}s de {la:.2f}')
 def cruce(c, otro=0): Q = S[c]['cuadros']; r = [np.linalg.norm(np.subtract(q['p'], q['k2'][12:15] if otro else q['c'])) for q in Q]; return I[c][0] - I[c][1] + int(np.argmin(r)) / FPS   # cuándo pasa más cerca, en segundos del video
 C = []
 def capa(s, ini, c, db=0, des=0., hasta=None, **k):   # una capa sobre un plano: empieza 'des' segundos después del corte
