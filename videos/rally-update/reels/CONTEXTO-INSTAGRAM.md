@@ -77,3 +77,8 @@ Está en la misma nota de Jetpost (`khoinkaiqz`). Falta el veredicto de Muse y e
 pasa o se sale? Mándaselo, ya sabe quién es 👇 / Juégalo gratis en itch.io, link en el perfil / etiquetas». Hora sugerida: 13:30 de México.
 **Programado en YouTube el 28/12 a las 11:00 (México), a petición de Emilio** («sube el video a las 11am»): v2, Metricool id 490385685, título «Tu amigo frena
 10 metros tarde 👀 ¿Pasa o se sale? #rally», con sus casillas de siempre. Instagram y TikTok los sube él. No volver a subirlo.
+
+**Salió dos veces en YouTube (28/12):** Emilio ya lo había subido a la 1:15 am (`S3pL-OPosMM`, título con el caption pegado, 5 vistas a mediodía) y el programado salió a las
+11:07 (`tPb37aptW3s`, título bueno). **Antes de programar, mirar siempre el canal, no solo la lista de Metricool.** Recomendado: borrar el de la 1:15.
+Muse aprobó la v2 con 8.5/10. **TikTok:** publicado por Emilio a las 00:56; a las 12:00 llevaba 3,644 vistas y 5 comentarios (la segunda parte de «¿Frenas?», 3,126 en 32 h).
+Al pegar el caption, el emoji 👀 le salió como «00» en TikTok y YouTube.
