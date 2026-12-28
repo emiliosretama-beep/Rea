@@ -18,12 +18,12 @@ def vectores(T, i, K, ob):
     Q = P.copy(); car = np.zeros((h, w), np.uint8); rued = []
     for k in ('k', 'k2'):
         if not a.get(k) or not b.get(k): continue
-        m0, m1 = M(a[k]), M(b[k]); L = pon(np.linalg.inv(m0), P); d = (np.abs(L[..., 0]) < 2.45) & (L[..., 1] > .035) & (L[..., 1] < 1.62) & (np.abs(L[..., 2]) < 1.12) & ~lejos; car[d] = 1; Q[d] = pon(m1, L[d])
-        if k == 'k' and np.linalg.norm(e - m0[:3, 3]) > 1.4:   # ruedas (desde fuera): giran sobre su eje
+        m0, m1 = M(a[k]), M(b[k]); L = pon(np.linalg.inv(m0), P); dentro = np.linalg.norm(e - m0[:3, 3]) < 1.6; caja = (np.abs(L[..., 0]) < 2.45) & (L[..., 1] > -.15) & (L[..., 1] < 1.62) & (np.abs(L[..., 2]) < 1.14) & ~lejos; d = caja & (L[..., 1] > (-.2 if dentro else .14 if k == 'k' else .09)); car[d] = 1; Q[d] = pon(m1, L[d])   # más abajo de 14 cm solo cuentan las ruedas: lo demás es carretera
+        if k == 'k' and not dentro:   # ruedas (desde fuera): giran sobre su eje
             g = b['sp'] - a['sp']
             for r0, r1 in zip(a['r'], b['r']):
-                W0, W1 = M(r0), M(r1); ys, xs = np.nonzero(d); l = pon(np.linalg.inv(W0), P[ys, xs]); q = (np.hypot(l[:, 0], l[:, 1]) < a['wr'] * 1.01) & (np.abs(l[:, 2]) < .17)
-                if q.sum() > 40: rued.append((ys[q], xs[q], l[q], W0, W1, g))
+                W0, W1 = M(r0), M(r1); ys, xs = np.nonzero(caja); l = pon(np.linalg.inv(W0), P[ys, xs]); q = (np.hypot(l[:, 0], l[:, 1]) < a['wr'] * 1.01) & (np.abs(l[:, 2]) < .17)
+                if q.sum() > 40: rued.append((ys[q], xs[q], l[q], W0, W1, g)); car[ys[q], xs[q]] = 2; Q[ys[q], xs[q]] = pon(m1, L[ys[q], xs[q]])   # 2 = rueda
     p0 = np.stack(np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)), -1); Q[lejos] = (P + (B[0] - A[0]).astype(np.float32))[lejos]; fl = pix(B, Q) - p0; fl = np.clip(fl, -260, 260); des = []
     for j in range(K):   # el giro no es una recta: se calcula en cada muestra
         u = ((j + .5) / K - .5) * ob; o = []

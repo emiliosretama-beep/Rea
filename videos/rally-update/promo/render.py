@@ -91,7 +91,7 @@ def movido(s, t, n):   # tomas de cine.cjs: movimiento exacto; las muestras del 
     def arma(fs, ch):   # a pantalla completa, o las dos mitades recortadas
         if len(fs) == 1: return cv2.resize(fs[0], (X, Y), interpolation=ch)
         return np.vstack([cv2.resize(f, (X, Y), interpolation=ch)[y0:y0 + 960] for f, (_, y0) in zip(fs, ps)])
-    FL = arma([v[0] * 2 for v in V], cv2.INTER_NEAREST).astype(np.float32); CA = arma([v[1] for v in V], cv2.INTER_NEAREST).astype(np.float32); mg = np.hypot(FL[..., 0], FL[..., 1]); vc = float(np.median(mg[CA > .5])) if (CA > .5).sum() > 500 else 0; vf = float(np.median(mg[CA < .5])) + 1e-3; cruza = float(np.clip(vc / vf * 1.2 - .2, 0, 1))   # si el coche se mueve en pantalla más que el fondo, sí deja estela
+    FL = arma([v[0] * 2 for v in V], cv2.INTER_NEAREST).astype(np.float32); CA = (arma([(v[1] > 0).astype(np.float32) for v in V], cv2.INTER_LINEAR) > .5).astype(np.float32); CA += CA * (arma([(v[1] > 1).astype(np.float32) for v in V], cv2.INTER_LINEAR) > .5); mg = np.hypot(FL[..., 0], FL[..., 1]); vc = float(np.median(mg[CA > .5])) if (CA > .5).sum() > 500 else 0; vf = float(np.median(mg[CA < .5])) + 1e-3; cruza = float(np.clip(vc / vf * 1.2 - .2, 0, 1))   # si el coche se mueve en pantalla más que el fondo, sí deja estela
     px, py = gx - X / 2 - dx, gy - Y / 2 - dy; sx, sy = (px * c + py * q + ex).astype(np.float32), (-px * q + py * c + ey).astype(np.float32); rec = lambda im, x, y, m=cv2.INTER_LINEAR: cv2.remap(im, x, y, m, borderMode=cv2.BORDER_REFLECT_101)
     m0 = rec(CA, sx, sy, cv2.INTER_NEAREST); tot = np.zeros((Y, X, 3), np.float32); pe = np.zeros((Y, X, 1), np.float32); lin = (np.arange(256) / 255.) ** 2.2; al = lin[a].astype(np.float32); hay = any(v[2][0] for v in V); F0 = rec(FL, sx, sy, cv2.INTER_NEAREST)
     for j in range(K):
@@ -101,7 +101,7 @@ def movido(s, t, n):   # tomas de cine.cjs: movimiento exacto; las muestras del 
             for A_, v in zip(R, V):
                 for ys, xs, d in v[2][j]: A_[ys, xs, :2] = d * 2; A_[ys, xs, 2] = 1
             R = rec(arma(R, cv2.INTER_NEAREST), sx, sy, cv2.INTER_NEAREST); O = np.where(R[..., 2:] > .5, R[..., :2], O)
-        x, y = sx - O[..., 0], sy - O[..., 1]; ms = rec(CA, x, y, cv2.INTER_NEAREST); p = np.where((m0 < .5) & (ms > .5), max(cruza, 1e-3), 1.).astype(np.float32)[..., None]; tot += rec(al, x, y) * p; pe += p
+        x, y = sx - O[..., 0], sy - O[..., 1]; ms = rec(CA, x, y, cv2.INTER_NEAREST); p = np.where((m0 < .5) & (ms > .5), max(cruza, 1e-3), np.where((m0 > 1.5) & (ms < 1.5), 1e-3, 1.)).astype(np.float32)[..., None]; tot += rec(al, x, y) * p; pe += p
     return np.clip(tot / pe, 0, 1) ** (1 / 2.2) * 255
 def franjas(f, t, t0):   # barrido diagonal rojo/amarillo/negro que tapa el corte
     p = (t - t0) / .4 + .5

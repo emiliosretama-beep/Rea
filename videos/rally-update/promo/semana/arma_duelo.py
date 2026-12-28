@@ -26,12 +26,16 @@ P.append(dict(en=Q,dur=round(U-Q,3),tipo='raya',a='',b='',y=960,x=540))
 P+=[dict(en=Q,dur=round(U-Q,3),tipo='lado',a='A',b='SAETA 74',y=335,x=370),dict(en=Q,dur=round(U-Q,3),tipo='lado',a='B',b='COYOTE 84',y=1140,x=388)]
 q2=fr(Q+3*B); cine('TE PRESTO *UNO*',Q+.05,q2-TR,960,tam=170); cine('¿CUÁL *MANEJAS?*',q2,Z-TR,960,tam=170); cine('COMENTA *A* O *B*',Z,U-TR,960,tam=170)
 P.append(dict(en=round(Q+.35,3),dur=round(Z-Q-.4,3),tipo='marca',a='COPILOTO',b='HORQUILLA IZQUIERDA',y=214,x=490))
-cine('COMENTA|*A* O *B*',U,FINAL,410,tam=235); cl=fr(U+B); P.append(dict(en=cl,dur=round(FINAL-cl,3),tipo='link',a='',b='',link='eragames.itch.io/born-to-rally',y=1395)); cine('JUÉGALO GRATIS EN ITCH.IO',cl,FINAL,1232,tam=92)
+cine('COMENTA|*A* O *B*',U,FINAL,395,tam=205); cl=fr(U+B); cine('JUÉGALO GRATIS EN ITCH.IO',cl,FINAL,690,tam=92); P.append(dict(en=cl,dur=round(FINAL-cl,3),tipo='link',a='',b='',link='eragames.itch.io/born-to-rally',y=870))   # arriba, para que se vean los dos coches
 # sonido: el motor del juego en cada plano, con entrada y salida cortas
-GM={'s_pasa':3.4,'c_pasa':3.6,'s_volante':1.9,'c_volante':2.1,'s_relojes':1.8,'c_relojes':2.0,'s_palanca':1.8,'s_atras':2.6}
+import numpy as np,soundfile as sf
+from scipy import signal
+NIV={'s_pasa':0,'c_pasa':0,'s_rueda':-1,'c_rueda':-1,'s_frente':-1,'c_frente':-1,'c_lado':-1,'s_aereo':-3,'s_atras':0,'s_volante':-2.5,'c_volante':-2.5,'s_relojes':-2,'c_relojes':-2,'s_palanca':-3,'s_hq':-2,'c_hq':-2,'s_fin':-2.5,'c_fin':-2.5,'fin':0}   # dB de cada motor respecto a la primera pasada
+def ganancia(m,s0,d):   # audio.py iguala el pico de cada archivo: aquí se compensa para que mande el nivel elegido
+    q,sr=sf.read(f"{os.environ['VIDEOS_TMP']}/sfx/motor_{m}.wav"); q=q.T; e=np.sqrt(signal.fftconvolve((q**2).mean(0),np.ones(2400)/2400,'same').clip(0)).max(); z=q[:,int(s0*sr):int((s0+d)*sr)]; return round(.42*10**(NIV[m]/20)/(np.sqrt((z**2).mean())*.25/e),2)
 for k,(en,c,s,x) in enumerate(EN):
     f=EN[k+1][0] if k+1<len(EN) else FINAL; d=f-en
-    for j,m in enumerate([c] if not c.startswith('dos_') else [c.replace('dos_','s_'),c.replace('dos_','c_')]): S.append(a('motor_'+m,en,d+.07,GM.get(c,2.4)*(1 if not c.startswith('dos_') else .8),ini=s,entra=.012,sale=.07,**({'pan':[-.35,-.35] if j==0 else [.35,.35]} if c.startswith('dos_') else {})))
+    for j,m in enumerate([c] if not c.startswith('dos_') else [c.replace('dos_','s_'),c.replace('dos_','c_')]): S.append(a('motor_'+m,en,d+.07,ganancia(m,s,d),ini=s,entra=.012,sale=.07,**({'pan':[-.35,-.35] if j==0 else [.35,.35]} if c.startswith('dos_') else {})))
     if k and c not in ('c_pasa',): S.append(g('Deep_air_woosh',en,.3,v=1.35))
 S+=[g('Drum_deep_impact',C['s_frente'],.9,d=.8,sale=.4),g('Big_cinematic_impact',C['s_frente'],.7,ini=2.05),g('Drum_deep_impact',C['c_rueda'],.9,d=.8,sale=.4),g('Big_cinematic_impact',C['c_rueda'],.7,ini=2.05),g('Movie_trailer_epic_impact',Q,.7,ini=.9),g('Drum_deep_impact',q2,.8,d=.6,sale=.3),g('Drum_deep_impact',Z,.9,d=.8,sale=.4),g('Big_cinematic_impact',U,.8,ini=2.05),g('Drum_deep_impact',U,.9,d=.8,sale=.4),g('Epic_movie_trailer_whoosh_impact',cl,.7,ini=3.05,d=1.2,sale=.8),g('Cinematic_trailer_riser',C['s_frente']-.03,.45,d=1.4,sale=.02),g('Cinematic_trailer_riser',C['c_rueda']-.03,.45,d=1.1,sale=.02)]
-guarda('duelo',FINAL,dict(verde=C['s_frente'],fin=Z,click=fr(FINAL-.5),beat=round(B,5),clara=1,mus_db=-2.5,huecos=[[C['c_pasa']-.02,C['c_rueda']-.02]]),[],TM,P,S,copiloto=[dict(ks=['HL'],en=round(Q+.38,3))],voz_lista=True,calma=True,cine=True,dobles=dict(dos_hq=['s_hq','c_hq',480,480],dos_fin=['s_fin','c_fin',640,640])); print('dura',FINAL,'| split',Q,'cierre',Z,'link',cl)
+guarda('duelo',FINAL,dict(verde=C['s_frente'],fin=Z,click=fr(FINAL-.5),beat=round(B,5),clara=1,mus_db=-1.5,huecos=[[C['c_pasa']-.02,C['c_rueda']-.02]]),[],TM,P,S,copiloto=[dict(ks=['HL'],en=round(Q+.38,3))],voz_lista=True,calma=True,cine=True,dobles=dict(dos_hq=['s_hq','c_hq',370,500],dos_fin=['s_fin','c_fin',370,500])); print('dura',FINAL,'| split',Q,'cierre',Z,'link',cl)

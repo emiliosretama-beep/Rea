@@ -29,3 +29,18 @@ por cuadro para tener cámara lenta real. Para otra curva, otros carros u otro e
 RALLY=/ruta/al/repo/Rally node relevo/relevo.cjs 2 <carpeta_de_tomas>   # 1080x1920, unos 2 min
 node relevo/relevo.cjs .6 <carpeta> hoja                                # solo muestras
 ```
+
+## Reel de cine (duelo de clásicos)
+
+Orden: `semana/cine.cjs` (tomas en Ultra, con luz propia, profundidad de 16 bits, matrices y datos del motor) → `semana/cine_post.py` (desenfoque de lente)
+→ `semana/motor_juego.cjs` (el motor del propio juego en WAV; copiarlo a `sfx/`) → `semana/junta_dos.py` (pantalla partida) → `semana/arma_duelo.py`
+→ `textos.cjs` → `audio.py` → `PROF=<tomas> render.py` (movimiento exacto con `cine_mov.py`; unos 5 s por cuadro y proceso).
+
+```bash
+cd semana; export LISTA=./lista_duelo.cjs GAME=<index.html> RALLY=<repo del juego>
+node cine.cjs 1 $W/h s_pasa,s_frente hoja      # muestras en un minuto
+node cine.cjs 2 $W/t2                          # todas las tomas, unos 10 min, en segundo plano
+```
+
+- El juego baja solo la calidad cuando va lento y entonces no hay profundidad: `cine.cjs` lo bloquea y se detiene si pasa.
+- `lag` cerca de .8 deja nítido al coche en las pasadas; con .4 sale borroso.
