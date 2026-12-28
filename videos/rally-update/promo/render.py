@@ -45,6 +45,13 @@ def color(f, gris=0.):
     f = f.astype(np.float32) / 255; ch = cv2.resize(f, (X // 6, Y // 6), interpolation=cv2.INTER_AREA); br = cv2.GaussianBlur(np.clip(ch - .62, 0, 1) * 2.2, (0, 0), 9); f = f + cv2.resize(br, (X, Y)) * .3
     l = f @ np.array([.114, .587, .299], np.float32); f = l[..., None] + (f - l[..., None]) * (1.28 * (1 - gris)); f = np.clip(f, 0, 1.4); f = f / (1 + .12 * f) * 1.1
     f = f + (f - .5) * .16 * (1 - np.abs(f - .5) * 1.2); k = np.clip(l, 0, 1)[..., None]; f = f + (k - .45) * np.array([-.035, .004, .035], np.float32); return np.clip(f * VIN, 0, 1)
+def color_cine(f):   # guion con "cine": 1 -> verdes oliva, sombras azul petróleo, luces cálidas con halo
+    f = np.clip(f, 0, 255).astype(np.float32) / 255; q = f.max(2, keepdims=True); f = f * np.where(q > .7, (.7 + .24 * np.tanh((q - .7) / .24)) / np.maximum(q, 1e-3), 1).astype(np.float32); H, S, V = cv2.split(cv2.cvtColor(f, cv2.COLOR_BGR2HSV)); g = np.clip(1 - np.abs(H - 105) / 55, 0, 1) * np.clip(S * 2, 0, 1)
+    H = H - g * 32; S = S * (1 - g * .34); V = V * (1 - g * .2); b = np.clip(1 - np.abs(H - 215) / 45, 0, 1) * (S < .55); f = cv2.cvtColor(cv2.merge([H, S * (1 - b * .25), V]).astype(np.float32), cv2.COLOR_HSV2BGR)
+    l = (f @ np.array([.114, .587, .299], np.float32))[..., None]; f = f + np.clip(1 - l * 2.4, 0, 1) ** 1.3 * np.array([.040, .018, -.010], np.float32) + np.clip(l * 1.5 - .45, 0, 1) * np.array([-.022, .002, .020], np.float32); f = np.clip(f, 0, 1)
+    f = f + (f - .42) * .22 * (1 - np.abs(f - .5) * 1.3); f = .018 + f * .975; h = cv2.GaussianBlur(np.clip(cv2.resize(np.clip(f, 0, 1), (X // 6, Y // 6), interpolation=cv2.INTER_AREA) - .68, 0, 1), (0, 0), 7) * np.array([.35, .6, 1.25], np.float32)
+    return np.clip((f + cv2.resize(h, (X, Y)) * .75) * (.35 + .65 * VIN), 0, 1)
+GRANO = [cv2.GaussianBlur(np.random.default_rng(q).normal(0, 1, (Y, X)).astype(np.float32), (0, 0), .8)[..., None] for q in range(5)] if G.get('cine') else []
 TX = json.load(open(f'{W}/txt/lista.json')); IM = {}
 def capa(e):
     if e['id'] not in IM: a = cv2.imread(f"{W}/txt/{e['id']}.png", -1).astype(np.float32) / 255; a[..., :3] *= a[..., 3:]; IM[e['id']] = a
@@ -63,12 +70,39 @@ def textos(f, t, atras=False):
         elif k in ('golpe', 'cifra'):   # cae grande y rebota
             p = 1 if e['a'] == 0 else min(1, u / .13); z0 = GO.get('entra', 1.75); sc = z0 - (z0 - .92) * p if p < 1 else 1 - .08 * math.exp(-max(0, u - .13) / .05); rot = lado * (7 * (1 - p) + 1.4); sc *= 1 + .02 * u; op = min(op, .35 + p)
             pega(f, im, CX, e['y'], sc, rot, op)
+        elif k == 'cine': p = 1 if e['a'] == 0 else 1 - (1 - min(1, u / .16)) ** 3; pega(f, im, e.get('x') or CX, e['y'], (1.12 - .12 * p) * (1 + .018 * u), 0, op * (.2 + .8 * p))   # entra suave y sigue creciendo un poco
         elif k == 'fijo': pega(f, im, e.get('x') or CX, e['y'])
         elif k == 'clase': p = min(1, u / .1); pega(f, im, CX, e['y'], (1.25 - .25 * p) * (1 + .02 * bt), 0, 1)
         elif k == 'placa': p = 1 - (1 - min(1, u / (.09 if e['corta'] else .16))) ** 3; pega(f, im, CX, e['y'], 1, 0, op, dx=-lado * 700 * (1 - p))
         elif k == 'logo': p = min(1, u / .16); z0 = min(2.6, GO.get('entra', 9)); sc = z0 - (z0 - 1) * p if p < 1 else 1 + .05 * math.exp(-(u - .16) / .07); pega(f, im, CX - 4, e['y'], .94 * sc * (1 + .012 * bt), 0, min(1, .2 + p))
         elif k == 'boton':
             p = 1 - (1 - min(1, u / .22)) ** 3; c = t - GO['click']; sc = 1 + .03 * bt; sc *= 1 - .13 * math.exp(-((c - .03) / .05) ** 2) + (.09 * math.exp(-c / .16) if c > .05 else 0); pega(f, im, CX, e['y'], .94 * sc, 0, op, dy=500 * (1 - p))
+TC = {}
+def movido(s, t, n):   # tomas de cine.cjs: movimiento exacto; las muestras del fondo no se manchan con el coche
+    import cine_mov as cm; ob = s.get('obt', .55); PR = os.environ['PROF']; D = G.get('dobles', {}).get(s['clip'])
+    def saca(c):
+        if c not in TC: TC[c] = cm.Toma(PR, c)
+        return TC[c]
+    ps = [(D[0], int(D[2])), (D[1], int(D[3]))] if D else [(s['clip'], 0)]; pre = []
+    for c, y0 in ps: T = saca(c); v = cm.vectores(T, n, 1, 0); pre.append(float(np.percentile(np.hypot(v[0][..., 0], v[0][..., 1]), 95)) * 2 * ob)
+    K = int(np.clip(max(pre) / 3.5, 9, 41)) | 1; V = [cm.vectores(saca(c), n, K, ob) for c, _ in ps]
+    if any(v[2][0] for v in V): K2 = max(K, 21); V = [cm.vectores(saca(c), n, K2, ob) for c, _ in ps] if K2 != K else V; K = K2
+    a = fuente(s['clip'], n); z, dx, dy, r = camara(s, t); z = max(z, 1.0 + 2.2 * abs(math.radians(r)) + 2 * min(60, abs(dy)) / Y); cx, cy = s.get('c', [.5, .5]); mx, my = X / 2 / z, Y / 2 / z; ex, ey = min(max(cx * X, mx), X - mx), min(max(cy * Y, my), Y - my); c, q = math.cos(math.radians(r)) / z, math.sin(math.radians(r)) / z
+    def arma(fs, ch):   # a pantalla completa, o las dos mitades recortadas
+        if len(fs) == 1: return cv2.resize(fs[0], (X, Y), interpolation=ch)
+        return np.vstack([cv2.resize(f, (X, Y), interpolation=ch)[y0:y0 + 960] for f, (_, y0) in zip(fs, ps)])
+    FL = arma([v[0] * 2 for v in V], cv2.INTER_NEAREST).astype(np.float32); CA = arma([v[1] for v in V], cv2.INTER_NEAREST).astype(np.float32); mg = np.hypot(FL[..., 0], FL[..., 1]); vc = float(np.median(mg[CA > .5])) if (CA > .5).sum() > 500 else 0; vf = float(np.median(mg[CA < .5])) + 1e-3; cruza = float(np.clip(vc / vf * 1.2 - .2, 0, 1))   # si el coche se mueve en pantalla más que el fondo, sí deja estela
+    px, py = gx - X / 2 - dx, gy - Y / 2 - dy; sx, sy = (px * c + py * q + ex).astype(np.float32), (-px * q + py * c + ey).astype(np.float32); rec = lambda im, x, y, m=cv2.INTER_LINEAR: cv2.remap(im, x, y, m, borderMode=cv2.BORDER_REFLECT_101)
+    m0 = rec(CA, sx, sy, cv2.INTER_NEAREST); tot = np.zeros((Y, X, 3), np.float32); pe = np.zeros((Y, X, 1), np.float32); lin = (np.arange(256) / 255.) ** 2.2; al = lin[a].astype(np.float32); hay = any(v[2][0] for v in V); F0 = rec(FL, sx, sy, cv2.INTER_NEAREST)
+    for j in range(K):
+        w = ((j + .5) / K - .5) * ob; O = F0 * w
+        if hay:
+            R = [np.zeros((960, 540, 3), np.float32) for _ in V]
+            for A_, v in zip(R, V):
+                for ys, xs, d in v[2][j]: A_[ys, xs, :2] = d * 2; A_[ys, xs, 2] = 1
+            R = rec(arma(R, cv2.INTER_NEAREST), sx, sy, cv2.INTER_NEAREST); O = np.where(R[..., 2:] > .5, R[..., :2], O)
+        x, y = sx - O[..., 0], sy - O[..., 1]; ms = rec(CA, x, y, cv2.INTER_NEAREST); p = np.where((m0 < .5) & (ms > .5), max(cruza, 1e-3), 1.).astype(np.float32)[..., None]; tot += rec(al, x, y) * p; pe += p
+    return np.clip(tot / pe, 0, 1) ** (1 / 2.2) * 255
 def franjas(f, t, t0):   # barrido diagonal rojo/amarillo/negro que tapa el corte
     p = (t - t0) / .4 + .5
     if not 0 < p < 1: return
@@ -76,6 +110,7 @@ def franjas(f, t, t0):   # barrido diagonal rojo/amarillo/negro que tapa el cort
     for a, b, c in ((-560, -330, (.05, 0, .85)), (-330, 330, (0, .867, 1)), (330, 470, (.086, .07, .063)), (470, 560, (.05, 0, .85))): f[(d >= a) & (d < b)] = c
 def cuadro(i):
     t = i / FPS; s = next(q for q in reversed(TM) if t >= q['en'] - 1e-6); u = t - s['en']; st, vel = lerp(s['t'], u); sf = st * FPS; n = int(math.floor(sf + 1e-6)); fr = sf - n
+    if G.get('cine') and os.environ.get('PROF'): return acaba(movido(s, t, int(round(sf))), s, t, i, None)
     a, b = fuente(s['clip'], n), fuente(s['clip'], n + 1); fl = flujo(a, b); mag = float(np.percentile(np.abs(fl), 90)); mezcla = np.zeros((Y, X, 3), np.float32)
     if s['clip'] in ('19_repeticion', '11_garaje') and mag > 160: fl = fl * 0   # corte dentro del clip: sin flujo
     elif mag > 90: q = np.sqrt((fl ** 2).sum(2, keepdims=True)) + 1e-3; fl = fl / q * np.minimum(q, 190); fl = cv2.GaussianBlur(fl, (0, 0), 25)   # pasa pegado a la cámara
@@ -90,10 +125,12 @@ def cuadro(i):
         mezcla += cv2.remap(src, sx - fxx[..., 0] * k, sy - fxx[..., 1] * k, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101).astype(np.float32)
     if s.get('atras'):   # silueta del carro con la misma cámara: el texto pasa por detrás
         SIL = cv2.remap(cv2.cvtColor(fuente(s['clip'] + '_m', n if fr < .5 else n + 1), cv2.COLOR_BGR2GRAY), *ULT, cv2.INTER_LINEAR).astype(np.float32)[..., None] / 255
-    f = mezcla / K; gr2 = abs(camara(s, t)[1] - camara(s, min(s['fin'] - 1e-4, t + .8 / FPS))[1])   # barrido: borrón horizontal ancho
+    return acaba(mezcla / K, s, t, i, SIL if s.get('atras') else None)
+def acaba(f, s, t, i, SIL):
+    u = t - s['en']; gr2 = abs(camara(s, t)[1] - camara(s, min(s['fin'] - 1e-4, t + .8 / FPS))[1])   # barrido: borrón horizontal ancho
     if gr2 > 60: bw = int(min(620, gr2 * 1.1)) | 1; f = cv2.blur(cv2.blur(f, (bw, 1)), (max(3, bw // 3) | 1, 1))
     crudo = np.clip(f, 0, 255) / 255 if 'crudo' in s else None   # escenas con luces de neón: casi sin filtro, para no matar el resplandor
-    f = f + (f - cv2.GaussianBlur(f, (0, 0), 2.2)) * .45; gr = s.get('gris', 0) * (max(0, 1 - max(0, t - GO['choque']) / .5) if 'impacto' in s else 1) * min(1, u / .3); f = color(np.clip(f if 'luz' not in s else 255 * (np.clip(f, 0, 255) / 255) ** (1 / s['luz']), 0, 255), gr)
+    f = f + (f - cv2.GaussianBlur(f, (0, 0), 2.2)) * .45; gr = s.get('gris', 0) * (max(0, 1 - max(0, t - GO['choque']) / .5) if 'impacto' in s else 1) * min(1, u / .3); f = color_cine(f if 'luz' not in s else 255 * (np.clip(f, 0, 255) / 255) ** (1 / s['luz'])) if G.get('cine') else color(np.clip(f if 'luz' not in s else 255 * (np.clip(f, 0, 255) / 255) ** (1 / s['luz']), 0, 255), gr)
     if crudo is not None: f = f * (1 - s['crudo']) + crudo * s['crudo']
     if s.get('retro'):   # cinta de video de los 80: color corrido, líneas, grano y un temblor
         rg = np.random.default_rng(i); limpio = f; o = 5; f = np.dstack([np.roll(f[..., 0], -o, 1), f[..., 1], np.roll(f[..., 2], o, 1)]); f = cv2.GaussianBlur(f, (5, 1), 0); g = f @ np.array([.114, .587, .299], np.float32)
@@ -106,8 +143,9 @@ def cuadro(i):
     if 0 <= t - GO['choque'] < .1: f = 1 - f if t - GO['choque'] < .034 else f + (1 - f) * .6
     for q in TM:
         if q.get('tr') == 'franjas': franjas(f, t, q['en'])
+    if GRANO: f = f + np.roll(GRANO[i % 5], (i * 211 % Y, i * 97 % X), (0, 1)) * .021 * (1.15 - np.clip(f @ np.array([.114, .587, .299], np.float32), 0, 1)[..., None])   # grano de película, distinto en cada cuadro
     y0 = 760; f[:y0] *= (1 - .26 * (crudo is None) * (1 - gy[:y0, :, None] / y0))   # sombra suave detrás del texto de arriba
-    if t >= GO['fin'] and crudo is None: f *= 1 - .28 * min(1, (t - GO['fin']) / .3)
+    if t >= GO['fin'] and crudo is None and not G.get('cine'): f *= 1 - .28 * min(1, (t - GO['fin']) / .3)
     if os.environ.get('CAPA'):   # solo el carro sobre magenta, para poner texto detrás de él en CapCut con la clave de color
         k = np.clip((SIL - .35) / .4, 0, 1) if s.get('atras') else 0.; return (np.clip(f * k + np.array([1., 0., 1.], np.float32) * (1 - k), 0, 1) * 255 + .5).astype(np.uint8)
     if s.get('atras'): f0 = f.copy(); textos(f, t, True); f = f * (1 - SIL) + f0 * SIL

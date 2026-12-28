@@ -73,7 +73,7 @@ if rad.any(): rad *= 10 ** ((-15.6 - L.integrated_loudness(rad)) / 20)
 voz = voz + np.stack([rad, rad]); vm = vz + rad
 act = signal.lfilter([.00035], [1, -.99965], (np.abs(signal.lfilter([.01], [1, -.99], np.abs(vm))) > .012).astype(float)); act = np.clip(act * 1.3, 0, 1)
 fuerza = signal.lfilter([.0004], [1, -.9996], np.abs(gol).max(0)); fuerza = np.clip(fuerza * 5, 0, 1)   # los golpes abren hueco en la música
-m = mus * 10 ** ((-14.6 - L.integrated_loudness(mus.T)) / 20)
+m = mus * 10 ** ((-14.6 + E.get('mus_db', 0) - L.integrated_loudness(mus.T)) / 20)   # mus_db: música por debajo cuando manda el motor
 def baja(x, a): medios = filt(x, [350, 4500], 'band'); return x - medios * a * .55 - x * a * .22   # quita sitio a la música justo donde está la voz
 tens = np.ones(N); choque = choque or DUR; i0, i1 = int((choque - 1.2) * SR), int(choque * SR); tens[i0:i1] = np.linspace(.75, .42, i1 - i0); tens[int((choque - .1) * SR):int((choque - .03) * SR)] = .08   # se aguanta el aire antes del choque
 tens = signal.lfilter([.01], [1, -.99], tens)

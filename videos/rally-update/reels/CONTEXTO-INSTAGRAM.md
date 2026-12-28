@@ -91,6 +91,9 @@ lista: está en la nota de Jetpost `dkkm2d1x37`, sección «Los 12 carros». Can
 - **Cámaras probadas** (`lista_cine.cjs`): por delante, por detrás con llamas, aérea, cabina; palanca y agujas de cerca (se mueven). No hay manos ni piloto.
   Agujas: Centella, Coloso, Saeta y Coyote; el Súbito lleva pantalla.
 - **Gancho:** nada de «ese coche ya está en el juego» (es inspirado, sin licencia); no nombrar marcas ni usar tomas del reel ajeno. Meter una elección: el Nopal solo hizo 303 vistas.
-- Falta: que Muse elija coche y mande guion, y el sí de Emilio (con encuesta de notas si lleva copiloto) antes de grabar.
+- **Decidido (28/12):** duelo **Saeta 74 (A) contra Coyote 84 (B)**, guion de Muse «¿Te suena este coche?». Emilio aprobó coches y tramo por encuesta: Alemania (`asfalto`), zona de
+  bosque m1545-1995, el que tiene más árboles junto al asfalto. Nota del copiloto: «Horquilla izquierda» (m1956-1987). Sin narrador. Pidió «que se vea las sombras, la cámara, todo lo más cinematográfico posible».
+- **Cómo se graba:** `promo/semana/cine.cjs` + `lista_duelo.cjs` (gráficos Ultra, ambiente Normal, luz cambiada solo en la captura, profundidad y registro del motor) → `cine_post.py` con
+  `lente_duelo.json` (desenfoque de fondo real) → `junta_dos.py` (pantalla partida) → `motor_juego.cjs` (motor del propio juego en WAV) → `arma_duelo.py` → `textos.cjs`, `audio.py`, `render.py` (`"cine": true`).
 - **Primera hora del Reel 1 en Instagram, según Muse:** 993 vistas, 21.1 % lo saltó, 0 compartidos y 0 comentarios.
 - **Perfil de TikTok (28/12):** 352 seguidores; el link tocable pide 1,000 o empresa verificada. Descripción en español ya propuesta a Emilio.
