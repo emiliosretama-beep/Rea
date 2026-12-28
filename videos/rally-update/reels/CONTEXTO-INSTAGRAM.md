@@ -82,3 +82,15 @@ pasa o se sale? Mándaselo, ya sabe quién es 👇 / Juégalo gratis en itch.io,
 11:07 (`tPb37aptW3s`, título bueno). **Antes de programar, mirar siempre el canal, no solo la lista de Metricool.** Recomendado: borrar el de la 1:15.
 Muse aprobó la v2 con 8.5/10. **TikTok:** publicado por Emilio a las 00:56; a las 12:00 llevaba 3,644 vistas y 5 comentarios (la segunda parte de «¿Frenas?», 3,126 en 32 h).
 Al pegar el caption, el emoji 👀 le salió como «00» en TikTok y YouTube.
+
+## Siguiente video: estilo cine con un clásico (en marcha, 28/12/2026)
+
+Emilio le pasó a Muse un reel de cine de un clásico blanco de rally (22.7 s, unos 20 cortes, uno cada 1.1 s; sin texto ni voz) y le pidió que eligiera el coche. Muse pidió la
+lista: está en la nota de Jetpost `dkkm2d1x37`, sección «Los 12 carros». Candidato: **Centella 82** (`centella`), en la estable 27.12-C.
+- **0-100 medido (Vallserena, estable):** Coloso 2.1, Titán 2.2, Lince 2.3, Súbito 2.7, Centella 2.9, Lanza 3.1, Nopal 3.2, Saeta 3.7, Coyote 3.8, Fiera 4.0, Rayo 4.4, Lino 4.5 s.
+- **Cámaras probadas** (`lista_cine.cjs`): por delante, por detrás con llamas, aérea, cabina; palanca y agujas de cerca (se mueven). No hay manos ni piloto.
+  Agujas: Centella, Coloso, Saeta y Coyote; el Súbito lleva pantalla.
+- **Gancho:** nada de «ese coche ya está en el juego» (es inspirado, sin licencia); no nombrar marcas ni usar tomas del reel ajeno. Meter una elección: el Nopal solo hizo 303 vistas.
+- Falta: que Muse elija coche y mande guion, y el sí de Emilio (con encuesta de notas si lleva copiloto) antes de grabar.
+- **Primera hora del Reel 1 en Instagram, según Muse:** 993 vistas, 21.1 % lo saltó, 0 compartidos y 0 comentarios.
+- **Perfil de TikTok (28/12):** 352 seguidores; el link tocable pide 1,000 o empresa verificada. Descripción en español ya propuesta a Emilio.
