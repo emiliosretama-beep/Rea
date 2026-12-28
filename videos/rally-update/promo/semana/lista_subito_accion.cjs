@@ -8,7 +8,8 @@ x_tierra2:{...b,st:'bosque',o:O,pil:PIL.oto,m0:486,n:72,cam:{at:[-5.2,-5.2],la:[
 x_nieve:{...b,st:'bosque',o:I,pil:PIL.inv,m0:485,n:78,cam:{at:[-5.2,-5.2],la:[-2.4,-2.7],al:1.25,fov:.95,ade:.1}},
 x_nieve2:{...b,st:'suecia',o:I,m0:770,n:120,cam:{fija:[866,4.4,.8],fov:.95}},
 x_pase:{...b,st:'finlandia',o:V,m0:690,n:120,cam:{fija:[762,5.0,.7],fov:.9}},
-x_pase2:{...b,st:'finlandia',o:V,m0:690,n:120,cam:{at:[6.6,5.6],la:[1.4,-1.2],al:.75,fov:1.18,ade:5}},
+x_pase2:{...b,st:'finlandia',o:V,m0:690,n:70,cam:{at:[6.6,5.6],la:[1.4,-1.2],al:.75,fov:1.18,ade:5}},
 x_salto:{...b,st:'bosque',o:O,m0:905,n:110,cam:{fija:[966,4.6,.8],fov:.95}},
 x_salto2:{...b,st:'bosque',o:O,m0:925,n:85,cam:{at:[1.5,-2.5],la:[8.2,7.2],al:-.4,fov:.95,ade:0,dy:.4}},
+x_cab:{...b,st:'suecia',o:I,m0:2640,n:45,cab:1,ver:['nada']},
 };
