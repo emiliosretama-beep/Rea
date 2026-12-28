@@ -114,6 +114,11 @@ con nevada, y luego `nvCorre()`. Para grabar: `ERASplash.skip()`, ocultar `#nv`,
 antes y después: m1140 de día por detrás; m572 de noche, de lado y por delante. **Todavía no está en el juego**: no
 anunciarlo en un video como algo que ya viene sin que Emilio lo decida.
 
+**Prueba de bosque más realista (28/12/2026, pedida).** Emilio pidió pasarle al chat «Born to Rally: jefe» una DEV solo del
+bosque de Alemania: primero corteza, piedra, grano del asfalto y luz de tarde; hojas solo en árboles cercanos si aguanta 60 FPS
+en Media en su iPhone. Medido: con todo lo de la película son 5.8 millones de triángulos por cuadro contra 640 mil. **No está
+en el juego**: no anunciarlo en un video.
+
 **Misma curva, otro mundo (para el 27/12, **hecho y entregado el 26/12**, la v1 no gustó por la conducción; **DESCARTADO por Emilio: «es aburrido»**)** Montaje `arma_curva.py`. Guion `promo/semana/curva.json`, voz
 `voces/curva-oficial.flac` (la escuchó y pidió ver el video), tomas `lista_curva.cjs` (7 mundos × 3
 cámaras: `cur`, `det`, `alto`), trabajo en `$VIDEOS_TMP/wcurva`. Medido con `mide_curva.cjs` (Nopal, piloto automático del
