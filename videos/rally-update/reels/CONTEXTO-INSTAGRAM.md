@@ -67,3 +67,8 @@ Texto: «Tu amigo frena 10 metros tarde… y ya está fuera 👀 / ¿A quién se
 - Cierto: hay 9.8 s de pausas en 25 s; los titulares entran recortados unos 0.1 s (escala 1.75 en `render.py`); la leyenda ROJO/AZUL queda en el borde que tapa Instagram.
 - Propuesta v2 a Emilio (pendiente de su sí): unos 21-22 s acortando pausas sin acelerar la voz, titulares que entren completos, sin leyenda y con el
   caption de Muse. Sus 18 s exigirían cortar frases. Hora que sugiere (opinión): 13:30 de México.
+
+**Muse se corrigió (28/12):** escuchó el archivo, retiró los tres errores, aprobó voz y música y lo sube a 8/10 con un recorte de ritmo. Emilio pidió hacer la v2
+con todo eso y volver a mandársela.
+**v2:** `arma_tarde2.py`, `tarde2.json`, `anclas_tarde2.json`; 20.9 s; pausas de .3 a .5 s (tabla `AIRE`), 1.5 s para decidir, `entra: 1.2` en `golpes` para que los
+títulos no entren recortados (nuevo en `render.py`; sin ese campo todo sigue igual), la toma de arriba con los coches ya en cuadro, sin leyenda y sin cola.

@@ -61,12 +61,12 @@ def textos(f, t, atras=False):
         u = t - e['a']; im = capa(e); k = e['anim']; q = e['b'] - t; lado = 1 if n % 2 else -1; op = min(1, q / .05) if t < G['dura'] - .3 else 1
         if k == 'letra': p = 1 - (1 - min(1, u / .12)) ** 2; pega(f, im, e['x'], e['y'], 1.32 - .32 * p + .012 * bt, 0, min(op, .3 + p))
         elif k in ('golpe', 'cifra'):   # cae grande y rebota
-            p = 1 if e['a'] == 0 else min(1, u / .13); sc = 1.75 - .83 * p if p < 1 else 1 - .08 * math.exp(-max(0, u - .13) / .05); rot = lado * (7 * (1 - p) + 1.4); sc *= 1 + .02 * u; op = min(op, .35 + p)
+            p = 1 if e['a'] == 0 else min(1, u / .13); z0 = GO.get('entra', 1.75); sc = z0 - (z0 - .92) * p if p < 1 else 1 - .08 * math.exp(-max(0, u - .13) / .05); rot = lado * (7 * (1 - p) + 1.4); sc *= 1 + .02 * u; op = min(op, .35 + p)
             pega(f, im, CX, e['y'], sc, rot, op)
         elif k == 'fijo': pega(f, im, e.get('x') or CX, e['y'])
         elif k == 'clase': p = min(1, u / .1); pega(f, im, CX, e['y'], (1.25 - .25 * p) * (1 + .02 * bt), 0, 1)
         elif k == 'placa': p = 1 - (1 - min(1, u / (.09 if e['corta'] else .16))) ** 3; pega(f, im, CX, e['y'], 1, 0, op, dx=-lado * 700 * (1 - p))
-        elif k == 'logo': p = min(1, u / .16); sc = 2.6 - 1.6 * p if p < 1 else 1 + .05 * math.exp(-(u - .16) / .07); pega(f, im, CX - 4, e['y'], .94 * sc * (1 + .012 * bt), 0, min(1, .2 + p))
+        elif k == 'logo': p = min(1, u / .16); z0 = min(2.6, GO.get('entra', 9)); sc = z0 - (z0 - 1) * p if p < 1 else 1 + .05 * math.exp(-(u - .16) / .07); pega(f, im, CX - 4, e['y'], .94 * sc * (1 + .012 * bt), 0, min(1, .2 + p))
         elif k == 'boton':
             p = 1 - (1 - min(1, u / .22)) ** 3; c = t - GO['click']; sc = 1 + .03 * bt; sc *= 1 - .13 * math.exp(-((c - .03) / .05) ** 2) + (.09 * math.exp(-c / .16) if c > .05 else 0); pega(f, im, CX, e['y'], .94 * sc, 0, op, dy=500 * (1 - p))
 def franjas(f, t, t0):   # barrido diagonal rojo/amarillo/negro que tapa el corte
