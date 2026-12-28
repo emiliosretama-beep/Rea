@@ -189,4 +189,5 @@ Descartada pero buena para otra parte: `asfalto` m463, «Izquierda 6, 40, derech
 - **La versión con el Súbito ya está en itch.io** (captura de Emilio, 27/12 a las 5:39 pm): ya se puede decir que está en el juego.
 - **Entregado el 27/12 a las 6:00 pm:** `video-13-subito-imperio.mp4` (26.3 s) y portada. El pico del sonido salió en −0.8 dB: se bajó a −1.1 con `alimiter=limit=0.80` sin volver a renderizar. Falta su «súbelo». Título: «Lo pidieron en los comentarios. 21 horas después… 👀 #rally».
 - **El suelo no puede cortar el carro (lo vio Emilio, 27/12).** Antes de montar, ampliar las llantas y la defensa de cada toma cercana. (1) En la horquilla de `bosque`, con 6° de balanceo sobre 12° de pendiente, la defensa de dentro se mete en el suelo: es del juego, se mide con `mide_hundido.cjs`. Grabar por el lado de fuera y desde el metro 498. (2) Los carros parados de `carrera.cjs` van con `alza:.25`: es lo que el juego los sube sobre el terreno; con menos salen hundidos.
+- **v2 entregada el 27/12 a las 6:15 pm:** `video-13-subito-imperio-v2.mp4`; la v1 no se usa. Falta su «súbelo».
 
