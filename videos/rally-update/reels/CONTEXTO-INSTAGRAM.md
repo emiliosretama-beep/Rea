@@ -107,6 +107,8 @@ lista: está en la nota de Jetpost `dkkm2d1x37`, sección «Los 12 carros». Can
 - **Qué hace ese reel:** 32.8 s a 24 cuadros, un corte por segundo, y **respiros**: corre, se calla unos 10 dB con el coche quieto (9-13 s y 22-26 s) y vuelve de golpe. Sin letras.
 - **Cómo se hizo la versión película:** `lista_cine2.cjs` a 24 cuadros → `cine_post.py` con `PELICULA=1` (`cine_foto.py`: luz filtrada entre hojas, follaje sobre los árboles de bloques y relojes encendidos)
   → `arma_cine2.py` → `cine_audio.py` → `render.py`. `limpia_marcas.py` quita «ERAGAMES» y «ERA» solo en la captura.
+- **Entregada el 28/12** (`reel-2-pelicula.mp4`, 30.3 s, 24 planos, −14.5 LUFS, sin música): Saeta 0-7.7 s, respiro 7.7-11, Coyote 11-17.7, respiro 17.7-21 (arranque en 19.9) y los dos juntos desde el 20.96.
+  El golpe fuerte de «Outro» debe caer ahí. Falta el sí de Emilio; no está publicada. Sin voz: no necesita etiqueta de voz con IA.
 - **Motores reales:** paquetes gratis Sonniss GDC en archive.org (Rally Legend, 911 SC 1981, quattro 1983, Volvo de arrancones, 275 GTB). Licencia: videos y juegos, también comerciales, sin crédito; no revender los
   sonidos sueltos ni usarlos para entrenar IA. No se suben al repo (es público): links en `promo/motores.json`. Por licencia también servirían para mejorar el motor del juego: lo decide Emilio.
 - **Primera hora del Reel 1 en Instagram, según Muse:** 993 vistas, 21.1 % lo saltó, 0 compartidos y 0 comentarios.
