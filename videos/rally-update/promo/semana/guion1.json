@@ -26,7 +26,7 @@
   {"en": 11.5, "dur": 2.5, "tipo": "clase", "a": "ENGINE", "b": "LESS POWER", "color": "#d9000d", "y": 850},
   {"en": 12.13, "dur": 1.87, "tipo": "clase", "a": "STEERING", "b": "PULLS TO ONE SIDE", "color": "#1f6fff", "y": 1420},
   {"en": 14.0, "dur": 3.6, "tipo": "logo", "y": 520},
-  {"en": 14.9, "dur": 2.7, "tipo": "boton", "a": "PLAY FREE", "b": "IN YOUR BROWSER", "link": "eragames.itch.io", "y": 1040}
+  {"en": 14.9, "dur": 2.7, "tipo": "boton", "a": "PLAY FREE", "b": "IN YOUR BROWSER", "link": "eragames.itch.io/born-to-rally", "y": 1040}
  ],
  "sonidos": [
   {"s": "Racing_motorcycle_speeding_up", "en": 0, "d": 1.95, "g": 0.95, "ini": 1.6, "v": 0.58, "v1": 0.82, "entra": 0.03, "sale": 0.08, "dist": 0.25},

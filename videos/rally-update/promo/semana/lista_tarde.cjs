@@ -7,8 +7,10 @@ module.exports={
 b_fija:{...b,m0:1180,n:125,cam:F},t_fija:{...t,m0:1180,n:125,cam:F},
 b_cab:{...b,m0:1080,n:150,cab:1,ver:['nada']},t_cab:{...t,m0:1080,n:160,cab:1,ver:['nada']},
 t_llega:{...t,m0:1085,n:110,cam:{at:[-7.2,-5.8],la:[2.6,-1.9],al:.75,fov:1.05,ade:-.3}},
+t_lado:{...t,m0:1092,n:95,cam:{at:[-5.4,-2.4],la:[-5.6,-6.2],al:.7,fov:1.12,ade:[0,.3]}},
 t_det:{...t,m0:1212,n:80,cam:{at:[-6.4,-6.4],la:[-3.6,-3.6],al:1.2,fov:1.0,ade:.2}},
 b_det:{...b,m0:1198,n:95,cam:{at:[-5.4,-5.4],la:[-3.2,-3.2],al:1.0,fov:1.0,ade:.4}},
-b_sigue:{...b,m0:1244,n:180,cam:{at:[-6.8,-5.6],la:[-2.6,1.8],al:1.0,fov:1.0,ade:-.2}},
+// hasta 1262: después conduce el piloto del juego (a fondo se abría y pisaba la tierra en m1302)
+b_sigue:{...b,manos:man({D:20,hasta:1262}),m0:1244,n:180,cam:{at:[-6.8,-5.6],la:[-2.6,1.8],al:1.0,fov:1.0,ade:-.2}},
 dos:{...t,m0:1176,n:130,cam:AL,doble:{manos:man({D:20}),lib:2,fin:1330}},
 };

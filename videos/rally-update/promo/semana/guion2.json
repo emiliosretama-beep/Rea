@@ -33,7 +33,7 @@
   {"en": 14.42, "dur": 1.0, "tipo": "radio", "a": "CO-DRIVER", "b": "“RIGHT 5...", "y": 1330},
   {"en": 15.42, "dur": 1.6, "tipo": "radio", "a": "CO-DRIVER", "b": "...INTO LEFT 5”", "y": 1330},
   {"en": 17.2, "dur": 3.6, "tipo": "logo", "y": 520},
-  {"en": 18.1, "dur": 2.7, "tipo": "boton", "a": "PLAY FREE", "b": "IN YOUR BROWSER", "link": "eragames.itch.io", "y": 1040}
+  {"en": 18.1, "dur": 2.7, "tipo": "boton", "a": "PLAY FREE", "b": "IN YOUR BROWSER", "link": "eragames.itch.io/born-to-rally", "y": 1040}
  ],
  "copiloto": [
   {"ks": ["L2"], "en": 4.88},
