@@ -13,7 +13,7 @@ en_m=lambda k,m: next(i for i,x in enumerate(DAT[k]) if x[0]>=m)/30; pasa=en_m('
 NOC,SU,IM,JP,LU,CF,FINAL,HU=f_(18),f_(20),b(24),f_(40),f_(44),f_(48),f_(56),f_(12); CO=f_(4)
 L=[(0,'fila',0.,dict(golpe=.8)),(f_(4),'hueco',0.,dict(golpe=1.)),(f_(8),'hueco',2.2,dict(golpe=1.1,z=(1.1,1.16))),(HU,'hueco',3.6,dict(golpe=.9)),(f_(16),'hueco',5.6,dict(golpe=1.,z=(1.12,1.18))),
  (NOC,'p_subito',0.,dict(luz=.34)),(SU,'p_subito',.9231,dict(golpe=1.6,osc=.3,luz=1.06)),
- (f_(28),'x_tierra2',23/30,dict(tr='flash',golpe=1.4)),(f_(30),'x_tierra',en_m('x_tierra',500.5),dict(golpe=1.1)),(f_(32),'x_nieve',26/30,dict(golpe=1.4)),(f_(34),'x_cab',.2,dict(golpe=1.1)),
+ (f_(28),'x_tierra2',23/30,dict(tr='flash',golpe=1.4)),(f_(30),'x_tierra',50/30,dict(golpe=1.1)),(f_(32),'x_nieve',26/30,dict(golpe=1.4)),(f_(34),'x_cab',.2,dict(golpe=1.1)),
  (f_(36),'x_pase',pasa-.5,dict(golpe=1.4)),(f_(38),'x_pase2',.5,dict(golpe=1.1)),(JP,'x_salto',sal-.62,dict(golpe=1.4)),(f_(42),'x_salto2',vue+.05,dict(golpe=1.1)),
  (LU,'lugar',0.,dict(tr='flash',golpe=1.4)),(CF,'s_final',.2,dict(tr='flash',golpe=1.8,osc=.25,z=(1.13,1.2),c=(.5,.0)))]
 a4=f_(28)
