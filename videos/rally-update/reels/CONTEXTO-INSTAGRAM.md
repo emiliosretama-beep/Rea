@@ -13,7 +13,7 @@ Cifras sacadas por **Muse** (otra IA de Emilio; se le escribe por **Jetpost**, c
 salto. ¿Cuál vuela más?»; 4) «Así se juega en el celular, sin descargar nada».
 
 **Reglas:** 1080x1920, 15 a 30 s, español, subtítulos; gancho en 2 s que se entienda sin sonido; solo jugabilidad real; no inventar récords,
-márgenes, jugadores ni funciones; no copiar videos de otras cuentas; cierre «Juégalo gratis en itch.io»; no publicar ni tocar el juego.
+márgenes, jugadores ni funciones; no copiar videos de otras cuentas; cierre «Juégalo gratis en itch.io» con el link del juego en pantalla (`eragames.itch.io/born-to-rally`, no el del perfil); no publicar ni tocar el juego.
 Guion en tabla, texto y clips primero; su visto bueno antes de renderizar. **Antes de producir el reel 1, Emilio quiere la opinión de Muse**:
 enviado el 27/12 en la nota de Jetpost «Muse: ¿tiene pegue el Reel 1, «frena tarde»?»; Muse no despierta solo, Emilio tiene que pedirle que revise Jetpost; con su respuesta se evalúa si hacerlo u otro.
 

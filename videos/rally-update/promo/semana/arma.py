@@ -13,7 +13,7 @@ def motor(t,d,v0=.6,v1=.75,q=.85,ini=1.6,s='Racing_motorcycle_speeding_up',**k):
 grava=lambda t,d,q=.7: a('Stones_and_rocks_falling',t,d,q,ini=.6,hi=4200,entra=.08,sale=.25)
 nieve=lambda t,d,q=.45: a('Winter_wind_loop',t,d,q,ini=3.2,entra=.1,sale=.3,v=1.2)
 def fin(f,click,boton):   # cierre igual al del reel
-    P=[dict(en=f,dur=round(click+1.2-f,2),tipo='logo',y=520),dict(en=boton,dur=round(click+1.2-boton,2),tipo='boton',a='PLAY FREE',b='IN YOUR BROWSER',link='eragames.itch.io',y=1040)]
+    P=[dict(en=f,dur=round(click+1.2-f,2),tipo='logo',y=520),dict(en=boton,dur=round(click+1.2-boton,2),tipo='boton',a='PLAY FREE',b='IN YOUR BROWSER',link='eragames.itch.io/born-to-rally',y=1040)]
     S=[a('Stadium_joy_shouting_crowd',f-.1,2.2,.4,ini=5.2,entra=.1,sale=1.4),g('Movie_trailer_epic_impact',f,1.35,ini=.9),g('Big_cinematic_impact',f+.02,.8,ini=2.05),g('Deep_air_woosh',boton+.02,.8,v=1.25),g('Car_door_slam',boton+.2,.6,v=.8),g('Metal_tank_gear_shift',click,.7,hi=1300),g('Epic_movie_trailer_whoosh_impact',click,1.1,ini=3.05,d=1.2,sale=.8),motor(click+.05,1.15,.6,1.,1.15,ini=1.5,sale=.7,pan=[0,.8])]
     return P,S,T(f,'21_final',[[0,0],[round(click+1.2-f,2),4.0]],(1.08,1.3),tr='flash',golpe=1.8,osc=.25)
 def guarda(n,dura,gol,V,TM,P,S,**k):

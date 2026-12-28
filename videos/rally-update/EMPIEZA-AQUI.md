@@ -15,12 +15,12 @@ Resumen para un chat nuevo (26/12/2026). El historial completo está en `SEMANA.
 - Antes de un video nuevo, preguntar el estilo de animación (regla de `CLAUDE.md`).
 - No le gusta: jaja escrito, voz grave o que retumbe, pedazos pegados, voz muy procesada, acento latino en el narrador español, música simple, golpes de metal o cuchillo, hashtags de indie/dev. Usar `#rally #rallycar #cars #carlovers #racinggame`.
 - Le gusta: ritmo vivo, asombro de verdad, carros a velocidad real, noche con neón rojo, Montecarlo. **Ninguna toma donde el carro choque.**
-- Nunca nombrar marcas ni carros reales. Cierre: `eragames.itch.io`, "Play free".
+- Nunca nombrar marcas ni carros reales. Cierre: «Juégalo gratis» y **el link del juego, `eragames.itch.io/born-to-rally`, no el del perfil** (lo pidió Emilio el 27/12/2026; ya sale solo con `fin()` de `arma.py`).
 - No clonar voces ajenas (Rodrigo, Rally Vendetta, etc.). No saltarse inicios de sesión de Instagram.
 - **Vistas previas siempre fluidas (30 cuadros por segundo).** Una de 3 por segundo le pareció "todo trabado".
 - No decir que algo "suena bien": no se puede oír. Medir, decirlo y que él decida.
 
-> **Reels nuevos (27/12/2026): leer `reels/CONTEXTO-INSTAGRAM.md`** (datos, orden de los 4 reels, reglas y guion del primero). Cierre nuevo: «Juégalo gratis en itch.io».
+> **Reels nuevos (27/12/2026): leer `reels/CONTEXTO-INSTAGRAM.md`** (datos, orden de los 4 reels, reglas y guion del primero). Cierre nuevo: «Juégalo gratis en itch.io». **Cada video terminado se le pasa a Muse por Jetpost** para que lo evalúe (es parte del equipo); decide Emilio.
 
 ## Voz oficial
 
