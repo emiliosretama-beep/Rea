@@ -1,6 +1,8 @@
 # Muestras del copiloto con Gemini (29/12/2026)
 
-Pruebas para el chat «Born to Rally: voces del copiloto». Modelo `gemini-3.8-flash-tts`, capa gratis (10 audios al día). Voces de catálogo, español de España; no imitan a nadie. Falta que Emilio elija.
+Pruebas para el chat «Born to Rally: voces del copiloto». Modelo `gemini-3.8-flash-tts`, capa gratis (10 audios al día). Voces de catálogo, español de España; no imitan a nadie.
+
+**Emilio prefiere la 6 (29/12/2026): «Me gustó más la 6».** `6-copiloto-C-es-es-concierge-12`: `texto4.txt` + `estilo4.txt`, `gemini-3.8-flash-tts`, sin `afina_copi.py`. No volver a la subida de tono al final de la 7. Falta su sí para generar los 65 audios.
 
 | Archivo | Voz | Tono medido | Duración |
 |---|---|---|---|
