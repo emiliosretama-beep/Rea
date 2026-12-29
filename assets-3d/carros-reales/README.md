@@ -101,4 +101,5 @@ Evo VI de rally: `glb/mitsubishi_evo6_legend_*`, 5 libreas en `libreas/evo6/` y 
 
 Yaris Rally1 (segunda versión, por partes: `yar_comun.py`): `glb/toyota_yaris_rally1_*`, 5 libreas en `libreas/yaris/` y todo junto en `entregas/yaris.zip`. Se hace con `generador/yaris/`.
 
-Yaris Rally2 (segunda versión): `glb/toyota_yaris_rally2_*`, 5 libreas en `libreas/yaris2/` y todo junto en `entregas/yaris2.zip`. Se hace con `generador/yaris2/`.
+
+Yaris Rally2 (segunda versión): `glb/toyota_yaris_rally2_*`, 8 libreas en `libreas/yaris2/` y todo junto en `entregas/yaris2.zip`. Se hace con `generador/yaris2/`.

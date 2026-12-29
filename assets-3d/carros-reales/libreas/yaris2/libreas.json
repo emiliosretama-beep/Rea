@@ -23,5 +23,20 @@
   "auto": "toyota_yaris_rally2_lowpoly.glb",
   "rines": "#4a4e55",
   "inspirada_en": "blanca con franjas roja y gris, Finlandia"
+ },
+ "toyota_yaris_rally2_turquesa": {
+  "auto": "toyota_yaris_rally2_lowpoly.glb",
+  "rines": "#3a3d43",
+  "inspirada_en": "azul con turquesa, equipo finlandes, WRC2 2026"
+ },
+ "toyota_yaris_rally2_arcoiris": {
+  "auto": "toyota_yaris_rally2_lowpoly.glb",
+  "rines": "#eceef0",
+  "inspirada_en": "blanca con triangulos de colores, equipo espanol, WRC2 2024"
+ },
+ "toyota_yaris_rally2_nopal": {
+  "auto": "toyota_yaris_rally2_lowpoly.glb",
+  "rines": "#3a3d43",
+  "inspirada_en": "verde menta con centro oscuro, equipo paraguayo, WRC2 2026"
  }
 }
