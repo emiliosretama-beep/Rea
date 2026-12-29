@@ -28,3 +28,13 @@ Emilio mandó 68 s de pantalla de DiRT Rally 2.0. Se usó solo para medir el est
 - Audios de Gemini usados el 29/12: 8 de 10.
 
 Filtro: `highpass=f=110,equalizer=f=350:t=q:w=1:g=4,equalizer=f=850:t=q:w=1.1:g=-4,equalizer=f=2700:t=q:w=1:g=4,lowpass=f=7500,acompressor=threshold=0.09:ratio=4:attack=4:release=90:makeup=2.5,asoftclip=type=tanh,loudnorm=I=-16:TP=-1.5:LRA=5`
+
+## Cuarta tanda: cada nota termina subiendo
+
+Emilio pidió «aún más parecida». Lo que faltaba era la entonación: en la grabación cada nota **acaba subiendo la voz** (de 172 a 204 Hz, de 174 a 192, de 214 a 238), como si siempre viniera otra.
+
+- `7-copiloto-D-es-es-concierge-12`: hecha con `texto5.txt` (comas, sin punto final) y `estilo5.txt`, y afinada con `videos/rally-update/promo/semana/afina_copi.py entrada salida 204 .5 .27 4.6` (Praat): tono medio de 203 Hz, 5.5 sílabas por segundo y pausas de 0.27 s.
+- `gemini-3.8-flash-lite-tts` también tiene estas voces, con cupo aparte. Dos pruebas: 5.3 y 6.7 sílabas por segundo, sin la subida al final.
+- Audios usados el 29/12: 9 de 10 en `gemini-3.8-flash-tts` y 2 en el lite.
+
+Filtro: `highpass=f=110,equalizer=f=380:t=q:w=1:g=4,equalizer=f=850:t=q:w=1.1:g=-4,equalizer=f=2700:t=q:w=0.9:g=8,lowpass=f=7500,acompressor=threshold=0.09:ratio=4:attack=4:release=90:makeup=2.5,asoftclip=type=tanh,loudnorm=I=-16:TP=-1.5:LRA=5`
