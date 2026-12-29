@@ -8,8 +8,8 @@ for k in on[1:]:
 tr.append((s,q)); print(round(len(a)/sr,2),'s',sr,'Hz',len(tr),'trozos'); from oye_es import oye
 
 for s,q in tr:
-    x=a[max(0,s*n-n*4):(q+1)*n+n*6]; sf.write('/tmp/w_copi.wav',np.r_[np.zeros(sr//2,np.float32),x,np.zeros(sr//2,np.float32)],sr); m=int(.04*sr); P=[]
+    x=a[max(0,s*n-n*4):(q+1)*n+n*6]; sf.write(f+'.w.wav',np.r_[np.zeros(sr//2,np.float32),x,np.zeros(sr//2,np.float32)],sr); m=int(.04*sr); P=[]
     for i in range(0,len(x)-m,m//2):
         y=x[i:i+m]*np.hanning(m); e=np.correlate(y,y,'full')[m-1:]; lo,hi=int(sr/330),int(sr/80); j=lo+int(np.argmax(e[lo:hi]))
         if (y**2).mean()>1e-4 and e[j]>.45*e[0]: P.append(sr/j)
-    print(round(s*.01,2),round((q-s)*.01,2),'s |',round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1),'dB |',round(float(np.median(P))) if P else None,'Hz |',oye('/tmp/w_copi.wav'))
+    print(round(s*.01,2),round((q-s)*.01,2),'s |',round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1),'dB |',round(float(np.median(P))) if P else None,'Hz |',oye(f+'.w.wav'))

@@ -22,3 +22,17 @@ Voz `es-es-concierge-12`, `gemini-3.8-flash-tts`, `estilo4.txt` más: «Lee cada
 ## Al generarlas
 
 Si una tanda sale floja o cambia un poco el timbre, no repetirla: mandarla al chat «voces del copiloto», que revisa nota por nota y pide solo las que falten. Repetir únicamente si el audio sale roto o incompleto.
+
+## Hechas el 29/12/2026 a las 08:06 UTC (`tanda1.wav` a `tanda5.wav`)
+
+Modelo `gemini-3.8-flash-tts`, voz `es-es-concierge-12`, sin efecto. 5 audios de 10; ninguna repetida. La transcripción automática reconoce las 67 notas.
+
+| Tanda | Cómo salió | Tono | Volumen |
+|---|---|---|---|
+| 1 | **Pegada**: 16 notas en 9 trozos, con huecos de 0.05 a 0.13 s | 152 a 218 Hz | -16 dB |
+| 2 | 16 trozos limpios | 146 a 211 Hz | -17 dB |
+| 3 | 16 trozos limpios; «Túnel» y «Para túnel» más agudas (unos 250 Hz) | 169 a 253 Hz | -15 dB |
+| 4 | 14 trozos limpios, unos 3 dB más baja | 142 a 186 Hz | -19 dB |
+| 5 | Las cinco frases completas | 126 a 172 Hz | -17 dB |
+
+El chat «voces del copiloto» revisa y dice cuáles repetir. No publicar en el juego hasta aclarar los términos de Google.
