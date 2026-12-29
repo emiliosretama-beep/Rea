@@ -24,7 +24,18 @@
 
 Reglas: comentarios reales y con el nombre tapado; no prometer nada que no se vaya a cumplir; no insultar a otros juegos; no enseñar ligas ni nada de DEV sin su sí. Mejor con la voz de Emilio que con la de IA.
 
-## Video 1: «Necesito su ayuda» (entregado el 29/12; falta el sí de Emilio)
+## Video 2: «Gracias» por más de 2500 partidas (29/12, para publicar ese mismo día)
+
+Pedido de Emilio: dar las gracias a la gente, con un carro y un tramo que ya conocen (Lince R1 blanco, Montecarlo, el túnel), y anunciar que por ellos llega **mañana** una actualización muy grande.
+
+- **Datos:** los 2500 son «veces jugado» en itch.io (lo confirmó él). «Hace una semana, nadie conocía este juego» en lugar de «hace 4 días no existía»: el primer video público es del 24/12. En pantalla va «30 de diciembre», porque «mañana» caduca.
+- **Voz:** la 1, con emoción (`gracias2.txt`, `estilo_gracias3.txt`, `es-es-concierge-4`), con los volúmenes acercados. El audio no se sube aquí.
+- **Imagen:** una sola pasada seguida del metro 1207 al 2076, estable 27.12-C, de día. Piloto pro (`pro_montecarlo_lince.json`: 44.9 s contra 50.7 del automático). `mapa_pro.cjs` dice por qué metro va en cada momento; así la boca del túnel cae en «¡más de 2500 veces!» y la horquilla más lenta en «Llega...».
+- **Toma que mejor cuenta la idea:** `k07`, desde el público con los brazos arriba, en «¡Lo hicieron ustedes!».
+- **Montaje:** `corta_oficial.py` (`gracias.json`, `anclas_gracias.json`) -> `arma_gracias.py`. Suena el motor nuevo.
+- **Ojo:** si la actualización sale el 30/12, antes hay que contar los votos de A o B y meter el que gane.
+
+## Video 1: «Necesito su ayuda» (Emilio dijo el 29/12 que ya lo subió)
 
 Pasado a Muse en Jetpost, nota `j9uriqivbr`. En Jetpost el reproductor le sale negro: necesita que Emilio le suba el archivo.
 
