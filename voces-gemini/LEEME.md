@@ -1,5 +1,9 @@
 # Muestras del copiloto con Gemini (29/12/2026)
 
+> **Los audios ya no están aquí** (Emilio lo pidió el 29/12/2026: este repositorio es público). Están en su página privada: <https://claude.ai/artifact/4ASW6KJHEcymdJrc41XHmu>, con los mismos nombres en `audio/`. No volver a subir audios de estas voces aquí.
+>
+> **Para el juego (DEV):** Emilio quiere «un poco del efecto del casco, para que se escuche más real». Filtro ligero: `highpass=f=180,lowpass=f=6000,equalizer=f=2600:t=q:w=1:g=3,equalizer=f=800:t=q:w=1.1:g=-2,acompressor=threshold=0.12:ratio=3:attack=5:release=100:makeup=2,asoftclip=type=tanh`.
+
 Pruebas para el chat «Born to Rally: voces del copiloto». Modelo `gemini-3.8-flash-tts`, capa gratis (10 audios al día). Voces de catálogo, español de España; no imitan a nadie.
 
 **Emilio prefiere la 6 (29/12/2026): «Me gustó más la 6».** `6-copiloto-C-es-es-concierge-12`: `texto4.txt` + `estilo4.txt`, `gemini-3.8-flash-tts`, sin `afina_copi.py`. No volver a la subida de tono al final de la 7. Falta su sí para generar los 65 audios.
