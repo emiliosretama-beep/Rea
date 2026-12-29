@@ -24,7 +24,9 @@
 
 Reglas: comentarios reales y con el nombre tapado; no prometer nada que no se vaya a cumplir; no insultar a otros juegos; no enseñar ligas ni nada de DEV sin su sí. Mejor con la voz de Emilio que con la de IA.
 
-## Video 1: «Necesito su ayuda» (montado el 29/12; falta el sí de Emilio)
+## Video 1: «Necesito su ayuda» (entregado el 29/12; falta el sí de Emilio)
+
+Pasado a Muse en Jetpost, nota `j9uriqivbr`. En Jetpost el reproductor le sale negro: necesita que Emilio le suba el archivo.
 
 Tipo gameplay: el Lince R1 recorre Alemania de día con muchas tomas de tele mientras la voz explica. Dice: necesito su ayuda (casi gritando), gracias a los que han disfrutado el juego (más tranquilo), quiere dar un paso grande, los carros suenan medio planos, opción A, opción B, tú decides. 35.2 s.
 
