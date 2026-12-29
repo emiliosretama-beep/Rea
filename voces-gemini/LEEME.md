@@ -18,3 +18,13 @@ Emilio pidió «Hazla lo más parecido a la del dirt2.0». Es el estilo (notas e
 - Audios de Gemini usados el 29/12: 5 de 10.
 
 Filtro de casco: `highpass=f=260,highpass=f=260,lowpass=f=3900,lowpass=f=3900,equalizer=f=1800:t=q:w=1.1:g=4,acompressor=threshold=0.08:ratio=5:attack=4:release=90:makeup=3,volume=1.6,asoftclip=type=tanh,loudnorm=I=-16:TP=-1.5:LRA=5`
+
+## Tercera tanda: medida con la grabación de Emilio (29/12/2026)
+
+Emilio mandó 68 s de pantalla de DiRT Rally 2.0. Se usó solo para medir el estilo; el audio no se guarda aquí ni se mezcla. Su copiloto habla a unas 5.5 sílabas por segundo, con pausas de 0.2 a 0.3 s, voz proyectada de unos 210 Hz (160 a 240) y enlaza las notas con «para» («izquierda dos para derecha tres»).
+
+- `6-copiloto-C-es-es-concierge-12`: 5.5 sílabas por segundo, pausas de 0.25 y 0.35 s, 189 Hz. `-limpia` sin efecto y `-casco` con ecualización y compresión. Texto y estilo: `texto4.txt` y `estilo4.txt`.
+- Se descartaron otras dos: salían a gritos (más de 250 Hz) y lentas.
+- Audios de Gemini usados el 29/12: 8 de 10.
+
+Filtro: `highpass=f=110,equalizer=f=350:t=q:w=1:g=4,equalizer=f=850:t=q:w=1.1:g=-4,equalizer=f=2700:t=q:w=1:g=4,lowpass=f=7500,acompressor=threshold=0.09:ratio=4:attack=4:release=90:makeup=2.5,asoftclip=type=tanh,loudnorm=I=-16:TP=-1.5:LRA=5`
