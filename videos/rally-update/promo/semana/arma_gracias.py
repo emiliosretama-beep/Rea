@@ -30,7 +30,8 @@ for n,(en,c,s,d,av) in enumerate(L):
 P=[]; marca=lambda a_,b_,t0,t1,y=214: P.append(dict(en=round(t0,3),dur=round(t1-t0-.03,3),tipo='marca',a=a_,b=b_,y=y))
 marca('BORN TO RALLY','LINCE R1',0.,LG)
 q=fr(w('2a',2)); N=round((SAL-q)*15)   # contador dentro del túnel: de 0 a 2500, cada vez más rápido
-for i in range(N): v=int(2500*((i+1)/N)**2.6); P.append(dict(en=round(q+i/15,3),dur=.062,tipo='cuenta',a=f'{v:,}',b='VECES',tam=210,y=1440))
+te=[round(q+2*i/30-.002,3) for i in range(N+1)]   # tiempos pegados y un pelo antes del cuadro: con huecos de redondeo, el número parpadea
+for i in range(N): P.append(dict(en=te[i],dur=round(te[i+1]-te[i],3),tipo='cuenta',a=f'{int(2500*((i+1)/N)**2.6):,}',b='VECES',tam=210,y=1440))
 P.append(dict(en=round(w('6b')+.12,3),dur=round(e('7a')-w('6b')-.14,3),tipo='clase',a='30 DIC',b='ACTUALIZACIÓN',color='#d9000d',y=1390))
 P0,S1,_=fin(LG,FINAL-1.2,LG+.25); P0[0].update(dur=round(FINAL-LG,3)); P0[1].update(a='JUEGA GRATIS',b='EN TU NAVEGADOR',en=round(LG+.25,3),dur=round(FINAL-LG-.25,3),y=1290); P=P0+P
 SUB={'1a':[[0,'HACE UNA|*SEMANA...*']],'1b':[[0,'NADIE CONOCÍA|*ESTE JUEGO*']],'2a':[[0,'HOY YA LO|*HAN JUGADO...*']],'2b':[[0,'¡MÁS DE|*2,500!*',500]],'3a':[[0,'¡Y ESO NO|LO HICE *YO!*']],'3b':[[0,'¡LO HICIERON|*USTEDES!*'],[3,'LOS QUE|*CORRIERON*'],[6,'LOS QUE|*COMENTARON*']],'3c':[[0,'¡LOS QUE PIDIERON|*SU CARRO!*']],

@@ -33,9 +33,12 @@ Pedido de Emilio: dar las gracias a la gente, con un carro y un tramo que ya con
 - **Imagen:** una sola pasada seguida del metro 1207 al 2076, estable 27.12-C, de día. Piloto pro (`pro_montecarlo_lince.json`: 44.9 s contra 50.7 del automático). `mapa_pro.cjs` dice por qué metro va en cada momento; así la boca del túnel cae en «¡más de 2500 veces!» y la horquilla más lenta en «Llega...».
 - **Toma que mejor cuenta la idea:** `k07`, desde el público con los brazos arriba, en «¡Lo hicieron ustedes!».
 - **Montaje:** `corta_oficial.py` (`gracias.json`, `anclas_gracias.json`) -> `arma_gracias.py`. Suena el motor nuevo.
+- **Error que cuidar:** los números de un contador (`cuenta`) deben ir con tiempos pegados y 2 ms antes del cuadro; con huecos de redondeo desaparecen un cuadro de cada seis.
 - **Ojo:** si la actualización sale el 30/12, antes hay que contar los votos de A o B y meter el que gane.
 
 ## Video 1: «Necesito su ayuda» (Emilio dijo el 29/12 que ya lo subió)
+
+En TikTok (id 7724811257462656264) está la v2: comparado el audio, **A = nuevo, B = viejo**. YouTube: Emilio dijo «Sí», pero Metricool falló el 29/12 a las 17:38 por «Video Uploads per day» (cupo de la app de Metricool, no de su canal; se renueva a medianoche del Pacífico, 2:00 en México).
 
 Pasado a Muse en Jetpost, nota `j9uriqivbr`. En Jetpost el reproductor le sale negro: necesita que Emilio le suba el archivo.
 
