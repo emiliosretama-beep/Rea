@@ -1,6 +1,6 @@
 # Muestras del copiloto en inglés (29/12/2026)
 
-Emilio: «Ok, ahora hay que hacer las de en inglés. data inspirar en el Dirt Rally 2.0». Solo el estilo (notas encadenadas, firme, sin gritar); voces de catálogo, sin imitar a una persona real. `gemini-3.8-flash-tts`, `texto.txt` y `estilo.txt`. Falta que elija. Cupo del día: 9 de 10.
+Emilio: «Ok, ahora hay que hacer las de en inglés. data inspirar en el Dirt Rally 2.0». Solo el estilo (notas encadenadas, firme, sin gritar); voces de catálogo, sin imitar a una persona real. `gemini-3.8-flash-tts`, `texto.txt` y `estilo.txt`. **Emilio eligió la 1 (`en-gb-training-12`): «Me gustó más la uno».** Cupo del día: 9 de 10.
 
 | Archivo | Voz | Quién es en el catálogo | Tono |
 |---|---|---|---|
@@ -12,5 +12,5 @@ Emilio: «Ok, ahora hay que hacer las de en inglés. data inspirar en el Dirt Ra
 
 ## Notas completas (lista del chat «voces del copiloto»)
 
-67 notas en `tanda1.txt` a `tanda5.txt`, para el cupo del 30/12 (después de las 08:00 UTC), **cuando Emilio elija voz**. Casi un segundo de silencio entre notas; la 5, con alegría.
+67 notas en `tanda1.txt` a `tanda5.txt`, para el cupo del 30/12 (después de las 08:00 UTC), con `en-gb-training-12`, `estilo_tanda.txt` (la 5 con `estilo_tanda5.txt`). Casi un segundo de silencio entre notas; la 5, con alegría.
 **Los audios nuevos no se suben a este repositorio, porque es público:** van en una página privada de Emilio y se le pasa el enlace a ese chat.
