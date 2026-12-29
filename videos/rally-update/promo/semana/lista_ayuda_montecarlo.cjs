@@ -1,4 +1,4 @@
-// Primera idea: recorrido de Montecarlo de noche, con bengalas, en cámaras de tele. GAME=<DEV 29.12-Z> LIBS='{"lince":"lince:3"}'
+// Primera idea: recorrido de Montecarlo de noche, con bengalas, en cámaras de tele. GAME=<DEV 29.12-Z> LIBS='{"lince":4}'
 // Toma seguida del metro 1862 a la meta (35 s); los cortes siguen el recorrido real del coche. A y B usan el mismo tramo (m2295 a 2420)
 const b={st:'montecarlo',car:'lince',mg:1.4,o:{season:'invierno',night:1,rain:0}};
 const P=(m,l,h,f,r=0,m1=.6,lag=.8)=>`(u,t)=>({modo:'pista',e:[${m},${l},${h}],t:[.2,.65,0],f:${f},r:${r},lag:${lag},m:${m1}})`;
