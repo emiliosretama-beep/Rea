@@ -18,3 +18,7 @@ Voz `es-es-concierge-12`, `gemini-3.8-flash-tts`, `estilo4.txt` más: «Lee cada
 - No usar el servicio como parte de una aplicación «directed towards or likely to be accessed by individuals under the age of 18». No queda claro si alcanza a audios ya generados que van dentro de un juego.
 - En la capa gratis, Google usa lo enviado y lo generado para mejorar sus productos.
 - No encontré una frase que permita o prohíba expresamente distribuir los audios en un juego. Aclararlo antes de publicar.
+
+## Al generarlas
+
+Si una tanda sale floja o cambia un poco el timbre, no repetirla: mandarla al chat «voces del copiloto», que revisa nota por nota y pide solo las que falten. Repetir únicamente si el audio sale roto o incompleto.
