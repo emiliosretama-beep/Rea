@@ -14,6 +14,7 @@
   "id": "rally1",
   "nombre": "Rally1",
   "autos": [
+   "toyota_yaris_rally1",
    "ford_puma_rally1",
    "hyundai_i20n_rally1"
   ]

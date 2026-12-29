@@ -1,0 +1,27 @@
+{
+ "toyota_yaris_rally1_blanca": {
+  "auto": "toyota_yaris_rally1_lowpoly.glb",
+  "rines": "#2b2d31",
+  "inspirada_en": "2022 y 2023, blanca con rojo y negro"
+ },
+ "toyota_yaris_rally1_negra": {
+  "auto": "toyota_yaris_rally1_lowpoly.glb",
+  "rines": "#2b2d31",
+  "inspirada_en": "2024, negra con letras blancas y rojas"
+ },
+ "toyota_yaris_rally1_roja": {
+  "auto": "toyota_yaris_rally1_lowpoly.glb",
+  "rines": "#2f3136",
+  "inspirada_en": "2026, roja con blanco y negro"
+ },
+ "toyota_yaris_rally1_finlandia": {
+  "auto": "toyota_yaris_rally1_lowpoly.glb",
+  "rines": "#33363b",
+  "inspirada_en": "edicion especial de Finlandia 2023"
+ },
+ "toyota_yaris_rally1_camuflaje": {
+  "auto": "toyota_yaris_rally1_lowpoly.glb",
+  "rines": "#d9dcdf",
+  "inspirada_en": "prototipo de pruebas 2021"
+ }
+}
