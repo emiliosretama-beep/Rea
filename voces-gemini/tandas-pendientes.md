@@ -36,3 +36,5 @@ Modelo `gemini-3.8-flash-tts`, voz `es-es-concierge-12`, sin efecto. 5 audios de
 | 5 | Las cinco frases completas | 126 a 172 Hz | -17 dB |
 
 El chat «voces del copiloto» revisa y dice cuáles repetir. No publicar en el juego hasta aclarar los términos de Google.
+
+**Tanda 1b (08:12 UTC):** repetición de la 1 pedida por el chat de las voces, más «Túnel» y «Para túnel». 18 notas en 16 trozos: solo quedan juntas «Derecha cinco / Larga» (4.79 a 5.68 s) y «¡Ojo! / ¡Hielo!» (6.11 a 6.73 s). «Túnel» sigue aguda (281 Hz); «Para túnel» ya no (182 Hz). Cupo: 6 de 10.
