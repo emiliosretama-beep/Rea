@@ -34,7 +34,7 @@ Tipo gameplay: el Lince R1 recorre Alemania de día con muchas tomas de tele mie
 - **Voz:** Emilio aprobó la «opción 2» (`ayuda2.txt`, `es-es-concierge-4`). El audio no se sube aquí.
 - **Piloto:** pidió que fuera lo más rápido y fluido posible. `traza_pro.cjs` busca la trazada y las frenadas con la física del juego (`pro_asfalto_lince.json`): 34.6 s contra 40.9 del automático, sin golpes ni salidas.
 - **Tomas:** `lista_ayuda.cjs` (FPS=30, `GAME`=DEV 29.12-Z). Del metro 1499 al 1968 seguidos en seis cámaras; A y B, metros 1968 a 2071 con las mismas cámaras; el salto del 2167 y la meta.
-- **Motores:** A = estable 27.12-C, B = DEV 29.12-Z. `motor_juego.cjs` les pasa los **mismos** datos de manejo (`mot.son.json`) y `nivel_ab.py` los deja al mismo volumen. La DEV carga sus grabaciones aparte: hay que esperar a `Snd.listo` o empieza muda.
+- **Motores (cambio de Emilio, 29/12):** el nuevo (DEV 29.12-AB) suena en **todo** el video; **A = nuevo, B = viejo** (estable 27.12-C). `motor_juego.cjs` les pasa los mismos datos de manejo (`mot.son.json`) y `nivel_ab.py` los deja al mismo volumen. Van por el canal «puro» de `audio.py`, sin presencia ni eco, para que suenen igual que en el juego (medido: 0.2 dB o menos de 125 a 8000 Hz). La DEV carga sus grabaciones aparte: hay que esperar a `Snd.listo` o empieza muda.
 - **Montaje:** `corta_oficial.py` (`ayuda.json`, `anclas_ayuda.json`) -> `arma_ayuda.py` -> `nivel_ab.py` -> `arma_ayuda.py` -> `textos.cjs` -> `audio.py` -> `render.py`.
-- En el video no se dice cuál es el de hoy y cuál el nuevo. Si gana el A, se queda el A.
+- En el video no se dice cuál es el de hoy y cuál el nuevo. Si gana el B, se queda el viejo.
 - La primera idea, Montecarlo de noche con bengalas, está en `lista_ayuda_montecarlo.cjs` y sirve para el video del resultado.

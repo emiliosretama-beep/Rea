@@ -35,8 +35,8 @@ def efecto(b, e):
     a, f = int(e.get('entra', .004) * SR), int(min(e.get('sale', .06), d * .5) * SR); y[:, :a] *= np.linspace(0, 1, a); y[:, -f:] *= np.linspace(1, 0, f) ** 1.4
     if 'pan' in e: q = np.linspace(e['pan'][0], e['pan'][1], n); m = y.mean(0); y = .45 * y + .8 * np.stack([m * np.cos((q + 1) * np.pi / 4), m * np.sin((q + 1) * np.pi / 4)])
     at = e['en'] - (np.searchsorted(pos, pico) / SR if e.get('al') == 'pico' else 0); put(b, y, at, e.get('g', 1.))
-amb, gol = buf(), buf()   # ambiente y motores | golpes
-for e in G['sonidos']: efecto(gol if e.get('bus') == 'golpe' else amb, e)
+amb, gol, pur = buf(), buf(), buf()   # ambiente y motores | golpes | puro: el motor del juego tal cual, sin presencia ni eco
+for e in G['sonidos']: efecto({'golpe': gol, 'puro': pur}.get(e.get('bus'), amb), e)
 amb = amb + filt(amb, [1300, 5200], 'band', 1) * .8   # presencia: motores y tierra se oyen también en la bocina del celular
 amb = amb + reverb(amb, .7, 8) * .1; gol = gol + reverb(gol, 1.3, 4.5) * .14; gol = np.tanh(gol * 1.15) / 1.05
 
@@ -77,7 +77,7 @@ m = mus * 10 ** ((-14.6 + E.get('mus_db', 0) - L.integrated_loudness(mus.T)) / 2
 def baja(x, a): medios = filt(x, [350, 4500], 'band'); return x - medios * a * .55 - x * a * .22   # quita sitio a la música justo donde está la voz
 tens = np.ones(N); choque = choque or DUR; i0, i1 = int((choque - 1.2) * SR), int(choque * SR); tens[i0:i1] = np.linspace(.75, .42, i1 - i0); tens[int((choque - .1) * SR):int((choque - .03) * SR)] = .08   # se aguanta el aire antes del choque
 tens = signal.lfilter([.01], [1, -.99], tens)
-fx = amb * tens * .33 + gol * .92
+fx = (amb + pur) * tens * .33 + gol * .92
 act2 = np.convolve(act, np.ones(int(.09 * SR)) / int(.09 * SR), 'same')
 def master(x, obj=-13.4):
     x = filt(x, 32, 'high'); x = x - .35 * filt(x, 60); g = 10 ** ((obj - L.integrated_loudness(x.T)) / 20)

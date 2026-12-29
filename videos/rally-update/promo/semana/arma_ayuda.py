@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""«Necesito su ayuda» (La gente decide 1): recorrido seguido en Alemania, motor A (el de hoy) y motor B (el nuevo) con la MISMA pasada. arma_ayuda.py <W> <tomas>   (antes: corta_oficial.py)   -> guionayuda.json
+"""«Necesito su ayuda» (La gente decide 1): recorrido seguido en Alemania, motor A (el nuevo, DEV) y motor B (el viejo, estable) con la MISMA pasada; el nuevo suena en todo lo demás. arma_ayuda.py <W> <tomas>   (antes: corta_oficial.py)   -> guionayuda.json
 A y B suenan sin voz ni música, al mismo volumen (nivel.json: ganancia de cada motor, la saca nivel_ab.py)."""
 import sys; W,TT=sys.argv[1:3]
 from arma import *
@@ -41,10 +41,10 @@ SUB={'1a':[[0,'¡NECESITO|*SU AYUDA!*']],'2a':[[0,'PRIMERO|QUE NADA...'],[3,'*GR
  '5a':[[0,'Y ESTA...'],[2,'ES LA|*OPCIÓN B*']],'6a':[[0,'¿CON CUÁL|*ME QUEDO?*']],'6b':[[0,'¡TÚ|*DECIDES!*']],'6c':[[0,'ESCRIBE|*A* O *B*'],[4,'EN LOS|*COMENTARIOS*']]}
 V=[dict(id=i,en=EN[i],di=HI[i],max=9,sub=SUB[i],**({'ya':1,'tam':196,'cola':.6} if i=='1a' else {'cola':.02 if i in('4b','5a') else .4})) for i in EN]
 NV=json.load(open(W+'/nivel.json')) if os.path.exists(W+'/nivel.json') else dict(A=2.,B=2.)
-m_=lambda k,en,d,s,q,**x: a(k,en,d,q,ini=round(s,3),**{'entra':.02,'sale':.06,**x})
+m_=lambda k,en,d,s,q,**x: a(k,en,d,q,ini=round(s,3),**{'entra':.02,'sale':.06,'bus':'puro',**x})
 for k,(en,c,s,x) in enumerate(L):
     fi=L[k+1][0] if k+1<len(L) else FINAL; d=fi-en
-    if not (A0-.01<=en<A0+AB-.01 or B0-.01<=en<C0-.01): S+=[m_('motor_'+c,en,d+.03,s,1.5 if c in('h1','h2','c2','f1') else 1.15)]
+    if not (A0-.01<=en<A0+AB-.01 or B0-.01<=en<C0-.01): S+=[m_('motor_'+c,en,d+.03,s,1.9 if c in('h1','h2','c2','f1') else 1.7)]
     if c[0] in 'hgcf' and c!='g5': S+=[g('Deep_air_woosh',en,.45,v=1.25)]
     if c in('h1','c1','f1'): S.append(g('Drum_deep_impact',en+.01,.9,d=.6,sale=.3))
 S+=[m_('motor_A',A0,AB,sm,NV['A'],sale=.12),m_('motor_B',B0,AB,sm,NV['B'],sale=.12)]
