@@ -23,3 +23,11 @@
 5. **Me lo pidieron y ya está**: un comentario real por video.
 
 Reglas: comentarios reales y con el nombre tapado; no prometer nada que no se vaya a cumplir; no insultar a otros juegos; no enseñar ligas ni nada de DEV sin su sí. Mejor con la voz de Emilio que con la de IA.
+
+## Video 1: «Necesito su ayuda» (en marcha, 29/12)
+
+Emilio lo quiere tipo gameplay: el recorrido de Montecarlo de noche con bengalas, muchas tomas de tele, el Lince R1 con su última pintura (`lince:3`, «ganar en Amateur») y él hablando. Pidió decir: necesito su ayuda; gracias a los que han jugado, porque lo ayudan a seguir; quiere dar un paso grande y mejorar el sonido, porque lo siente plano; y las dos opciones.
+
+- Tomas: `promo/semana/lista_ayuda.cjs` con `cine.cjs` (FPS=30, `GAME`=DEV 29.12-Z, `LIBS='{"lince":"lince:3"}'`). Del metro 1862 a la meta, 35 s seguidos; A y B con el mismo tramo (m2280 a 2420).
+- Motores: A = el de la estable, B = el de la DEV. En pantalla y en el texto, siempre «Lince R1».
+- Falta: quién pone la voz.
