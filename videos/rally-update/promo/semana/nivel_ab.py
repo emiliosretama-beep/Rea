@@ -3,7 +3,7 @@
 Pasa cada motor por la misma cadena de audio.py (tope de 50 ms a .25, presencia, eco, x.33) y busca la ganancia que los deja a los dos en OBJ LUFS. -> W/nivel.json"""
 import sys,json,numpy as np,soundfile as sf,pyloudnorm as pyln
 from scipy import signal
-W=sys.argv[1]; OBJ=-15.; R=json.load(open(W+'/ab.json')); SR=48000; L=pyln.Meter(SR); G={}
+W=sys.argv[1]; OBJ=-12.4; R=json.load(open(W+'/ab.json')); SR=48000; L=pyln.Meter(SR); G={}
 filt=lambda x,f,k='low',o=2: signal.sosfilt(signal.butter(o,np.array(f)/(SR/2),k,output='sos'),x,axis=-1)
 for v in 'AB':
     x,sr=sf.read(f'{W}/m{v}/motor_mot.wav'); assert sr==SR; x=x.T; e=np.sqrt(signal.fftconvolve((x**2).mean(0),np.ones(2400)/2400,'same').clip(0)); x=x*.25/e.max(); x=x[:,int(R['sm']*SR):int((R['sm']+R['AB'])*SR)]; x=x+filt(x,[1300,5200],'band',1)*.8; G[v]=round(10**((OBJ-L.integrated_loudness((x*.33).T))/20),3)

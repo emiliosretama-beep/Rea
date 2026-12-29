@@ -24,10 +24,15 @@
 
 Reglas: comentarios reales y con el nombre tapado; no prometer nada que no se vaya a cumplir; no insultar a otros juegos; no enseñar ligas ni nada de DEV sin su sí. Mejor con la voz de Emilio que con la de IA.
 
-## Video 1: «Necesito su ayuda» (en marcha, 29/12)
+## Video 1: «Necesito su ayuda» (montado el 29/12; falta el sí de Emilio)
 
-Emilio lo quiere tipo gameplay: el recorrido de Montecarlo de noche con bengalas, muchas tomas de tele, el Lince R1 con su última pintura (`lince:3`, «ganar en Amateur») y él hablando. Pidió decir: necesito su ayuda; gracias a los que han jugado, porque lo ayudan a seguir; quiere dar un paso grande y mejorar el sonido, porque lo siente plano; y las dos opciones.
+Tipo gameplay: el Lince R1 recorre Alemania de día con muchas tomas de tele mientras la voz explica. Dice: necesito su ayuda (casi gritando), gracias a los que han disfrutado el juego (más tranquilo), quiere dar un paso grande, los carros suenan medio planos, opción A, opción B, tú decides. 35.2 s.
 
-- Tomas: `promo/semana/lista_ayuda.cjs` con `cine.cjs` (FPS=30, `GAME`=DEV 29.12-Z, `LIBS='{"lince":"lince:3"}'`). Del metro 1862 a la meta, 35 s seguidos; A y B con el mismo tramo (m2280 a 2420).
-- Motores: A = el de la estable, B = el de la DEV. En pantalla y en el texto, siempre «Lince R1».
-- **Cambio (29/12):** «Hazlo en el tramo de Alemania de día». Las de Montecarlo quedan en `lista_ayuda_montecarlo.cjs`. Voz oficial `es-es-concierge-4` con `ayuda.txt` y `estilo_ayuda.txt` (24.4 s, a la primera; `suave.sh` -2 3). El audio no se sube aquí. Falta su sí a la voz antes de montar.
+- **Pintura:** la última del Lince, «Gana en Amateur» (Gravazul 13). En `cine.cjs` va el **número del garaje**: `LIBS='{"lince":4}'`. Con `"lince:3"` salía la principal (morada) sin avisar; ahora `cine.cjs` se detiene si la pintura no existe.
+- **Voz:** Emilio aprobó la «opción 2» (`ayuda2.txt`, `es-es-concierge-4`). El audio no se sube aquí.
+- **Piloto:** pidió que fuera lo más rápido y fluido posible. `traza_pro.cjs` busca la trazada y las frenadas con la física del juego (`pro_asfalto_lince.json`): 34.6 s contra 40.9 del automático, sin golpes ni salidas.
+- **Tomas:** `lista_ayuda.cjs` (FPS=30, `GAME`=DEV 29.12-Z). Del metro 1499 al 1968 seguidos en seis cámaras; A y B, metros 1968 a 2071 con las mismas cámaras; el salto del 2167 y la meta.
+- **Motores:** A = estable 27.12-C, B = DEV 29.12-Z. `motor_juego.cjs` les pasa los **mismos** datos de manejo (`mot.son.json`) y `nivel_ab.py` los deja al mismo volumen. La DEV carga sus grabaciones aparte: hay que esperar a `Snd.listo` o empieza muda.
+- **Montaje:** `corta_oficial.py` (`ayuda.json`, `anclas_ayuda.json`) -> `arma_ayuda.py` -> `nivel_ab.py` -> `arma_ayuda.py` -> `textos.cjs` -> `audio.py` -> `render.py`.
+- En el video no se dice cuál es el de hoy y cuál el nuevo. Si gana el A, se queda el A.
+- La primera idea, Montecarlo de noche con bengalas, está en `lista_ayuda_montecarlo.cjs` y sirve para el video del resultado.

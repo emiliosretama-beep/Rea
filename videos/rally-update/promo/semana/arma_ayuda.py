@@ -46,5 +46,5 @@ for k,(en,c,s,x) in enumerate(L):
     if c[0] in 'hgcf' and c!='g5': S+=[g('Deep_air_woosh',en,.45,v=1.25)]
     if c in('h1','c1','f1'): S.append(g('Drum_deep_impact',en+.01,.9,d=.6,sale=.3))
 S+=[m_('motor_A',A0,AB,sm,NV['A'],sale=.12),m_('motor_B',B0,AB,sm,NV['B'],sale=.12)]
-S+=[g('Movie_trailer_epic_impact',.02,.9,ini=.9),g('Big_cinematic_impact',w('3a')-.02,.7,ini=2.05),g('Metal_tank_gear_shift',A0-.12,.5,hi=1300),g('Metal_tank_gear_shift',B0-.12,.5,hi=1300),g('Movie_trailer_epic_impact',F0+.02,1.1,ini=.9),g('Car_door_slam',F0+.32,.6,v=.8)]
+S+=[g('Movie_trailer_epic_impact',.02,.6,ini=.9),g('Big_cinematic_impact',w('3a')-.02,.7,ini=2.05),g('Metal_tank_gear_shift',A0-.12,.5,hi=1300),g('Metal_tank_gear_shift',B0-.12,.5,hi=1300),g('Movie_trailer_epic_impact',F0+.02,1.1,ini=.9),g('Car_door_slam',F0+.32,.6,v=.8)]
 guarda('ayuda',FINAL,dict(verde=e('3a',0,.04),fin=F0,click=FINAL-1.2,clara=0,mus_db=-3,huecos=[[A0-1.15,C0]]),V,TM,P,S,voz_lista=True); print('dura',FINAL,'A',A0,'-',fr(A0+AB),'B',B0,'-',C0); json.dump(dict(A=[A0,A0+AB],B=[B0,C0],sm=sm,AB=AB),open(W+'/ab.json','w'))
