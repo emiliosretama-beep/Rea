@@ -1,0 +1,27 @@
+{
+ "peugeot_206_legend_plata": {
+  "auto": "peugeot_206_legend_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "2001, plateada con rojo"
+ },
+ "peugeot_206_legend_roja": {
+  "auto": "peugeot_206_legend_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "2003, roja con franjas blancas"
+ },
+ "peugeot_206_legend_sanremo": {
+  "auto": "peugeot_206_legend_lowpoly.glb",
+  "rines": "#e3e6ea",
+  "inspirada_en": "1999, blanca con olas azules"
+ },
+ "peugeot_206_legend_amarilla": {
+  "auto": "peugeot_206_legend_lowpoly.glb",
+  "rines": "#2b55d8",
+  "inspirada_en": "amarilla y roja con rines azules"
+ },
+ "peugeot_206_legend_mexico": {
+  "auto": "peugeot_206_legend_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "roja y negra de un equipo mexicano"
+ }
+}

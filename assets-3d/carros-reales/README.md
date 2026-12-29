@@ -96,3 +96,5 @@ Impreza de dos puertas (1998): `glb/subaru_impreza_legend_*`, 5 libreas en `libr
 Yaris Rally1: `glb/toyota_yaris_rally1_*`, 5 libreas en `libreas/yaris/` y todo junto en `entregas/yaris.zip`. Se hace con `generador/yaris/`; `ba_yaris.py` saca las medidas de seis fotos a la vez.
 
 Evo VI de rally: `glb/mitsubishi_evo6_legend_*`, 5 libreas en `libreas/evo6/` y todo junto en `entregas/evo6.zip`. Se hace con `generador/evo6/`.
+
+206 WRC: `glb/peugeot_206_legend_*`, 5 libreas en `libreas/p206/` y todo junto en `entregas/p206.zip`. Se hace con `generador/p206/`.
