@@ -1,27 +1,27 @@
 {
- "toyota_yaris_rally2_gris": {
+ "toyota_yaris_rally2_roja": {
   "auto": "toyota_yaris_rally2_lowpoly.glb",
-  "rines": "#d5202a",
-  "inspirada_en": "gris con rojo y rines rojos, equipo checo"
+  "rines": "#4a4e55",
+  "inspirada_en": "equipo oficial 2026, roja, blanca y gris"
  },
  "toyota_yaris_rally2_clasica": {
   "auto": "toyota_yaris_rally2_lowpoly.glb",
   "rines": "#f1f2f4",
-  "inspirada_en": "blanca con cintas verdes y rojas, campeonato britanico"
+  "inspirada_en": "blanca con remolinos verde y rojo, Irlanda y Reino Unido"
  },
- "toyota_yaris_rally2_neon": {
+ "toyota_yaris_rally2_montana": {
   "auto": "toyota_yaris_rally2_lowpoly.glb",
-  "rines": "#c4c9ce",
-  "inspirada_en": "negra con verde, equipo italiano"
+  "rines": "#e4e7ea",
+  "inspirada_en": "celeste con sierra naranja"
  },
- "toyota_yaris_rally2_arcoiris": {
+ "toyota_yaris_rally2_verde": {
   "auto": "toyota_yaris_rally2_lowpoly.glb",
   "rines": "#2b2d31",
-  "inspirada_en": "blanca con triangulos de colores, Montecarlo"
+  "inspirada_en": "blanca con cuñas azul y verde, equipo italiano"
  },
- "toyota_yaris_rally2_celeste": {
+ "toyota_yaris_rally2_blanca": {
   "auto": "toyota_yaris_rally2_lowpoly.glb",
-  "rines": "#f1f2f4",
-  "inspirada_en": "celeste con azul marino; el costado es propio"
+  "rines": "#4a4e55",
+  "inspirada_en": "blanca con franjas roja y gris, Finlandia"
  }
 }
