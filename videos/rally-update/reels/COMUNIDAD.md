@@ -32,7 +32,8 @@ Pedido de Emilio: dar las gracias a la gente, con un carro y un tramo que ya con
 - **Voz:** la 1, con emoción (`gracias2.txt`, `estilo_gracias3.txt`, `es-es-concierge-4`), con los volúmenes acercados. El audio no se sube aquí.
 - **Imagen:** una sola pasada seguida del metro 1207 al 2076, estable 27.12-C, de día. Piloto pro (`pro_montecarlo_lince.json`: 44.9 s contra 50.7 del automático). `mapa_pro.cjs` dice por qué metro va en cada momento; así la boca del túnel cae en «¡más de 2500 veces!» y la horquilla más lenta en «Llega...».
 - **Toma que mejor cuenta la idea:** `k07`, desde el público con los brazos arriba, en «¡Lo hicieron ustedes!».
-- **Montaje:** `corta_oficial.py` (`gracias.json`, `anclas_gracias.json`) -> `arma_gracias.py`. Suena el motor nuevo.
+- **Gancho cambiado (Emilio pidió examinarlo; v2, 32.5 s):** la v1 abría en el túnel, oscura (la mitad de brillo que «¡Necesito su ayuda!»), 6 dB más baja, con una toma quieta de 2.1 s y sin decir de qué iba. Ahora abre 1.33 s desde el público, de día, con «¡Lo hicieron ustedes!» (`o2`, y la frase sacada de la voz aprobada con `gancho_gracias.py`) y luego entra al túnel. **Para la próxima:** medir brillo y volumen de los primeros 3 s contra los videos que ya funcionaron **antes** de renderizar, y abrir hablándole a la gente.
+- **Montaje:** `corta_oficial.py` (`gracias.json`, `anclas_gracias.json`) -> `gancho_gracias.py` -> `arma_gracias.py`. Suena el motor nuevo. Nota de Muse en Jetpost: `ldnd1rspc7`.
 - **Error que cuidar:** los números de un contador (`cuenta`) deben ir con tiempos pegados y 2 ms antes del cuadro; con huecos de redondeo desaparecen un cuadro de cada seis.
 - **Ojo:** si la actualización sale el 30/12, antes hay que contar los votos de A o B y meter el que gane.
 
