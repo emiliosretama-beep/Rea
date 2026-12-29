@@ -1,0 +1,18 @@
+# Notas del copiloto por grabar (lista del chat «voces del copiloto», 29/12/2026)
+
+**No generar sin el sí de Emilio en el chat de videos.** Primero solo la tanda 1, de prueba. WAV de 24 kHz sin efecto de casco, un archivo por tanda (`tanda1.wav`...); ese chat corta e iguala.
+Voz `es-es-concierge-12`, `gemini-3.8-flash-tts`, `estilo4.txt` más: «Lee cada nota por separado, con medio segundo de silencio entre una y otra; todas con la misma voz, volumen y ritmo rápido. No añadas palabras.» Una nota por línea.
+
+1. Izquierda tres. / Larga. / Ochenta. / ¡Ojo! / Derecha cinco. / Para salto grande. / Izquierda cuatro. / Derecha tres. / Derecha cuatro. / Para izquierda tres. / Para derecha cuatro. / Horquilla izquierda. / ¡Hielo! / Rasante. / Cincuenta. / Ciento veinte.
+2. Izquierda uno. / Izquierda dos. / Izquierda cinco. / Izquierda seis. / Derecha uno. / Derecha dos. / Derecha seis. / Horquilla derecha. / Con grava. / Con hielo. / Con nieve. / ¡Nieve! / Salto. / ¡Salto grande! / Para... / ¡Vamos!
+3. Para izquierda uno. / Para izquierda dos. / Para izquierda cuatro. / Para izquierda cinco. / Para izquierda seis. / Para derecha uno. / Para derecha dos. / Para derecha tres. / Para derecha cinco. / Para derecha seis. / Para horquilla izquierda. / Para horquilla derecha. / Para salto. / Para rasante. / Túnel. / Para túnel.
+4. Cuarenta. / Sesenta. / Setenta. / Noventa. / Cien. / Ciento diez. / Ciento treinta. / Ciento cuarenta. / Ciento cincuenta. / Ciento sesenta. / Ciento setenta. / Ciento ochenta. / Ciento noventa. / Doscientos.
+5. (con alegría) ¡Meta! Buen tramo, muy bien. / ¡Meta! ¡Y nuevo récord, vamos! / ¡Meta! Rally completado. ¡Enhorabuena, campeón! / ¡Meta! ¡Somos campeones del mundo! ¡Increíble! / ¡Meta! Campeonato terminado. ¡Buen trabajo!
+
+## Términos de Google (leídos el 29/12/2026 en ai.google.dev/gemini-api/terms)
+
+- «Google won't claim ownership over that content»: no reclama los audios, y quien los usa responde por ellos.
+- «You must be 18 years of age or older to use the APIs».
+- No usar el servicio como parte de una aplicación «directed towards or likely to be accessed by individuals under the age of 18». No queda claro si alcanza a audios ya generados que van dentro de un juego.
+- En la capa gratis, Google usa lo enviado y lo generado para mejorar sus productos.
+- No encontré una frase que permita o prohíba expresamente distribuir los audios en un juego. Aclararlo antes de publicar.
