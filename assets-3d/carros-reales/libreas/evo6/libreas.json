@@ -1,0 +1,27 @@
+{
+ "mitsubishi_evo6_legend_roja": {
+  "auto": "mitsubishi_evo6_legend_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "1999, roja con cofre blanco"
+ },
+ "mitsubishi_evo6_legend_blanca": {
+  "auto": "mitsubishi_evo6_legend_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "1998, blanca arriba y roja abajo"
+ },
+ "mitsubishi_evo6_legend_tigre": {
+  "auto": "mitsubishi_evo6_legend_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "Canberra, negra y roja con rayas"
+ },
+ "mitsubishi_evo6_legend_rombos": {
+  "auto": "mitsubishi_evo6_legend_lowpoly.glb",
+  "rines": "#d9dcdf",
+  "inspirada_en": "blanca con rombos rojos"
+ },
+ "mitsubishi_evo6_legend_plata": {
+  "auto": "mitsubishi_evo6_legend_lowpoly.glb",
+  "rines": "#b8973f",
+  "inspirada_en": "plateada con negro y amarillo"
+ }
+}

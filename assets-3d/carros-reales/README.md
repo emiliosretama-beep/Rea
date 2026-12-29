@@ -94,3 +94,5 @@ Hyundai i20 N Rally1 y Ford Puma Rally1 tienen 4 libreas extra cada uno en `libr
 Impreza de dos puertas (1998): `glb/subaru_impreza_legend_*`, 5 libreas en `libreas/impreza/` (98, roja, 2004, 99 y 95) y todo junto en `entregas/impreza.zip`. Se hace con `generador/impreza/`. La 2004 es solo la decoración.
 
 Yaris Rally1: `glb/toyota_yaris_rally1_*`, 5 libreas en `libreas/yaris/` y todo junto en `entregas/yaris.zip`. Se hace con `generador/yaris/`; `ba_yaris.py` saca las medidas de seis fotos a la vez.
+
+Evo VI de rally: `glb/mitsubishi_evo6_legend_*`, 5 libreas en `libreas/evo6/` y todo junto en `entregas/evo6.zip`. Se hace con `generador/evo6/`.
