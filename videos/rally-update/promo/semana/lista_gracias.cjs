@@ -5,6 +5,9 @@ const b={st:'montecarlo',car:'lince',mg:1.4,o:{season:'invierno',night:0,rain:0}
 const P=(m,l,h,f,r=0,m1=.6,lag=.8)=>`(u,t)=>({modo:'pista',e:[${m},${l},${h}],t:[.2,.65,0],f:${f},r:${r},lag:${lag},m:${m1}})`;
 const G=(e,t,f,r=0,m=1.1)=>`(u,t)=>({modo:'sigue',e:[${e}],t:[${t}],f:${f},r:${r},m:${m}})`;
 module.exports={
+// apertura desde el público (o2) y una toma más viva dentro del túnel (t2): gancho nuevo, 29/12
+o2:{...b,m0:1502,n:46,cam:"(u,t)=>({modo:'pista',e:[1528,-10.8,2.2],t:[.2,.9,0],f:.66+.15*u,r:0,lag:.8,m:.5})"},
+t2:{...b,m0:1285,n:38,cam:G('-4.8+.8*u,.6,2.7-.6*u','1.6,.75,0','.92',3,1.3)},
 k01:{...b,m0:1205,n:46,cam:G('6.4-.8*u,.5,2.0-.5*u','0,.78,0','.78',-3)},
 k02:{...b,m0:1248,n:66,cam:G('2.2-2.6*u,.62,-3.9','.4-.3*u,.72,0','.98',-2)},
 k03:{...b,m0:1321,n:78,cam:G('-6.8+.7*u,1.45,.6-.6*u','5,1.15,0','.9')},
