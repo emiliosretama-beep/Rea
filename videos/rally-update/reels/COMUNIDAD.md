@@ -30,4 +30,4 @@ Emilio lo quiere tipo gameplay: el recorrido de Montecarlo de noche con bengalas
 
 - Tomas: `promo/semana/lista_ayuda.cjs` con `cine.cjs` (FPS=30, `GAME`=DEV 29.12-Z, `LIBS='{"lince":"lince:3"}'`). Del metro 1862 a la meta, 35 s seguidos; A y B con el mismo tramo (m2280 a 2420).
 - Motores: A = el de la estable, B = el de la DEV. En pantalla y en el texto, siempre «Lince R1».
-- Falta: quién pone la voz.
+- **Cambio (29/12):** «Hazlo en el tramo de Alemania de día». Las de Montecarlo quedan en `lista_ayuda_montecarlo.cjs`. Voz oficial `es-es-concierge-4` con `ayuda.txt` y `estilo_ayuda.txt` (24.4 s, a la primera; `suave.sh` -2 3). El audio no se sube aquí. Falta su sí a la voz antes de montar.
