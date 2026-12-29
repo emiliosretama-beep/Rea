@@ -1,0 +1,17 @@
+Forty.
+Fifty.
+Sixty.
+Seventy.
+Eighty.
+Ninety.
+One hundred.
+One ten.
+One twenty.
+One thirty.
+One forty.
+One fifty.
+One sixty.
+One seventy.
+One eighty.
+One ninety.
+Two hundred.
