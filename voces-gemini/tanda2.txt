@@ -1,0 +1,16 @@
+Izquierda uno.
+Izquierda dos.
+Izquierda cinco.
+Izquierda seis.
+Derecha uno.
+Derecha dos.
+Derecha seis.
+Horquilla derecha.
+Con grava.
+Con hielo.
+Con nieve.
+¡Nieve!
+Salto.
+¡Salto grande!
+Para...
+¡Vamos!

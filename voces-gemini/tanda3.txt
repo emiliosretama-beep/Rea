@@ -1,0 +1,16 @@
+Para izquierda uno.
+Para izquierda dos.
+Para izquierda cuatro.
+Para izquierda cinco.
+Para izquierda seis.
+Para derecha uno.
+Para derecha dos.
+Para derecha tres.
+Para derecha cinco.
+Para derecha seis.
+Para horquilla izquierda.
+Para horquilla derecha.
+Para salto.
+Para rasante.
+Túnel.
+Para túnel.

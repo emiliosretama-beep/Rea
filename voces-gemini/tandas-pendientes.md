@@ -2,7 +2,7 @@
 
 **Emilio aprobó la tanda 1 de prueba el 29/12 («Si ya hazlo»).** El modelo normal ya no tenía cupo (se renueva a las 08:00 UTC, 2:00 am en CDMX), así que `tanda1-lite.wav` se hizo con `gemini-3.8-flash-lite-tts`: las 16 notas salen completas y se pueden cortar (dos pares van casi pegados: «Derecha cinco / Para salto grande» y «Derecha cuatro / Para izquierda tres»), pero suena más grave que la 6 (unos 150 Hz contra 189). Falta repetirla con el modelo normal.
 
-Las tandas 2 a 5 siguen sin el sí de Emilio. Primero solo la tanda 1, de prueba. WAV de 24 kHz sin efecto de casco, un archivo por tanda (`tanda1.wav`...); ese chat corta e iguala.
+**Emilio aprobó las cinco tandas el 29/12:** «A las 2 cuando se vuelva a habilitar el cupo, haces todas las pruebas, se la mandas al de las voces». Están en `tanda1.txt` a `tanda5.txt`; la 5 usa `estilo_tanda5.txt`. Son para DEV: publicarlas en el juego sigue pendiente de los términos de Google. Primero solo la tanda 1, de prueba. WAV de 24 kHz sin efecto de casco, un archivo por tanda (`tanda1.wav`...); ese chat corta e iguala.
 Voz `es-es-concierge-12`, `gemini-3.8-flash-tts`, `estilo4.txt` más: «Lee cada nota por separado, con medio segundo de silencio entre una y otra; todas con la misma voz, volumen y ritmo rápido. No añadas palabras.» Una nota por línea.
 
 1. Izquierda tres. / Larga. / Ochenta. / ¡Ojo! / Derecha cinco. / Para salto grande. / Izquierda cuatro. / Derecha tres. / Derecha cuatro. / Para izquierda tres. / Para derecha cuatro. / Horquilla izquierda. / ¡Hielo! / Rasante. / Cincuenta. / Ciento veinte.
