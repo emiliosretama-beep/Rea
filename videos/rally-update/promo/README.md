@@ -47,3 +47,17 @@ node cine.cjs 2 $W/t2                          # todas las tomas, unos 10 min, e
 - `CORTA=<json>` ({toma: cuadros}) evita grabar lo que el montaje no usa. Con hojas va a 1 cuadro por segundo entre los cuatro procesos: las 24 tomas tardan unos 20 min.
 - El juego baja solo la calidad cuando va lento y entonces no hay profundidad: `cine.cjs` lo bloquea y se detiene si pasa.
 - `lag` cerca de .8 deja nítido al coche en las pasadas; con .4 sale borroso.
+
+## Portada para historias (4K)
+
+Toma real del juego con el título detrás del coche. `W=$VIDEOS_TMP/whist`:
+
+```
+GAME=<index.html> LISTA=./lista_historia.cjs FPS=24 PAR=1 node cine.cjs 4 $W/f fin hoja     # 45 s; sale fin_2.jpg y fin_2.prof
+node titulo_historia.cjs $W/titulo.png                                                      # título y marca (cambia ahí el texto)
+python3 portada_historia.py $W/f/fin_2.jpg $W/f/fin_2.prof $W/titulo.png salida.png          # cielo, rayos, polvo, chispas, faros
+```
+
+- Hecha el 29/12/2026: «Se vienen grandes cambios», Súbito Imperio en el salto de `bosque` (m950). El coche y el terreno son del juego; el cielo, el polvo y las chispas se pintan encima.
+- Texto entre y 270 y 1700 (de 1920): arriba y abajo tapa la interfaz de Instagram.
+- `luz.contra` en `cine.cjs` pone el sol detrás del coche.

@@ -5,6 +5,7 @@
 // Cada toma: st, car, m0 (metro donde empieza), n (cuadros), o (clima), luz, cab (cabina) y cam:"(u,t)=>({modo,e,t,f,r,m})"
 //   modo 'carro': e y t pegados a la carrocería [adelante, alto, lado]; 'sigue': igual, pero con el rumbo suavizado (de coche a coche);
 //   'via': la cámara va por la carretera a e[0] metros del coche (negativo = detrás);
+//   luz.contra = metro: el sol queda detrás del coche que viene de frente (giro lo abre a un lado)
 //   'pista': e fijo en [metro, lado, alto] y mira al coche (t = [adelante, alto, lado] del coche). f = lente en radianes, r = horizonte inclinado (grados), m = pulso de la mano
 const {abre}=require((process.env.RALLY||'/home/user/emiliosretama-beep/rally')+'/tools/video/base.js'),fs=require('fs'),{spawn}=require('child_process');
 const ESC=+process.argv[2]||2,OUT=process.argv[3]||'.',HOJA=process.argv.includes('hoja'),SOLO=(process.argv[4]||'').split(',').filter(q=>q&&q!=='hoja');fs.mkdirSync(OUT,{recursive:true});const T=require(process.env.LISTA);
@@ -21,7 +22,7 @@ const pagina=FPS=>{const upd=updateCamera,M1=new Float32Array(16);window.m2=v=>M
   const D=[t[0]-e[0],t[1]-e[1],t[2]-e[2]],l=Math.hypot(...D),k=(q.m??1)*l*.006,h=Math.hypot(D[0],D[2])||1,s=[-D[2]/h,0,D[0]/h];const nx=ru(FT,1.7)*k,ny=ru(FT,5.2)*k*.8;t=[t[0]+s[0]*nx,t[1]+ny,t[2]+s[2]*nx];
   let up=[0,1,0];if(q.modo==='carro'||!q.modo){up=xfD(M1,0,1,0);}const r=((q.r||0)+ru(FT*.8,9.1)*.35*(q.m??1))*Math.PI/180;up=[up[0]+s[0]*Math.sin(r),up[1],up[2]+s[2]*Math.sin(r)];
   cam.eye=e;cam.tgt=t;cam.up=up;cam.fov=q.f||.8;};
- window.luz=L=>{const e=S.env;e.air=null;if(L.el!=null)e.sunDir=sunVec(L.el,L.az);for(const k of ['sunCol','ambSky','ambGnd','shK','cloud','hl','fog','fogN','fogF','sunK','lo','hi','sunP','mist','amb'])if(L[k]!=null)e[k]=L[k];if(L.grade)e.grade=Object.assign({},e.grade,L.grade);};
+ window.luz=L=>{const e=S.env;e.air=null;if(L.el!=null)e.sunDir=sunVec(L.el,L.az);if(L.contra!=null){const h=S.trk.as[m2(L.contra)]+(L.giro||0)*Math.PI/180,q=(L.el||8)*Math.PI/180;e.sunDir=[-Math.cos(h)*Math.cos(q),Math.sin(q),-Math.sin(h)*Math.cos(q)];}for(const k of ['sunCol','ambSky','ambGnd','shK','cloud','hl','fog','fogN','fogF','sunK','lo','hi','sunP','mist','amb'])if(L[k]!=null)e[k]=L[k];if(L.grade)e.grade=Object.assign({},e.grade,L.grade);};
  // profundidad en metros (escala logarítmica, 16 bits) sacada de la que usa el propio juego para sus sombras de contacto
  let pr,fb,tx,buf;window.prof=(w,h,cab)=>{const gl=GL.gl;if(!pr){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
    pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
