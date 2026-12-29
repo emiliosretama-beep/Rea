@@ -98,3 +98,5 @@ Yaris Rally1: `glb/toyota_yaris_rally1_*`, 5 libreas en `libreas/yaris/` y todo 
 Evo VI de rally: `glb/mitsubishi_evo6_legend_*`, 5 libreas en `libreas/evo6/` y todo junto en `entregas/evo6.zip`. Se hace con `generador/evo6/`.
 
 206 WRC: `glb/peugeot_206_legend_*`, 5 libreas en `libreas/p206/` y todo junto en `entregas/p206.zip`. Se hace con `generador/p206/`.
+
+Yaris Rally2: `glb/toyota_yaris_rally2_*`, 5 libreas en `libreas/yaris2/` y todo junto en `entregas/yaris2.zip`. Se hace con `generador/yaris2/`.

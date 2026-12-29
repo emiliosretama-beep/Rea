@@ -25,6 +25,7 @@
   "id": "rally2",
   "nombre": "Rally2",
   "autos": [
+   "toyota_yaris_rally2",
    "lancia_ypsilon_rally2",
    "skoda_fabia_rs_rally2"
   ]

@@ -1,0 +1,27 @@
+{
+ "toyota_yaris_rally2_gris": {
+  "auto": "toyota_yaris_rally2_lowpoly.glb",
+  "rines": "#d5202a",
+  "inspirada_en": "gris con rojo y rines rojos, equipo checo"
+ },
+ "toyota_yaris_rally2_clasica": {
+  "auto": "toyota_yaris_rally2_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "blanca con cintas verdes y rojas, campeonato britanico"
+ },
+ "toyota_yaris_rally2_neon": {
+  "auto": "toyota_yaris_rally2_lowpoly.glb",
+  "rines": "#c4c9ce",
+  "inspirada_en": "negra con verde, equipo italiano"
+ },
+ "toyota_yaris_rally2_arcoiris": {
+  "auto": "toyota_yaris_rally2_lowpoly.glb",
+  "rines": "#2b2d31",
+  "inspirada_en": "blanca con triangulos de colores, Montecarlo"
+ },
+ "toyota_yaris_rally2_celeste": {
+  "auto": "toyota_yaris_rally2_lowpoly.glb",
+  "rines": "#f1f2f4",
+  "inspirada_en": "celeste con azul marino; el costado es propio"
+ }
+}
