@@ -48,3 +48,13 @@ Lo aprendido de las grabaciones reales (cortos públicos de TikTok, solo para es
 - **Rehacerlo:** `lista_lanza.cjs` (gi, z1, tg1, he, hd, bg2, ga, gb, g3b, gd, g6b, gc, g8b, sg4, sg3, kf a escala 2) → `graba_ui.cjs` con `ui_lanza.json` → `iphone.cjs`, `textos.cjs` con `textos_lanza.json` → `motor_juego.cjs` y `musica_juego.cjs` (compases 8 y 16) → `monta_lanza.py` y `sonido_lanza.py`. Los planes son `plan_lanza.json` y `plan_ui_lanza.json` (en la carpeta de trabajo se llaman `tomas_plan.json` y `ui_plan.json`).
 - Nota para Muse: `mh46x0kq73`. Archivo final: 1,056 cuadros, −14.3 LUFS, pico −1.1 dB, sin cuadros negros ni congelados.
 - Sin publicar: espera el sí de Emilio y que suba la actualización.
+
+## Versión 2 (30/12, 1:30 am): 35.57 s
+
+Emilio sobre la v1: «con diferentes carros» y «no me gustan los ángulos de *nunca te pares aquí*: no tiene sentido que no te pares ahí. Usa los ángulos pasados pero con los nuevos lugares». Lo demás se queda igual.
+
+- **Gancho:** los cuatro ángulos de `lista_nunca.cjs`, parado en la línea del carro: Portugal, el Mítico VI pasa por arriba y se le ve la panza; Alemania, el Lino 206 sale del arco de Steinplatte y roza; Suecia de día, el Coloso derrapa en la nieve; Montecarlo de noche, el Yarará R1 de frente con los faros.
+- **Los 16 carros, uno por toma** (`z_*` en `lista_lanza.cjs`), y la etiqueta de cada país lleva el nombre del carro.
+- **Error que no hay que repetir:** con la cámara donde el carro ya va cayendo, se mete dentro y se ve hueco. Se mide con `.son.json` (altura del carro menos la de la cámara) y se pone donde todavía vuela a más de un metro: en ese salto, el metro 2025 y no el 2034. Con la cámara a menos de 0.6 m asoma el pasto bajo el camino.
+- **Detalle del juego para el jefe:** al Mítico no se le ve piso por debajo; se alcanza a ver la calavera por dentro.
+- Tomas en `wlanza/t3`; archivo `lanzamiento-v2.mp4`, −14.3 LUFS.

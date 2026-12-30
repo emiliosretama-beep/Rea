@@ -133,8 +133,11 @@ t3a:{...w,st:'bjork',car:'coloso',m0:338,n:60,cam:Q(372,4.8,1.4,'.7')},
 t3b:{...w,st:'bjork',car:'coloso',m0:932,n:60,cam:Q(968,-4.8,1.4,'.7')},
 t4a:{...N,st:'corneilles',car:'yarara1',m0:752,n:60,cam:Q(788,-2.6,1.4,'.85')},
 t4b:{...N,st:'brise',car:'yarara1',m0:1236,n:60,cam:Q(1274,-2.6,1.4,'.85')},
+// el carro debe pasar por arriba sin meterse en la cámara: donde todavía vuela a más de un metro (medido con .son.json)
+t1f:{...v,st:'portugal',car:'mitico',m0:1996,n:60,cam:Q(2025,-1.2,.35,'.95')},
+t1g:{...v,st:'portugal',car:'mitico',m0:1996,n:60,cam:Q(2028,-1.3,.3,'1.0')},
 // ---- v2: un carro distinto en cada toma (los 16; el Súbito queda en la interfaz y en gi) ----
-...(o=>Object.fromEntries(Object.entries(o).map(([k,[de,car,x]])=>['z_'+k,{de,car,...x}])))({h1:['t1e','mitico',{n:66}],h2:['t2a','lino206',{n:60}],h3:['t3a','coloso',{n:74,cam:Q(372,4.3,1.3,'.7')}],h4:['t4a','yarara1',{n:62}],bg:['bg2','rayo'],
+...(o=>Object.fromEntries(Object.entries(o).map(([k,[de,car,x]])=>['z_'+k,{de,car,...x}])))({h1:['t1f','mitico',{n:66,cam:Q(2025,-1.2,.68,'.95')}],h2:['t2a','lino206',{n:60}],h3:['t3a','coloso',{n:74,cam:Q(372,4.3,1.3,'.7')}],h4:['t4a','yarara1',{n:62}],bg:['bg2','rayo'],
  pt:['g6b','yarara2'],fi:['ga','lino'],mc:['g3b','centella'],gr:['gd','lince'],se:['gb','saeta'],es:['gc','lanza'],uk:['g8b','coyote'],a1:['sg4','r1'],a2:['sg3','r2'],kf:['kf','fiera']}),
 // el salto desde la cabina, y el público del final
 c1:{...v,cab:1,st:'elatos',car:'subito',m0:1050,n:66,cam:"(u,t)=>({e:[-.35,1.08,-.05],t:[1.2,.86,-.2],f:1.25,r:0,m:1.6})"},
