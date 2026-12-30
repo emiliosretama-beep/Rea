@@ -32,19 +32,20 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 
 | Carro | TikTok | YouTube | Total | Nota |
 |---|---|---|---|---|
-| Subaru Impreza | 25 | 0 | 25 | diez piden el clásico (cinco «98», un «99», un «96», dos «22B» y el 555 de McRae), dos el 2004, uno el WRX STI nuevo, uno «el subaru de Ken Block» y once sin decir cuál; una persona lo escribió tres veces, cuenta una |
-| Toyota Supra MK4 | 3 | 4 | 7 | uno de YouTube dijo solo «Supra»; en TikTok, uno puso «esta el toyota supra» (❓ quizá preguntaba) y otro «Toyota supreme k4» |
-| GR Yaris | 7 | 0 | 7 | uno pide el Rally2 de Diego Domínguez (también lo pidieron por mensaje privado; quizá la misma persona, cuenta una); uno es «Un gazu» (❓ falta confirmarlo); dos dijeron solo «Toyota yaris» y uno de ellos votó también Impreza |
+| Subaru Impreza | 35 | 0 | 35 | ya está en el juego como Súbito Imperio desde el 27/12; diez votos entraron después |
+| Toyota Supra MK4 | 4 | 4 | 8 | uno de TikTok puso «esta el toyota supra» (❓) |
+| GR Yaris | 13 | 0 | 13 | tres piden el de Diego Domínguez; uno es «Un gazu» (❓) |
 | Polo R | 3 | 0 | 3 | uno puso «polo wrc»; otra persona lo pidió dos veces, cuenta una |
 | Mustang 4.ª generación | 2 | 0 | 2 | uno lo pide amarillo; otro dijo «de los 90» o Impala |
 | Ford Escort de Ken Block | 1 | 0 | 1 | |
-| Lancia Delta | 4 | 0 | 4 | tres el S4 y uno sin decir cuál |
+| Lancia Delta | 5 | 0 | 5 | tres el S4 |
 | Peugeot 205 T16 | 2 | 0 | 2 | uno dijo solo «Peugeot 205» |
-| ❓ Peugeot 206 | 1 | 0 | 1 | escribió «Peugeot 2006 de rally» |
-| Toyota Celica | 4 | 0 | 4 | dos el GT-Four, uno la quinta generación y uno sin decir cuál |
-| Toyota Corolla | 3 | 0 | 3 | dos el AE86 y uno sin decir cuál |
+| Peugeot 206 | 2 | 0 | 2 | |
+| Toyota Celica | 8 | 0 | 8 | la mayoría, el GT-Four |
+| Toyota Corolla | 4 | 0 | 4 | dos el AE86, uno «levin» y uno sin decir cuál |
 | Skoda Fabia | 2 | 0 | 2 | uno el RS Rally2 de Red Bull |
-| Ford Fiesta de rally | 1 | 0 | 1 | lo mandó en foto: el verde y blanco de SpeedAgro / Xion |
+| Ford Fiesta de rally | 3 | 0 | 3 | uno mandó foto del verde de SpeedAgro; dos el de Ken Block |
+| Suzuki Swift Sport, Escudo V6, Forza, Ford RS200, RS2000, Focus ST, Audi Quattro, Vocho, Honda, buggy | 1 cada uno | 0 | 1 | el Swift lo pidió naranja alguien que dice tener el suyo de rally |
 | Citroën C4 | 2 | 0 | 2 | uno puso «Xsara / c4» |
 | Citroën Xsara, Citroën C3, Fiat 128, Chevrolet Impala, Renault 5 Turbo, Renault 12, Ford Focus RS, Mazda Miata, VW CrossFox | 1 cada uno | 0 | 1 | |
 | ❓ BMW, Mazda, «toyota o un nissan», «el rally 1» | 1 cada uno | 0 | 1 | no dijeron modelo |
@@ -53,10 +54,10 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 | McLaren Senna | 1 | 0 | 1 | |
 | ❓ Nissan | 1 | 0 | 1 | no dijo modelo |
 | DAF Turbo Twin | 1 | 0 | 1 | es un camión del Dakar |
-| Nissan GT-R R35 | 1 | 0 | 1 | |
+| Nissan GT-R | 3 | 0 | 3 | dos el R35 |
 | Caparo T1 | 1 | 0 | 1 | la misma persona puso «o el sperling» (❓ quizá McMurtry Spéirling) |
 | Lancia Stratos | 0 | 1 | 1 | |
-| Mitsubishi Lancer Evo | 7 | 1 | 8 | cuatro el VI, uno el IX, dos «8 o 9» y uno el X; uno votó Subaru o Evo y cuenta en los dos |
+| Mitsubishi Lancer Evo | 16 | 1 | 17 | los que dicen modelo piden sobre todo el VI; dos el de colores Marlboro (marca de tabaco: no copiarla) |
 | Ford Puma WRC | 1 | 0 | 1 | |
 | Mazda RX-7 | 0 | 1 | 1 | |
 | Mazda 787B | 0 | 1 | 1 | |
@@ -66,7 +67,10 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 
 Solo cuentan los comentarios principales, no lo que se dice dentro de los hilos.
 
-Corte: 27/12/2026. TikTok, 28/12 a las 00:13 hora de México; YouTube, capturas de Emilio de las 03:19 (11 comentarios del video de los votos).
+Corte: TikTok, 29/12/2026 a las 21:23 hora de México; YouTube, solo las capturas de Emilio del 27/12 a las 03:19. Cuentan también los pedidos hechos en otros videos.
+
+## Encuesta del sonido (video «Necesito su ayuda», TikTok)
+**A 141, B 7**, y 4 personas piden usar los dos. Una persona, un voto; solo comentarios principales. Corte: 29/12/2026, 21:23 hora de México. En la v2 del video, A es el motor nuevo y B el viejo.
 
 ## Respuestas
 La herramienta (`--todos`) enseña las que Emilio ya pegó; las pendientes se le dan en el chat.
