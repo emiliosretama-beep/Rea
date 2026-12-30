@@ -46,4 +46,5 @@ Lo aprendido de las grabaciones reales (cortos públicos de TikTok, solo para es
 - **Datos comprobados en el juego:** de 11 a 24 tramos y de 12 a 16 carros (27.12-C contra 30.12-N); 8 países.
 - **Sonido:** motores del juego (`motor_juego.cjs`), toques y cuenta regresiva con sus mismos osciladores, y la música que compone el propio juego (`musica_juego.cjs`, 104 pulsos por minuto; los países cambian en el pulso). Público y golpes de Mixkit.
 - **Rehacerlo:** `lista_lanza.cjs` (gi, z1, tg1, he, hd, bg2, ga, gb, g3b, gd, g6b, gc, g8b, sg4, sg3, kf a escala 2) → `graba_ui.cjs` con `ui_lanza.json` → `iphone.cjs`, `textos.cjs` con `textos_lanza.json` → `motor_juego.cjs` y `musica_juego.cjs` (compases 8 y 16) → `monta_lanza.py` y `sonido_lanza.py`. Los planes son `plan_lanza.json` y `plan_ui_lanza.json` (en la carpeta de trabajo se llaman `tomas_plan.json` y `ui_plan.json`).
+- Nota para Muse: `mh46x0kq73`. Archivo final: 1,056 cuadros, −14.3 LUFS, pico −1.1 dB, sin cuadros negros ni congelados.
 - Sin publicar: espera el sí de Emilio y que suba la actualización.
