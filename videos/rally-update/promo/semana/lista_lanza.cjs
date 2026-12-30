@@ -120,7 +120,24 @@ he4:{...v,st:'cerdeiro',car:'subito',m0:2682,n:66,cam:Q(2734,-4.4,1.4,'.9')},
 he5:{...v,st:'steinplatte',car:'subito',m0:1428,n:66,cam:Q(1476,-5.6,1.3,'.9')},
 // cierre con el logo: Kakia Petra, cielo limpio arriba, brazos y bengala abajo
 kf:{...v,st:'kakia',car:'yarara2',m0:552,n:110,cam:Q(595,13.5,2.2,'.78',1.4,.5)},
+// v2 del gancho (Emilio, 30/12): «no tiene sentido que no te pares ahí»; vuelven los ángulos de lista_nunca.cjs, parado en la línea del carro, en lugares nuevos
+t1a:{...v,st:'cerdeiro',car:'mitico',m0:2676,n:60,cam:Q(2714,-1.2,.62,'.95')},
+t1b:{...v,st:'steinplatte',car:'mitico',m0:1422,n:60,cam:Q(1457,-1.2,.62,'.95')},
+t1c:{...v,st:'elatos',car:'mitico',m0:1070,n:60,cam:Q(1108,-1.2,.62,'.95')},
+t1d:{...v,st:'terra',car:'mitico',m0:1692,n:60,cam:Q(1730,-1.2,.62,'.95')},
+t1e:{...v,st:'portugal',car:'mitico',m0:1996,n:60,cam:Q(2034,-1.2,.62,'.95')},
+t2a:{...v,st:'steinplatte',car:'lino206',m0:42,n:60,cam:Q(76,-3.0,1.5,'.85')},
+t2b:{...v,st:'cerdeiro',car:'lino206',m0:36,n:60,cam:Q(72,-3.0,1.5,'.85')},
+t2c:{...v,st:'xisto',car:'lino206',m0:612,n:60,cam:Q(646,-3.0,1.5,'.85')},
+t3a:{...w,st:'bjork',car:'coloso',m0:338,n:60,cam:Q(372,4.8,1.4,'.7')},
+t3b:{...w,st:'bjork',car:'coloso',m0:932,n:60,cam:Q(968,-4.8,1.4,'.7')},
+t4a:{...N,st:'corneilles',car:'yarara1',m0:752,n:60,cam:Q(788,-2.6,1.4,'.85')},
+t4b:{...N,st:'brise',car:'yarara1',m0:1236,n:60,cam:Q(1274,-2.6,1.4,'.85')},
+// ---- v2: un carro distinto en cada toma (los 16; el Súbito queda en la interfaz y en gi) ----
+...(o=>Object.fromEntries(Object.entries(o).map(([k,[de,car,x]])=>['z_'+k,{de,car,...x}])))({h1:['t1e','mitico',{n:66}],h2:['t2a','lino206',{n:60}],h3:['t3a','coloso',{n:74,cam:Q(372,4.3,1.3,'.7')}],h4:['t4a','yarara1',{n:62}],bg:['bg2','rayo'],
+ pt:['g6b','yarara2'],fi:['ga','lino'],mc:['g3b','centella'],gr:['gd','lince'],se:['gb','saeta'],es:['gc','lanza'],uk:['g8b','coyote'],a1:['sg4','r1'],a2:['sg3','r2'],kf:['kf','fiera']}),
 // el salto desde la cabina, y el público del final
 c1:{...v,cab:1,st:'elatos',car:'subito',m0:1050,n:66,cam:"(u,t)=>({e:[-.35,1.08,-.05],t:[1.2,.86,-.2],f:1.25,r:0,m:1.6})"},
 z1:{...v,st:'elatos',car:'subito',m0:1050,n:110,cam:Q(1119,-11.2,2.0,'.66+.1*u',1.4,.6)},
 };
+{const L=module.exports;for(const k in L)if(L[k].de){const {de,...x}=L[k];L[k]={...L[de],...x};}}
