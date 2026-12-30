@@ -18,3 +18,10 @@ Propuesta: **la hoja de ruta**. Emilio es piloto de verdad: las novedades se can
 
 **Segunda propuesta (Emilio pidió «otra idea»): «Te toca», grabado por el público.** Sin voz, sin narrador y casi sin texto; solo el sonido del juego. La cámara es el celular de un aficionado a la orilla del camino (`lista_publico.cjs`: a 1.65 m, con pulso, el carro se oye antes de verse).
 1. 0-3 s: el Súbito sale volando por la loma (Reino Unido). 2. 3-10 s: cuatro o cinco países, un carro nuevo en cada uno. 3. Silencio, no viene nadie: «te toca». 4. Ese mismo celular abre el juego: Jugar, país, tramo, Personalizar, ¡A correr! 5. Los mismos lugares, ahora manejando: cabina, notas, rival estrella, truenos. 6. Se pasa frente al público con los brazos arriba. «Born to Rally. Gratis.»
+
+**A Emilio le gustó «Te toca», pero pidió un gancho para que la gente se quede, y ver referencias reales.** Gancho propuesto, con prueba de 6.4 s: **«Nunca te pares aquí»** (el Súbito pasa por encima de la cámara) / «Ni aquí» (Terra Blanca) / «Aquí menos» (nieve) / «¿Quién te dijo que aquí?» (túnel de noche) / negro / «Mejor maneja tú», y de ahí se abre el juego. Tomas en `lista_nunca.cjs` (n2, n3, n5, n6).
+
+Lo aprendido de las grabaciones reales (cortos públicos de TikTok, solo para estudiarlos; YouTube pide iniciar sesión y no se salta):
+- Cámara baja, con pasto, nieve o cabezas delante, mirando a la loma. El carro sale chico y llena el cuadro en menos de un segundo.
+- El que graba llega tarde: el carro se sale del cuadro al pasar.
+- La nube de tierra tapa la cámara casi un segundo. No cortarla: es la mejor parte.
