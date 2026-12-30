@@ -166,6 +166,7 @@ nevada 136.9. De noche en seco tarda igual que de día: no decir que la noche te
 - El del próximo carro sí lo subí yo a YouTube el 26/12 a las 20:16 (México), a petición suya: <https://www.youtube.com/shorts/b4MGQsjDAVE>. TikTok e Instagram, él.
 - «¿Frenas o le pisas?» (PXUht8W1N_Q) aparece eliminado de YouTube por el dueño del canal (visto el 27/12/2026).
 - Nada se programa ni se publica sin el «súbelo» de Emilio para ese video.
+- **Ser únicos (29/12):** Emilio no quiere parecerse a los videos de juegos de rally con guion y voz de IA. Antes de escribir un guion, preguntarse qué puede contar él que nadie más puede (es piloto real, su voz, su letra, sus comentarios). Ver `reels/LANZAMIENTO.md`.
 
 **Serie nueva (26/12/2026).** Emilio no quiso la historia de 1998 (guion y voces A/B guardados) ni otras historias; pidió ideas de otro tipo y le encantaron las cuatro. Una por día, voz oficial en español, gameplay:
 
