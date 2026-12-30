@@ -70,3 +70,5 @@ Emilio sobre la v3: «que los carros vayan más rápido, literal; se ve muy line
 - **Nada de rectas de meta:** Finlandia y España son saltos a más de 130 km/h; las demás, curvas con gente. Cámara de manejo más baja y abierta (`J2`), con `suave` .028 para que se note el carro cruzado.
 - **Celular:** crece hasta caber entero de alto y ahí se abre `ui916.mp4`, la misma interfaz grabada en 9:16 exacto (`VISTA=405,720,0,0`, escala 2.66667). No se corta ningún botón.
 - Tomas `y_*` en `lista_lanza.cjs`, carpeta `wlanza/t4`.
+
+**Aprobada por Emilio el 30/12 a la 1:52 am (versión 4, `lanzamiento-v4.mp4`).** Falta: que confirme que la actualización ya está en itch.io y que diga si la sube él o la subo yo.
