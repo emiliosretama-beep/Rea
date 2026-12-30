@@ -96,8 +96,10 @@ def hace(t):
         else:
             u = (t - ENT - n) / F; e, cx, cy, ro = E0, CX, CY, .5 * math.sin(u * 1.1); fo = fondo_cel(t)
             if t >= CRE:
-                p = min(1, (t - CRE) / CRD); p = suave(p); e1 = X / 393 * 1.004; e = math.exp(math.log(E0) + (math.log(e1) - math.log(E0)) * p); cx, cy, ro = CX + (X / 2 - CX) * p, CY + (Y / 2 + P.get('baja', 0) - CY) * p, ro * (1 - p)
-            im = celular(fo, ui, cx, cy, e, ro)
+                p = min(1, (t - CRE) / CRD); p = suave(p); e1 = Y / 852 * .985; e = math.exp(math.log(E0) + (math.log(e1) - math.log(E0)) * p); cx, cy, ro = CX + (X / 2 - CX) * p, CY + (Y / 2 + P.get('baja', 0) - CY) * p, ro * (1 - p)
+            q = suave(min(1, max(0, (t - CRE - CRD + 1.5) / 4.))) if t >= CRE else 0
+            im = celular(fo, ui, cx, cy, e, ro) if q < 1 else fo
+            if q > 0: lleno = cuadro(W + '/ui916.mp4', max(0, t - UI0)); lleno = lleno if lleno.shape[1] == X else cv2.resize(lleno, (X, Y), interpolation=cv2.INTER_AREA); im = cv2.addWeighted(im, 1 - q, mueve(lleno, 0, .95 + .05 * q) if q < 1 else lleno, q, 0)
         if t >= VA + YA:   # del celular a pantalla completa ya fue; aquí la interfaz se funde con la toma limpia
             p = suave((t - VA - YA + .5) / 5); im = cv2.addWeighted(im, 1 - p, toma(Z[0][0], Z[0][1] + t - VA), p, 0)
     return letras(im, t)

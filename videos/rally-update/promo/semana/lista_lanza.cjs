@@ -139,6 +139,16 @@ t1g:{...v,st:'portugal',car:'mitico',m0:1996,n:60,cam:Q(2028,-1.3,.3,'1.0')},
 // ---- v2: un carro distinto en cada toma (los 16; el Súbito queda en la interfaz y en gi) ----
 ...(o=>Object.fromEntries(Object.entries(o).map(([k,[de,car,x]])=>['z_'+k,{de,car,...x}])))({h1:['t1f','mitico',{n:66,cam:Q(2025,-1.2,.68,'.95')}],h2:['t2a','lino206',{n:60}],h3:['t3a','coloso',{n:74,cam:Q(372,4.3,1.3,'.7')}],h4:['t4a','yarara1',{n:62}],bg:['bg2','rayo'],
  pt:['g6b','yarara2'],fi:['ga','lino'],mc:['g3b','centella'],gr:['gd','lince'],se:['gb','saeta'],es:['gc','lanza'],uk:['g8b','coyote'],a1:['sg4','r1'],a2:['sg3','r2'],kf:['kf','fiera']}),
+// ---- v4 (Emilio, 30/12): «que los pilotos vayan lo más rápido que se pueda, cortando, como si fuera de verdad». Pilotos entrenados en pro_lanza/*.json con traza_pro.cjs ----
+...(()=>{const P=k=>({mg:1.4,suave:.028,manos:require('./traza_pro.cjs').manos(JSON.parse(require('fs').readFileSync(__dirname+'/pro_lanza/'+k+'.json')).D)}),V={season:'verano',night:0,rain:0},I={season:'invierno',night:0,rain:0},IN={season:'invierno',night:1,rain:0};
+ const J2=G('-7.2,1.95,0','5,1.05,0','1.2',0,1.1),t=(k,st,car,o,m0,n,cam)=>({...P(k),o,st,car,m0,n,cam});return {
+ y_h1:t('h1','portugal','mitico',V,1996,60,Q(2036,1.3,.7,'1.05',1.6,.62)), y_h1b:t('h1','portugal','mitico',V,1996,66,Q(2039,1.9,.8,'1.0',1.6,.8)),
+ y_h2a:t('h2','steinplatte','lino206',V,46,54,Q(79,-6.0,1.3,'.85')), y_h2b:t('h2','steinplatte','lino206',V,78,54,Q(113,5.7,1.2,'.85')),
+ y_h3:t('h3','bjork','coloso',I,308,54,Q(350,4.2,1.2,'.8')), y_h3b:t('h3','bjork','coloso',I,336,60,Q(374,-4.8,1.3,'.8')),
+ y_h4:t('h4','corneilles','yarara1',IN,738,62,Q(779,-2.0,1.3,'.85')),
+ y_gi:t('gi','steinplatte','subito',V,6,132,J2), y_pt:t('pt','cerdeiro','yarara2',V,3094,54,J2), y_fi:t('fi','aalto','lino',V,1540,54,J2), y_mc:t('mc','corneilles','centella',IN,682,54,J2), y_gr:t('gr','elatos','lince',V,1782,54,J2),
+ y_se:t('se','bjork','saeta',IN,932,54,J2), y_es:t('es','terra','lanza',V,1696,54,J2), y_uk:t('uk','cwm','coyote',V,668,54,J2),
+ y_a1:t('a1','steinplatte','r1',V,2300,60,Q(2343,-14,2.2,'.78')), y_a2:t('a2','steinplatte','r2',V,3104,60,Q(3145,-15,2.4,'.78')), y_kf:t('kf','kakia','fiera',V,548,110,Q(595,13.5,2.2,'.78',1.4,.5))};})(),
 // el salto desde la cabina, y el público del final
 c1:{...v,cab:1,st:'elatos',car:'subito',m0:1050,n:66,cam:"(u,t)=>({e:[-.35,1.08,-.05],t:[1.2,.86,-.2],f:1.25,r:0,m:1.6})"},
 z1:{...v,st:'elatos',car:'subito',m0:1050,n:110,cam:Q(1119,-11.2,2.0,'.66+.1*u',1.4,.6)},

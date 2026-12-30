@@ -60,3 +60,13 @@ Emilio sobre la v1: «con diferentes carros» y «no me gustan los ángulos de *
 - Tomas en `wlanza/t3`; archivo `lanzamiento-v2.mp4`, −14.3 LUFS.
 
 **Versión 3 (30/12, 1:32 am):** igual a la 2, sin el letrero «Grabado en calidad Ultra» del cierre (Emilio pidió quitarlo). Archivo `lanzamiento-v3.mp4`.
+
+## Versión 4 (30/12, 1:50 am): pilotos al límite
+
+Emilio sobre la v3: «que los carros vayan más rápido, literal; se ve muy lineal; tus pilotos automáticos lo más rápido que se pueda, cortando, como si fuera de verdad»; «en la primera escena del Mitsubishi se traba la pantalla, como que da un flashazo»; «cuando acercas la pantalla del celular no cabe completo».
+
+- **Pilotos entrenados** con `traza_pro.cjs` en cada lugar, para su carro (`pro_lanza/*.json`): entre 4 y 20 % menos tiempo que el automático, sin golpes ni salidas. En tierra, nieve y Montecarlo usa freno de mano (`DER` y `ZONA`) y cruza hasta 28 a 38 grados. La velocidad es la real del juego; el video no está acelerado.
+- **El flashazo** venía de la panza negra del carro llenando el cuadro. Ahora la cámara está casi 4 m a un lado, lo sigue de cerca (`lag` .8) y atrás se ve al público del cerro (`y_h1b`). Medir el brillo por cuadro: baja poco a poco, de 168 a 95, sin salto.
+- **Nada de rectas de meta:** Finlandia y España son saltos a más de 130 km/h; las demás, curvas con gente. Cámara de manejo más baja y abierta (`J2`), con `suave` .028 para que se note el carro cruzado.
+- **Celular:** crece hasta caber entero de alto y ahí se abre `ui916.mp4`, la misma interfaz grabada en 9:16 exacto (`VISTA=405,720,0,0`, escala 2.66667). No se corta ningún botón.
+- Tomas `y_*` en `lista_lanza.cjs`, carpeta `wlanza/t4`.
