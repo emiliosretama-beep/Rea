@@ -11,17 +11,18 @@ nf = lambda c: int(cv2.VideoCapture(c).get(7)); N = {}
 #   'barre' = barrido en la dirección del carro (el corte se esconde cuando el carro tapa el cuadro) · 'funde' = el carro sigue clavado y solo cambia el mundo
 UI = json.load(open(W + '/ui_plan.json'))   # {"correr": cuadro del toque «¡A correr!», "va": cuadro en que arranca, "total": …, "letras":[[cuadro0,cuadro1,"p5"],…]}
 P = json.load(open(W + '/tomas_plan.json'))
-A = [(t, s, n, tr) for t, s, n, tr in P['antes']]; Z = [(t, s, n, tr) for t, s, n, tr in P['despues']]
+A = [(t, s, n, tr) for t, s, n, tr in P['antes']]; PU = F * 60 / 104; Z = []; q = 0   # lo de después del «¡Ya!» se mide en pulsos de la música del juego
+for t, s, n, tr in P['despues']: a, q = round(q * PU), q + n; Z.append((t, s, round(q * PU) - a, tr))
 T0 = {}; TL = []; k = 0
 for t, s, n, tr in A: TL.append(dict(c=t, s=s, a=k, b=k + n, tr=tr)); k += n
 FON = TL[-1]; ENT = k - P['entra']; UI0 = k - 6   # el celular empieza a salir de la mano ENT cuadros antes; la interfaz corre desde UI0
 CRE = UI0 + UI['correr'] + P['crece_tras']; CRD = P['crece']; VA = UI0 + UI['va']; k = VA
 for t, s, n, tr in Z: TL.append(dict(c=t, s=s, a=k, b=k + n, tr=tr)); k += n
-NF = k; TX = []
+NF = k; TX = []; YA = P.get('ya', 9)   # cuadros que se queda el «¡Ya!» del juego antes de la toma limpia
 for a, b, i in P['letras_antes']: TX.append((a, b, i))
 for a, b, i in UI['letras']: TX.append((UI0 + a, UI0 + b, i))
-for j, i in enumerate(P['paises']):
-    q = [x for x in TL if x['a'] >= VA][j]; TX.append((q['a'] + (4 if j == 0 else 1), q['b'] - (0 if j == 0 else 0), i))
+ZL = [x for x in TL if x['a'] >= VA]
+for j0, j1, i in P['paises']: TX.append((ZL[j0]['a'] + (YA + 6 if j0 == 0 else 0), ZL[j1]['b'], i))   # el país cambia en el mismo cuadro que el mundo
 for a, b, i in P['letras_fin']: TX.append((NF + a, NF + b, i))
 json.dump(dict(NF=NF, TL=TL, UI0=UI0, ENT=ENT, CRE=CRE, CRD=CRD, VA=VA, TX=TX, dura=NF / F), open(W + '/plan.json', 'w'))
 # ---------- cuadros
@@ -43,7 +44,7 @@ suave = lambda p: p * p * (3 - 2 * p)
 def mueve(im, dx, z=1., bl=0):
     M = np.float32([[z, 0, X / 2 * (1 - z) + dx], [0, z, Y / 2 * (1 - z)]]); o = cv2.warpAffine(im, M, (X, Y), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     return cv2.blur(o, (int(bl) | 1, 1)) if bl > 2 else o
-B = 4   # cuadros a cada lado del corte
+B = 3   # cuadros a cada lado del corte
 def escena(lista, t):
     """cuadro t de una lista de tomas seguidas, con el corte escondido"""
     for j, q in enumerate(lista):
@@ -53,7 +54,7 @@ def escena(lista, t):
         p = suave((u + B) / (2 * B)); d = P.get('dir', {}).get(b['c'], 1)
         ia, ib = toma(a['c'], a['s'] + t - a['a']), toma(b['c'], b['s'] + t - b['a'])
         if tr == 'barre':
-            v = math.sin(math.pi * p); x = X * .62; A_, B_ = mueve(ia, d * x * p, 1 + .06 * p, 150 * v), mueve(ib, -d * x * (1 - p), 1 + .06 * (1 - p), 150 * v)
+            v = math.sin(math.pi * p); x = X * .62; A_, B_ = mueve(ia, d * x * p, 1 + .06 * p, 95 * v), mueve(ib, -d * x * (1 - p), 1 + .06 * (1 - p), 95 * v)
             e = np.linspace(0, 1, X, dtype=np.float32) if d < 0 else np.linspace(1, 0, X, dtype=np.float32); m = np.clip((p * 1.7 - .35 - (1 - e) + .5) , 0, 1)[None, :, None]
             return (A_ * (1 - m) + B_ * m).astype(np.uint8)
         return cv2.addWeighted(mueve(ia, 0, 1 + .05 * p), 1 - p, mueve(ib, 0, 1.05 - .05 * p), p, 0)
@@ -85,20 +86,20 @@ def fondo_cel(t):   # la noche de Suecia, desenfocada, detrás del celular
 sal = lambda p: 1 - (1 - p) ** 3
 def hace(t):
     if t < ENT: im = escena(TL[:len(A)], t)
-    elif t >= VA + 5: im = escena([q for q in TL if q['a'] >= VA], t)
+    elif t >= VA + YA + 5: im = escena([q for q in TL if q['a'] >= VA], t)
     else:
         ui = cuadro(W + '/ui.mp4', max(0, t - UI0)); n = P['entra'] + 6
         if t < ENT + n:   # la cámara se acerca a la mano del aficionado y su celular viene hacia nosotros
-            p = suave((t - ENT) / n); base = escena(TL[:len(A)], min(t, FON['b'] - 1)); z = 1 + 1.5 * p; M = np.float32([[z, 0, MX - MX * z + (X / 2 - MX) * p], [0, z, MY - MY * z + (Y / 2 - MY) * p]]); b1 = cv2.warpAffine(base, M, (X, Y), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+            p = suave((t - ENT) / n); base = escena(TL[:len(A)], min(t, ENT + 2)); z = 1 + 1.5 * p; M = np.float32([[z, 0, MX - MX * z + (X / 2 - MX) * p], [0, z, MY - MY * z + (Y / 2 - MY) * p]]); b1 = cv2.warpAffine(base, M, (X, Y), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
             s = 1 + 26 * p; b1 = cv2.GaussianBlur(cv2.resize(b1, (X // 4, Y // 4), interpolation=cv2.INTER_AREA), (0, 0), .3 + s / 4) if p > .06 else b1; b1 = cv2.resize(b1, (X, Y), interpolation=cv2.INTER_CUBIC); b2 = fondo_cel(t); q = min(1, p * 1.2); fo = cv2.addWeighted(cv2.convertScaleAbs(b1, alpha=1 - .38 * p), 1 - q, b2, q, 0)
-            pp = sal((t - ENT) / n); e = math.exp(math.log(ME) + (math.log(E0) - math.log(ME)) * suave((t - ENT) / n)); im = celular(fo, ui, MX + (CX - MX) * pp, MY + (CY - MY) * pp, e, MR * (1 - pp), min(1, (t - ENT) / 4), 1, max(0, 1 - (t - UI0) / 7) if t >= UI0 else 1)
+            pp = sal((t - ENT) / n); e = math.exp(math.log(ME) + (math.log(E0) - math.log(ME)) * suave((t - ENT) / n)); im = celular(fo, ui, MX + (CX - MX) * p, MY + (CY - MY) * p, e, MR * (1 - p), min(1, (t - ENT) / 4), 1, max(0, 1 - (t - UI0) / 7) if t >= UI0 else 1)
         else:
             u = (t - ENT - n) / F; e, cx, cy, ro = E0, CX, CY, .5 * math.sin(u * 1.1); fo = fondo_cel(t)
             if t >= CRE:
                 p = min(1, (t - CRE) / CRD); p = suave(p); e1 = X / 393 * 1.004; e = math.exp(math.log(E0) + (math.log(e1) - math.log(E0)) * p); cx, cy, ro = CX + (X / 2 - CX) * p, CY + (Y / 2 + P.get('baja', 0) - CY) * p, ro * (1 - p)
             im = celular(fo, ui, cx, cy, e, ro)
-        if t >= VA:   # del celular a pantalla completa ya fue; aquí la interfaz se funde con la toma limpia
-            p = suave((t - VA + .5) / 5); im = cv2.addWeighted(im, 1 - p, toma(Z[0][0], Z[0][1] + t - VA), p, 0)
+        if t >= VA + YA:   # del celular a pantalla completa ya fue; aquí la interfaz se funde con la toma limpia
+            p = suave((t - VA - YA + .5) / 5); im = cv2.addWeighted(im, 1 - p, toma(Z[0][0], Z[0][1] + t - VA), p, 0)
     return letras(im, t)
 # ---------- letreros
 IM = {}; LT = {q['id']: q for q in json.load(open(W + '/m/txt/lista.json'))}

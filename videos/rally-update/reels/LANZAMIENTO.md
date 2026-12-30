@@ -25,3 +25,25 @@ Lo aprendido de las grabaciones reales (cortos públicos de TikTok, solo para es
 - Cámara baja, con pasto, nieve o cabezas delante, mirando a la loma. El carro sale chico y llena el cuadro en menos de un segundo.
 - El que graba llega tarde: el carro se sale del cuadro al pasar.
 - La nube de tierra tapa la cámara casi un segundo. No cortarla: es la mejor parte.
+
+## Versión 1 completa (30/12, 1:10 am): «Nunca te pares aquí»
+
+35.2 s, 1080x1920, sin voz. La graba un aficionado; de su celular (un iPhone sin logo) sale el juego.
+
+| Tiempo | Qué se ve |
+|---|---|
+| 0.0 | Grecia, el Súbito cae del salto entre el público: «NUNCA TE PARES AQUÍ» |
+| 1.4 / 2.6 / 3.7 | España «NI AQUÍ», el salto de Portugal «AQUÍ MENOS», Montecarlo de noche «¿QUIÉN TE DIJO QUE AQUÍ?» |
+| 5.0 | Suecia con aurora, un aficionado grabando con su celular: «MEJOR MANEJA TÚ»; la cámara entra a su mano y el celular viene al frente |
+| 6.1 | Interfaz real: 8 países, 24 tramos, 16 carros, «Hazlo tuyo», ¡A correr! |
+| 15.2 | La pantalla crece hasta llenar el cuadro con el 3, 2, 1 |
+| 17.9 | «¡Ya!»: arrancada en Steinplatte, curva de las piedras; el mismo carro queda clavado y cambia el país (los ocho) |
+| 29.4 | Otra vez entre la gente: bengalas y un niño en hombros, los dos en Steinplatte |
+| 31.7 | Logo, link y «Grabado en calidad Ultra» |
+
+- **Lo que corrigió Emilio en el camino:** nada de lugares que podrían ser de cualquier tramo (tierra y cielo); nada de los países de siempre; de cada tramo su lugar más vivo, con gente o grandioso; de Alemania, Steinplatte en la arrancada y las curvas con piedras, **no las casas** («es la misma casa con otro diseño»); de los ocho países; cortes fluidos; el celular con forma de iPhone.
+- **Cómo encontrar lugares vivos:** contar el público real del juego (`S.W.fans`) a menos de 16 m por cada 20 m de tramo; `tras_gente.cjs` calcula dónde pararse detrás de la gente sin árboles ni cerros en medio. La cámara va por fuera de la curva.
+- **Datos comprobados en el juego:** de 11 a 24 tramos y de 12 a 16 carros (27.12-C contra 30.12-N); 8 países.
+- **Sonido:** motores del juego (`motor_juego.cjs`), toques y cuenta regresiva con sus mismos osciladores, y la música que compone el propio juego (`musica_juego.cjs`, 104 pulsos por minuto; los países cambian en el pulso). Público y golpes de Mixkit.
+- **Rehacerlo:** `lista_lanza.cjs` (gi, z1, tg1, he, hd, bg2, ga, gb, g3b, gd, g6b, gc, g8b, sg4, sg3, kf a escala 2) → `graba_ui.cjs` con `ui_lanza.json` → `iphone.cjs`, `textos.cjs` con `textos_lanza.json` → `motor_juego.cjs` y `musica_juego.cjs` (compases 8 y 16) → `monta_lanza.py` y `sonido_lanza.py`. Los planes son `plan_lanza.json` y `plan_ui_lanza.json` (en la carpeta de trabajo se llaman `tomas_plan.json` y `ui_plan.json`).
+- Sin publicar: espera el sí de Emilio y que suba la actualización.
