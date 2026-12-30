@@ -1,0 +1,101 @@
+// SOLO tramos nuevos de ALEMANIA, GRECIA y PORTUGAL (Emilio, 30/12: «no los países que ya hemos mostrado siempre»; «los nuevos, que son los que tienen más cuidado en los detalles»)
+// Lanzamiento «Nunca te pares aquí» -> «Mejor maneja tú». GAME=DEV 30.12 FPS=30. Luz del propio juego (Ultra, ambiente Normal), sin D.luz ni cine_post.
+const Q=(m,l,h,f,sh=2.2,lag=.35)=>`(u,t)=>({modo:'pista',e:[${m},${l},${h}],t:[.2,.6,0],f:${f},r:1.2*Math.sin(t*1.7),lag:${lag},m:${sh}})`;   // celular de un aficionado
+const G=(e,t,f,r=0,m=1)=>`(u,t)=>({modo:'sigue',e:[${e}],t:[${t}],f:${f},r:${r},m:${m}})`;
+const v={mg:1.35,o:{season:'verano',night:0,rain:0}},w={mg:1.35,o:{season:'invierno',night:0,rain:0}},N={mg:1.35,o:{season:'invierno',night:1,rain:0}};
+const J=G('-8.2,2.5,0','4,1.0,0','1.02',0,.5);   // la MISMA cámara siempre, abierta: el carro no se mueve en pantalla y se ve el lugar
+const H=(m,l,h,f)=>`(u,t)=>({modo:'pista',e:[${m},${l},${h}],t:[0,.3,0],f:${f},r:0,lag:.9,m:.6})`;   // desde lo alto
+const D={mg:1.35,o:{season:'verano',night:1,rain:0}};
+// Regla de Emilio (30/12): de cada tramo, su lugar más vivo, con gente o grandioso. Nada que pueda ser de cualquier lado.
+module.exports={
+// gancho, desde el público
+a1:{...v,st:'cerdeiro',car:'subito',m0:2682,n:66,cam:Q(2718,-2.3,.75,'1.2')},
+a1b:{...v,st:'steinplatte',car:'subito',m0:1428,n:66,cam:Q(1464,-2.0,.75,'1.2')},
+a1c:{...v,st:'portugal',car:'subito',m0:2002,n:66,cam:Q(2038,-2.0,.75,'1.2')},
+a2:{...v,st:'steinplatte',car:'lino206',m0:3392,n:70,cam:Q(3432,-3.2,1.5,'1.0')},
+a2b:{...v,st:'steinplatte',car:'lino206',m0:3410,n:70,cam:Q(3452,3.2,1.5,'1.0')},
+a3:{...v,st:'kakia',car:'mitico',m0:84,n:66,cam:Q(126,-3.4,1.2,'1.05')},
+a4:{...D,st:'elatos',car:'yarara1',m0:60,n:70,cam:Q(104,-2.9,1.4,'1.0')},
+a4b:{...D,st:'cerdeiro',car:'yarara1',m0:1262,n:70,cam:Q(1304,-2.9,1.4,'1.0')},
+// misma cámara, otro mundo
+j1:{...v,st:'steinplatte',car:'subito',m0:1412,n:54,cam:J},
+j2:{...v,st:'kakia',car:'mitico',m0:824,n:54,cam:J},
+j3:{...v,st:'cerdeiro',car:'yarara2',m0:2668,n:54,cam:J},
+j4:{...v,st:'steinplatte',car:'yarara1',m0:3410,n:54,cam:J},
+j5:{...v,st:'elatos',car:'lino206',m0:66,n:54,cam:J},
+j6:{...v,st:'portugal',car:'mitico',m0:1990,n:54,cam:J},
+// grandioso, desde arriba
+h1:{...v,st:'steinplatte',car:'subito',m0:1410,n:60,cam:H(1476,16,9,'.8')},
+h2:{...v,st:'elatos',car:'yarara2',m0:800,n:60,cam:H(850,22,10,'.8')},
+h3:{...v,st:'cerdeiro',car:'lino206',m0:2664,n:60,cam:H(2736,18,10,'.8')},
+// curvas llenas de gente (medido en el juego: S.W.fans a menos de 16 m), nada de casas
+s1:{...v,st:'steinplatte',car:'subito',m0:6,n:66,cam:Q(44,-6.6,1.5,'.95')},
+s2:{...v,st:'steinplatte',car:'subito',m0:44,n:66,cam:Q(92,10.5,2.0,'.8')},
+s3:{...v,st:'steinplatte',car:'subito',m0:44,n:66,cam:Q(100,6.4,1.2,'.95')},
+s4:{...v,st:'steinplatte',car:'subito',m0:30,n:66,cam:J},
+s5:{...v,st:'steinplatte',car:'subito',m0:190,n:66,cam:Q(246,-9.5,2.0,'.8')},
+s6:{...v,st:'steinplatte',car:'subito',m0:1672,n:66,cam:Q(1722,10.5,2.2,'.8')},
+s7:{...v,st:'steinplatte',car:'subito',m0:20,n:66,cam:H(96,16,8,'.75')},
+e1:{...v,st:'elatos',car:'mitico',m0:1630,n:66,cam:Q(1682,-10.5,2.2,'.8')},
+e2:{...v,st:'elatos',car:'mitico',m0:490,n:66,cam:Q(540,10.5,2.2,'.8')},
+e3:{...v,st:'elatos',car:'mitico',m0:2494,n:66,cam:Q(2550,10.5,2.2,'.8')},
+k1:{...v,st:'kakia',car:'yarara2',m0:540,n:66,cam:Q(594,10.5,2.2,'.8')},
+k2:{...v,st:'kakia',car:'yarara2',m0:4,n:66,cam:Q(44,-6.6,1.5,'.95')},
+p1:{...v,st:'portugal',car:'yarara1',m0:1330,n:66,cam:Q(1384,-9.5,2.0,'.8')},
+q1:{...v,st:'cerdeiro',car:'yarara1',m0:3080,n:66,cam:Q(3136,-10.5,2.2,'.8')},
+x1:{...v,st:'xisto',car:'lino206',m0:910,n:66,cam:Q(966,-10.5,2.2,'.8')},
+x2:{...v,st:'xisto',car:'lino206',m0:810,n:66,cam:Q(864,10.5,2.2,'.8')},
+// los ocho países, desde el público (siempre por fuera de la curva: giro − => lado +)
+f1:{...v,st:'aalto',car:'lino206',m0:335,n:66,cam:Q(378,-8.5,1.9,'.9')},
+b1:{...N,st:'bjork',car:'subito',m0:925,n:66,cam:Q(976,-8.5,1.9,'.9')},
+b2:{...N,st:'bjork',car:'subito',m0:330,n:66,cam:Q(384,8.5,1.9,'.9')},
+m1:{...v,st:'brise',car:'yarara1',m0:155,n:66,cam:Q(206,8.5,1.9,'.9')},
+m2:{...N,st:'corneilles',car:'yarara1',m0:675,n:66,cam:Q(724,-8.5,1.9,'.9')},
+m3:{...N,st:'corneilles',car:'yarara1',m0:775,n:66,cam:Q(826,8.5,1.9,'.9')},
+t1:{...v,st:'terra',car:'mitico',m0:2635,n:66,cam:Q(2694,8.5,1.9,'.9')},
+u1:{...v,st:'cwm',car:'yarara2',m0:660,n:66,cam:Q(716,-8.5,1.9,'.9')},
+u2:{...v,st:'coed',car:'yarara2',m0:1256,n:66,cam:Q(1306,8.5,1.9,'.9')},
+w1:{...v,st:'weinhalde',car:'lino206',m0:405,n:66,cam:Q(462,8.5,1.9,'.9')},
+s8:{...v,st:'steinplatte',car:'subito',m0:56,n:66,cam:Q(90,8.2,1.4,'.9')},
+s9:{...v,st:'steinplatte',car:'subito',m0:1684,n:66,cam:Q(1716,8.2,1.5,'.9')},
+x3:{...v,st:'xisto',car:'lino206',m0:824,n:66,cam:Q(858,8.6,1.7,'.9')},
+k3:{...v,st:'kakia',car:'yarara2',m0:556,n:66,cam:Q(588,8.6,1.7,'.9')},
+e4:{...v,st:'elatos',car:'mitico',m0:1644,n:66,cam:Q(1684,-8.4,1.7,'.9')},
+q2:{...v,st:'cerdeiro',car:'yarara1',m0:1900,n:66,cam:Q(1948,8.5,1.9,'.9')},
+// el mismo carro, clavado en pantalla, y el mundo cambia
+g1:{...v,st:'aalto',car:'subito',m0:345,n:54,cam:J},
+g2:{...N,st:'bjork',car:'subito',m0:935,n:54,cam:J},
+g3:{...v,st:'brise',car:'subito',m0:160,n:54,cam:J},
+g3b:{...N,st:'corneilles',car:'subito',m0:684,n:54,cam:J},
+g4:{...v,st:'steinplatte',car:'subito',m0:60,n:54,cam:J},
+g4b:{...v,st:'steinplatte',car:'subito',m0:1664,n:54,cam:J},
+g5:{...v,st:'elatos',car:'subito',m0:1640,n:54,cam:J},
+g5b:{...v,st:'kakia',car:'subito',m0:548,n:54,cam:J},
+g6:{...v,st:'xisto',car:'subito',m0:830,n:54,cam:J},
+g6b:{...v,st:'cerdeiro',car:'subito',m0:1900,n:54,cam:J},
+g7:{...v,st:'terra',car:'subito',m0:2644,n:54,cam:J},
+g8:{...v,st:'coed',car:'subito',m0:1255,n:54,cam:J},
+g8b:{...v,st:'cwm',car:'subito',m0:665,n:54,cam:J},
+// detrás de la gente (sitios sacados con tras_gente.cjs): brazos y gorras delante, el carro pasa entre ellos
+sg1:{...v,st:'steinplatte',car:'subito',m0:58,n:60,cam:Q(100,10.5,2.2,'.78')},
+sg2:{...v,st:'steinplatte',car:'subito',m0:50,n:60,cam:Q(81,15,2.2,'.78')},
+sg3:{...v,st:'steinplatte',car:'subito',m0:3108,n:60,cam:Q(3145,-15,2.4,'.78')},
+sg4:{...v,st:'steinplatte',car:'subito',m0:2302,n:60,cam:Q(2343,-14,2.2,'.78')},
+wg1:{...v,st:'weinhalde',car:'lino206',m0:952,n:60,cam:Q(990,-13.5,2.2,'.78')},
+wg2:{...v,st:'weinhalde',car:'lino206',m0:412,n:60,cam:Q(441,10,2.2,'.78')},
+ag1:{...v,st:'aalto',car:'lino206',m0:337,n:60,cam:Q(366,-15,2.2,'.78')},
+bg1:{...N,st:'bjork',car:'subito',m0:342,n:60,cam:Q(379,15,2.2,'.78')},
+mg1:{...v,st:'brise',car:'yarara1',m0:158,n:60,cam:Q(190,15,2.2,'.78')},
+mg2:{...N,st:'corneilles',car:'yarara1',m0:776,n:60,cam:Q(806,15,2.2,'.78')},
+eg1:{...v,st:'elatos',car:'mitico',m0:1636,n:60,cam:Q(1664,-15,2.2,'.78')},
+eg2:{...v,st:'elatos',car:'mitico',m0:502,n:60,cam:Q(534,13.5,2.4,'.78')},
+kg1:{...v,st:'kakia',car:'yarara2',m0:556,n:60,cam:Q(595,13.5,2.2,'.78')},
+xg1:{...v,st:'xisto',car:'lino206',m0:824,n:60,cam:Q(857,13,2.4,'.78')},
+cg1:{...v,st:'cerdeiro',car:'yarara1',m0:3098,n:60,cam:Q(3136,-15,2.4,'.78')},
+tg1:{...v,st:'terra',car:'mitico',m0:2638,n:60,cam:Q(2668,13,2.4,'.78')},
+ug1:{...v,st:'cwm',car:'yarara2',m0:674,n:60,cam:Q(713,-15,2.2,'.78')},
+ug2:{...v,st:'coed',car:'yarara2',m0:1090,n:60,cam:Q(1122,-11.5,2.2,'.78')},
+// el salto desde la cabina, y el público del final
+c1:{...v,cab:1,st:'elatos',car:'subito',m0:1050,n:66,cam:"(u,t)=>({e:[-.35,1.08,-.05],t:[1.2,.86,-.2],f:1.25,r:0,m:1.6})"},
+z1:{...v,st:'elatos',car:'subito',m0:1050,n:110,cam:Q(1119,-11.2,2.0,'.66+.1*u',1.4,.6)},
+};
