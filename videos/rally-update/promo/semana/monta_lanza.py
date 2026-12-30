@@ -110,7 +110,7 @@ def letras(im, t):
     for a, b, i in TX:
         if not a <= t < b: continue
         if i not in IM: q = cv2.imread(f'{W}/m/txt/{i}.png', -1).astype(np.float32); q[..., :3] *= q[..., 3:] / 255; IM[i] = q
-        q = IM[i]; h, w = q.shape[:2]; u, v = t - a, b - 1 - t; s = 1.0 if a == 0 else [1.32, 1.12, .97, .985][u] if u < 4 else 1.; s *= P.get('tam', {}).get(i, 1.) * (1 + .0006 * u); op = min(1., .45 + .3 * u if a else 1.) * (1. if v >= 2 or b >= NF else (v + 1) / 3)
+        q = IM[i]; h, w = q.shape[:2]; u, v = t - a, b - 1 - t; uno = b - a == 1; s = 1.0 if a == 0 or uno else [1.32, 1.12, .97, .985][u] if u < 4 else 1.; s *= P.get('tam', {}).get(i, 1.) * (1 + .0006 * u); op = min(1., .45 + .3 * u if a else 1.) * (1. if v >= 2 or b >= NF else (v + 1) / 3) if not uno else 1.
         M = np.float32([[s, 0, X / 2 - 0 - w * s / 2], [0, s, LT[i]['y'] - h * s / 2]]); o = cv2.warpAffine(q, M, (X, Y), flags=cv2.INTER_AREA if s < .8 else cv2.INTER_LINEAR) * op; im = im * (1 - o[..., 3:] / 255) + o[..., :3]
     return np.clip(im, 0, 255).astype(np.uint8)
 def tramo(q):

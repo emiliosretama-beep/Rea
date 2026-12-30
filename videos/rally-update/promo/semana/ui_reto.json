@@ -1,0 +1,1 @@
+{"dura":5.6,"antes":"LB.weekTop=()=>Promise.resolve({total:181,top:[{rank:1,name:'¿TU NOMBRE?',time_ms:99850,me:1},{rank:2,name:'Piloto 2',time_ms:100150},{rank:3,name:'Piloto 3',time_ms:100158},{rank:4,name:'Piloto 4',time_ms:100342},{rank:5,name:'Piloto 5',time_ms:100650}]})","pasos":[[0.95,"toca","#uiWeek"],[1.02,"js","document.getElementById(\"weekEnd\").textContent=\"\""]]}
