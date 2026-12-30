@@ -14,3 +14,12 @@ Emilio: «Ok, ahora hay que hacer las de en inglés. data inspirar en el Dirt Ra
 
 67 notas en `tanda1.txt` a `tanda5.txt`, para el cupo del 30/12 (después de las 08:00 UTC), con `en-gb-training-12`, `estilo_tanda.txt` (la 5 con `estilo_tanda5.txt`). Casi un segundo de silencio entre notas; la 5, con alegría.
 **Los audios nuevos no se suben a este repositorio, porque es público:** van en una página privada de Emilio y se le pasa el enlace a ese chat.
+
+## Notas completas (30/12/2026, 2:10 am)
+
+Las 67 notas con la voz 1 (`en-gb-training-12`), modelo `gemini-3.8-flash-tts`, 7 audios de 10. Los audios **no** están aquí: van en la página privada, en `audio/en/tanda1.wav` a `tanda5.wav`, con los puntos de corte en `audio/en/cortes.json` (nota, archivo, de, a) y una muestra con casco ligero.
+
+- **Tanda 1:** con el orden de `tanda1.txt` la voz se comió «Left three» dos veces y salió aguda (246 Hz). Salió completa con el orden de `tanda1c.txt` («Left three» primero); ya va reordenada como `tanda1.txt`, con medio segundo entre notas y volumen parejo.
+- Tono medio: 192, 186, 159, 179 y 151 Hz. La de «into» (159 Hz) es unos 3 semitonos más grave que la 1: vigilar si se nota al alternarlas.
+- Volumen: ±0.1 dB en la 1 y de ±1.1 a ±1.5 en las demás; emparejar al cortar.
+- Se comprobaron con `trozos_copi_en.py`. Solo para DEV hasta aclarar los términos de Google.
