@@ -148,6 +148,8 @@ t1g:{...v,st:'portugal',car:'mitico',m0:1996,n:60,cam:Q(2028,-1.3,.3,'1.0')},
  y_h4:t('h4','corneilles','yarara1',IN,738,62,Q(779,-2.0,1.3,'.85')),
  y_gi:t('gi','steinplatte','subito',V,6,132,J2), y_pt:t('pt','cerdeiro','yarara2',V,3094,54,J2), y_fi:t('fi','aalto','lino',V,1540,54,J2), y_mc:t('mc','corneilles','centella',IN,682,54,J2), y_gr:t('gr','elatos','lince',V,1782,54,J2),
  y_se:t('se','bjork','saeta',IN,932,54,J2), y_es:t('es','terra','lanza',V,1696,54,J2), y_uk:t('uk','cwm','coyote',V,668,54,J2),
+ // los ojos del piloto en un Rally1 (Emilio, 30/12): Alemania viejo, el bosque, dos curvas enlazadas a 160 km/h
+ y_cab:{...t('cab','asfalto','lince',V,1592,78,null),cab:1}, y_cab2:{...t('cab','asfalto','lince',V,1592,78,"(u,t)=>({e:[-.36,1.12,-.36],t:[1.2,.96,-.35],f:1.22,r:0,m:1.5})"),cab:1},
  y_a1:t('a1','steinplatte','r1',V,2300,60,Q(2343,-14,2.2,'.78')), y_a2:t('a2','steinplatte','r2',V,3104,60,Q(3145,-15,2.4,'.78')), y_kf:t('kf','kakia','fiera',V,548,110,Q(595,13.5,2.2,'.78',1.4,.5))};})(),
 // el salto desde la cabina, y el público del final
 c1:{...v,cab:1,st:'elatos',car:'subito',m0:1050,n:66,cam:"(u,t)=>({e:[-.35,1.08,-.05],t:[1.2,.86,-.2],f:1.25,r:0,m:1.6})"},

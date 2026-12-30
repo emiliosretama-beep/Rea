@@ -72,3 +72,10 @@ Emilio sobre la v3: «que los carros vayan más rápido, literal; se ve muy line
 - Tomas `y_*` en `lista_lanza.cjs`, carpeta `wlanza/t4`.
 
 **Aprobada por Emilio el 30/12 a la 1:52 am (versión 4, `lanzamiento-v4.mp4`).** Falta: que confirme que la actualización ya está en itch.io y que diga si la sube él o la subo yo.
+
+## Versión 5 (30/12, 2:06 am): toma de piloto y voz, 37.70 s
+
+- **Toma de piloto** (la pidió Emilio): dentro del Lince R1, en el Alemania viejo (`asfalto`), el bosque, m1592 a 1684, dos curvas enlazadas entre 145 y 164 km/h (`y_cab`, con `pro_asfalto_lince.json`). Va después de los ocho países. Rechazó hacerla en Grecia. El motor se genera como si fuera por fuera, para no usar la grabación de cabina que pide crédito.
+- **Voz:** la oficial (`es-es-concierge-4`), actuada como el aficionado que graba; dice solo los letreros aprobados más «¿Y tú? ¿En qué país corres primero?» (`voz_lanza.txt`, `estilo_lanza.txt`, modelo lite, cupo aparte). `sonido_lanza.py` la coloca con `voz_plan.json` y baja lo demás mientras habla; `--sinvoz` saca la otra mezcla.
+- **Audio:** Emilio pidió quitar el crédito de los truenos del texto y dejar el audio igual. Se le avisó que la licencia (CC BY 4.0, klankbeeld) pide el crédito si suena. `SIN_TRUENOS=1` en `motor_juego.cjs` lo quita si cambia de idea.
+- Lo publica él.

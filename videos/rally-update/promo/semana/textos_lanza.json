@@ -18,4 +18,5 @@
 {"en": 16, "dur": 1, "tipo": "clase", "a": "REINO UNIDO", "b": "COYOTE 84", "color": "#d9000d", "y": 400},
 {"en": 17, "dur": 1, "tipo": "logo", "y": 470},
 {"en": 18, "dur": 1, "tipo": "boton", "a": "JUEGA GRATIS", "b": "EN TU NAVEGADOR", "link": "eragames.itch.io/born-to-rally", "y": 1120},
-{"en": 19, "dur": 1, "tipo": "frase", "a": "GRABADO EN CALIDAD ULTRA", "tam": 54, "y": 1455}]}
+{"en": 19, "dur": 1, "tipo": "frase", "a": "GRABADO EN CALIDAD ULTRA", "tam": 54, "y": 1455},
+{"en": 20, "dur": 1, "tipo": "clase", "a": "RALLY1", "b": "LINCE R1", "color": "#d9000d", "y": 300}]}

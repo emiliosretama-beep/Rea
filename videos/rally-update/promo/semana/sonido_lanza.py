@@ -33,7 +33,14 @@ for i, c in enumerate(U['bips']): osc((P['UI0'] + c) / F, 'sq', [(0, 520 if i < 
 exec(open(__import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/efectos_lanza.py').read())   # la gente y los golpes de este montaje
 def nivel(b, lufs):
     m = pyln.Meter(SR); l = m.integrated_loudness(B[b].T); return B[b] * 10 ** ((lufs - l) / 20) if np.isfinite(l) else B[b]
-mot = nivel('motor', -16.5); mot = mot + filt(mot, [1300, 5200], 'band', 1) * .35; ge = B['gente']; mu = filt(B['mus'], 35, 'high'); mz = mot + ge + mu + np.tanh(B['golpe'] * 1.1) / 1.05 + filt(B['ui'], 9000)
+mot = nivel('motor', -16.5); mot = mot + filt(mot, [1300, 5200], 'band', 1) * .35; ge = B['gente']; mu = filt(B['mus'], 35, 'high'); vz = np.zeros((2, N))   # voz (opcional): W/voz_plan.json = {"wav":…, "f":[[desde, hasta, cuándo], …]}; lo demás baja 7 dB mientras habla
+import os
+if os.path.exists(W + '/voz_plan.json') and '--sinvoz' not in sys.argv:
+    VP = json.load(open(W + '/voz_plan.json')); x = lee(VP['wav'])
+    for a_, b_, t_ in VP['f']: y = orilla(x[:, int(max(0, a_ - .05) * SR):int((b_ + .12) * SR)], .03, .08); i = int((t_ - min(.05, a_)) * SR); i = max(0, i); vz[:, i:i + y.shape[1]] += y[:, :N - i]
+    vz *= 10 ** ((-14.5 - pyln.Meter(SR).integrated_loudness(vz.T)) / 20); en = np.convolve(np.abs(vz).max(0), np.ones(int(.12 * SR)) / int(.12 * SR), 'same'); ba = 1 - .55 * np.clip(en / .035, 0, 1); ba = signal.filtfilt([.0006], [1, -.9994], ba)
+    mot, ge, mu = mot * ba, ge * ba, mu * ba; B['golpe'] *= ba; B['ui'] *= ba
+mz = vz + mot + ge + mu + np.tanh(B['golpe'] * 1.1) / 1.05 + filt(B['ui'], 9000)
 mz = mz * (1 - .0 * mz); l = pyln.Meter(SR).integrated_loudness(mz.T); mz *= 10 ** ((-14.2 - l) / 20)
 def limita(x, tope=.86):   # limitador suave con 4 ms de adelanto
     p = np.maximum(1., np.abs(x).max(0) / tope); k = int(.004 * SR); from_ = np.lib.stride_tricks.sliding_window_view(np.pad(p, (k, k), 'edge'), 2 * k + 1)[::1].max(1); g = 1 / from_; g = signal.filtfilt([.012], [1, -.988], g); return x * np.minimum(g, 1 / p)
