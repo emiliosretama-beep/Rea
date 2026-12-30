@@ -25,5 +25,5 @@ sfx('gente', 'Cheering_crowd_loud_whistle', c[P1[0]], c[P1[-1] + 1] - c[P1[0]] +
 k = n.index('z_a1'); sfx('gente', 'Stadium_joy_shouting_crowd', c[k] - .1, at('z_kf') - c[k] + .1, .36, ini=5.2, a=.06)
 for t in c[k:k + 3]: sfx('golpe', 'Fast_air_sweep_transition', t - .16, .5, .4)
 # cierre
-lg = P['TX'][-3][0] / F; sfx('golpe', 'Movie_trailer_epic_impact', lg, 2., .8, ini=.9, a=.003, z=1.); sfx('golpe', 'Drum_bass_hit', P['TX'][-2][0] / F, .7, .5, a=.002)
+lg = next(q[0] for q in P['TX'] if q[2] == 'p17') / F; sfx('golpe', 'Movie_trailer_epic_impact', lg, 2., .8, ini=.9, a=.003, z=1.); sfx('golpe', 'Drum_bass_hit', next(q[0] for q in P['TX'] if q[2] == 'p18') / F, .7, .5, a=.002)
 sfx('gente', 'Huge_crowd_cheering_victory', at('z_kf') - .1, fin_ - at('z_kf') + .1, .34, ini=2.5, a=.1, z=1.1)

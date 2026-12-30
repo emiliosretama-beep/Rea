@@ -58,3 +58,5 @@ Emilio sobre la v1: «con diferentes carros» y «no me gustan los ángulos de *
 - **Error que no hay que repetir:** con la cámara donde el carro ya va cayendo, se mete dentro y se ve hueco. Se mide con `.son.json` (altura del carro menos la de la cámara) y se pone donde todavía vuela a más de un metro: en ese salto, el metro 2025 y no el 2034. Con la cámara a menos de 0.6 m asoma el pasto bajo el camino.
 - **Detalle del juego para el jefe:** al Mítico no se le ve piso por debajo; se alcanza a ver la calavera por dentro.
 - Tomas en `wlanza/t3`; archivo `lanzamiento-v2.mp4`, −14.3 LUFS.
+
+**Versión 3 (30/12, 1:32 am):** igual a la 2, sin el letrero «Grabado en calidad Ultra» del cierre (Emilio pidió quitarlo). Archivo `lanzamiento-v3.mp4`.
