@@ -6,6 +6,7 @@
 //   modo 'carro': e y t pegados a la carrocería [adelante, alto, lado]; 'sigue': igual, pero con el rumbo suavizado (de coche a coche);
 //   'via': la cámara va por la carretera a e[0] metros del coche (negativo = detrás);
 //   luz.contra = metro: el sol queda detrás del coche que viene de frente (giro lo abre a un lado)
+//   'mundo': como 'pista', pero e en metros del mundo [x, alto, z] (lo calcula empata_paso.py); desde:n = no graba los primeros n cuadros
 //   'pista': e fijo en [metro, lado, alto] y mira al coche (t = [adelante, alto, lado] del coche). f = lente en radianes, r = horizonte inclinado (grados), m = pulso de la mano
 const {abre}=require((process.env.RALLY||'/home/user/emiliosretama-beep/rally')+'/tools/video/base.js'),fs=require('fs'),{spawn}=require('child_process');
 const ESC=+process.argv[2]||2,OUT=process.argv[3]||'.',HOJA=process.argv.includes('hoja'),SOLO=(process.argv[4]||'').split(',').filter(q=>q&&q!=='hoja');fs.mkdirSync(OUT,{recursive:true});const T=require(process.env.LISTA);
@@ -15,7 +16,7 @@ const pagina=FPS=>{const upd=updateCamera,M1=new Float32Array(16);window.m2=v=>M
  window.PuntoS=(m,off,y)=>{const R=S.trk,q=clamp(m/(SP*K),1,R.N-3),i=Math.floor(q),u=q-i,L=(A,B)=>A+(B-A)*u,a=R.as[i]+angNorm(R.as[i+1]-R.as[i])*u,x=L(R.xs[i],R.xs[i+1])*K-Math.sin(a)*off,z=L(R.ys[i],R.ys[i+1])*K+Math.cos(a)*off;return [x,S.W.H(x,z)+y,z];};
  const ru=(t,s)=>Math.sin(t*2.9+s)*.5+Math.sin(t*6.7+s*2.3)*.3+Math.sin(t*13.1+s*4.1)*.2;
  updateCamera=d=>{if(!window.CAMF)return upd(d);const c=S.car,q=CAMF(FU,FT),cam=S.cam;let e,t;
-  if(q.modo==='pista'){e=Punto(...q.e);carXf(c,M1);const p=xfP(M1,...(q.t||[0,.7,0]));window.TG=window.TG&&q.lag?TG.map((v,i)=>v+(p[i]-v)*q.lag):p;t=[...TG];}
+  if(q.modo==='pista'||q.modo==='mundo'){e=q.modo==='mundo'?[...q.e]:Punto(...q.e);carXf(c,M1);const p=xfP(M1,...(q.t||[0,.7,0]));window.TG=window.TG&&q.lag?TG.map((v,i)=>v+(p[i]-v)*q.lag):p;t=[...TG];}
   else if(q.modo==='via'){const mm=c.ti*SP*K;window.MV=window.MV==null?mm:MV+(mm-MV)*.5;window.MV2=window.MV2==null?MV:MV2+(MV-MV2)*.5;e=PuntoS(MV2+q.e[0],q.e[1],q.e[2]);carXf(c,M1);const p=xfP(M1,...(q.t||[0,.7,0]));window.TG=window.TG?TG.map((v,i)=>v+(p[i]-v)*(q.lag||.8)):p;t=[...TG];}
   else if(q.modo==='sigue'){const a=S.a0s,X=c.x*K,Z=c.y*K,w=(v,o)=>[X+Math.cos(a)*v[0]-Math.sin(a)*v[2]+(o||0),v[1],Z+Math.sin(a)*v[0]+Math.cos(a)*v[2]];S.hs=S.hs==null?c.h:S.hs+(c.h-S.hs)*.35;e=w(q.e);t=w(q.t);e[1]+=S.hs;t[1]+=S.hs;e[1]=Math.max(e[1],S.W.H(e[0],e[2])+.16);}
   else{carXf(c,M1);e=xfP(M1,...q.e);t=xfP(M1,...q.t);}
@@ -55,7 +56,7 @@ void main(){float z=texture(d,gl_FragCoord.xy/r*e).r,m;if(cab>0.5&&z<0.04)m=lin(
  if(process.env.LIMPIA)await p.evaluate(o=>{for(const id in o){CARROS[id].librea=o[id][0];CABINAS[id].rotulos=o[id][1];}},Object.fromEntries(['saeta','coyote'].map(c=>[c,[`${c}_limpia.jpg`,`${c}_cab_limpia.png`].map(f=>fs.readFileSync(process.env.LIMPIA+'/'+f).toString('base64'))])));   // sin rótulos del estudio (limpia_marcas.py)
  const LI=process.env.LIBS;if(LI)await p.evaluate(s=>{const o=JSON.parse(s);for(const id in o)for(const l of libLista(id))delete l.need;settings.libs=Object.assign({},settings.libs,o);for(const id in o)if(!libLista(id)[o[id]])throw new Error('pintura que no existe: '+id+' '+o[id]);},LI);await p.evaluate(D=>prep(D),D);let ff,fp;
  if(!HOJA){ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(FPS),'-c:v','mjpeg','-i','-','-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','12',`${OUT}/${k}.mp4`]);fp=fs.createWriteStream(`${OUT}/${k}.prof`);}
- const NF=CORTA[k]||D.n,cada=Math.max(1,Math.floor(D.n/6));let g=0;for(let f=0;f<(HOJA?D.n:NF);f++){const v=!HOJA||f%cada===Math.floor(cada/2),u=await p.evaluate(([f,D,v])=>cuadro(f,D,v),[f,D,v]);if(!u)continue;const im=Buffer.from(u[0].split(',')[1],'base64'),z=u[1]&&Buffer.from(u[1],'base64');
+ const NF=CORTA[k]||D.n,cada=Math.max(1,Math.floor(D.n/6));let g=0;for(let f=0;f<(HOJA?D.n:NF);f++){const v=HOJA?f%cada===Math.floor(cada/2):f>=(D.desde||0),u=await p.evaluate(([f,D,v])=>cuadro(f,D,v),[f,D,v]);if(!u)continue;const im=Buffer.from(u[0].split(',')[1],'base64'),z=u[1]&&Buffer.from(u[1],'base64');
   if(HOJA){fs.writeFileSync(`${OUT}/${k}_${g}.jpg`,im);if(z)fs.writeFileSync(`${OUT}/${k}_${g}.prof`,z);g++;}else{if(!ff.stdin.write(im))await new Promise(r=>ff.stdin.once('drain',r));if(z&&!fp.write(z))await new Promise(r=>fp.once('drain',r));}}
  if(ff){ff.stdin.end();fp.end();await new Promise(r=>ff.on('close',r));}const [son,ev,dat]=await p.evaluate(()=>[SON,EV,DAT]);fs.writeFileSync(`${OUT}/${k}.son.json`,JSON.stringify({car:D.car,cab:!!D.cab,cuadros:son,eventos:ev}));fs.writeFileSync(`${OUT}/${k}.datos.json`,JSON.stringify(dat));
  console.log(k,D.n+' cuadros',((Date.now()-t0)/1000).toFixed(0)+'s','m',dat[0][0],'->',dat[dat.length-1][0],'km/h',Math.min(...dat.map(x=>x[1]))+'-'+Math.max(...dat.map(x=>x[1])),'golpes',dat[dat.length-1][2],'fuera',dat.reduce((a,x)=>a+x[3],0),p.errs.slice(0,2).join('|'));}catch(e){console.log(k,'ERR',e.message.slice(0,500));}await b.close();}}));console.log('FIN');})();
