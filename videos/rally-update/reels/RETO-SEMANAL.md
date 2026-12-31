@@ -25,11 +25,18 @@ de ejemplo), `textos_reto.json`, `monta_reto.py`, `efectos_reto.py` (con `sonido
   de su tiempo y su clip.
 - Si el ganador es menor: apodo y juego, sin cara ni datos personales, salvo que él y sus papás quieran.
 
-## Versión 2: con voz (pedida por Emilio el 30/12)
+## Versión 2: con voz (30/12)
 
-- Emilio pidió voz y que diga el tiempo a vencer y el apodo de quien lo tiene. El apodo va en el
-  letrero y en la primera fila de la tabla; no se guarda en este repositorio, que es público.
-- Voz oficial (`es-es-concierge-4`, estilo en `promo/semana/estilo_reto.txt`), 24.3 s, juntando lo
-  mejor de dos tomas. ⏳ Falta que apruebe la voz; el video se monta después, de unos 27 s.
-- Antes de publicar, volver a leer la tabla: si cambió el primer lugar, hay que cambiar el letrero,
-  la tabla y esa frase de la voz.
+- Emilio pidió voz y que diga el tiempo a vencer y el apodo de quien lo tiene. **Aprobó la voz** el 30/12.
+  27.7 s (831 cuadros), 1080x1920, −14.3 LUFS. ⏳ Falta que apruebe el video.
+- El apodo va en el letrero, en la primera fila de la tabla y en la voz, pero no en este repositorio,
+  que es público: `APODO='…' textos_reto.py salida.json` y, en `ui_reto.json`, cambiar «¿TU NOMBRE?».
+- Voz oficial (`es-es-concierge-4`, `estilo_reto.txt`), juntando lo mejor de dos tomas.
+- A las 6:09 p. m. (México) seguía el mismo primer lugar, con 1:39.850 y 187 pilotos. Volver a leer la
+  tabla justo antes de publicar: si cambió, hay que cambiar letrero, tabla y esa frase de la voz.
+
+Lo aprendido:
+- Cámara delante del carro: usar `modo:'via'` (va por la carretera). Con `sigue` se mete bajo el suelo en las curvas.
+- El celular crece hasta caber entero y pasa a pantalla completa; nunca se acerca recortado.
+- Bajo una frase corta de voz, sin golpes de tambor y con el motor a ≈ 0.3: lo tapaban y se entendía otra cosa.
+- `textos.cjs` numera los letreros por orden, no por `en`. `monta_*.py --cuadros` va en segundos.
