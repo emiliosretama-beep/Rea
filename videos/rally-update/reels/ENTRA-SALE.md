@@ -23,3 +23,21 @@ En esa grabación el golpe está en el segundo 5.25 y el pulso doble dura 0.529 
 
 Resultado: 10 a 20 cm de diferencia durante el cruce, a 66 y 65 km/h, sin acelerar el video.
 Otras gemelas medidas: Björkheden m376 (radio 13, −88°) con Elatos m129 (radio 14, −75°); Kalldal m578 (radio 12, −150°) con Petrovouni m549 (radio 11, −148°).
+
+## Video completo: «Entra rápido» (31/12/2026)
+
+Emilio, sobre la prueba: «que sea entramos rápidos y al ras del coche, y que sea en el Nopal R2 con la tercera librea».
+11.4 s (342 cuadros), 1080x1920, −14.2 LUFS, sin voz. ⏳ Falta que lo apruebe.
+
+- **Una sola toma:** la cámara va a medio metro del suelo y nunca suelta al Nopal R2 (`LIBS='{"r2":2}'`, la turquesa con la X blanca).
+- **Orden:** Suecia, Grecia, Montecarlo de noche, Portugal, Alemania, Finlandia, Reino Unido con lluvia y España, que cierra con un salto. Los cruces caen en los pulsos 0, 3, 5, 7, 9, 10 y 11 de la canción.
+- **Velocidades reales** en las curvas: de 96 a 166 km/h (en Grecia baja a 68). Cero golpes y cero salidas.
+- **La frontera es un plano en 3D:** con la profundidad de cada toma (`.prof`) se sabe qué queda antes y qué después.
+
+Rehacerlo: `plan_ras.py <mapas> <W>` → `cine.cjs` con `LISTA=./ras.cjs` → `motor_juego.cjs` → `textos.cjs` → `monta_ras.py` y `sonido_paso.py`. Con argumentos extra, `plan_ras.py` escribe `prueba.json` para comparar lugares en `hoja`.
+
+Lo aprendido:
+- La carretera va más alta que el terreno: la cámara tiene que sumar `S.W.prof.lift`, o se mete debajo en las rampas.
+- La cámara sigue el rumbo exacto del carro (`lag:1`). Con retraso se asomaba el carro del país siguiente.
+- El cielo tiene que cambiar fundido en 8 cuadros: en uno solo parece flashazo.
+- `.prof` guarda primero el byte bajo (`<u2`).

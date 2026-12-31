@@ -6,6 +6,7 @@
 //   modo 'carro': e y t pegados a la carrocería [adelante, alto, lado]; 'sigue': igual, pero con el rumbo suavizado (de coche a coche);
 //   'via': la cámara va por la carretera a e[0] metros del coche (negativo = detrás);
 //   luz.contra = metro: el sol queda detrás del coche que viene de frente (giro lo abre a un lado)
+//   'ras': pegada al carro y a ras del suelo, igual en todos los tramos (para cambiar de país, monta_ras.py)
 //   'mundo': como 'pista', pero e en metros del mundo [x, alto, z] (lo calcula empata_paso.py); desde:n = no graba los primeros n cuadros
 //   'pista': e fijo en [metro, lado, alto] y mira al coche (t = [adelante, alto, lado] del coche). f = lente en radianes, r = horizonte inclinado (grados), m = pulso de la mano
 const {abre}=require((process.env.RALLY||'/home/user/emiliosretama-beep/rally')+'/tools/video/base.js'),fs=require('fs'),{spawn}=require('child_process');
@@ -17,6 +18,10 @@ const pagina=FPS=>{const upd=updateCamera,M1=new Float32Array(16);window.m2=v=>M
  const ru=(t,s)=>Math.sin(t*2.9+s)*.5+Math.sin(t*6.7+s*2.3)*.3+Math.sin(t*13.1+s*4.1)*.2;
  updateCamera=d=>{if(!window.CAMF)return upd(d);const c=S.car,q=CAMF(FU,FT),cam=S.cam;let e,t;
   if(q.modo==='pista'||q.modo==='mundo'){e=q.modo==='mundo'?[...q.e]:Punto(...q.e);carXf(c,M1);const p=xfP(M1,...(q.t||[0,.7,0]));window.TG=window.TG&&q.lag?TG.map((v,i)=>v+(p[i]-v)*q.lag):p;t=[...TG];}
+  else if(q.modo==='ras'){   // pegada al carro: e y t = [adelante, alto, lado] con el rumbo del carro; lejos (más de 7 a 15 m) sigue la carretera. Misma cámara en cualquier país
+   window.YA=window.YA==null?c.a:YA+angNorm(c.a-YA)*(q.lag||.5);const T=S.trk,ti=c.ti,A0=T.as[ti],lt=(-Math.sin(A0)*(c.x-T.xs[ti])+Math.cos(A0)*(c.y-T.ys[ti]))*K,mm=ti*SP*K,X=c.x*K,Z=c.y*K,H=S.W.H;
+   const w=v=>{const g=Math.max(0,Math.min(1,(Math.abs(v[0])-7)/8)),k=g*g*(3-2*g),x=X+Math.cos(YA)*v[0]-Math.sin(YA)*v[2],z=Z+Math.sin(YA)*v[0]+Math.cos(YA)*v[2],b=k>0?PuntoS(mm+v[0],lt*(1-k)+v[2],0):[x,0,z],p=[x+(b[0]-x)*k,0,z+(b[2]-z)*k];p[1]=(c.h+v[1])*(1-k)+(H(p[0],p[2])+v[1])*k;return p;};
+   e=w(q.e);t=w(q.t);const nt=nearestTrack(T,e[0]/K,e[2]/K,ti,60);e[1]=Math.max(e[1],H(e[0],e[2])+S.W.prof.lift(nt[1]*K)+(q.piso||.34));}   // la carretera va más alta que el terreno: sin esto la cámara se mete debajo en las rampas
   else if(q.modo==='via'){const mm=c.ti*SP*K;window.MV=window.MV==null?mm:MV+(mm-MV)*.5;window.MV2=window.MV2==null?MV:MV2+(MV-MV2)*.5;e=PuntoS(MV2+q.e[0],q.e[1],q.e[2]);carXf(c,M1);const p=xfP(M1,...(q.t||[0,.7,0]));window.TG=window.TG?TG.map((v,i)=>v+(p[i]-v)*(q.lag||.8)):p;t=[...TG];}
   else if(q.modo==='sigue'){const a=S.a0s,X=c.x*K,Z=c.y*K,w=(v,o)=>[X+Math.cos(a)*v[0]-Math.sin(a)*v[2]+(o||0),v[1],Z+Math.sin(a)*v[0]+Math.cos(a)*v[2]];S.hs=S.hs==null?c.h:S.hs+(c.h-S.hs)*.35;e=w(q.e);t=w(q.t);e[1]+=S.hs;t[1]+=S.hs;e[1]=Math.max(e[1],S.W.H(e[0],e[2])+.16);}
   else{carXf(c,M1);e=xfP(M1,...q.e);t=xfP(M1,...q.t);}
