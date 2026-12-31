@@ -24,3 +24,12 @@ de ejemplo), `textos_reto.json`, `monta_reto.py`, `efectos_reto.py` (con `sonido
 - ❓ Cómo se comprueba quién ganó: la tabla solo guarda el apodo. Propuesta: que mande captura
   de su tiempo y su clip.
 - Si el ganador es menor: apodo y juego, sin cara ni datos personales, salvo que él y sus papás quieran.
+
+## Versión 2: con voz (pedida por Emilio el 30/12)
+
+- Emilio pidió voz y que diga el tiempo a vencer y el apodo de quien lo tiene. El apodo va en el
+  letrero y en la primera fila de la tabla; no se guarda en este repositorio, que es público.
+- Voz oficial (`es-es-concierge-4`, estilo en `promo/semana/estilo_reto.txt`), 24.3 s, juntando lo
+  mejor de dos tomas. ⏳ Falta que apruebe la voz; el video se monta después, de unos 27 s.
+- Antes de publicar, volver a leer la tabla: si cambió el primer lugar, hay que cambiar el letrero,
+  la tabla y esa frase de la voz.
