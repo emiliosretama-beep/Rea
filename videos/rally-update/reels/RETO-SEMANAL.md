@@ -28,7 +28,7 @@ de ejemplo), `textos_reto.json`, `monta_reto.py`, `efectos_reto.py` (con `sonido
 ## Versión 2: con voz (30/12)
 
 - Emilio pidió voz y que diga el tiempo a vencer y el apodo de quien lo tiene. **Aprobó la voz** el 30/12.
-  27.7 s (831 cuadros), 1080x1920, −14.3 LUFS. ⏳ Falta que apruebe el video.
+  27.7 s (831 cuadros), 1080x1920, −14.3 LUFS. **Publicado por Emilio** (me lo dijo el 1/1/2027).
 - El apodo va en el letrero, en la primera fila de la tabla y en la voz, pero no en este repositorio,
   que es público: `APODO='…' textos_reto.py salida.json` y, en `ui_reto.json`, cambiar «¿TU NOMBRE?».
 - Voz oficial (`es-es-concierge-4`, `estilo_reto.txt`), juntando lo mejor de dos tomas.

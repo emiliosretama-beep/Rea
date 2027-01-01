@@ -27,7 +27,7 @@ Otras gemelas medidas: Björkheden m376 (radio 13, −88°) con Elatos m129 (rad
 ## Video completo: «Entra rápido» (31/12/2026)
 
 Emilio, sobre la prueba: «que sea entramos rápidos y al ras del coche, y que sea en el Nopal R2 con la tercera librea».
-11.4 s (342 cuadros), 1080x1920, −14.2 LUFS, sin voz. ⏳ Falta que lo apruebe.
+11.4 s (342 cuadros), 1080x1920, −14.2 LUFS, sin voz. **Publicado por Emilio** (me lo dijo el 1/1/2027).
 
 - **Una sola toma:** la cámara va a medio metro del suelo y nunca suelta al Nopal R2 (`LIBS='{"r2":2}'`, la turquesa con la X blanca).
 - **Orden:** Suecia, Grecia, Montecarlo de noche, Portugal, Alemania, Finlandia, Reino Unido con lluvia y España, que cierra con un salto. Los cruces caen en los pulsos 0, 3, 5, 7, 9, 10 y 11 de la canción.
