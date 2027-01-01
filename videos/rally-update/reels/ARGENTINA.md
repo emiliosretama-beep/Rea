@@ -56,3 +56,5 @@ Un juego de adivinar: tres pistas y la respuesta es la bandera en la torre del p
 - **Resultado:** `argentina-v3.mp4`, 26.5 s, 1080x1920, −14.2 LUFS, sin cuadros negros ni congelados; las once tomas con 0 golpes y 0 salidas. El motor quedó 10.5 dB por encima de la música (en la versión 2, 1.9 dB). El plan es `plan_arg3.json`.
 - **Ojo:** el archivo del piloto tiene que existir antes de lanzar `cine.cjs`; si no, maneja el automático sin avisar. Comprobar los km/h en el registro.
 - ⏳ Falta que Emilio la apruebe.
+
+**Versión 4 (1/1/2027, 1:10 pm):** Emilio: «al final que diga que cuál quieren que sea el siguiente». El cierre ya no pregunta «¿En qué pista lo supiste?»: sale «Argentina, ya disponible» y lo último es «¿Cuál país quieren que sea el siguiente?», con el link debajo. No mencionar qué país sigue. ⏳ Falta que la apruebe.

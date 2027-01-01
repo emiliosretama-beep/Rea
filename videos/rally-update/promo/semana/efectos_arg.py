@@ -16,3 +16,4 @@ for k in (21, 24, 27): sfx('golpe', 'Fast_air_sweep_transition', b(k) - .16, .5,
 for k in (21, 24, 27, 30.5, 35.5, 38.5): sfx('golpe', 'Drum_deep_impact', b(k), .6, .45, a=.002)
 sfx('gente', 'Cheering_crowd_loud_whistle', b(27), b(30.5) - b(27), .34, ini=1.2, a=.08, z=.1); sfx('gente', 'Stadium_joy_shouting_crowd', b(38.5), D - b(38.5), .22, ini=5.2, a=.3, z=1.1)
 B['motor'][:, int(b(42) * SR):] *= .7
+osc(b(41.8), 'tri', [(0, 880), (.045, 1320)], .16, .13); sfx('golpe', 'Drum_deep_impact', b(41.8), .6, .4, a=.002)   # la pregunta del cierre
