@@ -1,6 +1,7 @@
 // ARGENTINA «¿Qué país es?»: prueba del gancho y de la bandera. GAME=juego31b LISTA=./lista_arg2.cjs FPS=30
 const fs=require('fs'),f=k=>__dirname+'/pro_arg/'+k+'.json',M=(...k)=>{const q=k.find(q=>fs.existsSync(f(q)));return q?require('./traza_pro.cjs').manos(JSON.parse(fs.readFileSync(f(q))).D):undefined;};
 const v={mg:1.4,o:{season:'verano',night:0,rain:0},car:'yarara1',fuera:1},ss='const s=(a,b)=>{const q=Math.max(0,Math.min(1,(t-a)/(b-a)));return q*q*(3-2*q);};';
+const J3=`(u,t)=>({modo:'via',e:[-8.2,.4,3.0],t:[4,.8,0],f:.98,r:0,m:.6,lag:.8})`;
 module.exports={
 // al ras, cruzado entre las peñas de la cornisa; sin banderas de 1100 a 1300
 a:{...v,st:'condor',manos:M('co1d','co1'),m0:1166,n:84,cam:`(u,t)=>({modo:'ras',e:[-3.4+1.2*t,.55,3.2-.5*t],t:[.6,.62,0],f:1.25,r:1.2*Math.sin(t*1.5),m:.5,lag:.6})`},
@@ -30,4 +31,15 @@ g7:{...v,st:'giulio',manos:M('gi2'),m0:2900,n:78,cam:`(u,t)=>({modo:'via',e:[10.
 z:{...v,st:'condor',m0:2270,n:126,cam:`(u,t)=>({modo:'via',e:[-9-1.2*t,0,2.6+.5*t],t:[6,1.6,0],f:1.1,r:0,m:.5,lag:.8})`},                   // meta entre peñas llenas de gente
 // la buena del puente: la cámara se frena antes de la segunda torre y sube a la bandera, con el sol detrás
 d2:{...v,st:'condor',manos:M('co2'),m0:1416,n:160,cam:`(u,t)=>{${ss}const g=s(2.0,3.2);return {modo:'via',tope:1479,e:[-8.2,.5-.3*g,3.4-1.0*g],t:[3.5,.1,0],f:.88-.42*s(2.2,5.3),r:0,m:.5*(1-g)+.1,lag:.8,ban:1498,bw:g,bh:.3};}`},
+// Vado del Tala (desde la DEV 31.12-D, con el puente colgante 1246-1284 y los puentes abiertos por abajo): GAME=juego31c
+t1:{...v,st:'tala',manos:M('ta1'),m0:738,n:66,cam:`(u,t)=>({modo:'pista',e:[792,-2.2,.8],t:[0,.6,0],f:1.05,r:0,lag:.7,m:.8})`},               // cruza el río de frente
+t2:{...v,st:'tala',manos:M('ta1'),m0:736,n:66,cam:`(u,t)=>({modo:'pista',e:[772,7.5,.9],t:[0,.6,0],f:1.0,r:0,lag:.7,m:.8})`},                // de lado, a ras del agua
+t3:{...v,st:'tala',manos:M('ta2'),m0:1228,n:66,cam:`(u,t)=>({modo:'pista',e:[1258,-24,2.2],t:[0,.2,0],f:.95,r:0,lag:.5,m:.4})`},             // el puente desde el río
+t4:{...v,st:'tala',manos:M('ta2'),m0:1228,n:66,cam:`(u,t)=>({modo:'pista',e:[1262,20,1.6],t:[0,.2,0],f:1.0,r:0,lag:.5,m:.4})`},
+t5:{...v,st:'tala',manos:M('ta2'),m0:1214,n:66,cam:J3},
+n3:{...v,st:'condor',manos:M('co6'),m0:2018,n:66,cam:`(u,t)=>({modo:'pista',e:[2057,13,2.5],t:[0,.2,0],f:1.05,r:0,lag:.5,m:.3})`},           // puente 3 del Cóndor desde el fondo de la quebrada
+u1:{...v,st:'tala',m0:738,n:66,cam:`(u,t)=>({modo:'via',e:[10.5-1.2*t,.7,.95],t:[-.5,.9,0],f:1.05,r:0,m:.8,lag:.8})`},       // la cortina de agua detrás del carro
+u2:{...v,st:'tala',m0:738,n:66,cam:`(u,t)=>({modo:'via',e:[-7.2,-.9,1.3],t:[4,1,0],f:1.1,r:0,m:.8,lag:.8})`},
+u3:{...v,st:'tala',m0:1222,n:72,cam:`(u,t)=>({modo:'pista',e:[1266,-27+1.5*t,13-.6*t],t:[2,-1.2,0],f:.95,r:0,lag:.4,m:.3})`},  // el puente sobre el río, un poco desde arriba
+u4:{...v,st:'tala',manos:M('ta2'),m0:1222,n:72,cam:`(u,t)=>({modo:'pista',e:[1290,-19,15-1.2*t],t:[0,-1.5,0],f:1.0,r:0,lag:.5,m:.3})`},
 };
