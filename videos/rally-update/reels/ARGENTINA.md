@@ -76,3 +76,5 @@ Un juego de adivinar: tres pistas y la respuesta es la bandera en la torre del p
 | 24.1 | ¿Cuál país quieren que sea el siguiente? |
 
 Orden de siempre: su sí al guion, audio completo, su sí al audio, montaje. Con voz, la música y los golpes bajan; el motor manda en la cabina.
+
+**Voz grabada el 1/1/2027** (Emilio dijo «Si» al guion): toma `a2`, `gemini-3.8-flash-lite-tts`, `estilo_arg.txt`; se usó un intento de cada modelo. Gana a la `a1` porque «¡Argentina!» sale 3 dB más fuerte y más aguda. Tiempos en el video: `warg3/voz/plan.json`. ⏳ Falta su sí al audio antes de montarla.
