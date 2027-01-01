@@ -36,3 +36,6 @@ Un juego de adivinar: tres pistas y la respuesta es la bandera en la torre del p
 - Rehacerlo: `cine.cjs` con `LISTA=./lista_arg2.cjs` (a4, b, c, d2, k2, h, i, j, g7, z a escala 2) → `textos_arg.py` y `textos.cjs` → `motor_juego.cjs` y `musica_juego.cjs` (compases 8 y 16) → `monta_arg.py` y `sonido_lanza.py` con `EFECTOS=efectos_arg.py`. El plan está en `plan_arg.json`.
 - No poner «Argentina» ni la bandera en la portada ni en la primera línea del texto del post: arruina la adivinanza.
 - ⏳ Falta que Emilio la vea. También: nombres de los tramos (en la cabina se lee «Paso del Cóndor»), y el Vado del Tala cuando tenga el puente.
+
+**Versión 1 entregada a Emilio el 1/1/2027, ~3:30 am** (`argentina-v1.mp4`, 25.4 s, 1080x1920, −14.2 LUFS, sin cuadros negros ni congelados; las diez tomas con 0 golpes y 0 salidas). El motor de la toma `z` va con `SIN_TRUENOS=1`.
+- Crédito en el texto del post, por la toma de cabina: «Sonido de cabina: efksound (CC BY 3.0)».

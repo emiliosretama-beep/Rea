@@ -5,7 +5,7 @@ import sys, os, json, math, subprocess, numpy as np, cv2
 from multiprocessing import Pool
 W, TT = sys.argv[1:3]; arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 X, Y, F = 1080, 1920, 30; cv2.setNumThreads(1); PU = F * 60 / 104; fr = lambda s: int(round(s * F)); pul = lambda b: round(b * PU)
-P = dict(luz={}, dir={}, tam={'p5': 1.0}); TX = []
+P = dict(luz={'a4': 1.16}, dir={}, tam={'p5': 1.0}); TX = []
 M = open(os.path.dirname(os.path.abspath(__file__)) + '/monta_lanza.py').read(); exec(M[M.index('# ---------- cuadros'):M.index('# ---------- iPhone')]); exec(M[M.index('# ---------- letreros'):M.index('def tramo(q)')])
 B = 3
 # toma, cuadro donde empieza, pulso de entrada y de salida
@@ -13,7 +13,11 @@ SEG = json.load(open(W + '/seg.json')); NF = pul(SEG[-1][3]); TR = {q[2]: 'barre
 TL = [dict(c=c, s=s, a=pul(a), b=pul(b)) for c, s, a, b in SEG]
 for a, b, i in json.load(open(W + '/letreros.json')): TX.append((pul(a) if a else 0, pul(b), i))
 json.dump(dict(NF=NF, TL=TL, UI0=0, TX=TX, dura=NF / F), open(W + '/plan.json', 'w'))
-def seg(j, t): c, s, a, b = SEG[j]; return toma(c, s + t - pul(a))
+def seg(j, t):
+    c, s, a, b = SEG[j]; i = s + t - pul(a); im = toma(c, i)
+    if c == 'd2' and i < 74:   # acercada abajo a la izquierda: sin esto la bandera se asoma en la esquina antes de la respuesta
+        z = 1 + .17 * (1 - suave(min(1, max(0, (i - 34) / 40)))); im = cv2.warpAffine(im, np.float32([[z, 0, 0], [0, z, Y * (1 - z)]]), (X, Y), flags=cv2.INTER_CUBIC)
+    return im
 def hace(t):
     for j, (c, s, a, b) in enumerate(SEG):
         if pul(a) <= t < pul(b): break
