@@ -36,7 +36,7 @@ Guía del chat «Born to Rally: comentarios y votos». Los videos se hacen en ot
 | Toyota Supra MK4 | 4 | 4 | 8 | uno de TikTok puso «esta el toyota supra» (❓) |
 | GR Yaris | 13 | 0 | 13 | tres piden el de Diego Domínguez; uno es «Un gazu» (❓) |
 | Polo R | 3 | 0 | 3 | uno puso «polo wrc»; otra persona lo pidió dos veces, cuenta una |
-| Mustang 4.ª generación | 2 | 0 | 2 | uno lo pide amarillo; otro dijo «de los 90» o Impala |
+| Mustang | 2 | 0 | 3 | dos piden el de los 90 (uno, amarillo) y uno, por mensaje de Instagram, el GT con estilo de llamas |
 | Ford Escort de Ken Block | 1 | 0 | 1 | |
 | Lancia Delta | 5 | 0 | 5 | tres el S4 |
 | Peugeot 205 T16 | 2 | 0 | 2 | uno dijo solo «Peugeot 205» |
