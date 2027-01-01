@@ -17,6 +17,9 @@ def seg(j, t):
     c, s, a, b = SEG[j]; i = s + t - pul(a); im = toma(c, i)
     if c in ('d2', 'e1') and i < 74:   # acercada abajo a la izquierda: sin esto la bandera se asoma en la esquina antes de la respuesta
         z = 1 + .17 * (1 - suave(min(1, max(0, (i - 34) / 40)))); im = cv2.warpAffine(im, np.float32([[z, 0, 0], [0, z, Y * (1 - z)]]), (X, Y), flags=cv2.INTER_CUBIC)
+    if c == 'a': z = 1.09; im = cv2.warpAffine(im, np.float32([[z, 0, X * (1 - z)], [0, z, Y / 2 * (1 - z)]]), (X, Y), flags=cv2.INTER_CUBIC)   # fuera la orilla izquierda: ahí se asoma una bandera
+    if c == 'e1' and i > 62:   # balance de blancos en la bandera: la luz del atardecer le amarillea el blanco y el celeste
+        g = suave(min(1, (i - 62) / 40)); im = cv2.transform(im, np.diag([1 + .13 * g, 1 + .03 * g, 1 - .015 * g]).astype(np.float32))
     return im
 def hace(t):
     for j, (c, s, a, b) in enumerate(SEG):

@@ -40,6 +40,7 @@ if os.path.exists(W + '/voz_plan.json') and '--sinvoz' not in sys.argv:
     for a_, b_, t_ in VP['f']: y = orilla(x[:, int(max(0, a_ - .05) * SR):int((b_ + .12) * SR)], .03, .08); i = int((t_ - min(.05, a_)) * SR); i = max(0, i); vz[:, i:i + y.shape[1]] += y[:, :N - i]
     vz *= 10 ** ((-14.5 - pyln.Meter(SR).integrated_loudness(vz.T)) / 20); en = np.convolve(np.abs(vz).max(0), np.ones(int(.12 * SR)) / int(.12 * SR), 'same'); ba = 1 - .55 * np.clip(en / .035, 0, 1); ba = signal.filtfilt([.0006], [1, -.9994], ba)
     mot, ge, mu = mot * ba, ge * ba, mu * ba; B['golpe'] *= ba; B['ui'] *= ba
+_r = lambda x: round(20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9), 1); print('motor', _r(mot), 'música', _r(mu), 'gente', _r(ge), 'golpes', _r(B['golpe']))   # qué tanto pesa cada cosa
 mz = vz + mot + ge + mu + np.tanh(B['golpe'] * 1.1) / 1.05 + filt(B['ui'], 9000)
 mz = mz * (1 - .0 * mz); l = pyln.Meter(SR).integrated_loudness(mz.T); mz *= 10 ** ((-14.2 - l) / 20)
 def limita(x, tope=.86):   # limitador suave con 4 ms de adelanto

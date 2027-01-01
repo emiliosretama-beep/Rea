@@ -53,3 +53,6 @@ Un juego de adivinar: tres pistas y la respuesta es la bandera en la torre del p
 - **Sonido:** `MOTOR=-11.5` en `sonido_lanza.py` (antes −16.5) y la música más abajo.
 - **Gancho nuevo:** el carro vuela por encima de la cámara (`a`).
 - La lista es `lista_arg3.cjs`; carpeta de trabajo `warg3`.
+- **Resultado:** `argentina-v3.mp4`, 26.5 s, 1080x1920, −14.2 LUFS, sin cuadros negros ni congelados; las once tomas con 0 golpes y 0 salidas. El motor quedó 10.5 dB por encima de la música (en la versión 2, 1.9 dB). El plan es `plan_arg3.json`.
+- **Ojo:** el archivo del piloto tiene que existir antes de lanzar `cine.cjs`; si no, maneja el automático sin avisar. Comprobar los km/h en el registro.
+- ⏳ Falta que Emilio la apruebe.

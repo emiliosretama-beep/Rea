@@ -32,7 +32,7 @@ i3:{...C,manos:M('x2b','x2'),m0:1990,n:110,cab:1},
 g:{...G,manos:M('x6'),m0:2880,n:66,cam:`(u,t)=>({modo:'via',e:[9.2-1.6*t,-1.2+.9*t,.5],t:[0,.75,0],f:1.15,r:1.5-t,m:.9,lag:.75})`},
 g2:{...G,manos:M('x9'),m0:2140,n:66,cam:`(u,t)=>({modo:'via',e:[-5.4-.8*t,1.4-.8*t,.5+.15*t],t:[4,1.0,0],f:1.28,r:0,m:.9,lag:.75})`},
 // meta
-z:{...C,manos:M('x8'),m0:2172,n:134,cam:`(u,t)=>({modo:'via',e:[-6.5-1.6*t,-.6+.3*t,.9+.55*t],t:[6,1.6,0],f:1.15,r:0,m:.6,lag:.75})`},
+z:{...C,manos:M('x8'),m0:2226,n:134,cam:`(u,t)=>({modo:'via',e:[-6.5-1.6*t,-.6+.3*t,.9+.55*t],t:[6,1.6,0],f:1.15,r:0,m:.6,lag:.75})`},
 // la bandera: cámara alta al principio (la bandera no se asoma) y a un lado al final (el sol no la tapa)
 e1:{...C,mblur:0,manos:M('co2'),m0:1416,n:160,cam:`(u,t)=>{${ss}const g=s(2.0,3.2);return {modo:'via',tope:1479,e:[-8.2,.5-2.7*s(1.2,3.4),3.4-1.6*g],t:[3.5,.1,0],f:.88-.42*s(2.2,5.3),r:0,m:.5*(1-g)+.1,lag:.8,ban:1498,bw:g,bh:.3};}`},
 e2:{...C,mblur:0,manos:M('co2'),m0:1416,n:160,cam:`(u,t)=>{${ss}const g=s(2.0,3.2);return {modo:'via',tope:1479,e:[-8.2,.5+2.3*s(1.2,3.4),3.4-1.6*g],t:[3.5,.1,0],f:.88-.42*s(2.2,5.3),r:0,m:.5*(1-g)+.1,lag:.8,ban:1498,bw:g,bh:.3};}`},
