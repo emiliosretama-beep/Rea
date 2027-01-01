@@ -57,4 +57,22 @@ Un juego de adivinar: tres pistas y la respuesta es la bandera en la torre del p
 - **Ojo:** el archivo del piloto tiene que existir antes de lanzar `cine.cjs`; si no, maneja el automático sin avisar. Comprobar los km/h en el registro.
 - ⏳ Falta que Emilio la apruebe.
 
-**Versión 4 (1/1/2027, 1:10 pm):** Emilio: «al final que diga que cuál quieren que sea el siguiente». El cierre ya no pregunta «¿En qué pista lo supiste?»: sale «Argentina, ya disponible» y lo último es «¿Cuál país quieren que sea el siguiente?», con el link debajo. No mencionar qué país sigue. ⏳ Falta que la apruebe.
+**Versión 4 (1/1/2027, 1:10 pm):** Emilio: «al final que diga que cuál quieren que sea el siguiente». El cierre ya no pregunta «¿En qué pista lo supiste?»: sale «Argentina, ya disponible» y lo último es «¿Cuál país quieren que sea el siguiente?», con el link debajo. No mencionar qué país sigue. **Aprobada por Emilio** (1/1/2027) y pidió: «ponle la voz».
+
+## Voz (voz oficial `es-es-concierge-4`) — guion propuesto, sin gastar cupo todavía
+
+| Segundo | Frase |
+|---|---|
+| 0.2 | ¿Qué país es? Te doy tres pistas. |
+| 3.1 | Tierra colorada. |
+| 5.1 | Piedras gigantes. |
+| 7.2 | Puentes colgantes... |
+| 10.4 | ¡Argentina! |
+| 11.3 | Ya está en el juego. |
+| 12.9 | Tres tramos nuevos... |
+| 15.6 | porque ustedes los pidieron. |
+| 17.6 a 22.3 | (sin voz: cabina y motor) |
+| 22.4 | Juégala gratis en itch.io. |
+| 24.1 | ¿Cuál país quieren que sea el siguiente? |
+
+Orden de siempre: su sí al guion, audio completo, su sí al audio, montaje. Con voz, la música y los golpes bajan; el motor manda en la cabina.
