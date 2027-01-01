@@ -77,4 +77,12 @@ Un juego de adivinar: tres pistas y la respuesta es la bandera en la torre del p
 
 Orden de siempre: su sí al guion, audio completo, su sí al audio, montaje. Con voz, la música y los golpes bajan; el motor manda en la cabina.
 
-**Voz grabada el 1/1/2027** (Emilio dijo «Si» al guion): toma `a2`, `gemini-3.8-flash-lite-tts`, `estilo_arg.txt`; se usó un intento de cada modelo. Gana a la `a1` porque «¡Argentina!» sale 3 dB más fuerte y más aguda. Tiempos en el video: `warg3/voz/plan.json`. ⏳ Falta su sí al audio antes de montarla.
+**Voz grabada el 1/1/2027** (Emilio dijo «Si» al guion): toma `a2`, `gemini-3.8-flash-lite-tts`, `estilo_arg.txt`; se usó un intento de cada modelo. Gana a la `a1` porque «¡Argentina!» sale 3 dB más fuerte y más aguda. Tiempos en el video: `warg3/voz/plan.json`. **Aprobada por Emilio.**
+
+## Versión 5, con voz (1/1/2027)
+
+- Mismo video que la 4; solo cambia el sonido. Archivo `argentina-v5-con-voz.mp4`, 26.5 s, −14.2 LUFS.
+- Mezcla: `VOZ=-11 BAJA=.86 HUECO=.92 MOTOR=-9 EFECTOS=efectos_arg.py sonido_lanza.py ...`, con la voz en `plan_arg_voz.json`.
+- **`HUECO` es lo que hizo entendible la voz con el motor fuerte:** le quita al resto las frecuencias de 600 a 5000 Hz solo mientras habla. Con pura bajada de volumen se entendía «tres cosas» y «tamos globos»; con el hueco, todo. Así el motor puede ir más fuerte: la cabina quedó 1.7 dB arriba de la versión 4.
+- Crédito en el post: «Sonido de cabina: efksound (CC BY 3.0)». Lleva etiqueta de IA en TikTok e Instagram por la voz.
+- ⏳ Falta que Emilio la apruebe y que confirme que Argentina está en itch.io.

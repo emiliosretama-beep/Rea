@@ -1,4 +1,4 @@
-# Sonido de «¿Qué país es?» (Argentina), versión 3: manda el motor. Lo ejecuta sonido_lanza.py con EFECTOS=efectos_arg.py MOTOR=-11.5. b(k) = pulso k de la música del juego. Sin voz.
+# Sonido de «¿Qué país es?» (Argentina), versión 3: manda el motor. Lo ejecuta sonido_lanza.py con EFECTOS=efectos_arg.py MOTOR=-11.5. b(k) = pulso k de la música del juego. La voz va en W/voz_plan.json y BAJA=.78 baja lo demás mientras habla.
 b = lambda k: round(k * F * 60 / 104) / F; G0 = 18   # pulso en el que aparece la bandera
 mA, mB = lee(W + '/musA.wav'), lee(W + '/musB.wav'); gA = .11 / np.sqrt((mA ** 2).mean()); gB = .15 / np.sqrt((mB[:, SR:6 * SR] ** 2).mean())
 pon('mus', orilla(mA[:, :int((b(G0) - .12) * SR)] * gA, .01, .1), 0, .42)
@@ -16,4 +16,4 @@ for k in (21, 24, 27): sfx('golpe', 'Fast_air_sweep_transition', b(k) - .16, .5,
 for k in (21, 24, 27, 30.5, 35.5, 38.5): sfx('golpe', 'Drum_deep_impact', b(k), .6, .45, a=.002)
 sfx('gente', 'Cheering_crowd_loud_whistle', b(27), b(30.5) - b(27), .34, ini=1.2, a=.08, z=.1); sfx('gente', 'Stadium_joy_shouting_crowd', b(38.5), D - b(38.5), .22, ini=5.2, a=.3, z=1.1)
 B['motor'][:, int(b(42) * SR):] *= .7
-osc(b(41.8), 'tri', [(0, 880), (.045, 1320)], .16, .13); sfx('golpe', 'Drum_deep_impact', b(41.8), .6, .4, a=.002)   # la pregunta del cierre
+osc(b(41.8), 'tri', [(0, 880), (.045, 1320)], .16, .13)   # la pregunta del cierre (sin golpe: tapaba la voz)
