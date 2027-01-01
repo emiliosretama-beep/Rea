@@ -21,7 +21,7 @@ calidad gráfica, «porque lo preguntan mucho». Formato del Reel que mandó (ot
 **Versión 2 (misma noche):** Emilio pidió «que el fondo de cada cosa sea el gameplay del recorrido del carro que se muestra,
 difuminado». Ya no hay tarjetas lisas: detrás de cada aparato va la misma pasada, en el mismo cuadro, sin marcadores
 (`fv`, `fp`, `fa` en `lista_donde.cjs` y `fk` en `lista_donde_cine.cjs`) con `gblur=sigma=6.5:steps=2` a 405x720. Detrás de «Sí» y
-del navegador sigue el carro del arranque. **Aprobada por Emilio** (31/12, 11 p. m. de México). Falta publicarla.
+del navegador sigue el carro del arranque. **Aprobada por Emilio** (31/12, 11 p. m. de México) y **publicada por él**. Según capturas suyas que leyó el chat de comentarios, pasó de 34.2 mil a 56.2 mil vistas entre las 9:00 y las 11:01 del 1/1/2027. Los de anuncio se quedaron abajo («Se vienen grandes cambios», 652; «Falta tu nombre», 808): **contestar dudas de los comentarios funciona mejor que anunciar.**
 
 ## Cómo se hizo (`promo/semana/`)
 
@@ -39,3 +39,8 @@ Lo aprendido:
 - Los avisos del juego usan animaciones y relojes en tiempo real: hay que amarrarlos al cuadro del video.
 - Al pasar de JPEG a H.264 hay que declarar `in_color_matrix=bt601:in_range=pc`; sin eso el amarillo se va al verde limón.
 - `cine.cjs` fuerza las sombras (`Shadow.init`): no sirve para comparar calidades.
+
+## Siguientes de la misma serie (propuestas; Emilio dijo «Si» a pasármelas, el guion falta)
+
+1. «¿Se puede jugar con control en el celular?»: el código acepta mandos (gatillos y stick) y esconde los botones de la pantalla al conectarlo. ❓ Falta probarlo con un control de verdad en el iPhone.
+2. «¿Se puede jugar sin internet?»: el chat de comentarios lo probó en un navegador de computadora (cargó, cortó la conexión y corrió un tramo). ❓ Falta probarlo en el iPhone, desde itch.io y en modo avión.
