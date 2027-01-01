@@ -4,7 +4,7 @@ Pedido por Emilio el 31/12/2026: explicar en qué aparatos se juega (vertical, h
 calidad gráfica, «porque lo preguntan mucho». Formato del Reel que mandó (otro juego de rally): se toma la estructura
 (tarjetas de color, recortes, notas a mano, cambios cada 2 o 3 s), no su verde, sus chistes ni su look.
 
-- **Aprobado:** el guion y la voz. **Video entregado el 1/1/2027:** 35 s (1,050 cuadros), 1080x1920, −14.4 LUFS. ⏳ Falta que apruebe el video.
+- **Aprobado:** el guion y la voz. **Video entregado el 1/1/2027:** 35 s (1,050 cuadros), 1080x1920, −14.4 LUFS. Reemplazada por la versión 2.
 - No contestó lo de su letra: las notas a mano van con una letra libre de derechos.
 - Voz: `es-es-concierge-4`, `estilo_donde.txt`, hecha con `gemini-3.8-flash-lite-tts` porque el modelo normal
   respondió 503 y **los intentos fallidos también gastaron el cupo del día**. Con 503, no reintentar en bucle.
@@ -21,7 +21,7 @@ calidad gráfica, «porque lo preguntan mucho». Formato del Reel que mandó (ot
 **Versión 2 (misma noche):** Emilio pidió «que el fondo de cada cosa sea el gameplay del recorrido del carro que se muestra,
 difuminado». Ya no hay tarjetas lisas: detrás de cada aparato va la misma pasada, en el mismo cuadro, sin marcadores
 (`fv`, `fp`, `fa` en `lista_donde.cjs` y `fk` en `lista_donde_cine.cjs`) con `gblur=sigma=6.5:steps=2` a 405x720. Detrás de «Sí» y
-del navegador sigue el carro del arranque. ⏳ Falta que la apruebe.
+del navegador sigue el carro del arranque. **Aprobada por Emilio** (31/12, 11 p. m. de México). Falta publicarla.
 
 ## Cómo se hizo (`promo/semana/`)
 
