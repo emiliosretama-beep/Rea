@@ -33,7 +33,7 @@ for i, c in enumerate(U['bips']): osc((P['UI0'] + c) / F, 'sq', [(0, 520 if i < 
 exec(open(__import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/' + __import__('os').environ.get('EFECTOS', 'efectos_lanza.py')).read())   # la gente y los golpes de este montaje
 def nivel(b, lufs):
     m = pyln.Meter(SR); l = m.integrated_loudness(B[b].T); return B[b] * 10 ** ((lufs - l) / 20) if np.isfinite(l) else B[b]
-mot = nivel('motor', -16.5); mot = mot + filt(mot, [1300, 5200], 'band', 1) * .35; ge = B['gente']; mu = filt(B['mus'], 35, 'high'); vz = np.zeros((2, N))   # voz (opcional): W/voz_plan.json = {"wav":…, "f":[[desde, hasta, cuándo], …]}; lo demás baja 7 dB mientras habla
+mot = nivel('motor', float(__import__('os').environ.get('MOTOR', -16.5))); mot = mot + filt(mot, [1300, 5200], 'band', 1) * .35; ge = B['gente']; mu = filt(B['mus'], 35, 'high'); vz = np.zeros((2, N))   # voz (opcional): W/voz_plan.json = {"wav":…, "f":[[desde, hasta, cuándo], …]}; lo demás baja 7 dB mientras habla
 import os
 if os.path.exists(W + '/voz_plan.json') and '--sinvoz' not in sys.argv:
     VP = json.load(open(W + '/voz_plan.json')); x = lee(VP['wav'])

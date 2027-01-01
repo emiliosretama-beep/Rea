@@ -2,7 +2,7 @@
 
 Lo pidió Emilio el 1/1/2027 a las 2:56 am, en el chat del jefe: «dile al de videos que empiece a hacer el de Argentina». También quiere un puente en el primer tramo (Vado del Tala).
 
-- **Argentina no está publicada** (Emilio, 1/1/2027: «todavía no subas Argentina»). En el video: «muy pronto», nunca «ya disponible».
+- **Argentina ya salió** (Emilio, 1/1/2027 a las 11 am: «ya salió»). El video dice «ya disponible». A esa hora el `index.html` del repositorio Rally seguía en la 30.12-Q, sin Argentina, y desde aquí itch.io no deja ver la página: pedirle que lo confirme antes de publicar.
 - **Juego:** DEV 31.12-B (`/home/user/videos-tmp/juego31b`) o posterior.
 - **No anunciar** rival estrella, premios, récord mundial ni campeonato ahí: solo dan medallas.
 - Nombres de los tramos, provisionales: no ponerlos en grande sin su sí.
@@ -41,3 +41,15 @@ Un juego de adivinar: tres pistas y la respuesta es la bandera en la torre del p
 - Crédito en el texto del post, por la toma de cabina: «Sonido de cabina: efksound (CC BY 3.0)».
 
 **Versión 2 (1/1/2027, ~3:50 am):** entra el Vado del Tala con su puente nuevo (toma `u4`, grabada con la 31.12-D) entre el arco y la horquilla. 46 pulsos, 26.5 s. El plan actual es el de `plan_arg.json`.
+
+## Versión 3 (1/1/2027): lo que corrigió Emilio
+
+«Argentina no debe decir muy pronto porque ya salió; que se vea más cinematográfico; la cámara de cabina centrada, por donde verían ellos; que el carro suene más; enséñale a tu piloto a ir muy rápido.»
+
+- **Luz:** otoño con el paisaje Cálido (`o:{season:'otono',amb:'fac'}` y `amb:'fac'`): es la luz del propio juego, sin mover el sol. Trechos a contraluz persiguiendo al carro: Cóndor 280-360, 920-1180 y 1440-1520; Giulio 2040-2440; Tala 240-300. De frente: Tala 1240-1440.
+- **Desenfoque de movimiento del propio juego** (`mblur:1`), solo en las tomas que van pegadas al carro. En las aéreas o de lado emborrona al carro: ahí, `mblur:0`.
+- **Cabina:** la cámara de cabina del juego tal cual (`cab:1`, sin `cam`). El volante queda al centro, como la ve quien juega.
+- **Piloto:** zonas largas (300 a 660 m) para llegar lanzado, `OFF=.25` para cortar por dentro. Archivos `pro_arg/x1b` a `x9`. Contra el automático: salto 14.5 a 11.2 s, peña 15.8 a 12.6, arco 13.3 a 11.1, puente del Tala 16.3 a 12.6.
+- **Sonido:** `MOTOR=-11.5` en `sonido_lanza.py` (antes −16.5) y la música más abajo.
+- **Gancho nuevo:** el carro vuela por encima de la cámara (`a`).
+- La lista es `lista_arg3.cjs`; carpeta de trabajo `warg3`.
