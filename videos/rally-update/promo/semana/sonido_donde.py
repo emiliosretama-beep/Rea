@@ -19,7 +19,8 @@ def tono(t, f0, f1, d, g, tipo='sen'):   # burbujas, teclas y avisos, hechos aqu
 def clic(t, g, s=1): r = np.random.default_rng(s); n = int(.03 * SR); y = r.normal(size=n) * np.exp(-np.arange(n) / SR / .004); y = signal.sosfilt(signal.butter(2, [1500 / (SR / 2), 6500 / (SR / 2)], 'band', output='sos'), y); pon('ui', np.stack([y, y]), t, g)
 def motor(c, ini, a, b, g=1., x=.14): y = lee(f'{W}/mot/motor_{c}.wav'); i = max(0, int((ini - x) * SR)); y = y[:, i:int((ini + b - a + x) * SR)]; y = y * np.clip(.13 / max(1e-4, np.sqrt((y ** 2).mean())), .5, 4.5); pon('motor', orilla(y, x, x * 1.5), a - (ini - i / SR), g)
 vz = lee(W + '/voz/voz_donde.wav'); pon('voz', vz, O)
-motor('k', 8 / 30, 0, C[1], 1.); motor('th', 12 / 30, C[3], 12.45, .8); motor('pc', 28 / 30, C[4], C[5], .8); motor('g3', 0, C[5], C[6], 1.); motor('aj', 14 / 30, C[6], C[7], .8); motor('pc', 96 / 30, C[7], D, .6)
+motor('fk', 8 / 30, 0, C[3], 1.); motor('fv', 12 / 30, C[3], C[4], .8)   # el motor sigue donde la carrera se ve difuminada atrás
+motor('pc', 28 / 30, C[4], C[5], .8); motor('g3', 0, C[5], C[6], 1.); motor('aj', 14 / 30, C[6], C[7], .8); motor('pc', 96 / 30, C[7], D, .6)
 # preguntas que brincan
 for i, t in enumerate((.0, .92, 1.5, 1.98, 2.16, 2.33)): tono(t, 420 + 60 * i, 900 + 90 * i, .12, .32 if i < 3 else .22)
 for t in (C[1], C[5], C[7]): sfx('Fast_air_sweep_transition', t - .22, .55, .55); sfx('Drum_deep_impact', t + .12, .6, .35)

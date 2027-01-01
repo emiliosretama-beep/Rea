@@ -18,6 +18,11 @@ calidad gráfica, «porque lo preguntan mucho». Formato del Reel que mandó (ot
 - Si va lento baja primero la resolución y después la calidad. En ahorro de batería el aparato lo limita a 30 cuadros.
 - ❓ No probado en una Mac ni con un control de verdad.
 
+**Versión 2 (misma noche):** Emilio pidió «que el fondo de cada cosa sea el gameplay del recorrido del carro que se muestra,
+difuminado». Ya no hay tarjetas lisas: detrás de cada aparato va la misma pasada, en el mismo cuadro, sin marcadores
+(`fv`, `fp`, `fa` en `lista_donde.cjs` y `fk` en `lista_donde_cine.cjs`) con `gblur=sigma=6.5:steps=2` a 405x720. Detrás de «Sí» y
+del navegador sigue el carro del arranque. ⏳ Falta que la apruebe.
+
 ## Cómo se hizo (`promo/semana/`)
 
 1. `graba_partida.cjs lista_donde.cjs <W>/t`: partidas reales con marcadores y botones, en celular vertical (393x852),
