@@ -86,3 +86,11 @@ Orden de siempre: su sí al guion, audio completo, su sí al audio, montaje. Con
 - **`HUECO` es lo que hizo entendible la voz con el motor fuerte:** le quita al resto las frecuencias de 600 a 5000 Hz solo mientras habla. Con pura bajada de volumen se entendía «tres cosas» y «tamos globos»; con el hueco, todo. Así el motor puede ir más fuerte: la cabina quedó 1.7 dB arriba de la versión 4.
 - Crédito en el post: «Sonido de cabina: efksound (CC BY 3.0)». Lleva etiqueta de IA en TikTok e Instagram por la voz.
 - ⏳ Falta que Emilio la apruebe y que confirme que Argentina está en itch.io.
+
+## Versión 6 (1/1/2027): reducción natural
+
+Emilio: «No bajes tanto el audio del carro cuando habla la voz, hazlo un poco más natural la reducción de audio».
+- El motor bajaba 19.8 LU mientras hablaba la voz; ahora 7.0, con entrada y salida de 0.3 s y sin subir y bajar entre frases seguidas. La voz queda 7.5 LU arriba y se sigue entendiendo.
+- Lo que lo permitió: emparejar las frases que salían bajitas (`voz_arg2.wav`, las pistas subieron 3 dB) y darles presencia, en lugar de hundir el carro.
+- Mezcla: `VOZ=-9.5 BAJA=.36 HUECO=.55 HUECO_HZ=900,5000 SUAVE=.3 MOTOR=-10`. **Usar estos valores de arranque en los próximos videos con voz.** `sonido_lanza.py` imprime cuánto baja el motor: la meta es de 6 a 8 LU.
+- Archivo `argentina-v6.mp4`. ⏳ Falta su sí.

@@ -38,11 +38,19 @@ import os
 if os.path.exists(W + '/voz_plan.json') and '--sinvoz' not in sys.argv:
     VP = json.load(open(W + '/voz_plan.json')); x = lee(VP['wav'])
     for a_, b_, t_ in VP['f']: y = orilla(x[:, int(max(0, a_ - .05) * SR):int((b_ + .12) * SR)], .03, .08); i = int((t_ - min(.05, a_)) * SR); i = max(0, i); vz[:, i:i + y.shape[1]] += y[:, :N - i]
-    vz *= 10 ** ((float(os.environ.get('VOZ', -14.5)) - pyln.Meter(SR).integrated_loudness(vz.T)) / 20); en = np.convolve(np.abs(vz).max(0), np.ones(int(.12 * SR)) / int(.12 * SR), 'same'); ba = 1 - float(os.environ.get('BAJA', .55)) * np.clip(en / .035, 0, 1); ba = signal.filtfilt([.0006], [1, -.9994], ba)
+    vz *= 10 ** ((float(os.environ.get('VOZ', -14.5)) - pyln.Meter(SR).integrated_loudness(vz.T)) / 20); en = np.convolve(np.abs(vz).max(0), np.ones(int(.12 * SR)) / int(.12 * SR), 'same'); ba = 1 - float(os.environ.get('BAJA', .55)) * np.clip(en / .035, 0, 1); 
+    if os.environ.get('SUAVE'):   # reducción natural: junta las frases cercanas (menos de JUNTA s) y baja y sube despacio (SUAVE s), sin bombeo
+        on = np.zeros(N + 1); J = float(os.environ.get('JUNTA', .9)); Q = sorted([t_, t_ + b_ - a_] for a_, b_, t_ in VP['f']); R = [Q[0]]
+        for x_, y_ in Q[1:]: R[-1][1:] = [y_] if x_ - R[-1][1] < J else R[-1][1:]; R += [] if R[-1][1] == y_ else [[x_, y_]]
+        for x_, y_ in R: on[max(0, int((x_ - .05) * SR)):int((y_ + .05) * SR)] = 1
+        h_ = int(float(os.environ['SUAVE']) * SR); w_ = np.hanning(2 * h_ + 1); ba = 1 - float(os.environ.get('BAJA', .55)) * np.clip(signal.fftconvolve(np.pad(on[:N], h_, 'edge'), w_ / w_.sum(), 'valid'), 0, 1)
+    else: ba = signal.filtfilt([.0006], [1, -.9994], ba)
     if os.environ.get('HUECO'):   # además de bajar, le quita al resto las frecuencias donde se entiende la voz (600 a 5000 Hz), solo mientras habla
-        so = signal.butter(2, [600 / (SR / 2), 5000 / (SR / 2)], 'band', output='sos'); hu = float(os.environ['HUECO']) * np.clip((1 - ba) / max(1e-6, float(os.environ.get('BAJA', .55))), 0, 1)
+        so = signal.butter(2, [float(v_) / (SR / 2) for v_ in os.environ.get('HUECO_HZ', '600,5000').split(',')], 'band', output='sos'); hu = float(os.environ['HUECO']) * np.clip((1 - ba) / max(1e-6, float(os.environ.get('BAJA', .55))), 0, 1)
         mot, ge, mu = [x - signal.sosfiltfilt(so, x, axis=-1) * hu for x in (mot, ge, mu)]; B['golpe'] = B['golpe'] - signal.sosfiltfilt(so, B['golpe'], axis=-1) * hu
+    _h = np.abs(vz).max(0) > .02; _k = lambda x: pyln.Meter(SR, block_size=.2).integrated_loudness(x[:, _h].T); _m0 = nivel('motor', float(os.environ.get('MOTOR', -16.5))); _m0 = _m0 + filt(_m0, [1300, 5200], 'band', 1) * .35
     mot, ge, mu = mot * ba, ge * ba, mu * ba; B['golpe'] *= ba; B['ui'] *= ba
+    print('el motor baja', round(_k(_m0) - _k(mot), 1), 'LU mientras habla; voz', round(_k(vz) - _k(mot), 1), 'LU arriba del motor')
 _r = lambda x: round(20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9), 1); print('motor', _r(mot), 'música', _r(mu), 'gente', _r(ge), 'golpes', _r(B['golpe']))   # qué tanto pesa cada cosa
 mz = vz + mot + ge + mu + np.tanh(B['golpe'] * 1.1) / 1.05 + filt(B['ui'], 9000)
 mz = mz * (1 - .0 * mz); l = pyln.Meter(SR).integrated_loudness(mz.T); mz *= 10 ** ((-14.2 - l) / 20)
