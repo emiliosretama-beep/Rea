@@ -18,5 +18,13 @@ Idea escogida por Emilio el 2/1/2027, después de pedir «más ideas 10/10». «
 2. `corrida_copi.cjs <W>/toma.json <W>/run` (frases, metros por cuadro y WAV del copiloto) y `bordes.cjs`.
 3. `cine.cjs` con `LISTA=./lista_ojos.cjs`: z, f, d, c, cabA, b, e, bb a escala 2; `cabR` a escala 1.
 4. `textos_ojos.py` y `textos.cjs`; `monta_ojos.py` (usa `ojos_base.py` y `plan_ojos.json`).
-5. `plan_sonido_ojos.py`; `VOZ=-9.5 BAJA=.3 HUECO=.5 HUECO_HZ=900,5000 SUAVE=.3 MOTOR=-10 EFECTOS=efectos_ojos.py sonido_lanza.py`.
+5. `plan_sonido_ojos.py`; `VOZ=-8.5 BAJA=.3 HUECO=.5 HUECO_HZ=900,5000 SUAVE=.3 MOTOR=-10 EFECTOS=efectos_ojos.py sonido_lanza.py`.
 - Crédito en el post por la cabina: «Sonido de cabina: efksound (CC BY 3.0)».
+
+## Versión 1 (2/1/2027)
+
+`ojos-cerrados-v1.mp4`, 28.2 s (847 cuadros), 1080x1920, −14.2 LUFS, sin congelados, 0 golpes. El motor baja 4.4 LU cuando habla el copiloto y la voz queda 6.7 LU arriba. El reconocedor entiende las notas (escribe «porquilla» por «horquilla»; sale escrita en pantalla).
+- Dice «grábate **jugando**» a propósito: que nadie lo entienda como manejar de verdad con los ojos tapados.
+- En la primera horquilla hay un árbol entre la cámara y el carro desde el segundo 5.9 de la carrera: por eso se corta ahí a la toma de atrás. En el cierre se colaba una casita a la derecha: `zoom` en `plan_ojos.json`.
+- `monta_ojos.py --parte 19` rehace solo el final.
+- ⏳ Falta que Emilio la apruebe y, si quiere, su intento real.

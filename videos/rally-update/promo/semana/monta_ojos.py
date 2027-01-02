@@ -39,8 +39,12 @@ def cerrado(n, a, b, k):
     if k is None: p, C = 0, A
     else: p = suave(lim((n - (b - vuelo)) / (vuelo - 2))); q = CAM[k][min(n, len(CAM[k]) - 1)]; C = mezcla(A, camara(q), p, float(np.linalg.norm(np.array(q['g']) - np.array(q['p'])))) if p < 1 else camara(q)
     al = 16 + 95 * suave(lim((n - a) / 30)); L = linea(C, B, m - (2 if p < .2 else 14), m + al, .95 * lim((n - a) / 6))
-    if L is not None: im = im + L * np.float32([.82, .95, 1.])
+    if L is not None: im = im + acerca(L, k, p) * np.float32([.82, .95, 1.])
     return faros(im, n, C, lim(p * 1.6 - .5)) if p > .3 else im
+def acerca(im, k, p=1.):   # recorte de una toma (plan: zoom {toma: [cuánto, x, y]}): quita lo que estorba en la orilla
+    q = PL.get('zoom', {}).get(k)
+    if not q or p <= 0: return im
+    z = 1 + (q[0] - 1) * p; return cv2.warpAffine(im, np.float32([[z, 0, X * q[1] * (1 - z)], [0, z, Y * q[2] * (1 - z)]]), (X, Y), flags=cv2.INTER_CUBIC)
 def abre(n):
     """(apertura 0..1, toma, a, b, siguiente)"""
     for j, (a, b, k) in enumerate(AB):
@@ -66,6 +70,7 @@ def hace(t):
         x = 1. if pega or (j == 0) else lim((n - fa + 1) / AP); y = 1. if sig else lim((fb - n) / CI); ab = min(suave(x), suave(y)); r = toma(k, n).astype(np.float32) / 255
         if j > 0 and not pega and n - fa < 14:
             L = linea(camara(CAM[k][n]), B, Q[n][0] - 14, Q[n][0] + 110, 1 - (n - fa) / 14); r = r + (0 if L is None else L * np.float32([.82, .95, 1.]) * .9)
+        r = acerca(r, k)
         if ab < 1:
             bl = (1 - ab) * 16; r = cv2.GaussianBlur(r, (0, 0), bl) if bl > .6 else r; r = r * (1 + .35 * (1 - ab) if x < 1 else 1.); ce = cerrado(n, fa - 40, fa, k) if x < 1 else parpado(n); hh = ab * Y * .74; d = hh * CX - np.abs(yy - Y * .48); m = np.clip(d / (40 + 120 * ab) + .0, 0, 1)[..., None]; m = m * m * (3 - 2 * m); r = ce * (1 - m) + r * m
         im = r
@@ -83,5 +88,6 @@ if __name__ == '__main__':
         with Pool(4) as p: R = p.map(hace, L, 1)
         c = min(10, len(L)); R = [cv2.resize(r, (240, 427), interpolation=cv2.INTER_AREA) for r in R] + [np.zeros((427, 240, 3), np.uint8)] * (-len(L) % c); cv2.imwrite(o, np.vstack([np.hstack(R[i:i + c]) for i in range(0, len(R), c)])); sys.exit()
     os.makedirs(W + '/p', exist_ok=True); n = arg('--sale', 'mudo'); C = [round(NF * i / 24) for i in range(25)]
-    with Pool(4) as p: R = p.map(tramo, [(C[i], C[i + 1], f'{W}/p/{n}_{i:03d}.mp4') for i in range(24)], 1)
+    i0 = int(arg('--parte', 0)); R = [f'{W}/p/{n}_{i:03d}.mp4' for i in range(24)]   # --parte 20: rehace solo de esa parte (de 24) en adelante
+    with Pool(4) as p: p.map(tramo, [(C[i], C[i + 1], R[i]) for i in range(i0, 24)], 1)
     open(f'{W}/p/{n}.txt', 'w').write(''.join(f"file '{r}'\n" for r in R)); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{W}/p/{n}.txt', '-c', 'copy', f'{W}/{n}.mp4'], check=True); print(f'{W}/{n}.mp4')
