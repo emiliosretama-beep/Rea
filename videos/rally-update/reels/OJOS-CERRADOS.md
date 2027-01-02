@@ -28,3 +28,5 @@ Idea escogida por Emilio el 2/1/2027, después de pedir «más ideas 10/10». «
 - En la primera horquilla hay un árbol entre la cámara y el carro desde el segundo 5.9 de la carrera: por eso se corta ahí a la toma de atrás. En el cierre se colaba una casita a la derecha: `zoom` en `plan_ojos.json`.
 - `monta_ojos.py --parte 19` rehace solo el final.
 - ⏳ Falta que Emilio la apruebe y, si quiere, su intento real.
+
+**2/1/2027: a Emilio no le gustó la versión 1** («No me gustó»). Todavía no dice por qué. Lo que se ve al revisarla: 10 de los 28 segundos son pantalla roja sin carro, casi no hay música y los cortes frenan la acción. No rehacerla ni publicarla hasta que diga qué falló.
