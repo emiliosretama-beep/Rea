@@ -1,0 +1,72 @@
+{
+ "dura": 14.8,
+ "golpes": {"verde": 2.0, "fin": 11.2, "click": 13.6, "clara": 1},
+ "voz": [
+  {"id": "a1", "en": 0.35, "di": "Dashing through the snow!", "max": 3, "sub": []},
+  {"id": "b1", "en": 2.15, "di": "In a five hundred horse, open sleigh!", "max": 3, "sub": []},
+  {"id": "c1", "en": 4.5, "di": "Over the fields we go!", "max": 3, "sub": []},
+  {"id": "d1", "en": 6.1, "di": "Laughing all the way!", "max": 3, "sub": []},
+  {"id": "e1", "en": 7.75, "di": "Oh, what fun it is to ride!", "max": 3, "sub": []},
+  {"id": "f1", "en": 9.7, "di": "Merry Christmas, everybody!", "max": 3, "sub": []},
+  {"id": "g", "en": 11.35, "di": "Born to Rally! Play it free, in your browser!", "max": 3, "sub": []}
+ ],
+ "letras": [
+  {"w": "Dashing", "en": 0.35, "fin": 2.0, "x": 505, "y": 390, "s": 290, "c": "blanco"},
+  {"w": "through the", "en": 0.69, "fin": 2.0, "x": 500, "y": 620, "s": 190, "c": "linea"},
+  {"w": "Snow", "en": 0.93, "fin": 2.0, "x": 500, "y": 870, "s": 410, "c": "rojo"},
+  {"w": "In a", "en": 2.15, "fin": 4.4, "x": 190, "y": 340, "s": 180, "c": "blanco"},
+  {"w": "500", "en": 2.25, "fin": 4.4, "x": 610, "y": 360, "s": 350, "c": "oro"},
+  {"w": "Horse", "en": 2.73, "fin": 4.4, "x": 500, "y": 620, "s": 310, "c": "blanco"},
+  {"w": "open sleigh", "en": 3.13, "fin": 4.4, "x": 500, "y": 835, "s": 200, "c": "rojo"},
+  {"w": "Over the", "en": 4.5, "fin": 6.0, "x": 470, "y": 320, "s": 210, "c": "linea"},
+  {"w": "Fields", "en": 4.84, "fin": 6.0, "x": 500, "y": 540, "s": 350, "c": "blanco"},
+  {"w": "we go", "en": 5.16, "fin": 6.0, "x": 500, "y": 800, "s": 300, "c": "oro"},
+  {"w": "Laughing", "en": 6.12, "fin": 7.6, "x": 500, "y": 350, "s": 262, "c": "blanco"},
+  {"w": "all the", "en": 6.68, "fin": 7.6, "x": 225, "y": 600, "s": 146, "c": "linea"},
+  {"w": "Way", "en": 7.08, "fin": 7.6, "x": 705, "y": 590, "s": 310, "c": "rojo"},
+  {"w": "Oh, what", "en": 7.75, "fin": 9.6, "x": 450, "y": 310, "s": 200, "c": "blanco"},
+  {"w": "Fun", "en": 8.17, "fin": 9.6, "x": 500, "y": 530, "s": 390, "c": "oro"},
+  {"w": "it is to", "en": 8.33, "fin": 9.6, "x": 210, "y": 800, "s": 132, "c": "linea"},
+  {"w": "Ride", "en": 8.73, "fin": 9.6, "x": 690, "y": 790, "s": 310, "c": "rojo"},
+  {"w": "Merry", "en": 9.7, "fin": 14.8, "x": 500, "y": 390, "s": 350, "c": "blanco"},
+  {"w": "Christmas", "en": 9.96, "fin": 14.8, "x": 500, "y": 640, "s": 232, "c": "rojo"}
+ ],
+ "tomas": [
+  {"en": 0, "clip": "n1", "t": [[0, 0.05], [2.0, 2.2]], "z": [1.03, 1.08], "c": [0.5, 0.5], "atras": 1, "luz": 0.76},
+  {"en": 2.0, "clip": "n2", "t": [[0, 0.05], [2.4, 2.48]], "z": [1.03, 1.08], "c": [0.5, 0.5], "atras": 1, "luz": 0.76, "tr": "flash", "golpe": 1.6},
+  {"en": 4.4, "clip": "n3", "t": [[0, 0.35], [1.6, 1.93]], "z": [1.03, 1.08], "c": [0.5, 0.5], "atras": 1, "luz": 0.76, "tr": "franjas", "golpe": 1.0},
+  {"en": 6.0, "clip": "n7", "t": [[0, 0.1], [1.6, 2.05]], "z": [1.03, 1.08], "c": [0.5, 0.5], "atras": 1, "luz": 0.76, "tr": "latigo", "golpe": 1.0},
+  {"en": 7.6, "clip": "n5", "t": [[0, 0.35], [2.0, 2.88]], "z": [1.03, 1.08], "c": [0.5, 0.5], "atras": 1, "luz": 0.76, "tr": "franjas", "golpe": 1.0},
+  {"en": 9.6, "clip": "n8", "t": [[0, 0.9], [1.6, 2.0], [5.2, 3.95]], "z": [1.03, 1.12], "c": [0.5, 0.5], "atras": 1, "luz": 0.76, "tr": "flash", "golpe": 1.6, "osc": 0.6}
+ ],
+ "placas": [
+  {"en": 11.35, "dur": 3.45, "tipo": "cierre", "link": "eragames.itch.io", "y": 1375}
+ ],
+ "sonidos": [
+  {"s": "Winter_wind_loop", "en": 0, "d": 14.6, "g": 0.35, "entra": 0.1, "sale": 0.8, "v": 1.1},
+  {"s": "Racing_motorcycle_speeding_up", "en": 0, "d": 2.0, "g": 0.75, "ini": 1.6, "v": 0.6, "v1": 0.8, "entra": 0.15, "sale": 0.12, "dist": 0.25},
+  {"s": "Fast_car_drive_by", "en": 1.75, "g": 0.95, "al": "pico", "bus": "golpe", "v": 0.66, "hi": 2600, "pan": [-0.5, 0.7]},
+  {"s": "Cinematic_trailer_riser", "en": 1.95, "g": 0.7, "al": "pico", "bus": "golpe", "d": 2.0, "sale": 0.02},
+  {"s": "Big_cinematic_impact", "en": 2.0, "g": 0.9, "al": "pico", "bus": "golpe", "ini": 2.05},
+  {"s": "Racing_motorcycle_speeding_up", "en": 2.0, "d": 2.4, "g": 0.75, "ini": 1.6, "v": 0.62, "v1": 0.85, "entra": 0.15, "sale": 0.12, "dist": 0.25},
+  {"s": "Drum_deep_impact", "en": 2.01, "g": 0.9, "al": "pico", "bus": "golpe"},
+  {"s": "Fast_car_drive_by", "en": 4.15, "g": 0.95, "al": "pico", "bus": "golpe", "v": 0.66, "hi": 2600, "pan": [-0.5, 0.7]},
+  {"s": "Meteor_whoosh", "en": 4.4, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.15, "d": 1.3, "sale": 0.8},
+  {"s": "Motocross_motorcycle_engine", "en": 4.4, "d": 1.6, "g": 0.8, "ini": 3.2, "v": 0.66, "v1": 0.72, "entra": 0.05, "sale": 0.1, "dist": 0.3},
+  {"s": "Huge_crowd_cheering_victory", "en": 5.9, "d": 1.9, "g": 0.85, "ini": 0.9, "entra": 0.2, "sale": 0.4},
+  {"s": "Deep_air_woosh", "en": 6.0, "g": 0.9, "al": "pico", "bus": "golpe", "v": 1.25},
+  {"s": "Racing_motorcycle_speeding_up", "en": 6.0, "d": 1.6, "g": 0.75, "ini": 1.6, "v": 0.6, "v1": 0.8, "entra": 0.15, "sale": 0.12, "dist": 0.25},
+  {"s": "Fast_car_drive_by", "en": 7.4, "g": 0.95, "al": "pico", "bus": "golpe", "v": 0.66, "hi": 2600, "pan": [-0.5, 0.7]},
+  {"s": "Meteor_whoosh", "en": 7.6, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.15, "d": 1.3, "sale": 0.8},
+  {"s": "Racing_motorcycle_speeding_up", "en": 7.6, "d": 2.0, "g": 0.75, "ini": 1.6, "v": 0.78, "v1": 0.5, "entra": 0.15, "sale": 0.12, "dist": 0.25},
+  {"s": "Footsteps_on_frozen_ground", "en": 8.6, "d": 0.9, "g": 0.5, "ini": 11.6, "sale": 0.3},
+  {"s": "Fast_car_drive_by", "en": 9.3, "g": 0.95, "al": "pico", "bus": "golpe", "v": 0.66, "hi": 2600, "pan": [-0.5, 0.7]},
+  {"s": "Big_cinematic_impact", "en": 9.6, "g": 0.9, "al": "pico", "bus": "golpe", "ini": 2.05},
+  {"s": "Stadium_joy_shouting_crowd", "en": 9.6, "d": 4.0, "g": 0.35, "ini": 1.0, "entra": 0.2, "sale": 1.4},
+  {"s": "Racing_motorcycle_speeding_up", "en": 9.6, "d": 3.4, "g": 0.45, "ini": 1.4, "v": 0.5, "v1": 0.66, "entra": 0.3, "sale": 0.6},
+  {"s": "Drum_deep_impact", "en": 9.61, "g": 0.9, "al": "pico", "bus": "golpe"},
+  {"s": "Deep_air_woosh", "en": 11.37, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.25},
+  {"s": "Car_door_slam", "en": 11.5, "g": 0.6, "al": "pico", "bus": "golpe", "v": 0.8},
+  {"s": "Epic_movie_trailer_whoosh_impact", "en": 13.6, "g": 1.0, "al": "pico", "bus": "golpe", "ini": 3.05, "d": 1.2, "sale": 0.8}
+ ]
+}

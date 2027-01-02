@@ -1,0 +1,56 @@
+{
+ "dura": 12.2,
+ "golpes": {"verde": 1.4667, "fin": 8.6, "click": 11.6},
+ "calma": true,
+ "voz_lista": true,
+ "voz": [
+  {"id": "1a", "en": 0.05, "di": "Aquí falta un carro.", "max": 9, "sub": []},
+  {"id": "1b", "en": 1.52, "di": "¿Cuál agregamos?", "max": 9, "sub": []},
+  {"id": "2a", "en": 2.85, "di": "Ya hay once en el juego.", "max": 9, "sub": []},
+  {"id": "2b", "en": 5.75, "di": "Ayúdanos a elegir el doce.", "max": 9, "sub": []},
+  {"id": "3a", "en": 8.85, "di": "¿Cuál quieres?", "max": 9, "sub": []}
+ ],
+ "tomas": [
+  {"en": 0, "clip": "gar1", "t": [[0, 0], [2.6, 2.6]], "z": [1.0, 1.03], "c": [0.5, 0.5], "luz": 1.3, "obt": 0.35},
+  {"en": 2.6, "clip": "fila", "t": [[0, 0], [3.0, 3.0]], "z": [1.0, 1.03], "c": [0.5, 0.5], "luz": 0.97, "obt": 0.35, "golpe": 1.0, "tr": "flash"},
+  {"en": 5.6, "clip": "hueco", "t": [[0, 0], [3.0, 3.0]], "z": [1.0, 1.03], "c": [0.5, 0.5], "luz": 0.97, "obt": 0.35, "golpe": 1.0},
+  {"en": 8.6, "clip": "gar2", "t": [[0, 0], [3.6, 3.6]], "z": [1.0, 1.03], "c": [0.5, 0.5], "luz": 1.3, "obt": 0.35, "golpe": 1.2, "tr": "flash"}
+ ],
+ "placas": [
+  {"en": 0, "dur": 2.58, "tipo": "frase", "a": "FALTA|*UN CARRO*", "y": 1250, "tam": 180},
+  {"en": 1.467, "dur": 1.113, "tipo": "frase", "a": "*?*", "y": 800, "tam": 300},
+  {"en": 2.7, "dur": 2.88, "tipo": "clase", "a": "YA HAY 11", "b": "CARROS EN EL JUEGO", "color": "#1f6fff", "y": 265},
+  {"en": 5.6, "dur": 2.98, "tipo": "frase", "a": "AYÚDANOS A|ELEGIR *EL 12*", "y": 290, "tam": 135},
+  {"en": 8.6, "dur": 3.6, "tipo": "frase", "a": "*?*", "y": 800, "tam": 300},
+  {"en": 8.6, "dur": 3.6, "tipo": "frase", "a": "¿CUÁL *QUIERES?*", "y": 1110, "tam": 150},
+  {"en": 8.95, "dur": 3.25, "tipo": "clase", "a": "COMÉNTALO", "b": "Y LO TOMAMOS EN CUENTA", "color": "#d9000d", "y": 1330}
+ ],
+ "sonidos": [
+  {"s": "Metal_tank_gear_shift", "en": 0.0, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.1, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 0.133, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.1400000000000001, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 0.267, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.1800000000000002, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 0.4, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.2200000000000002, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 0.533, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.26, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 0.667, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.3, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 0.8, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.34, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 0.933, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.3800000000000001, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 1.067, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.4200000000000002, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 1.2, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.46, "hi": 2200},
+  {"s": "Metal_tank_gear_shift", "en": 1.333, "g": 0.8, "al": "pico", "bus": "golpe", "v": 1.5, "hi": 2200},
+  {"s": "Big_cinematic_impact", "en": 1.467, "g": 1.2, "al": "pico", "bus": "golpe", "ini": 2.05},
+  {"s": "Drum_deep_impact", "en": 1.467, "g": 1.1, "al": "pico", "bus": "golpe", "v": 0.8, "d": 0.8, "sale": 0.4},
+  {"s": "Deep_air_woosh", "en": 2.6, "g": 0.7, "al": "pico", "bus": "golpe", "v": 1.25},
+  {"s": "Drum_deep_impact", "en": 2.6, "g": 0.9, "al": "pico", "bus": "golpe", "d": 0.6, "sale": 0.3},
+  {"s": "Racing_motorcycle_speeding_up", "en": 2.6, "d": 3.0, "g": 0.45, "ini": 1.6, "v": 0.3, "v1": 0.42, "entra": 0.03, "sale": 0.08, "dist": 0.25},
+  {"s": "Deep_air_woosh", "en": 2.95, "g": 0.35, "al": "pico", "bus": "golpe", "v": 1.4},
+  {"s": "Deep_air_woosh", "en": 3.37, "g": 0.35, "al": "pico", "bus": "golpe", "v": 1.4},
+  {"s": "Deep_air_woosh", "en": 3.79, "g": 0.35, "al": "pico", "bus": "golpe", "v": 1.4},
+  {"s": "Deep_air_woosh", "en": 4.21, "g": 0.35, "al": "pico", "bus": "golpe", "v": 1.4},
+  {"s": "Deep_air_woosh", "en": 4.63, "g": 0.35, "al": "pico", "bus": "golpe", "v": 1.4},
+  {"s": "Deep_air_woosh", "en": 5.6, "g": 0.6, "al": "pico", "bus": "golpe", "v": 1.2},
+  {"s": "Drum_deep_impact", "en": 5.61, "g": 1.1, "al": "pico", "bus": "golpe", "v": 0.8, "d": 0.7, "sale": 0.4},
+  {"s": "Cinematic_trailer_riser", "en": 8.58, "g": 0.6, "al": "pico", "bus": "golpe", "d": 1.6, "sale": 0.02},
+  {"s": "Big_cinematic_impact", "en": 8.6, "g": 1.1, "al": "pico", "bus": "golpe", "ini": 2.05},
+  {"s": "Drum_deep_impact", "en": 8.6, "g": 1.0, "al": "pico", "bus": "golpe", "v": 0.8, "d": 0.8, "sale": 0.4}
+ ]
+}

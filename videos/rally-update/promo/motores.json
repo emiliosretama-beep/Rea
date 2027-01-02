@@ -1,0 +1,19 @@
+{
+ "nota": "Sonniss GDC: gratis para videos y juegos, sin crédito. No subir los archivos al repo, no venderlos sueltos ni usarlos para entrenar IA. p_ext.wav = p_extL + p_extR en estéreo; todo a 48 kHz WAV.",
+ "motores": {
+  "r_curva.flac": "https://archive.org/download/sonniss-gdc-2024-game-audio-bundle-normalized/Wavemotion - Rally Legend/VEHRace-EXT_Rally Car-Braking Cornering Accelerating 05_WM_RALLYLEGEND.flac",
+  "r_salida.flac": "https://archive.org/download/sonniss-gdc-2024-game-audio-bundle-normalized/Wavemotion - Rally Legend/VEHRace-EXT_Rally Car-Race Start 03_WM_RALLYLEGEND.flac",
+  "r_pasa.flac": "https://archive.org/download/sonniss-gdc-2024-game-audio-bundle-normalized/Wavemotion - Rally Legend/VEHRace-EXT_Rally Car-Straight Pass By 04_WM_RALLYLEGEND.flac",
+  "r_subida.flac": "https://archive.org/download/sonniss-gdc-2024-game-audio-bundle-normalized/Wavemotion - Rally Legend/VEHRace-EXT_Rally Car-Straight Uphill Pass By 14_WM_RALLYLEGEND.flac",
+  "q_ext.flac": "https://archive.org/download/sonniss-gdc-2024-game-audio-bundle-normalized/Pole Position - Audi Ur-Quattro 1983/Audi Quattro - t10 - EXT - FAST - Various - MS Decoded - RSM191.flac",
+  "q_palanca.flac": "https://archive.org/download/sonniss-gdc-2024-game-audio-bundle-normalized/Pole Position - Audi Ur-Quattro 1983/Audi Quattro - t12 - VAR SFX - Gear Stick Dry Movement - ENGINE - Center - MKH8020.flac",
+  "q_cambios.flac": "https://archive.org/download/sonniss-gdc-2024-game-audio-bundle-normalized/Pole Position - Audi Ur-Quattro 1983/Audi Quattro - t4 - ONBRD - GEARSHIFTS - Drive - ENGINE - Center - MKH8020.flac",
+  "p_esc.flac": "https://archive.org/download/sonniss-gdc-2016-game-audio-bundle-normalized/Pole Position Production - Porsche 911 SC 1981/Porsche_911_SC_-81_t5_onboard_driving_constant_rpms_exhausts.flac",
+  "p_extL.flac": "https://archive.org/download/sonniss-gdc-2016-game-audio-bundle-normalized/Pole Position Production - Porsche 911 SC 1981/Porsche_911_SC_-81_t8_exterior_4_bad_driving_passbys_ORTF.L.flac",
+  "p_extR.flac": "https://archive.org/download/sonniss-gdc-2016-game-audio-bundle-normalized/Pole Position Production - Porsche 911 SC 1981/Porsche_911_SC_-81_t8_exterior_4_bad_driving_passbys_ORTF.R.flac",
+  "f_int.flac": "https://archive.org/download/sonniss-gdc-2016-game-audio-bundle-normalized/Pole Position Production - Ferrari 275 GTB 1965/Ferrari_275_GTB_-65_t3_driving_ramps_various_accelerations_decelerations_interior_C.flac",
+  "d_ext.flac": "https://archive.org/download/sonniss-gdc-2019-game-audio-bundle-normalized/Pole Position - Volvo 142 Drag Car/Drag_Car_Volvo_142_t2_Ext_Fast_Bys_ORTF_MKH8040.flac",
+  "bosque.flac": "https://archive.org/download/sonniss-gdc-2024-game-audio-bundle-normalized/Justsoundeffects - Forest Ambiences/BIRDSong_Spring Noon Coniferous Forest Coal Tit Wind_JSE_FA.flac",
+  "m_petardo.flac": "https://archive.org/download/sonniss-gdc-2019-game-audio-bundle-normalized/Airborne Sound - Race Cars/Race,Pro Mazda,Qualifying,Straight,Singles,Steady,Spread Out,Backfire.flac"
+ }
+}

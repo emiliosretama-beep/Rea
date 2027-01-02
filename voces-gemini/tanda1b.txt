@@ -1,0 +1,18 @@
+Izquierda tres.
+Izquierda cuatro.
+Derecha tres.
+Derecha cuatro.
+Derecha cinco.
+Larga.
+¡Ojo!
+¡Hielo!
+Horquilla izquierda.
+Rasante.
+Para izquierda tres.
+Para derecha cuatro.
+Para salto grande.
+Cincuenta.
+Ochenta.
+Ciento veinte.
+Túnel.
+Para túnel.

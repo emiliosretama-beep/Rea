@@ -1,0 +1,16 @@
+Left one.
+Left two.
+Left three.
+Left four.
+Left five.
+Left six.
+Right one.
+Right two.
+Right three.
+Right four.
+Right five.
+Right six.
+Hairpin left.
+Hairpin right.
+Long.
+Tunnel.

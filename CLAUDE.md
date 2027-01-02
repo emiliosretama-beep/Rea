@@ -29,6 +29,42 @@ REA (en inglés) y solo rige el código de REA (`src/`, `native/`, `bridge/`,
 - Emilio usa sobre todo iPhone y iPad: prueba cada cambio de interfaz en
   pantalla táctil y a 360 px de ancho.
 
+## Videos (sesiones de video)
+
+- Emilio pasa el guion. Antes de producir, pregúntale **siempre** qué estilo
+  de animación quiere (no lo elijas tú): `/stick-figure`, `/zach-d-films`,
+  `/map-route`, `/graph`, `/breakdown`, `/minimalistic-graphics`,
+  `/low-poly`, `/minecraft`, `/kurzgesagt`, `/dan-koe`, o videos con
+  Remotion/IA (skill `videos-verticales-ia`). Puede mezclar varios.
+- Las skills vienen de <https://github.com/artemnovitckii/claude-animation-skills>.
+  El contenedor es efímero: en cada sesión nueva hay que clonarlo en
+  `/home/user/artemnovitckii/claude-animation-skills`, enlazar `skills/*` en
+  `~/.claude/skills/`, `npm install` en `kit/` y luego
+  `npm install playwright@1.63.0` (coincide con el Chromium de `/opt/pw-browsers`;
+  no correr `playwright install`). Para voz: `kit/setup.sh --voice` sin el
+  paso de Playwright (crea `kit/.venv` y baja ~1 GB de modelos).
+- Voz: Kokoro (thewh1teagle/kokoro-onnx). En español usa `lang="es"` y las
+  voces `ef_dora`, `em_alex` o `em_santa` (`tts_kokoro.py` viene fijo en
+  inglés). El alineador Parakeet es inglés: usa sus tiempos pero el texto del
+  guion para los subtítulos.
+
+## Videos de lecciones (horizontales, para estudiar)
+
+- Cuando Emilio mande una lección de un curso (p. ej. un link de
+  academy.claude.com), sigue `videos/lecciones/README.md`: corre primero
+  `bash videos/setup.sh`, copia `videos/lecciones/plantilla/` (motor 1920x1080
+  con la Lección 1 de Claude 101 como ejemplo) y produce un video de ≈4 min.
+
+## Videos de Born to Rally
+
+- Antes de nada, lee `videos/rally-update/EMPIEZA-AQUI.md`: arranque, gustos de
+  Emilio, voz oficial, pendientes y calendario.
+- Voz oficial en español: Gemini TTS `es-es-concierge-4`
+  (`promo/semana/gemini_voz.py`). Mándale el audio completo y espera su sí
+  antes de renderizar.
+- Los efectos y la canción son de Mixkit: se bajan con `promo/prepara.sh` y no
+  se suben al repositorio.
+
 ## ERA, el asistente (antes Jarvis)
 
 - La app de chat, voz, tareas, centro de mando y modo escritorio se llama

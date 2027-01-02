@@ -1,0 +1,2 @@
+import sys,numpy as np,soundfile as sf; from scipy.signal import resample_poly; from math import gcd; from speechmos import dnsmos
+for f in sys.argv[1:]: a,sr=sf.read(f,dtype='float32'); g=gcd(sr,16000); a=resample_poly(a,16000//g,sr//g); a=np.r_[a/np.abs(a).max()*.7,np.zeros(3200)]; a=np.tile(a,int(np.ceil(16000*9.1/len(a)))); r=dnsmos.run(a,16000); print(f.split('/')[-1],'natural',round(float(r['p808_mos']),2))
