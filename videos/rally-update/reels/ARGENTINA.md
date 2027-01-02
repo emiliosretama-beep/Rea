@@ -94,3 +94,5 @@ Emilio: «No bajes tanto el audio del carro cuando habla la voz, hazlo un poco m
 - Lo que lo permitió: emparejar las frases que salían bajitas (`voz_arg2.wav`, las pistas subieron 3 dB) y darles presencia, en lugar de hundir el carro.
 - Mezcla: `VOZ=-9.5 BAJA=.36 HUECO=.55 HUECO_HZ=900,5000 SUAVE=.3 MOTOR=-10`. **Usar estos valores de arranque en los próximos videos con voz.** `sonido_lanza.py` imprime cuánto baja el motor: la meta es de 6 a 8 LU.
 - Archivo `argentina-v6.mp4`. ⏳ Falta su sí.
+
+**2/1/2027:** la 01.01-A, con Argentina, se subió a itch.io (commit `d723703` del repositorio Rally, 3:12 UTC). Ya se puede publicar el video.
